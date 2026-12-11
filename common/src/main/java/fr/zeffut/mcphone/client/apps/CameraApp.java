@@ -4,7 +4,7 @@ import fr.zeffut.mcphone.client.FrameGrabber;
 import fr.zeffut.mcphone.client.data.Photos;
 import fr.zeffut.mcphone.client.ui.*;
 import net.minecraft.sounds.SoundEvents;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -101,7 +101,7 @@ public final class CameraApp extends App {
 
     @Override
     public boolean keyPressed(int key, int mods) {
-        if (key == GLFW.GLFW_KEY_SPACE || key == GLFW.GLFW_KEY_ENTER) { shoot(); return true; }
+        if (key == InputConstants.KEY_SPACE || key == InputConstants.KEY_RETURN) { shoot(); return true; }
         return false;
     }
 }

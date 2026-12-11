@@ -3,7 +3,7 @@ package fr.zeffut.mcphone.client.apps;
 import fr.zeffut.mcphone.client.data.PhoneData;
 import fr.zeffut.mcphone.client.data.Photos;
 import fr.zeffut.mcphone.client.ui.*;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.*;
 import java.awt.image.BufferedImage;
@@ -134,8 +134,8 @@ public final class GalleryApp extends App {
     @Override
     public boolean keyPressed(int key, int mods) {
         if (viewing == null) return false;
-        if (key == GLFW.GLFW_KEY_LEFT) { step(-1); return true; }
-        if (key == GLFW.GLFW_KEY_RIGHT) { step(1); return true; }
+        if (key == InputConstants.KEY_LEFT) { step(-1); return true; }
+        if (key == InputConstants.KEY_RIGHT) { step(1); return true; }
         return false;
     }
 }

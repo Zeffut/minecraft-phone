@@ -7,7 +7,7 @@ import fr.zeffut.mcphone.client.ui.PhoneOS;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Test visuel : sort le téléphone, passe en vue de près, clique vraiment sur l'écran 3D (souris), tape au
@@ -26,7 +26,7 @@ public class PhoneVisualTest implements FabricClientGameTest {
         int[] size = ctx.computeOnClient(mc -> new int[]{mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight()});
         ctx.getInput().setCursorPos(n[0] * size[0], n[1] * size[1]);
         ctx.waitTick();
-        ctx.getInput().pressMouse(GLFW.GLFW_MOUSE_BUTTON_LEFT);
+        ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
         ctx.waitTicks(8);
     }
 
@@ -38,7 +38,7 @@ public class PhoneVisualTest implements FabricClientGameTest {
     @Override
     public void runTest(ClientGameTestContext ctx) {
         try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
-            world.getClientLevel().waitForChunksRender();
+            ctx.waitTicks(100);
             world.getServer().runCommand("time set 6000");
             world.getServer().runCommand("weather clear");
             ctx.getInput().lookAt(0f, 10f);
@@ -48,7 +48,7 @@ public class PhoneVisualTest implements FabricClientGameTest {
             ctx.waitTicks(25);
             shot(ctx, "01-en-main");
 
-            ctx.getInput().pressMouse(1); // clic droit -> regarder de près
+            ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT); // clic droit -> regarder de près
             ctx.waitTicks(20);
             shot(ctx, "02-accueil");
 
@@ -60,14 +60,14 @@ public class PhoneVisualTest implements FabricClientGameTest {
                 throw new AssertionError("Le clic sur l'icône Notes n'a pas ouvert l'app");
             tap(ctx, 280 - 30, 597 - 32); // nouvelle note
             ctx.getInput().typeChars("Liste de courses");
-            ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+            ctx.getInput().pressKey(InputConstants.KEY_RETURN);
             ctx.getInput().typeChars("- 3 lingots de fer");
-            ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+            ctx.getInput().pressKey(InputConstants.KEY_RETURN);
             ctx.getInput().typeChars("- du pain");
             ctx.waitTicks(10);
             shot(ctx, "04-notes-edition");
-            ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
-            ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+            ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
             ctx.waitTicks(10);
             shot(ctx, "05-notes-liste");
 
@@ -99,8 +99,8 @@ public class PhoneVisualTest implements FabricClientGameTest {
             open(ctx, "settings");
             shot(ctx, String.format("%02d-reglages-sombre", i++));
 
-            ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
-            ctx.getInput().pressKey(GLFW.GLFW_KEY_ESCAPE);
+            ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
             ctx.waitTicks(20);
             shot(ctx, String.format("%02d-retour-en-main", i++));
             ctx.getInput().pressKey(PhoneKeys.TOGGLE_PHONE);

@@ -4,7 +4,7 @@ import fr.zeffut.mcphone.client.data.PhoneData;
 import fr.zeffut.mcphone.client.net.Calls;
 import fr.zeffut.mcphone.client.net.Online;
 import fr.zeffut.mcphone.client.ui.*;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.*;
 import java.text.SimpleDateFormat;
@@ -140,8 +140,8 @@ public final class PhoneApp extends App {
     @Override
     public boolean keyPressed(int key, int mods) {
         if (!keypad) return false;
-        if (key == GLFW.GLFW_KEY_BACKSPACE && !dial.isEmpty()) { dial = dial.substring(0, dial.length() - 1); return true; }
-        if ((key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) && dial.length() == 10) { Calls.get().call(dial, false); return true; }
+        if (key == InputConstants.KEY_BACKSPACE && !dial.isEmpty()) { dial = dial.substring(0, dial.length() - 1); return true; }
+        if ((key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) && dial.length() == 10) { Calls.get().call(dial, false); return true; }
         return false;
     }
 }

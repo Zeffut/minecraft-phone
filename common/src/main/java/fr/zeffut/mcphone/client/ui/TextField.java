@@ -1,7 +1,7 @@
 package fr.zeffut.mcphone.client.ui;
 
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.*;
 import java.util.List;
@@ -30,9 +30,9 @@ public final class TextField {
     public void focus() { PhoneOS.get().focus = this; cursor = text.length(); }
 
     public boolean keyPressed(int key, int mods) {
-        boolean ctrl = (mods & (GLFW.GLFW_MOD_CONTROL | GLFW.GLFW_MOD_SUPER)) != 0;
+        boolean ctrl = (mods & (InputConstants.MOD_CONTROL | InputConstants.MOD_SUPER)) != 0;
         switch (key) {
-            case GLFW.GLFW_KEY_BACKSPACE -> {
+            case InputConstants.KEY_BACKSPACE -> {
                 if (cursor > 0) {
                     int from = cursor - 1;
                     if (ctrl) { from = cursor; while (from > 0 && text.charAt(from - 1) == ' ') from--; while (from > 0 && text.charAt(from - 1) != ' ') from--; }
@@ -42,28 +42,28 @@ public final class TextField {
                 }
                 return true;
             }
-            case GLFW.GLFW_KEY_DELETE -> {
+            case InputConstants.KEY_DELETE -> {
                 if (cursor < text.length()) { text = text.substring(0, cursor) + text.substring(cursor + 1); changed(); }
                 return true;
             }
-            case GLFW.GLFW_KEY_LEFT -> { cursor = Math.max(0, cursor - 1); return true; }
-            case GLFW.GLFW_KEY_RIGHT -> { cursor = Math.min(text.length(), cursor + 1); return true; }
-            case GLFW.GLFW_KEY_HOME -> { cursor = multiline ? text.lastIndexOf('\n', cursor - 1) + 1 : 0; return true; }
-            case GLFW.GLFW_KEY_END -> {
+            case InputConstants.KEY_LEFT -> { cursor = Math.max(0, cursor - 1); return true; }
+            case InputConstants.KEY_RIGHT -> { cursor = Math.min(text.length(), cursor + 1); return true; }
+            case InputConstants.KEY_HOME -> { cursor = multiline ? text.lastIndexOf('\n', cursor - 1) + 1 : 0; return true; }
+            case InputConstants.KEY_END -> {
                 int nl = multiline ? text.indexOf('\n', cursor) : -1;
                 cursor = nl < 0 ? text.length() : nl;
                 return true;
             }
-            case GLFW.GLFW_KEY_ENTER, GLFW.GLFW_KEY_KP_ENTER -> {
+            case InputConstants.KEY_RETURN, InputConstants.KEY_NUMPADENTER -> {
                 if (multiline && !ctrl) { insert("\n"); return true; }
                 if (onSubmit != null) onSubmit.accept(text);
                 return true;
             }
-            case GLFW.GLFW_KEY_V -> {
+            case InputConstants.KEY_V -> {
                 if (ctrl) { insert(Minecraft.getInstance().keyboardHandler.getClipboard()); return true; }
                 return false;
             }
-            case GLFW.GLFW_KEY_C -> {
+            case InputConstants.KEY_C -> {
                 if (ctrl) { Minecraft.getInstance().keyboardHandler.setClipboard(text); return true; }
                 return false;
             }

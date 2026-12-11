@@ -3,7 +3,7 @@ package fr.zeffut.mcphone.client.apps;
 import fr.zeffut.mcphone.client.ui.App;
 import fr.zeffut.mcphone.client.ui.Ctx;
 import fr.zeffut.mcphone.client.ui.Ui;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.*;
 import java.math.BigDecimal;
@@ -102,8 +102,8 @@ public final class CalculatorApp extends App {
 
     @Override
     public boolean keyPressed(int key, int mods) {
-        if (key == GLFW.GLFW_KEY_ENTER || key == GLFW.GLFW_KEY_KP_ENTER) { press("="); return true; }
-        if (key == GLFW.GLFW_KEY_DELETE) { press("AC"); return true; }
+        if (key == InputConstants.KEY_RETURN || key == InputConstants.KEY_NUMPADENTER) { press("="); return true; }
+        if (key == InputConstants.KEY_DELETE) { press("AC"); return true; }
         return false;
     }
 }

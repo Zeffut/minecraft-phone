@@ -93,9 +93,9 @@ public final class PhoneRenderer {
                 lerp(POS_X, FOCUS_X, f) + hidden * HIDDEN_DX + PhoneMotion.xOffset * m,
                 lerp(POS_Y, FOCUS_Y, f) + arc + hidden * HIDDEN_DY + PhoneMotion.yOffset * m,
                 lerp(POS_Z, FOCUS_Z, f) + PhoneMotion.zOffset * m);
-        poseStack.mulPose(Axis.YP.rotationDegrees(lerp(ROT_Y, FOCUS_ROT_Y, f) + PhoneMotion.yawOffset * m));
-        poseStack.mulPose(Axis.XP.rotationDegrees(lerp(ROT_X, FOCUS_ROT_X, f) + hidden * HIDDEN_ROT_X + PhoneMotion.pitchOffset * m));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(lerp(ROT_Z, FOCUS_ROT_Z, f) + hidden * HIDDEN_ROT_Z + PhoneMotion.rollOffset * m));
+        poseStack.rotateDegrees(Axis.YP, lerp(ROT_Y, FOCUS_ROT_Y, f) + PhoneMotion.yawOffset * m);
+        poseStack.rotateDegrees(Axis.XP, lerp(ROT_X, FOCUS_ROT_X, f) + hidden * HIDDEN_ROT_X + PhoneMotion.pitchOffset * m);
+        poseStack.rotateDegrees(Axis.ZP, lerp(ROT_Z, FOCUS_ROT_Z, f) + hidden * HIDDEN_ROT_Z + PhoneMotion.rollOffset * m);
 
         submitPhone(poseStack, collector, light);
         submitScreen(poseStack, collector);
@@ -209,7 +209,8 @@ public final class PhoneRenderer {
 
     private static void submitArm(PoseStack poseStack, SubmitNodeCollector collector, AbstractClientPlayer player, int light) {
         Minecraft mc = Minecraft.getInstance();
-        AvatarRenderer<AbstractClientPlayer> renderer = mc.getEntityRenderDispatcher().getPlayerRenderer(player);
+        @SuppressWarnings("unchecked")
+        AvatarRenderer<AbstractClientPlayer> renderer = (AvatarRenderer<AbstractClientPlayer>) mc.getEntityRenderDispatcher().getRenderer(player);
         Identifier skin = player.getSkin().body().texturePath();
 
         poseStack.pushPose();
@@ -219,8 +220,8 @@ public final class PhoneRenderer {
         // la direction main -> épaule inversée.
         Vector3f shoulderToHand = new Vector3f(ARM_DIR).normalize().negate();
         Quaternionf q = new Quaternionf().rotationTo(0f, 1f, 0f, shoulderToHand.x, shoulderToHand.y, shoulderToHand.z);
-        poseStack.mulPose(q);
-        poseStack.mulPose(Axis.YP.rotationDegrees(ARM_ROLL));
+        poseStack.rotate(q);
+        poseStack.rotateDegrees(Axis.YP, ARM_ROLL);
         poseStack.scale(ARM_SCALE, ARM_SCALE, ARM_SCALE);
         // Le bout de la main (modèle « large ») est à (-6, 12, 0) px du centre du modèle.
         poseStack.translate(6f / 16f, -12f / 16f, 0f);

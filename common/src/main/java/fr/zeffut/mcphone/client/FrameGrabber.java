@@ -1,10 +1,11 @@
 package fr.zeffut.mcphone.client;
 
-import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBuffer;
+import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
-import com.mojang.blaze3d.textures.GpuTexture;
+import com.mojang.renderpearl.api.textures.GpuTexture;
 import fr.zeffut.mcphone.PhoneMod;
 import net.minecraft.client.Minecraft;
 
@@ -56,7 +57,7 @@ public final class FrameGrabber {
     public static void onWorldRendered() {
         try {
             Minecraft mc = Minecraft.getInstance();
-            RenderTarget target = mc.getMainRenderTarget();
+            RenderTarget target = mc.gameRenderer.mainRenderTarget();
             if (photoRequest != null) {
                 Consumer<BufferedImage> cb = photoRequest;
                 photoRequest = null;
@@ -94,12 +95,12 @@ public final class FrameGrabber {
     private static void capture(RenderTarget target, int x, int y, int w, int h, int maxSide, Consumer<BufferedImage> cb) {
         GpuTexture tex = target.getColorTexture();
         if (tex == null || w <= 0 || h <= 0) { cb.accept(null); return; }
-        int px = tex.getFormat().pixelSize();
+        int px = tex.getFormat().blockSize();
         GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "mcphone capture", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, (long) w * h * px);
         CommandEncoder enc = RenderSystem.getDevice().createCommandEncoder();
         enc.copyTextureToBuffer(tex, buffer, 0L, () -> {
             BufferedImage out = null;
-            try (GpuBuffer.MappedView view = enc.mapBuffer(buffer, true, false)) {
+            try (GpuBufferSlice.MappedView view = buffer.map(true, false)) {
                 ByteBuffer data = view.data();
                 double s = Math.min(1.0, (double) maxSide / Math.max(w, h));
                 int ow = Math.max(1, (int) (w * s)), oh = Math.max(1, (int) (h * s));

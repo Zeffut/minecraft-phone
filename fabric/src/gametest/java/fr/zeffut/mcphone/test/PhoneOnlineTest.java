@@ -10,7 +10,7 @@ import fr.zeffut.mcphone.client.ui.PhoneOS;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -34,7 +34,7 @@ public class PhoneOnlineTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext ctx) {
         if (System.getenv("MCPHONE_RELAY") == null) return;
         try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
-            world.getClientLevel().waitForChunksRender();
+            ctx.waitTicks(100);
             world.getServer().runCommand("time set 6000");
             ctx.waitFor(mc -> PhoneNet.online() && Online.get().synced, 400);
             String bot;
@@ -43,7 +43,7 @@ public class PhoneOnlineTest implements FabricClientGameTest {
 
             ctx.getInput().pressKey(PhoneKeys.TOGGLE_PHONE);
             ctx.waitTicks(25);
-            ctx.getInput().pressMouse(1);
+            ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
             ctx.waitTicks(15);
 
             open(ctx, "contacts");
@@ -52,7 +52,7 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> PhoneOS.get().<MessagesApp>app("messages").openWith(bot));
             ctx.waitTicks(10);
             ctx.getInput().typeChars("Salut Steve ! Tu peux me passer de l'argent ?");
-            ctx.getInput().pressKey(GLFW.GLFW_KEY_ENTER);
+            ctx.getInput().pressKey(InputConstants.KEY_RETURN);
             ctx.waitTicks(40);
             shot(ctx, "02-sms");
             if (ctx.computeOnClient(mc -> Online.get().thread(bot).size()) < 2) throw new AssertionError("Pas de réponse SMS du bot");
@@ -90,7 +90,7 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> Calls.get().answer());
             ctx.waitFor(mc -> Calls.get().state() == Calls.State.ACTIVE, 100);
             ctx.waitTicks(30);
-            ctx.getInput().pressMouse(1);
+            ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
             ctx.waitTicks(15);
             shot(ctx, "09-appel-en-cours");
             ctx.runOnClient(mc -> Calls.get().hangup());

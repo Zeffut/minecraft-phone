@@ -1,8 +1,8 @@
 # Minecraft Phone
 
-Un téléphone façon iPhone (DA « Verre ») tenu dans la main du joueur, pour Minecraft **26.1.x** sur **Fabric** et **NeoForge**.
+Un téléphone façon iPhone (DA « Verre ») tenu dans la main du joueur, pour Minecraft **26.3** sur **Fabric** et **NeoForge**.
 
-## Ce que fait cette version (0.4.0)
+## Ce que fait cette version (0.5.0, Minecraft 26.3)
 - Touche **Sortir / ranger le téléphone** (flèche du haut par défaut, modifiable dans *Options › Commandes › Téléphone*), animation façon GTA, mouvements réalistes, bras du joueur.
 - **Clic droit** (ou flèche du bas) : le téléphone vient au centre et devient **interactif** : on clique directement sur l'écran avec la souris, molette / glisser pour défiler, clavier pour écrire, Échap pour revenir (puis baisser le téléphone).
 - Écran HD dessiné en direct (DA « Verre », police Inter), écran d'accueil, notifications, mode sombre.

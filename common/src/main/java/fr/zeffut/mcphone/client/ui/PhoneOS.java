@@ -11,7 +11,7 @@ import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 import org.lwjgl.system.MemoryUtil;
 
 import java.awt.*;
@@ -210,12 +210,12 @@ public final class PhoneOS {
     public boolean keyPressed(int key, int mods) {
         if (callShown) {
             fr.zeffut.mcphone.client.net.Calls c = fr.zeffut.mcphone.client.net.Calls.get();
-            if (key == GLFW.GLFW_KEY_ENTER && c.state() == fr.zeffut.mcphone.client.net.Calls.State.INCOMING) { c.answer(); return true; }
+            if (key == InputConstants.KEY_RETURN && c.state() == fr.zeffut.mcphone.client.net.Calls.State.INCOMING) { c.answer(); return true; }
             return false;
         }
         if (focus != null && focus.keyPressed(key, mods)) return true;
         if (current != null && current.keyPressed(key, mods)) return true;
-        if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_BACKSPACE && focus == null) return back();
+        if (key == InputConstants.KEY_ESCAPE || key == InputConstants.KEY_BACKSPACE && focus == null) return back();
         return false;
     }
 
@@ -458,7 +458,7 @@ public final class PhoneOS {
         ScreenTexture(int w, int h) {
             super(() -> "mcphone:phone_screen", w, h, true);
             this.sampler = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache()
-                    .getClampToEdge(com.mojang.blaze3d.textures.FilterMode.LINEAR);
+                    .getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
         }
 
         void upload(BufferedImage img) {

@@ -9,7 +9,7 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.item.JukeboxSong;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 import java.awt.*;
 import java.util.ArrayList;
@@ -235,9 +235,9 @@ public final class MusicApp extends App {
 
     @Override
     public boolean keyPressed(int key, int mods) {
-        if (key == GLFW.GLFW_KEY_SPACE) { toggle(); return true; }
-        if (key == GLFW.GLFW_KEY_RIGHT) { next(1); return true; }
-        if (key == GLFW.GLFW_KEY_LEFT) { next(-1); return true; }
+        if (key == InputConstants.KEY_SPACE) { toggle(); return true; }
+        if (key == InputConstants.KEY_RIGHT) { next(1); return true; }
+        if (key == InputConstants.KEY_LEFT) { next(-1); return true; }
         return false;
     }
 }

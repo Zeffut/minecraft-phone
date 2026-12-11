@@ -8,7 +8,7 @@ import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.network.chat.Component;
-import org.lwjgl.glfw.GLFW;
+import com.mojang.blaze3d.platform.InputConstants;
 
 /**
  * Écran (invisible) ouvert pendant le mode « regarder de près » : libère la souris et transmet
@@ -51,12 +51,12 @@ public final class PhoneScreen extends Screen {
     @Override
     public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
         double[] p = map(event.x(), event.y());
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             if (inside(p)) PhoneOS.get().pointerDown(p[0], p[1]);
             else PhoneState.setFocused(false); // clic à côté : on baisse le téléphone
             return true;
         }
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_RIGHT) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_RIGHT) {
             PhoneState.setFocused(false);
             return true;
         }
@@ -72,7 +72,7 @@ public final class PhoneScreen extends Screen {
 
     @Override
     public boolean mouseReleased(MouseButtonEvent event) {
-        if (event.button() == GLFW.GLFW_MOUSE_BUTTON_LEFT) {
+        if (event.button() == InputConstants.MOUSE_BUTTON_LEFT) {
             double[] p = map(event.x(), event.y());
             if (p != null) PhoneOS.get().pointerUp(p[0], p[1]);
         }
@@ -90,7 +90,7 @@ public final class PhoneScreen extends Screen {
         PhoneOS os = PhoneOS.get();
         boolean typing = os.focus != null;
         if (os.keyPressed(event.key(), event.modifiers())) return true;
-        if (event.key() == GLFW.GLFW_KEY_ESCAPE) { PhoneState.setFocused(false); return true; }
+        if (event.key() == InputConstants.KEY_ESCAPE) { PhoneState.setFocused(false); return true; }
         if (!typing) {
             if (PhoneKeys.TOGGLE_PHONE.matches(event)) { PhoneState.setOpen(false); return true; }
             if (PhoneKeys.FOCUS_PHONE.matches(event)) { PhoneState.setFocused(false); return true; }

@@ -6,7 +6,7 @@
   "client": [
     "GameRendererAccessor",
     "GuiMixin",
-    "ItemInHandRendererMixin",
+    "FirstPersonHandsMixin",
     "MinecraftMixin"
   ],
   "injectors": {

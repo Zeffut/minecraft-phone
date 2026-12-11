@@ -4,7 +4,6 @@ import com.mojang.blaze3d.platform.InputConstants;
 import fr.zeffut.mcphone.PhoneMod;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
-import org.lwjgl.glfw.GLFW;
 
 /** Touches du téléphone. L'enregistrement est fait par chaque loader. */
 public final class PhoneKeys {
@@ -13,11 +12,11 @@ public final class PhoneKeys {
 
     /** Sortir / ranger le téléphone (par défaut : flèche du haut, comme dans GTA). */
     public static final KeyMapping TOGGLE_PHONE = new KeyMapping(
-            "key.mcphone.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UP, CATEGORY);
+            "key.mcphone.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_UP, CATEGORY);
 
     /** « Regarder de près » (flèche du bas). Le clic droit fait la même chose, via la touche Utiliser. */
     public static final KeyMapping FOCUS_PHONE = new KeyMapping(
-            "key.mcphone.focus", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_DOWN, CATEGORY);
+            "key.mcphone.focus", InputConstants.Type.KEYBOARD, InputConstants.KEY_DOWN, CATEGORY);
 
     private static boolean useWasDown;
 
@@ -35,22 +34,22 @@ public final class PhoneKeys {
     /** Appelé à la fin de chaque tick client. */
     public static void onClientTick(Minecraft mc) {
         while (TOGGLE_PHONE.consumeClick()) {
-            if (mc.player != null && mc.screen == null) {
+            if (mc.player != null && mc.gui.screen() == null) {
                 PhoneState.toggle();
             }
         }
         while (FOCUS_PHONE.consumeClick()) {
-            if (mc.player != null && mc.screen == null) {
+            if (mc.player != null && mc.gui.screen() == null) {
                 PhoneState.toggleFocus();
             }
         }
         useWasDown = mc.options.keyUse.isDown();
         PhoneState.tick(mc);
         // Mode « de près » <-> écran qui libère la souris.
-        if (PhoneState.isFocused() && mc.screen == null && mc.player != null) {
-            mc.setScreen(new PhoneScreen());
-        } else if (!PhoneState.isFocused() && mc.screen instanceof PhoneScreen) {
-            mc.setScreen(null);
+        if (PhoneState.isFocused() && mc.gui.screen() == null && mc.player != null) {
+            mc.gui.setScreen(new PhoneScreen());
+        } else if (!PhoneState.isFocused() && mc.gui.screen() instanceof PhoneScreen) {
+            mc.gui.setScreen(null);
         }
         fr.zeffut.mcphone.client.ui.Battery.tick(PhoneState.isOpen());
         fr.zeffut.mcphone.client.net.PhoneNet.tick(mc);
