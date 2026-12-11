@@ -28,6 +28,14 @@ public abstract class HumanoidModelMixin {
         float t = p * p * (3f - 2f * p);
         boolean right = state.mainArm == HumanoidArm.RIGHT;
         ModelPart arm = right ? rightArm : leftArm;
+        if (h.mcphone$own() && fr.zeffut.mcphone.client.Selfie.active()) {
+            // Selfie : bras tendu vers la caméra, un peu levé.
+            float s = fr.zeffut.mcphone.client.Selfie.amount();
+            arm.xRot = Mth.lerp(s, arm.xRot, -1.75f);
+            arm.yRot = Mth.lerp(s, arm.yRot, right ? 0.25f : -0.25f);
+            arm.zRot = 0f;
+            return;
+        }
         float look = Mth.clamp(head.xRot, -0.6f, 0.9f);
         arm.xRot = Mth.lerp(t, arm.xRot, -1.05f + look * 0.35f + (state.isCrouching ? 0.25f : 0f));
         arm.yRot = Mth.lerp(t, arm.yRot, (right ? -0.42f : 0.42f) + head.yRot * 0.3f);

@@ -203,6 +203,22 @@ public class PhoneVisualTest implements FabricClientGameTest {
             if (!chatState.endsWith("/home")) throw new AssertionError("Geste depuis le chat : état " + chatState);
             ctx.runOnClient(mc -> mc.gui.setScreen(null));
             ctx.waitTicks(5);
+            // Viseur au FPS du jeu, téléphone en petit, puis selfie.
+            ctx.runOnClient(mc -> PhoneOS.get().open("camera"));
+            ctx.waitTicks(20);
+            shot(ctx, String.format("%02d-camera-en-petit", i++));
+            if (!ctx.computeOnClient(mc -> fr.zeffut.mcphone.client.LiveView.ready() && PhoneOS.get().liveRect != null))
+                throw new AssertionError("Viseur GPU inactif");
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.Selfie.start());
+            ctx.waitTicks(20);
+            shot(ctx, String.format("%02d-selfie", i++));
+            ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            ctx.waitTicks(20);
+            ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            ctx.waitTicks(20);
+            if (ctx.computeOnClient(mc -> fr.zeffut.mcphone.client.Selfie.active())) throw new AssertionError("Selfie pas quitté");
+            ctx.runOnClient(mc -> PhoneState.setFocused(false));
+            ctx.waitTicks(15);
             // Vu en troisième personne (ce que voient les autres joueurs qui ont le mod).
             ctx.runOnClient(mc -> {
                 mc.player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));

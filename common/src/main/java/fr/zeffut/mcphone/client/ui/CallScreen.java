@@ -65,9 +65,10 @@ final class CallScreen {
 
         // Ma caméra (vignette)
         BufferedImage local = c.localFrame();
-        if (videoView && c.cameraOn() && local != null) {
+        if (videoView && c.cameraOn()) {
             Ui.fill(g, new Color(0, 0, 0, 80), Ui.W - 96, 106, 82, 132, 12);
-            Ui.drawCover(g, local, Ui.W - 95, 107, 80, 130, 11);
+            // Vignette au FPS du jeu (viseur GPU) ; sinon la dernière image envoyée.
+            if (!PhoneOS.get().live(g, Ui.W - 95, 107, 80, 130) && local != null) Ui.drawCover(g, local, Ui.W - 95, 107, 80, 130, 11);
         }
 
         double by = Ui.H - 92;
@@ -78,7 +79,9 @@ final class CallScreen {
         }
         if (st == Calls.State.ACTIVE) {
             boolean muted = c.voice().muted();
-            toggle(g, ctx, muted ? "micoff" : "mic", muted ? "Micro coupé" : "Micro", 48, by - 86, muted, () -> c.voice().setMuted(!muted));
+            boolean svc = c.voice().svcMuted();
+            toggle(g, ctx, muted ? "micoff" : "mic", svc ? "Muet (Voice Chat)" : muted ? "Micro coupé" : "Micro", 48, by - 86, muted,
+                    () -> c.voice().setMuted(!c.voice().muted()));
             if (c.video()) toggle(g, ctx, "video", c.cameraOn() ? "Caméra" : "Caméra coupée", Ui.W / 2.0, by - 86, !c.cameraOn(), c::toggleCamera);
             toggle(g, ctx, "speaker", "Volume", Ui.W - 48, by - 86, false, null);
         }

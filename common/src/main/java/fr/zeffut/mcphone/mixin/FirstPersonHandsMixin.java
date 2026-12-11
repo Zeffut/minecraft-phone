@@ -28,7 +28,6 @@ public abstract class FirstPersonHandsMixin {
     @Inject(method = "submitHandsWithItems", at = @At("HEAD"), cancellable = true)
     private void mcphone$renderPhone(float frameInterp, PoseStack poseStack, SubmitNodeCollector collector,
                                      PlayerRenderState playerState, FirstPersonHandsAndItemsRenderState state, CallbackInfo ci) {
-        fr.zeffut.mcphone.client.FrameGrabber.onWorldRendered();
         LocalPlayer player = Minecraft.getInstance().player;
         if (player == null) return;
         float dt = PhoneState.advanceFrame();

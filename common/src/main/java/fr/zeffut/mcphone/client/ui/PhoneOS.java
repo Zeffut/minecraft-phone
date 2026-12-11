@@ -536,7 +536,45 @@ public final class PhoneOS {
         menuAnim += ((menuApp != null ? 1 : 0) - menuAnim) * Math.min(1, dt * 16);
     }
 
+    /**
+     * Zone de l'écran (en points, après transformations) où le viseur GPU est affiché, et partie de
+     * l'image du jeu à y montrer (u0, v0, u1, v1). Remplie par l'app pendant son dessin ; null = aucun viseur.
+     */
+    public volatile double[] liveRect;
+    private double[] nextLiveRect;
+
+    /**
+     * Demande le viseur en direct dans un rectangle de l'app (repère courant de {@code g}). Le rectangle
+     * est « percé » dans l'image de l'écran, et l'image du jeu est dessinée dessous par la carte graphique.
+     * {@code cover} : recadre l'image du jeu pour remplir le rectangle ; sinon l'image entière.
+     */
+    public boolean live(Graphics2D g, double x, double y, double w, double h) {
+        fr.zeffut.mcphone.client.LiveView.want();
+        if (!fr.zeffut.mcphone.client.LiveView.ready()) return false;
+        java.awt.geom.Rectangle2D px = g.getTransform().createTransformedShape(new java.awt.geom.Rectangle2D.Double(x, y, w, h)).getBounds2D();
+        // L'image est dessinée à l'échelle SCALE : on revient en points d'écran.
+        java.awt.geom.Rectangle2D r = new java.awt.geom.Rectangle2D.Double(px.getX() / SCALE, px.getY() / SCALE, px.getWidth() / SCALE, px.getHeight() / SCALE);
+        Composite old = g.getComposite();
+        g.setComposite(AlphaComposite.Clear);
+        g.fill(new java.awt.geom.Rectangle2D.Double(x, y, w, h));
+        g.setComposite(old);
+        // Recadrage « cover » : on garde le centre de l'image du jeu.
+        double a = fr.zeffut.mcphone.client.LiveView.aspect(), ra = r.getWidth() / Math.max(1e-6, r.getHeight());
+        double u0 = 0, u1 = 1, v0 = 0, v1 = 1;
+        if (ra < a) { double k = ra / a; u0 = (1 - k) / 2; u1 = 1 - u0; }
+        else { double k = a / ra; v0 = (1 - k) / 2; v1 = 1 - v0; }
+        // Ce qui dépasse du cadre visible (ex. carte du multitâche arrondie) est rogné.
+        java.awt.geom.Rectangle2D vis = r.createIntersection(new java.awt.geom.Rectangle2D.Double(0, 0, Ui.W, Ui.H));
+        if (vis.isEmpty()) return true;
+        double fu = (u1 - u0) / r.getWidth(), fv = (v1 - v0) / r.getHeight();
+        nextLiveRect = new double[]{vis.getX(), vis.getY(), vis.getWidth(), vis.getHeight(),
+                u0 + (vis.getX() - r.getX()) * fu, v0 + (vis.getY() - r.getY()) * fv,
+                u0 + (vis.getMaxX() - r.getX()) * fu, v0 + (vis.getMaxY() - r.getY()) * fv};
+        return true;
+    }
+
     private void renderNow() {
+        nextLiveRect = null;
         double t = time();
         double dt = Math.min(0.1, Math.max(0, t - lastTime));
         lastTime = t;
@@ -612,6 +650,7 @@ public final class PhoneOS {
             g.dispose();
         }
         texture.upload(image);
+        liveRect = nextLiveRect;
     }
 
     private void drawApp(Graphics2D g, App app, double p) {

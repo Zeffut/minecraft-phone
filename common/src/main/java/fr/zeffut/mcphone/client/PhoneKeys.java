@@ -45,6 +45,7 @@ public final class PhoneKeys {
         }
         useWasDown = mc.options.keyUse.isDown();
         PhoneState.tick(mc);
+        Selfie.tick(mc);
         // Mode « de près » <-> écran qui libère la souris.
         if (PhoneState.isFocused() && mc.gui.screen() == null && mc.player != null) {
             mc.gui.setScreen(new PhoneScreen());

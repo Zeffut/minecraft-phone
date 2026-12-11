@@ -1,0 +1,98 @@
+package fr.zeffut.mcphone.client;
+
+import fr.zeffut.mcphone.client.data.Photos;
+import fr.zeffut.mcphone.client.ui.PhoneOS;
+import net.minecraft.client.CameraType;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.sounds.SoundEvents;
+
+import java.awt.image.BufferedImage;
+
+/**
+ * Mode selfie (caméra frontale), façon GTA : la caméra passe devant le joueur, bras tendu,
+ * le décor derrière lui. Clic gauche = photo, clic droit / Échap / flèche du bas = retour.
+ */
+public final class Selfie {
+    private static boolean active;
+    private static CameraType previous;
+    private static long flashAt;
+    private static boolean saving;
+    private static float anim;
+
+    private Selfie() {}
+
+    public static boolean active() { return active; }
+
+    /** 0..1 : progression de l'entrée en mode selfie (bras tendu, caméra qui s'approche). */
+    public static float amount() { return anim; }
+
+    public static void start() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.player == null || active) return;
+        active = true;
+        anim = 0f;
+        previous = mc.options.getCameraType();
+        mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
+        PhoneState.setFocused(false);
+        PhoneOS.playSound(SoundEvents.SPYGLASS_USE, 1.4f, 0.6f);
+    }
+
+    public static void stop() {
+        if (!active) return;
+        active = false;
+        Minecraft mc = Minecraft.getInstance();
+        mc.options.setCameraType(previous == null || previous == CameraType.THIRD_PERSON_FRONT ? CameraType.FIRST_PERSON : previous);
+        // On revient sur l'appareil photo, en grand.
+        if (PhoneState.isOpen()) PhoneState.setFocused(true);
+    }
+
+    /** Tick client : on sort du mode si le téléphone est rangé ou si la vue a été changée (F5). */
+    public static void tick(Minecraft mc) {
+        if (!active) return;
+        anim = Math.min(1f, anim + 0.2f);
+        if (mc.player == null || !PhoneState.isOpen() || mc.options.getCameraType() != CameraType.THIRD_PERSON_FRONT
+                || mc.gui.screen() != null) {
+            active = false;
+            if (mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT) mc.options.setCameraType(CameraType.FIRST_PERSON);
+        }
+    }
+
+    public static void shoot() {
+        if (saving) return;
+        saving = true;
+        flashAt = System.currentTimeMillis();
+        PhoneOS.playSound(SoundEvents.SPYGLASS_USE, 1.8f, 0.9f);
+        FrameGrabber.takePhoto(img -> {
+            if (img == null) { saving = false; return; }
+            int w = Math.min(img.getWidth(), (int) (img.getHeight() * FrameGrabber.PORTRAIT));
+            BufferedImage out = img.getSubimage((img.getWidth() - w) / 2, 0, w, img.getHeight());
+            Photos.save(Photos.scale(out, 4096), f -> saving = false);
+        });
+    }
+
+    /** Interface du mode selfie : cadre portrait, déclencheur et aide. */
+    public static void renderHud(GuiGraphicsExtractor g) {
+        if (!active) return;
+        Minecraft mc = Minecraft.getInstance();
+        int sw = g.guiWidth(), sh = g.guiHeight();
+        int fw = Math.min(sw, (int) (sh * FrameGrabber.PORTRAIT));
+        int fx = (sw - fw) / 2;
+        // Assombrit ce qui sort du cadre de la photo.
+        g.fill(0, 0, fx, sh, 0x88000000);
+        g.fill(fx + fw, 0, sw, sh, 0x88000000);
+        // Déclencheur.
+        int cx = sw / 2, cy = sh - 34;
+        g.fill(cx - 15, cy - 15, cx + 15, cy + 15, 0xCCFFFFFF);
+        g.fill(cx - 12, cy - 12, cx + 12, cy + 12, 0xFF1C1C1E);
+        g.fill(cx - 10, cy - 10, cx + 10, cy + 10, 0xFFFFFFFF);
+        String help = "Clic gauche : photo   ·   Clic droit : retour";
+        g.text(mc.font, help, cx - mc.font.width(help) / 2, 22, 0xFFFFFFFF, true);
+        g.text(mc.font, "SELFIE", fx + 8, 8, 0xFFFFD60A, true);
+        long since = System.currentTimeMillis() - flashAt;
+        if (since < 250) {
+            int a = (int) (230 * (1 - since / 250.0));
+            g.fill(0, 0, sw, sh, (a << 24) | 0xFFFFFF);
+        }
+    }
+}

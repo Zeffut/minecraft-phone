@@ -30,9 +30,38 @@ public abstract class GuiMixin {
         if (PhoneState.hidesHud()) ci.cancel();
     }
 
+    @org.spongepowered.asm.mixin.Shadow private boolean isHidden;
+
+    /**
+     * Téléphone en main : HUD minimal (style GTA). On ne garde que les éléments utiles en haut de l'écran
+     * et le chat ; tout le reste (barres de vie, d'armure, hotbar… y compris celles ajoutées par d'autres mods,
+     * qui passeraient devant le téléphone) est masqué.
+     */
+    @Inject(method = "extractRenderState(" + G + D + ")V", at = @At("HEAD"), cancellable = true, require = 0)
+    private void mcphone$minimalHud(net.minecraft.client.gui.GuiGraphicsExtractor graphics, net.minecraft.client.DeltaTracker d, CallbackInfo ci) {
+        if (!PhoneState.hidesHud() || isHidden) return;
+        net.minecraft.client.Minecraft mc = net.minecraft.client.Minecraft.getInstance();
+        if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.LevelLoadingScreen) return;
+        mc.gameRenderer.gameRenderState().guiRenderState.isHudHidden = false;
+        HudInvoker h = (HudInvoker) (Object) this;
+        h.mcphone$cameraOverlays(graphics, d);
+        graphics.nextStratum();
+        h.mcphone$boss(graphics, d);
+        h.mcphone$sleep(graphics, d);
+        h.mcphone$overlayMessage(graphics, d);
+        h.mcphone$title(graphics, d);
+        h.mcphone$chat(graphics, d);
+        h.mcphone$tabList(graphics, d);
+        h.mcphone$subtitles(graphics, mc.gui.screen() == null || mc.gui.screen().isInGameUi());
+        fr.zeffut.mcphone.client.Selfie.renderHud(graphics);
+        fr.zeffut.mcphone.client.PhoneHud.render(graphics);
+        ci.cancel();
+    }
+
     @Inject(method = "extractRenderState(" + G + D + ")V", at = @At("TAIL"), require = 0)
     private void mcphone$notification(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
                                       @SuppressWarnings("unused") net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo ci) {
+        fr.zeffut.mcphone.client.Selfie.renderHud(graphics);
         fr.zeffut.mcphone.client.PhoneHud.render(graphics);
     }
 

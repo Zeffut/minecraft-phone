@@ -26,10 +26,19 @@ public final class CameraApp extends App {
     @Override
     public void render(Graphics2D g, Ctx ctx) {
         Ui.fill(g, Color.BLACK, 0, 0, Ui.W, Ui.H, 0);
-        FrameGrabber.wantPreview(landscape ? 260 : 460);
-        BufferedImage p = FrameGrabber.preview();
         double vx = 0, vy = 70, vw = Ui.W, vh = Ui.H - 70 - 150;
-        if (p != null) {
+        // Viseur au FPS du jeu (copie sur la carte graphique) ; sinon, aperçu par capture.
+        boolean live = landscape
+                ? PhoneOS.get().live(g, vx, vy + (vh - vw * 9 / 16.0) / 2, vw, vw * 9 / 16.0)
+                : PhoneOS.get().live(g, vx, vy, vw, vh);
+        BufferedImage p = null;
+        if (!live) {
+            FrameGrabber.wantPreview(landscape ? 260 : 460);
+            p = FrameGrabber.preview();
+        }
+        if (live) {
+            // rien : l'image du jeu est dessinée sous l'écran
+        } else if (p != null) {
             if (landscape) {
                 double h = vw * 9 / 16.0;
                 // L'aperçu est le centre portrait ; en paysage on affiche la dernière photo du cadre entier.
@@ -72,7 +81,7 @@ public final class CameraApp extends App {
         ctx.button(30, cy - 26, 52, 52, () -> PhoneOS.get().open("gallery"));
         Ui.circle(g, new Color(0x2C2C2E), Ui.W - 56, cy, 22);
         Ui.glyph(g, "flip", Color.WHITE, Ui.W - 68, cy - 12, 24);
-        ctx.button(Ui.W - 80, cy - 24, 48, 48, () -> landscape = !landscape);
+        ctx.button(Ui.W - 80, cy - 24, 48, 48, fr.zeffut.mcphone.client.Selfie::start);
     }
 
     private void modeLabel(Graphics2D g, Ctx ctx, String label, double cx, double y, boolean sel, Runnable action) {

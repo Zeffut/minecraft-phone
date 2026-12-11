@@ -32,7 +32,10 @@ public final class VoiceIO {
     private final BlockingQueue<short[]> playQueue = new ArrayBlockingQueue<>(25);
     private String micError;
 
-    public boolean muted() { return muted; }
+    /** Muet dans le téléphone, ou dans Simple Voice Chat s'il est installé. */
+    public boolean muted() { return muted || SvcBridge.muted(); }
+
+    public boolean svcMuted() { return SvcBridge.muted(); }
 
     public void setMuted(boolean m) { muted = m; }
 
@@ -86,7 +89,7 @@ public final class VoiceIO {
                 for (short s : pcm) sum += (double) s * s;
                 double rms = Math.sqrt(sum / FRAME) / 32768.0;
                 level = (float) Math.min(1, rms * 6);
-                if (muted || rms < 0.004) continue; // silence
+                if (muted || SvcBridge.muted() || rms < 0.004) continue; // silence
                 byte[] out = new byte[FRAME + 1];
                 out[0] = 1; // trame audio
                 for (int i = 0; i < FRAME; i++) out[i + 1] = ulawEncode(pcm[i]);

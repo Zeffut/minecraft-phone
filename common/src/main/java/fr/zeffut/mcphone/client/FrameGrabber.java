@@ -58,6 +58,7 @@ public final class FrameGrabber {
         try {
             Minecraft mc = Minecraft.getInstance();
             RenderTarget target = mc.gameRenderer.mainRenderTarget();
+            LiveView.onWorldRendered(target);
             if (photoRequest != null) {
                 Consumer<BufferedImage> cb = photoRequest;
                 photoRequest = null;
@@ -88,12 +89,19 @@ public final class FrameGrabber {
         }
     }
 
+    static void captureTexture(GpuTexture tex, int w, int h, Consumer<BufferedImage> cb) {
+        captureTex(tex, 0, 0, w, h, 400, cb);
+    }
+
     /**
      * Copie une zone de l'image (coordonnées GL, origine en bas à gauche pour y) vers une BufferedImage
      * dont le plus grand côté fait au plus maxSide pixels.
      */
     private static void capture(RenderTarget target, int x, int y, int w, int h, int maxSide, Consumer<BufferedImage> cb) {
-        GpuTexture tex = target.getColorTexture();
+        captureTex(target.getColorTexture(), x, y, w, h, maxSide, cb);
+    }
+
+    private static void captureTex(GpuTexture tex, int x, int y, int w, int h, int maxSide, Consumer<BufferedImage> cb) {
         if (tex == null || w <= 0 || h <= 0) { cb.accept(null); return; }
         int px = tex.getFormat().blockSize();
         GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "mcphone capture", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, (long) w * h * px);

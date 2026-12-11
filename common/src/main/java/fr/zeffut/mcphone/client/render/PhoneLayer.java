@@ -26,6 +26,8 @@ public class PhoneLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         if (!(state instanceof PhoneHolder h)) return;
         float p = h.mcphone$phone();
         if (p <= 0.02f || state.isInvisible) return;
+        // En selfie, le téléphone est la caméra : on ne le voit pas.
+        if (h.mcphone$own() && fr.zeffut.mcphone.client.Selfie.active()) return;
         float s = easeOutBack(Math.min(1f, p * 1.4f));
         HumanoidArm arm = state.mainArm;
         poseStack.pushPose();

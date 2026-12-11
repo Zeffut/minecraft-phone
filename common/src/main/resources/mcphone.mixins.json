@@ -12,7 +12,10 @@
     "AvatarRendererMixin",
     "HumanoidModelMixin",
     "LivingEntityRendererInvoker",
-    "MouseHandlerMixin"
+    "MouseHandlerMixin",
+    "GameRendererMixin",
+    "CameraMixin",
+    "HudInvoker"
   ],
   "injectors": {
     "defaultRequire": 1
