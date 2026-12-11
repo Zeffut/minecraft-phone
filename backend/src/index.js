@@ -26,7 +26,14 @@ export default {
       try {
         const r = await fetch("https://sessionserver.mojang.com/session/minecraft/hasJoined?username=Notch&serverId=diag" + Date.now(), { headers: { "User-Agent": UA } });
         const body = (await r.text()).slice(0, 200);
-        return new Response(`hasJoined -> HTTP ${r.status} ${body}\n`);
+        let out = `hasJoined -> HTTP ${r.status}\n`;
+        for (const u of ["https://api.minecraftservices.com/publickeys",
+                         "https://api.minecraftservices.com/minecraft/profile/lookup/069a79f444e94726a5befca90e38aaf5",
+                         "https://api.mojang.com/users/profiles/minecraft/Notch"]) {
+          try { const x = await fetch(u, { headers: { "User-Agent": UA } }); out += `${u} -> HTTP ${x.status} ${(await x.text()).slice(0, 80).replace(/\s+/g, " ")}\n`; }
+          catch (e) { out += `${u} -> ${e}\n`; }
+        }
+        return new Response(out + body.slice(0, 0));
       } catch (e) {
         return new Response(`hasJoined -> erreur ${e}\n`);
       }
