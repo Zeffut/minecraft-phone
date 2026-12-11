@@ -515,7 +515,8 @@ public final class PhoneOS {
         boolean animating = down || gesture != Gesture.NONE || Math.abs(switcherAnim - switcherTarget) > 0.002
                 || Math.abs(notifAnim - notifTarget) > 0.002 || Math.abs(ctrlAnim - ctrlTarget) > 0.002
                 || Math.abs(pageOffset - page) > 0.002 || barDY > 0.5 || backDX > 0.5 || jiggle;
-        long interval = live || (animating && PhoneState.isFocused()) ? 16_000_000L : PhoneState.isFocused() ? 33_000_000L : 66_000_000L;
+        fr.zeffut.mcphone.client.VideoTextures.flush();
+        long interval = animating && PhoneState.isFocused() ? 16_000_000L : live ? 33_000_000L : PhoneState.isFocused() ? 33_000_000L : 66_000_000L;
         if (now - lastRender < interval) return;
         lastRender = now;
         renderNow();
@@ -538,20 +539,34 @@ public final class PhoneOS {
     }
 
     /**
-     * Zone de l'écran (en points, après transformations) où le viseur GPU est affiché, et partie de
-     * l'image du jeu à y montrer (u0, v0, u1, v1). Remplie par l'app pendant son dessin ; null = aucun viseur.
+     * Zone de l'écran (en points, après transformations) où une image est affichée par la carte graphique
+     * sous l'écran « percé » : viseur en direct (image du jeu) ou vidéo reçue en FaceTime.
+     * rect = x, y, w, h, u0, v0, u1, v1 ; flipV : image du jeu (première ligne en bas).
      */
-    public volatile double[] liveRect;
-    private double[] nextLiveRect;
+    public record Hole(Identifier texture, double[] rect, boolean flipV) {}
+
+    /** Trous de l'image affichée (remplis par l'app pendant son dessin). */
+    public volatile List<Hole> holes = List.of();
+    private List<Hole> nextHoles = new ArrayList<>();
 
     /**
      * Demande le viseur en direct dans un rectangle de l'app (repère courant de {@code g}). Le rectangle
      * est « percé » dans l'image de l'écran, et l'image du jeu est dessinée dessous par la carte graphique.
-     * {@code cover} : recadre l'image du jeu pour remplir le rectangle ; sinon l'image entière.
      */
     public boolean live(Graphics2D g, double x, double y, double w, double h) {
         fr.zeffut.mcphone.client.LiveView.want();
         if (!fr.zeffut.mcphone.client.LiveView.ready()) return false;
+        return hole(g, fr.zeffut.mcphone.client.LiveView.ID, fr.zeffut.mcphone.client.LiveView.aspect(), x, y, w, h, true);
+    }
+
+    /** Vidéo reçue d'un participant (texture GPU), recadrée pour remplir le rectangle ; false si pas encore d'image. */
+    public boolean video(Graphics2D g, int slot, double x, double y, double w, double h) {
+        int[] sz = fr.zeffut.mcphone.client.VideoTextures.size(slot);
+        if (sz == null) return false;
+        return hole(g, fr.zeffut.mcphone.client.VideoTextures.id(slot), sz[0] / (double) Math.max(1, sz[1]), x, y, w, h, false);
+    }
+
+    private boolean hole(Graphics2D g, Identifier tex, double a, double x, double y, double w, double h, boolean flipV) {
         java.awt.geom.Rectangle2D px = g.getTransform().createTransformedShape(new java.awt.geom.Rectangle2D.Double(x, y, w, h)).getBounds2D();
         // L'image est dessinée à l'échelle SCALE : on revient en points d'écran.
         java.awt.geom.Rectangle2D r = new java.awt.geom.Rectangle2D.Double(px.getX() / SCALE, px.getY() / SCALE, px.getWidth() / SCALE, px.getHeight() / SCALE);
@@ -559,8 +574,8 @@ public final class PhoneOS {
         g.setComposite(AlphaComposite.Clear);
         g.fill(new java.awt.geom.Rectangle2D.Double(x, y, w, h));
         g.setComposite(old);
-        // Recadrage « cover » : on garde le centre de l'image du jeu.
-        double a = fr.zeffut.mcphone.client.LiveView.aspect(), ra = r.getWidth() / Math.max(1e-6, r.getHeight());
+        // Recadrage « cover » : on garde le centre de l'image.
+        double ra = r.getWidth() / Math.max(1e-6, r.getHeight());
         double u0 = 0, u1 = 1, v0 = 0, v1 = 1;
         if (ra < a) { double k = ra / a; u0 = (1 - k) / 2; u1 = 1 - u0; }
         else { double k = a / ra; v0 = (1 - k) / 2; v1 = 1 - v0; }
@@ -568,14 +583,14 @@ public final class PhoneOS {
         java.awt.geom.Rectangle2D vis = r.createIntersection(new java.awt.geom.Rectangle2D.Double(0, 0, Ui.W, Ui.H));
         if (vis.isEmpty()) return true;
         double fu = (u1 - u0) / r.getWidth(), fv = (v1 - v0) / r.getHeight();
-        nextLiveRect = new double[]{vis.getX(), vis.getY(), vis.getWidth(), vis.getHeight(),
+        nextHoles.add(new Hole(tex, new double[]{vis.getX(), vis.getY(), vis.getWidth(), vis.getHeight(),
                 u0 + (vis.getX() - r.getX()) * fu, v0 + (vis.getY() - r.getY()) * fv,
-                u0 + (vis.getMaxX() - r.getX()) * fu, v0 + (vis.getMaxY() - r.getY()) * fv};
+                u0 + (vis.getMaxX() - r.getX()) * fu, v0 + (vis.getMaxY() - r.getY()) * fv}, flipV));
         return true;
     }
 
     private void renderNow() {
-        nextLiveRect = null;
+        nextHoles = new ArrayList<>();
         double t = time();
         double dt = Math.min(0.1, Math.max(0, t - lastTime));
         lastTime = t;
@@ -651,7 +666,7 @@ public final class PhoneOS {
             g.dispose();
         }
         texture.upload(image);
-        liveRect = nextLiveRect;
+        holes = nextHoles;
     }
 
     private void drawApp(Graphics2D g, App app, double p) {

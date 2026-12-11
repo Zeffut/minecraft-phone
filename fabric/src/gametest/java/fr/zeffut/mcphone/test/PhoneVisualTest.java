@@ -207,7 +207,7 @@ public class PhoneVisualTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> PhoneOS.get().open("camera"));
             ctx.waitTicks(20);
             shot(ctx, String.format("%02d-camera-en-petit", i++));
-            if (!ctx.computeOnClient(mc -> fr.zeffut.mcphone.client.LiveView.ready() && PhoneOS.get().liveRect != null))
+            if (!ctx.computeOnClient(mc -> fr.zeffut.mcphone.client.LiveView.ready() && !PhoneOS.get().holes.isEmpty()))
                 throw new AssertionError("Viseur GPU inactif");
             // Comme un vrai clic sur le bouton : depuis la vue de près (écran du téléphone ouvert).
             ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
