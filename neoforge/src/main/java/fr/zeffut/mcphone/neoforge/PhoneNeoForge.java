@@ -1,0 +1,28 @@
+package fr.zeffut.mcphone.neoforge;
+
+import fr.zeffut.mcphone.PhoneMod;
+import fr.zeffut.mcphone.client.PhoneKeys;
+import net.minecraft.client.Minecraft;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.client.event.ClientTickEvent;
+import net.neoforged.neoforge.client.event.RegisterKeyMappingsEvent;
+import net.neoforged.neoforge.common.NeoForge;
+
+@Mod(value = PhoneMod.MOD_ID, dist = Dist.CLIENT)
+public final class PhoneNeoForge {
+    public PhoneNeoForge(IEventBus modBus) {
+        modBus.addListener(PhoneNeoForge::registerKeys);
+        NeoForge.EVENT_BUS.addListener(PhoneNeoForge::onClientTick);
+    }
+
+    private static void registerKeys(RegisterKeyMappingsEvent event) {
+        event.registerCategory(PhoneKeys.CATEGORY);
+        event.register(PhoneKeys.TOGGLE_PHONE);
+    }
+
+    private static void onClientTick(ClientTickEvent.Post event) {
+        PhoneKeys.onClientTick(Minecraft.getInstance());
+    }
+}

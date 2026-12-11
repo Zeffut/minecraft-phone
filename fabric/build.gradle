@@ -1,0 +1,53 @@
+plugins {
+    id 'net.fabricmc.fabric-loom' version "${loom_version}"
+}
+
+base { archivesName = "${mod_id}-fabric" }
+
+sourceSets {
+    main {
+        java.srcDir '../common/src/main/java'
+        resources.srcDir '../common/src/main/resources'
+    }
+}
+
+loom {
+    mods {
+        "${mod_id}" { sourceSet sourceSets.main }
+    }
+    runs {
+        client { client(); ideConfigGenerated true; runDir 'run' }
+    }
+}
+
+repositories {
+    maven { url = 'https://repo1.maven.org/maven2' }
+}
+
+dependencies {
+    minecraft "com.mojang:minecraft:${minecraft_version}"
+    implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
+    implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+}
+
+processResources {
+    def props = [version: project.version, mod_id: mod_id, mod_name: mod_name, mod_description: mod_description,
+                 mod_license: mod_license, fabric_loader_version: fabric_loader_version, minecraft_version_range: minecraft_version_range]
+    inputs.properties props
+    filesMatching('fabric.mod.json') { expand props }
+}
+
+java {
+    sourceCompatibility = JavaVersion.VERSION_25
+    targetCompatibility = JavaVersion.VERSION_25
+}
+
+fabricApi {
+    configureTests {
+        createSourceSet = true
+        modId = "mcphone-test"
+        enableGameTests = false
+        enableClientGameTests = true
+        eula = true
+    }
+}

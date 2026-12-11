@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "id": "${mod_id}",
+  "version": "${version}",
+  "name": "${mod_name}",
+  "description": "${mod_description}",
+  "authors": ["Zeffut"],
+  "license": "${mod_license}",
+  "icon": "assets/mcphone/icon.png",
+  "environment": "client",
+  "entrypoints": {
+    "client": ["fr.zeffut.mcphone.fabric.PhoneFabricClient"]
+  },
+  "mixins": ["mcphone.mixins.json"],
+  "depends": {
+    "fabricloader": ">=${fabric_loader_version}",
+    "minecraft": ">=26.1 <26.2",
+    "java": ">=25",
+    "fabric-api": "*"
+  }
+}

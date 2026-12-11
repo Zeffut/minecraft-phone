@@ -1,0 +1,190 @@
+package fr.zeffut.mcphone.client;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
+import fr.zeffut.mcphone.PhoneMod;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.AbstractClientPlayer;
+import net.minecraft.client.player.LocalPlayer;
+import net.minecraft.client.renderer.SubmitNodeCollector;
+import net.minecraft.client.renderer.entity.player.AvatarRenderer;
+import net.minecraft.client.renderer.rendertype.RenderType;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.Identifier;
+import net.minecraft.util.LightCoordsUtil;
+import net.minecraft.world.entity.player.PlayerModelPart;
+import org.joml.Quaternionf;
+import org.joml.Vector3f;
+
+/**
+ * Dessine le téléphone tenu dans la main droite en première personne.
+ *
+ * Repère « vue » : x vers la droite, y vers le haut, -z devant la caméra (même repère que
+ * {@code ItemInHandRenderer}). Le téléphone est un pavé aux coins arrondis, généré en code, texturé avec
+ * l'atlas {@code textures/phone/phone.png} (face avant = écran + bordure, face arrière, tranche).
+ */
+public final class PhoneRenderer {
+    public static final Identifier TEXTURE = PhoneMod.id("textures/phone/phone.png");
+    private static final RenderType BODY = RenderTypes.entityCutout(TEXTURE);
+
+    // ---- Dimensions du téléphone (unités de vue ≈ blocs) ------------------------------------
+    static final float HEIGHT = 0.40f;
+    static final float WIDTH = HEIGHT * (480f / 992f);
+    static final float DEPTH = 0.018f;
+    static final float RADIUS = WIDTH * 0.17f;
+    private static final int CORNER_SEGMENTS = 8;
+
+    // ---- Atlas (1024 x 1024) ------------------------------------------------------------------
+    private static final float ATLAS = 1024f;
+    private static final float FRONT_U0 = 0, FRONT_V0 = 0, FRONT_U1 = 480, FRONT_V1 = 992;
+    private static final float BACK_U0 = 512, BACK_V0 = 0, BACK_U1 = 992, BACK_V1 = 992;
+    private static final float SIDE_U = 1008, SIDE_V = 8;
+
+    // ---- Pose en main (position finale) -------------------------------------------------------
+    static float POS_X = 0.27f, POS_Y = -0.11f, POS_Z = -0.52f;
+    static float ROT_X = -4f, ROT_Y = -12f, ROT_Z = -6f;
+    /** Position de départ (sous l'écran) pour l'animation de sortie. */
+    static float HIDDEN_DY = -0.62f, HIDDEN_DX = 0.10f, HIDDEN_ROT_X = 55f, HIDDEN_ROT_Z = -25f;
+
+    // ---- Bras (repère local du téléphone) -------------------------------------------------
+    static float ARM_SCALE = 0.85f;
+    static Vector3f ARM_HAND = new Vector3f(0.04f, -0.15f, -0.13f);
+    static Vector3f ARM_DIR = new Vector3f(0.45f, -0.80f, 0.40f); // de la main vers l'épaule
+    static float ARM_ROLL = 200f;
+
+    private static float[] outline;
+
+    private PhoneRenderer() {}
+
+    /** Rendu complet du téléphone et du bras pour l'image courante. */
+    public static void render(float partialTick, PoseStack poseStack, SubmitNodeCollector collector,
+                              LocalPlayer player, int light) {
+        float up = PhoneState.phoneUp();
+        if (up <= 0.001f && !PhoneState.isOpen()) return;
+        float hidden = 1f - up;
+
+        poseStack.pushPose();
+        // Position finale + mouvement physique, interpolée depuis la position cachée.
+        poseStack.translate(
+                POS_X + hidden * HIDDEN_DX + PhoneMotion.xOffset,
+                POS_Y + hidden * HIDDEN_DY + PhoneMotion.yOffset,
+                POS_Z + PhoneMotion.zOffset);
+        poseStack.mulPose(Axis.YP.rotationDegrees(ROT_Y + PhoneMotion.yawOffset));
+        poseStack.mulPose(Axis.XP.rotationDegrees(ROT_X + hidden * HIDDEN_ROT_X + PhoneMotion.pitchOffset));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(ROT_Z + hidden * HIDDEN_ROT_Z + PhoneMotion.rollOffset));
+
+        submitPhone(poseStack, collector, light);
+        if (!player.isInvisible()) {
+            submitArm(poseStack, collector, player, light);
+        }
+        poseStack.popPose();
+    }
+
+    // ---- Téléphone ----------------------------------------------------------------------------
+
+    private static float[] outline() {
+        if (outline != null) return outline;
+        float hw = WIDTH / 2f, hh = HEIGHT / 2f, r = RADIUS;
+        float[][] centers = {{hw - r, hh - r}, {-hw + r, hh - r}, {-hw + r, -hh + r}, {hw - r, -hh + r}};
+        float[] pts = new float[4 * (CORNER_SEGMENTS + 1) * 2];
+        int i = 0;
+        for (int c = 0; c < 4; c++) {
+            for (int s = 0; s <= CORNER_SEGMENTS; s++) {
+                double a = Math.PI / 2 * c + Math.PI / 2 * s / CORNER_SEGMENTS; // sens anti-horaire
+                pts[i++] = centers[c][0] + (float) Math.cos(a) * r;
+                pts[i++] = centers[c][1] + (float) Math.sin(a) * r;
+            }
+        }
+        return outline = pts;
+    }
+
+    private static void submitPhone(PoseStack poseStack, SubmitNodeCollector collector, int light) {
+        final float[] pts = outline();
+        final int n = pts.length / 2;
+        final float hd = DEPTH / 2f;
+        final int screenLight = LightCoordsUtil.FULL_BRIGHT;
+        collector.submitCustomGeometry(poseStack, BODY, (pose, buf) -> {
+            // Face avant (écran) : éventail de quads dégénérés depuis le centre.
+            for (int i = 0; i < n; i++) {
+                int j = (i + 1) % n;
+                float x0 = pts[i * 2], y0 = pts[i * 2 + 1], x1 = pts[j * 2], y1 = pts[j * 2 + 1];
+                vFront(buf, pose, 0, 0, hd, screenLight);
+                vFront(buf, pose, x0, y0, hd, screenLight);
+                vFront(buf, pose, x1, y1, hd, screenLight);
+                vFront(buf, pose, x1, y1, hd, screenLight);
+            }
+            // Face arrière.
+            for (int i = 0; i < n; i++) {
+                int j = (i + 1) % n;
+                float x0 = pts[i * 2], y0 = pts[i * 2 + 1], x1 = pts[j * 2], y1 = pts[j * 2 + 1];
+                vBack(buf, pose, 0, 0, -hd, light);
+                vBack(buf, pose, x1, y1, -hd, light);
+                vBack(buf, pose, x0, y0, -hd, light);
+                vBack(buf, pose, x0, y0, -hd, light);
+            }
+            // Tranche.
+            float su = SIDE_U / ATLAS, sv = SIDE_V / ATLAS;
+            for (int i = 0; i < n; i++) {
+                int j = (i + 1) % n;
+                float x0 = pts[i * 2], y0 = pts[i * 2 + 1], x1 = pts[j * 2], y1 = pts[j * 2 + 1];
+                float nx = y1 - y0, ny = -(x1 - x0);
+                float len = (float) Math.sqrt(nx * nx + ny * ny);
+                nx /= len; ny /= len;
+                vertex(buf, pose, x0, y0, hd, su, sv, light, nx, ny, 0);
+                vertex(buf, pose, x0, y0, -hd, su, sv, light, nx, ny, 0);
+                vertex(buf, pose, x1, y1, -hd, su, sv, light, nx, ny, 0);
+                vertex(buf, pose, x1, y1, hd, su, sv, light, nx, ny, 0);
+            }
+        });
+    }
+
+    private static void vFront(VertexConsumer buf, PoseStack.Pose pose, float x, float y, float z, int light) {
+        float u = lerp(FRONT_U0, FRONT_U1, x / WIDTH + 0.5f) / ATLAS;
+        float v = lerp(FRONT_V0, FRONT_V1, 0.5f - y / HEIGHT) / ATLAS;
+        vertex(buf, pose, x, y, z, u, v, light, 0, 0, 1);
+    }
+
+    private static void vBack(VertexConsumer buf, PoseStack.Pose pose, float x, float y, float z, int light) {
+        // Vue de dos, la gauche et la droite sont inversées.
+        float u = lerp(BACK_U0, BACK_U1, 0.5f - x / WIDTH) / ATLAS;
+        float v = lerp(BACK_V0, BACK_V1, 0.5f - y / HEIGHT) / ATLAS;
+        vertex(buf, pose, x, y, z, u, v, light, 0, 0, -1);
+    }
+
+    private static void vertex(VertexConsumer buf, PoseStack.Pose pose, float x, float y, float z,
+                               float u, float v, int light, float nx, float ny, float nz) {
+        buf.addVertex(pose, x, y, z)
+                .setColor(-1)
+                .setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY)
+                .setLight(light)
+                .setNormal(pose, nx, ny, nz);
+    }
+
+    private static float lerp(float a, float b, float t) { return a + (b - a) * t; }
+
+    // ---- Bras ---------------------------------------------------------------------------------
+
+    private static void submitArm(PoseStack poseStack, SubmitNodeCollector collector, AbstractClientPlayer player, int light) {
+        Minecraft mc = Minecraft.getInstance();
+        AvatarRenderer<AbstractClientPlayer> renderer = mc.getEntityRenderDispatcher().getPlayerRenderer(player);
+        Identifier skin = player.getSkin().body().texturePath();
+
+        poseStack.pushPose();
+        // La main est posée derrière le bas du téléphone.
+        poseStack.translate(ARM_HAND.x, ARM_HAND.y, ARM_HAND.z);
+        // Dans le modèle du joueur, l'axe +Y va de l'épaule vers la main : on l'aligne sur
+        // la direction main -> épaule inversée.
+        Vector3f shoulderToHand = new Vector3f(ARM_DIR).normalize().negate();
+        Quaternionf q = new Quaternionf().rotationTo(0f, 1f, 0f, shoulderToHand.x, shoulderToHand.y, shoulderToHand.z);
+        poseStack.mulPose(q);
+        poseStack.mulPose(Axis.YP.rotationDegrees(ARM_ROLL));
+        poseStack.scale(ARM_SCALE, ARM_SCALE, ARM_SCALE);
+        // Le bout de la main (modèle « large ») est à (-6, 12, 0) px du centre du modèle.
+        poseStack.translate(6f / 16f, -12f / 16f, 0f);
+        renderer.renderRightHand(poseStack, collector, light, skin, player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
+        poseStack.popPose();
+    }
+}
