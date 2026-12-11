@@ -443,8 +443,19 @@ export class Hub extends DurableObject {
     const c = this.callOf(uuid);
     if (!c || c.id !== m.id || c.callee !== uuid) return;
     this.sql.exec("UPDATE calls SET state = 'active', ts = ? WHERE id = ?", Date.now(), c.id);
-    this.sendTo(c.caller, { t: "call_active", id: c.id });
-    this.sendTo(c.callee, { t: "call_active", id: c.id });
+    // Clé de l'appel : chiffre la liaison directe (pair-à-pair) si les deux clients arrivent à l'établir.
+    const key = randomHex(16);
+    this.sendTo(c.caller, { t: "call_active", id: c.id, key });
+    this.sendTo(c.callee, { t: "call_active", id: c.id, key });
+  }
+
+  // Adresses pour l'appel direct (pair-à-pair), transmises telles quelles à l'autre participant.
+  on_p2p(ws, uuid, m) {
+    const c = this.callOf(uuid);
+    if (!c || c.state !== "active" || !Array.isArray(m.cands)) return;
+    const cands = m.cands.filter(x => typeof x === "string" && /^[0-9a-fA-F.:\[\]]{3,60}:[0-9]{1,5}$/.test(x)).slice(0, 8);
+    const peer = c.caller === uuid ? c.callee : c.caller;
+    this.sendTo(peer, { t: "p2p", id: c.id, cands });
   }
 
   on_hangup(ws, uuid) {

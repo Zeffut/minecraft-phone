@@ -55,6 +55,8 @@ public final class PhoneData {
         public float handScale = 1f, handX = 0f, handY = 0f;
         /** Adresse du relais (vide = relais officiel). */
         public String relay = "";
+        /** Appels et FaceTime en direct (pair-à-pair) avec tes contacts : meilleure qualité, l'autre voit ton IP. */
+        public boolean directCalls = true;
     }
 
     public static final class Note {

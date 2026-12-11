@@ -45,7 +45,7 @@ final class CallScreen {
         String status = switch (st) {
             case OUTGOING -> c.video() ? "FaceTime…" : "Appel…";
             case INCOMING -> c.video() ? "FaceTime vidéo" : "Appel entrant";
-            default -> String.format("%d:%02d", c.seconds() / 60, c.seconds() % 60);
+            default -> String.format("%d:%02d", c.seconds() / 60, c.seconds() % 60) + (c.direct() ? "  ·  HD" : "");
         };
         if (videoView && remote != null && c.peerCameraOn()) {
             Ui.text(g, name, Ui.W / 2.0, 76, Ui.font(600, 17), Color.WHITE, Ui.Align.CENTER);

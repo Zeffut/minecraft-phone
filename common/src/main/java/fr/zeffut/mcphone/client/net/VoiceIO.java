@@ -13,17 +13,22 @@ import java.nio.ByteOrder;
 import java.nio.ShortBuffer;
 import java.util.concurrent.ArrayBlockingQueue;
 import java.util.concurrent.BlockingQueue;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
  * Micro (capture OpenAL) et haut-parleur (javax.sound) pour les appels.
- * Qualité « téléphone » : 16 kHz mono, compressé en G.711 µ-law (16 ko/s), trames de 40 ms.
- * Les trames silencieuses ne sont pas envoyées (économise le relais).
+ * Capture à 24 kHz mono, G.711 µ-law, trames de 40 ms. En appel direct (pair-à-pair) on envoie les 24 kHz ;
+ * par le relais, on redescend à 16 kHz (compatible avec les anciennes versions). Le silence n'est pas envoyé,
+ * avec un temps de maintien pour ne pas couper les fins de mots, et la lecture garde un petit tampon anti-saccades.
  */
 public final class VoiceIO {
-    public static final int RATE = 16000;
-    public static final int FRAME = 640; // 40 ms
+    public static final int RATE = 24000;
+    public static final int FRAME = 960; // 40 ms à 24 kHz
+    public static final int FRAME_LOW = 640; // 40 ms à 16 kHz (relais)
     private static final AudioFormat FORMAT = new AudioFormat(RATE, 16, 1, true, false);
+    private static final double GATE_OPEN = 0.006, GATE_HOLD = 0.0035;
+    private static final int HANGOVER = 8; // 320 ms
 
     private volatile boolean running;
     private volatile boolean muted;
@@ -43,11 +48,11 @@ public final class VoiceIO {
 
     public String micError() { return micError; }
 
-    public void start(Consumer<byte[]> onFrame) {
+    public void start(Consumer<byte[]> onFrame, BooleanSupplier hd) {
         if (running) return;
         running = true;
         playQueue.clear();
-        captureThread = new Thread(() -> captureLoop(onFrame), "mcphone-micro");
+        captureThread = new Thread(() -> captureLoop(onFrame, hd), "mcphone-micro");
         captureThread.setDaemon(true);
         captureThread.start();
         playThread = new Thread(this::playLoop, "mcphone-hautparleur");
@@ -63,12 +68,15 @@ public final class VoiceIO {
 
     /** Trame µ-law reçue de l'autre participant. */
     public void play(ByteBuffer ulaw) {
-        short[] pcm = new short[ulaw.remaining()];
-        for (int i = 0; i < pcm.length; i++) pcm[i] = ulawDecode(ulaw.get());
+        int n = ulaw.remaining();
+        short[] in = new short[n];
+        for (int i = 0; i < n; i++) in[i] = ulawDecode(ulaw.get());
+        // Trame 16 kHz (relais ou ancienne version) : rééchantillonnée en 24 kHz.
+        short[] pcm = n == FRAME_LOW ? resample(in, FRAME) : in;
         if (!playQueue.offer(pcm)) { playQueue.poll(); playQueue.offer(pcm); } // retard trop grand : on rattrape
     }
 
-    private void captureLoop(Consumer<byte[]> onFrame) {
+    private void captureLoop(Consumer<byte[]> onFrame, BooleanSupplier hd) {
         long dev = 0;
         try {
             dev = ALC11.alcCaptureOpenDevice((ByteBuffer) null, RATE, AL10.AL_FORMAT_MONO16, FRAME * 8);
@@ -78,6 +86,7 @@ public final class VoiceIO {
             ShortBuffer sb = buf.asShortBuffer();
             short[] pcm = new short[FRAME];
             int[] avail = new int[1];
+            int hold = 0;
             micError = null;
             while (running) {
                 ALC10.alcGetIntegerv(dev, ALC11.ALC_CAPTURE_SAMPLES, avail);
@@ -89,10 +98,14 @@ public final class VoiceIO {
                 for (short s : pcm) sum += (double) s * s;
                 double rms = Math.sqrt(sum / FRAME) / 32768.0;
                 level = (float) Math.min(1, rms * 6);
-                if (muted || SvcBridge.muted() || rms < 0.004) continue; // silence
-                byte[] out = new byte[FRAME + 1];
+                if (muted || SvcBridge.muted()) { hold = 0; continue; }
+                if (rms >= GATE_OPEN || (hold > 0 && rms >= GATE_HOLD)) hold = HANGOVER;
+                else if (hold > 0) hold--;
+                if (hold == 0) continue; // silence
+                short[] send = hd.getAsBoolean() ? pcm : resample(pcm, FRAME_LOW);
+                byte[] out = new byte[send.length + 1];
                 out[0] = 1; // trame audio
-                for (int i = 0; i < FRAME; i++) out[i + 1] = ulawEncode(pcm[i]);
+                for (int i = 0; i < send.length; i++) out[i + 1] = ulawEncode(send[i]);
                 onFrame.accept(out);
             }
         } catch (Throwable e) {
@@ -112,9 +125,16 @@ public final class VoiceIO {
             line.open(FORMAT, RATE / 5 * 2); // 200 ms de tampon
             line.start();
             byte[] bytes = new byte[FRAME * 2];
+            boolean starved = true;
             while (running) {
+                // Après un trou, on attend 2 trames (80 ms) avant de rejouer : évite les hachures dues au réseau.
+                if (starved) {
+                    long until = System.currentTimeMillis() + 120;
+                    while (running && playQueue.size() < 2 && (playQueue.isEmpty() || System.currentTimeMillis() < until)) Thread.sleep(5);
+                    starved = false;
+                }
                 short[] pcm = playQueue.poll(100, java.util.concurrent.TimeUnit.MILLISECONDS);
-                if (pcm == null) continue;
+                if (pcm == null) { starved = true; continue; }
                 if (bytes.length != pcm.length * 2) bytes = new byte[pcm.length * 2];
                 for (int i = 0; i < pcm.length; i++) {
                     bytes[i * 2] = (byte) pcm[i];
@@ -127,6 +147,19 @@ public final class VoiceIO {
         } finally {
             if (line != null) { line.stop(); line.close(); }
         }
+    }
+
+    /** Rééchantillonnage linéaire d'une trame. */
+    static short[] resample(short[] in, int n) {
+        short[] out = new short[n];
+        double step = (double) (in.length - 1) / Math.max(1, n - 1);
+        for (int i = 0; i < n; i++) {
+            double x = i * step;
+            int a = (int) x;
+            int b = Math.min(in.length - 1, a + 1);
+            out[i] = (short) Math.round(in[a] + (in[b] - in[a]) * (x - a));
+        }
+        return out;
     }
 
     // ---- G.711 µ-law --------------------------------------------------------------------------------

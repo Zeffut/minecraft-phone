@@ -48,6 +48,10 @@ public final class PhoneConfigScreen extends Screen {
         rows.addChild(toggle("Notifications", s().notifications, null, v -> s().notifications = v));
         rows.addChild(toggle("Mode sombre", s().dark, null, v -> s().dark = v));
         rows.addChild(toggle("Heure réelle", s().realTime, "Désactivé : l'horloge suit l'heure du jeu.", v -> s().realTime = v));
+        rows.addChild(wide(toggle("Appels directs (meilleure qualité)", s().directCalls,
+                "Appels et FaceTime en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence. "
+                        + "Ton contact voit ton adresse IP. Si la connexion directe échoue, l'appel passe par le relais.",
+                v -> s().directCalls = v)), 2);
 
         rows.addChild(slider("Taille en main", (s().handScale - 0.7) / 0.6, v -> s().handScale = (float) (0.7 + v * 0.6),
                 v -> Math.round((0.7 + v * 0.6) * 100) + " %"));
@@ -72,6 +76,7 @@ public final class PhoneConfigScreen extends Screen {
             PhoneData.Settings cur = s();
             cur.showToOthers = d.showToOthers;
             cur.chatTouch = d.chatTouch;
+            cur.directCalls = d.directCalls;
             cur.clickSounds = d.clickSounds;
             cur.notifications = d.notifications;
             cur.dark = d.dark;
@@ -93,6 +98,11 @@ public final class PhoneConfigScreen extends Screen {
     @Override
     protected void repositionElements() {
         layout.arrangeElements();
+    }
+
+    private static <T extends net.minecraft.client.gui.components.AbstractWidget> T wide(T w) {
+        w.setWidth(W * 2 + 8);
+        return w;
     }
 
     private CycleButton<Boolean> toggle(String label, boolean value, String tip, Consumer<Boolean> set) {

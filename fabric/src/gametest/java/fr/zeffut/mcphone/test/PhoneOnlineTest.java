@@ -69,6 +69,9 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             shot(ctx, "05-liste-messages");
 
             // FaceTime sortant : le bot décroche et envoie son image + sa voix.
+            // Le bot est un contact : l'appel doit passer en direct (pair-à-pair).
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.net.PhoneNet.send(java.util.Map.of("t", "contact_set", "number", bot, "name", "Steve")));
+            ctx.waitFor(mc -> Online.get().contacts.stream().anyMatch(c -> c.number().equals(bot)), 100);
             ctx.runOnClient(mc -> Calls.get().call(bot, true));
             ctx.waitTicks(10);
             shot(ctx, "06-facetime-appel");
@@ -76,6 +79,10 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             ctx.waitTicks(40);
             shot(ctx, "07-facetime-actif");
             if (ctx.computeOnClient(mc -> Calls.get().remoteFrame() == null)) throw new AssertionError("Pas d'image FaceTime reçue");
+            ctx.waitFor(mc -> Calls.get().direct(), 100);
+            System.out.println("[mcphone-online] appel en direct (pair-à-pair) : OK");
+            ctx.waitTicks(20);
+            shot(ctx, "07b-facetime-direct");
             ctx.runOnClient(mc -> Calls.get().hangup());
             ctx.waitTicks(20);
 

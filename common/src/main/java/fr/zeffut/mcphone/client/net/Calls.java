@@ -27,8 +27,10 @@ public final class Calls {
     public enum State { NONE, OUTGOING, INCOMING, ACTIVE }
 
     private static final Calls INSTANCE = new Calls();
-    private static final int VIDEO_HEIGHT = 288;
-    private static final long VIDEO_INTERVAL = 140; // ~7 images / s
+    // Par le relais : image légère (le plan gratuit Cloudflare a des limites). En direct : bien meilleure.
+    private static final int VIDEO_HEIGHT = 288, VIDEO_HEIGHT_DIRECT = 432;
+    private static final long VIDEO_INTERVAL = 140, VIDEO_INTERVAL_DIRECT = 66; // ~7 puis ~15 images / s
+    private static final float QUALITY = 0.55f, QUALITY_DIRECT = 0.72f;
 
     private State state = State.NONE;
     private String id = "";
@@ -45,6 +47,7 @@ public final class Calls {
     private String endReason;
     private long endAt;
     private long lastRing;
+    private volatile DirectLink direct;
 
     private Calls() {
         PhoneNet.setBinaryHandler(this::onBinary);
@@ -69,6 +72,9 @@ public final class Calls {
     public BufferedImage localFrame() { return localFrame; }
 
     public VoiceIO voice() { return voice; }
+
+    /** L'appel passe-t-il en direct (pair-à-pair) plutôt que par le relais ? */
+    public boolean direct() { DirectLink d = direct; return d != null && d.up(); }
 
     public long seconds() { return state == State.ACTIVE ? (System.currentTimeMillis() - startedAt) / 1000 : 0; }
 
@@ -130,7 +136,15 @@ public final class Calls {
             case "call_active" -> {
                 setState(State.ACTIVE);
                 startedAt = System.currentTimeMillis();
-                voice.start(frame -> PhoneNet.sendBinary(ByteBuffer.wrap(frame)));
+                voice.start(this::sendMedia, this::direct);
+                openDirect(Online.str(m, "key"));
+            }
+            case "p2p" -> {
+                DirectLink d = direct;
+                if (d == null || state != State.ACTIVE || !m.has("cands")) return;
+                java.util.List<String> cands = new java.util.ArrayList<>();
+                for (var e : m.getAsJsonArray("cands")) cands.add(e.getAsString());
+                d.addRemote(cands);
             }
             case "call_video" -> peerCameraOn = m.get("on").getAsBoolean();
             case "call_end" -> {
@@ -165,6 +179,7 @@ public final class Calls {
             }
         }
         voice.stop();
+        closeDirect();
         state = State.NONE;
         isCaller = false;
         remoteFrame = null;
@@ -190,7 +205,7 @@ public final class Calls {
         }
         if ((state == State.INCOMING || state == State.OUTGOING) && now - stateAt > 45_000) hangup(); // pas de réponse
         if (!PhoneNet.online() && state != State.NONE) end("Connexion perdue", false);
-        if (state == State.ACTIVE && video && cameraOn) FrameGrabber.wantStream(VIDEO_HEIGHT, this::onLocalFrame);
+        if (state == State.ACTIVE && video && cameraOn) FrameGrabber.wantStream(direct() ? VIDEO_HEIGHT_DIRECT : VIDEO_HEIGHT, this::onLocalFrame);
     }
 
     private void ring() {
@@ -203,15 +218,19 @@ public final class Calls {
         if (img == null) return;
         localFrame = img;
         long now = System.currentTimeMillis();
-        if (encoding || now - lastVideoSent < VIDEO_INTERVAL || state != State.ACTIVE) return;
+        boolean dir = direct();
+        if (encoding || now - lastVideoSent < (dir ? VIDEO_INTERVAL_DIRECT : VIDEO_INTERVAL) || state != State.ACTIVE) return;
         lastVideoSent = now;
         encoding = true;
         Thread t = new Thread(() -> {
             try {
-                byte[] jpg = jpeg(img, 0.55f);
-                ByteBuffer frame = ByteBuffer.allocate(jpg.length + 1);
-                frame.put((byte) 2).put(jpg).flip();
-                PhoneNet.sendBinary(frame);
+                BufferedImage src = img;
+                if (!dir && img.getHeight() > VIDEO_HEIGHT) src = scale(img, VIDEO_HEIGHT);
+                byte[] jpg = jpeg(src, dir ? QUALITY_DIRECT : QUALITY);
+                byte[] frame = new byte[jpg.length + 1];
+                frame[0] = 2;
+                System.arraycopy(jpg, 0, frame, 1, jpg.length);
+                sendMedia(frame);
             } catch (Exception ignored) {
             } finally {
                 encoding = false;
@@ -221,9 +240,50 @@ public final class Calls {
         t.start();
     }
 
+    // ---- Transport : direct si possible, sinon relais -------------------------------------------------
+
+    /** Trame [type][données] : par la liaison directe si elle est active, sinon par le relais. */
+    private void sendMedia(byte[] frame) {
+        DirectLink d = direct;
+        if (d != null && d.up() && d.send(frame[0], java.util.Arrays.copyOfRange(frame, 1, frame.length))) return;
+        if (frame.length > 64_000) return; // trop gros pour le relais
+        PhoneNet.sendBinary(ByteBuffer.wrap(frame));
+    }
+
+    private void openDirect(String key) {
+        closeDirect();
+        if (key == null || key.length() != 32 || !PhoneData.get().settings.directCalls || peer == null) return;
+        // Seulement avec un contact : l'autre voit ton adresse IP.
+        boolean contact = Online.get().contacts.stream().anyMatch(c -> c.number().equals(peer.number()));
+        if (!contact) return;
+        String callId = id;
+        direct = DirectLink.open(key, (type, data) -> onMedia(type, data), cands -> Minecraft.getInstance().execute(() -> {
+            if (state == State.ACTIVE && callId.equals(id)) PhoneNet.send(Map.of("t", "p2p", "cands", cands));
+        }));
+    }
+
+    private void closeDirect() {
+        DirectLink d = direct;
+        direct = null;
+        if (d != null) d.close();
+    }
+
+    private static BufferedImage scale(BufferedImage img, int h) {
+        int w = Math.max(1, img.getWidth() * h / img.getHeight());
+        BufferedImage out = new BufferedImage(w, h, BufferedImage.TYPE_INT_RGB);
+        java.awt.Graphics2D g = out.createGraphics();
+        g.setRenderingHint(java.awt.RenderingHints.KEY_INTERPOLATION, java.awt.RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.drawImage(img, 0, 0, w, h, null);
+        g.dispose();
+        return out;
+    }
+
     private void onBinary(ByteBuffer data) {
         if (!data.hasRemaining()) return;
-        byte type = data.get();
+        onMedia(data.get(), data);
+    }
+
+    private void onMedia(byte type, ByteBuffer data) {
         if (state != State.ACTIVE) return;
         if (type == 1) voice.play(data);
         else if (type == 2) {

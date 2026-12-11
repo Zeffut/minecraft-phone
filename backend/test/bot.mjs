@@ -3,12 +3,48 @@
 // Répond aux SMS, publie une photo, envoie de l'argent, décroche les appels (voix + image de test).
 import WebSocket from "ws";
 import fs from "fs";
+import dgram from "dgram";
+import crypto from "crypto";
 
 const url = process.argv[2] || "ws://127.0.0.1:8787/ws";
 const jpg = process.argv[3] ? fs.readFileSync(process.argv[3]) : null;
 const ws = new WebSocket(url);
 const send = o => ws.send(JSON.stringify(o));
 let me = null, call = null, timer = null;
+
+// Appel direct (pair-à-pair) : même format que DirectLink côté mod. iv(12) + AES-128-GCM(données) + tag(16).
+let udp = null, key = null, peerAddr = null, frameId = 0;
+function udpSend(plain, to) {
+  const iv = crypto.randomBytes(12);
+  const c = crypto.createCipheriv("aes-128-gcm", key, iv);
+  const enc = Buffer.concat([c.update(plain), c.final(), c.getAuthTag()]);
+  udp.send(Buffer.concat([iv, enc]), to.port, to.address);
+}
+function udpOpen(hexKey) {
+  key = Buffer.from(hexKey, "hex");
+  udp = dgram.createSocket("udp4");
+  udp.on("message", (msg, rinfo) => {
+    try {
+      const d = crypto.createDecipheriv("aes-128-gcm", key, msg.subarray(0, 12));
+      d.setAuthTag(msg.subarray(msg.length - 16));
+      Buffer.concat([d.update(msg.subarray(12, msg.length - 16)), d.final()]);
+      if (!peerAddr) console.log("[bot] liaison directe établie avec", rinfo.address + ":" + rinfo.port);
+      peerAddr = rinfo;
+      udpSend(Buffer.from([0]), rinfo);
+    } catch (_) {}
+  });
+  udp.bind(0, "127.0.0.1", () => send({ t: "p2p", cands: ["127.0.0.1:" + udp.address().port] }));
+}
+// Trame [type][données] : en direct si la liaison est établie, sinon par le relais.
+function media(frame) {
+  if (!peerAddr) return ws.send(frame);
+  const payload = frame.subarray(1), count = Math.max(1, Math.ceil(payload.length / 1100));
+  frameId = (frameId + 1) & 0xffff;
+  for (let i = 0; i < count; i++) {
+    const h = Buffer.from([frame[0], frameId >> 8, frameId & 255, i, count]);
+    udpSend(Buffer.concat([h, payload.subarray(i * 1100, (i + 1) * 1100)]), peerAddr);
+  }
+}
 
 ws.on("message", (d, bin) => {
   if (bin) return;
@@ -30,16 +66,21 @@ ws.on("message", (d, bin) => {
   }
   if (m.t === "ring") { console.log("[bot] ça sonne, je décroche"); call = m.id; setTimeout(() => send({ t: "answer", id: m.id }), 600); }
   if (m.t === "call_active") {
-    console.log("[bot] appel actif");
+    console.log("[bot] appel actif", m.key ? "(clé directe reçue)" : "");
+    if (m.key) udpOpen(m.key);
     let phase = 0;
     timer = setInterval(() => {
       const a = Buffer.alloc(641); a[0] = 1;
       for (let i = 0; i < 640; i++) { const s = Math.round(Math.sin(phase++ * 2 * Math.PI * 440 / 16000) * 4000); a[i + 1] = ulaw(s); }
-      ws.send(a);
-      if (jpg && phase % 3200 < 640) ws.send(Buffer.concat([Buffer.from([2]), jpg]));
+      media(a);
+      if (jpg && phase % 3200 < 640) media(Buffer.concat([Buffer.from([2]), jpg]));
     }, 40);
   }
-  if (m.t === "call_end") { console.log("[bot] fin d'appel :", m.reason); clearInterval(timer); }
+  if (m.t === "call_end") {
+    console.log("[bot] fin d'appel :", m.reason, peerAddr ? "(était en direct)" : "");
+    clearInterval(timer);
+    if (udp) { udp.close(); udp = null; peerAddr = null; }
+  }
   if (m.t === "bank" && m.received) console.log("[bot] virement reçu", m.received.amount);
 });
 ws.on("close", () => process.exit(0));
