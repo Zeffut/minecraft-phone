@@ -85,6 +85,13 @@ const MAX_SMS = 1000;
 const MAX_POST = 500;
 const MAX_IMAGE = 200_000; // base64
 const FRAME_AUDIO = 1, FRAME_VIDEO = 2;
+// Messages enrichis (0.13) : photos, réactions, lu, en train d'écrire, groupes.
+const FEATURES = ["media", "react", "read", "typing", "group"];
+const MAX_MEDIA = 400_000; // base64 (~300 Ko de JPEG)
+const MEDIA_DAYS = 30, MEDIA_KEEP = 1500;
+const MEDIA_FALLBACK = "[Photo]"; // texte vu par les anciennes versions du mod
+const REACTIONS = ["heart", "like", "dislike", "haha", "emph", "question"];
+const MAX_GROUP = 10;
 
 export class Hub extends DurableObject {
   constructor(ctx, env) {
@@ -112,6 +119,17 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS voicemails (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, src TEXT NOT NULL,
         ts INTEGER NOT NULL, secs INTEGER NOT NULL, data TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS voicemails_owner ON voicemails(owner);
+      -- Ajouts 0.13 (Messages façon iMessage). Tables séparées : le format des tables existantes ne change pas.
+      CREATE TABLE IF NOT EXISTS media (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, ts INTEGER NOT NULL,
+        kind TEXT NOT NULL, w INTEGER NOT NULL, h INTEGER NOT NULL, data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS msg_extra (id INTEGER PRIMARY KEY, media INTEGER, grp TEXT, gid INTEGER);
+      CREATE TABLE IF NOT EXISTS reactions (msg INTEGER NOT NULL, uuid TEXT NOT NULL, emoji TEXT NOT NULL, ts INTEGER NOT NULL,
+        PRIMARY KEY (msg, uuid));
+      CREATE TABLE IF NOT EXISTS msg_reads (reader TEXT NOT NULL, peer TEXT NOT NULL, upto INTEGER NOT NULL, ts INTEGER NOT NULL,
+        PRIMARY KEY (reader, peer));
+      CREATE TABLE IF NOT EXISTS chat_groups (id TEXT PRIMARY KEY, name TEXT NOT NULL, owner TEXT NOT NULL, ts INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS chat_members (grp TEXT NOT NULL, uuid TEXT NOT NULL, PRIMARY KEY (grp, uuid));
+      CREATE INDEX IF NOT EXISTS chat_members_uuid ON chat_members(uuid);
     `);
     // Sockets authentifiés par uuid (reconstruit après hibernation).
     this.online = new Map();
@@ -230,7 +248,7 @@ export class Hub extends DurableObject {
     }
     ws.serializeAttachment({ uuid, name });
     this.online.set(uuid, ws);
-    this.send(ws, { t: "auth_ok", me: this.me(uuid), verified });
+    this.send(ws, { t: "auth_ok", me: this.me(uuid), verified, features: FEATURES });
     this.on_sync(ws, uuid);
   }
 
@@ -277,13 +295,16 @@ export class Hub extends DurableObject {
 
   on_sync(ws, uuid) {
     const messages = this.sql.exec(
-      `SELECT m.id, m.body, m.ts, s.number AS src, d.number AS dst FROM messages m
-       JOIN users s ON s.uuid = m.src JOIN users d ON d.uuid = m.dst
-       WHERE m.src = ? OR m.dst = ? ORDER BY m.id DESC LIMIT 400`, uuid, uuid).toArray().reverse();
+      `SELECT m.id, m.body, m.ts, s.number AS src, d.number AS dst, x.media, x.grp, x.gid FROM messages m
+       JOIN users s ON s.uuid = m.src JOIN users d ON d.uuid = m.dst LEFT JOIN msg_extra x ON x.id = m.id
+       WHERE m.src = ? OR m.dst = ? ORDER BY m.id DESC LIMIT 400`, uuid, uuid).toArray().reverse().map(cleanMsg);
     const contacts = this.sql.exec("SELECT number, name FROM contacts WHERE owner = ? ORDER BY name COLLATE NOCASE", uuid).toArray();
-    const numbers = new Set([...messages.flatMap(m => [m.src, m.dst]), ...contacts.map(c => c.number)]);
+    const groups = this.groupsOf(uuid);
+    const numbers = new Set([...messages.flatMap(m => [m.src, m.dst]), ...contacts.map(c => c.number), ...groups.flatMap(g => g.members)]);
     const people = [...numbers].map(n => this.pub(this.byNumber(n))).filter(Boolean);
-    this.send(ws, { t: "state", me: this.me(uuid), messages, contacts, people, posts: this.feed(uuid), txs: this.txs(uuid) });
+    // Champs ajoutés en 0.13 (reactions, reads, groups) : ignorés par les anciennes versions.
+    this.send(ws, { t: "state", me: this.me(uuid), messages, contacts, people, posts: this.feed(uuid), txs: this.txs(uuid),
+      reactions: this.reactionsFor(messages), reads: this.readsFor(uuid), groups });
     this.sendVoicemails(ws, uuid);
   }
 
@@ -309,7 +330,10 @@ export class Hub extends DurableObject {
   // ---- SMS et contacts ----------------------------------------------------------------------
 
   on_sms(ws, uuid, m) {
-    const body = String(m.body || "").slice(0, MAX_SMS).trim();
+    // 0.13 : « media » (JPEG en base64) facultatif. Le texte stocké reste lisible par les anciennes versions.
+    const media = this.saveMedia(ws, uuid, m);
+    if (media === false) return;
+    const body = media ? MEDIA_FALLBACK : String(m.body || "").slice(0, MAX_SMS).trim();
     const to = this.byNumber(m.to);
     if (!body) return;
     if (!to) return this.send(ws, { t: "error", msg: "Ce numéro n'existe pas", ref: "sms" });
@@ -317,8 +341,177 @@ export class Hub extends DurableObject {
     const ts = Date.now();
     const id = this.sql.exec("INSERT INTO messages (src, dst, body, ts) VALUES (?, ?, ?, ?) RETURNING id", uuid, to.uuid, body, ts).one().id;
     const msg = { id, src: me.number, dst: to.number, body, ts };
+    if (media) {
+      this.sql.exec("INSERT INTO msg_extra (id, media) VALUES (?, ?)", id, media);
+      msg.media = media;
+    }
     this.send(ws, { t: "sms", msg, peer: this.pub(to), local: m.local });
     if (to.uuid !== uuid) this.sendTo(to.uuid, { t: "sms", msg, peer: this.pub(me) });
+  }
+
+  // ---- Messages enrichis (0.13) -------------------------------------------------------------
+  // Nouveaux types seulement : les anciennes versions du mod ne les envoient jamais et ignorent ceux qu'elles reçoivent.
+
+  /** Enregistre la photo jointe à un message. null = pas de photo, false = refusée (erreur envoyée). */
+  saveMedia(ws, uuid, m) {
+    if (m.media == null) return null;
+    const data = typeof m.media === "string" ? m.media : "";
+    if (data.length < 100 || data.length > MAX_MEDIA || !/^[A-Za-z0-9+/=]+$/.test(data)) {
+      this.send(ws, { t: "error", msg: "Photo trop lourde", ref: "sms" });
+      return false;
+    }
+    const w = Math.max(1, Math.min(4096, Math.floor(Number(m.mw) || 1))), h = Math.max(1, Math.min(4096, Math.floor(Number(m.mh) || 1)));
+    const ts = Date.now();
+    const id = this.sql.exec("INSERT INTO media (owner, ts, kind, w, h, data) VALUES (?, ?, 'jpg', ?, ?, ?) RETURNING id",
+      uuid, ts, w, h, data).one().id;
+    // Purge : 30 jours et 1500 photos au plus.
+    this.sql.exec("DELETE FROM media WHERE ts < ? OR id <= ?", ts - MEDIA_DAYS * 86400_000, id - MEDIA_KEEP);
+    return id;
+  }
+
+  on_media_get(ws, uuid, m) {
+    const id = Number(m.id) || 0;
+    // Seuls l'expéditeur et les destinataires d'un message qui contient la photo peuvent la lire.
+    const ok = this.sql.exec(`SELECT 1 FROM msg_extra x JOIN messages mm ON mm.id = x.id
+      WHERE x.media = ? AND (mm.src = ? OR mm.dst = ?) LIMIT 1`, id, uuid, uuid).toArray().length > 0;
+    const r = ok ? this.sql.exec("SELECT id, w, h, data FROM media WHERE id = ?", id).toArray()[0] : null;
+    this.send(ws, r ? { t: "media", id, w: r.w, h: r.h, data: r.data } : { t: "media", id, data: null });
+  }
+
+  groupsOf(uuid) {
+    return this.sql.exec("SELECT g.* FROM chat_groups g JOIN chat_members c ON c.grp = g.id WHERE c.uuid = ?", uuid).toArray()
+      .map(g => this.groupInfo(g));
+  }
+
+  groupInfo(g) {
+    const members = this.sql.exec("SELECT u.number FROM chat_members c JOIN users u ON u.uuid = c.uuid WHERE c.grp = ?", g.id)
+      .toArray().map(r => r.number);
+    return { id: g.id, name: g.name, members };
+  }
+
+  memberUuids(grp) { return this.sql.exec("SELECT uuid FROM chat_members WHERE grp = ?", grp).toArray().map(r => r.uuid); }
+
+  castGroup(grp, obj) { for (const u of this.memberUuids(grp)) this.sendTo(u, obj); }
+
+  sendGroup(grp, extra) {
+    const g = this.sql.exec("SELECT * FROM chat_groups WHERE id = ?", grp).toArray()[0];
+    if (!g) return;
+    const info = this.groupInfo(g);
+    const people = info.members.map(n => this.pub(this.byNumber(n))).filter(Boolean);
+    for (const u of this.memberUuids(grp)) this.sendTo(u, { t: "group", group: info, people, ...extra });
+  }
+
+  on_group_new(ws, uuid, m) {
+    const nums = Array.isArray(m.members) ? m.members.slice(0, MAX_GROUP) : [];
+    const users = [...new Map(nums.map(n => this.byNumber(n)).filter(u => u && u.uuid !== uuid).map(u => [u.uuid, u])).values()];
+    if (users.length < 1) return this.send(ws, { t: "error", msg: "Ajoute au moins un destinataire", ref: "group" });
+    const id = randomHex(8);
+    const name = String(m.name || "").trim().slice(0, 32);
+    this.sql.exec("INSERT INTO chat_groups (id, name, owner, ts) VALUES (?, ?, ?, ?)", id, name, uuid, Date.now());
+    for (const u of [this.user(uuid), ...users]) this.sql.exec("INSERT OR IGNORE INTO chat_members (grp, uuid) VALUES (?, ?)", id, u.uuid);
+    this.sendGroup(id, {});
+    this.send(ws, { t: "group_made", id, ref: m.ref || null });
+  }
+
+  on_group_set(ws, uuid, m) {
+    const grp = String(m.id || "");
+    if (!this.memberUuids(grp).includes(uuid)) return;
+    this.sql.exec("UPDATE chat_groups SET name = ? WHERE id = ?", String(m.name || "").trim().slice(0, 32), grp);
+    this.sendGroup(grp, { by: this.user(uuid).number });
+  }
+
+  on_group_leave(ws, uuid, m) {
+    const grp = String(m.id || "");
+    if (!this.memberUuids(grp).includes(uuid)) return;
+    this.sql.exec("DELETE FROM chat_members WHERE grp = ? AND uuid = ?", grp, uuid);
+    this.send(ws, { t: "group_left", id: grp });
+    if (this.memberUuids(grp).length === 0) this.sql.exec("DELETE FROM chat_groups WHERE id = ?", grp);
+    else this.sendGroup(grp, {});
+  }
+
+  /** Message de groupe : une ligne par destinataire (les anciennes versions le voient comme un SMS de l'expéditeur). */
+  on_gsms(ws, uuid, m) {
+    const grp = String(m.grp || "");
+    const members = this.memberUuids(grp);
+    if (!members.includes(uuid)) return this.send(ws, { t: "error", msg: "Tu ne fais plus partie de ce groupe", ref: "sms" });
+    const media = this.saveMedia(ws, uuid, m);
+    if (media === false) return;
+    const body = media ? MEDIA_FALLBACK : String(m.body || "").slice(0, MAX_SMS).trim();
+    if (!body) return;
+    const me = this.user(uuid);
+    const ts = Date.now();
+    let gid = 0, first = null;
+    for (const u of members) {
+      if (u === uuid) continue;
+      const id = this.sql.exec("INSERT INTO messages (src, dst, body, ts) VALUES (?, ?, ?, ?) RETURNING id", uuid, u, body, ts).one().id;
+      if (!gid) gid = id;
+      this.sql.exec("INSERT INTO msg_extra (id, media, grp, gid) VALUES (?, ?, ?, ?)", id, media, grp, gid);
+      const to = this.user(u);
+      const msg = { id, src: me.number, dst: to.number, body, ts, grp, gid };
+      if (media) msg.media = media;
+      if (!first) first = msg;
+      this.sendTo(u, { t: "sms", msg, peer: this.pub(me) });
+    }
+    if (first) this.send(ws, { t: "sms", msg: first, local: m.local });
+  }
+
+  /** Destinataires concernés par un message (2 personnes, ou tout le groupe). */
+  partiesOf(id) {
+    const row = this.sql.exec("SELECT m.src, m.dst, x.grp FROM messages m LEFT JOIN msg_extra x ON x.id = m.id WHERE m.id = ?", id).toArray()[0];
+    if (!row) return null;
+    return row.grp ? this.memberUuids(row.grp).concat(row.src) : [row.src, row.dst];
+  }
+
+  on_react(ws, uuid, m) {
+    const id = Number(m.id) || 0;
+    const parties = this.partiesOf(id);
+    if (!parties || !parties.includes(uuid)) return;
+    const emoji = REACTIONS.includes(m.emoji) ? m.emoji : "";
+    if (emoji) this.sql.exec("INSERT INTO reactions (msg, uuid, emoji, ts) VALUES (?, ?, ?, ?) ON CONFLICT(msg, uuid) DO UPDATE SET emoji = excluded.emoji, ts = excluded.ts",
+      id, uuid, emoji, Date.now());
+    else this.sql.exec("DELETE FROM reactions WHERE msg = ? AND uuid = ?", id, uuid);
+    const number = this.user(uuid).number;
+    for (const u of new Set(parties)) this.sendTo(u, { t: "react", id, number, emoji });
+  }
+
+  reactionsFor(messages) {
+    const ids = [...new Set(messages.map(m => m.gid || m.id))];
+    const out = [];
+    for (let i = 0; i < ids.length; i += 90) {
+      const chunk = ids.slice(i, i + 90);
+      out.push(...this.sql.exec(`SELECT r.msg AS id, u.number, r.emoji FROM reactions r JOIN users u ON u.uuid = r.uuid
+        WHERE r.msg IN (${chunk.map(() => "?").join(",")})`, ...chunk).toArray());
+    }
+    return out;
+  }
+
+  /** Jusqu'où mes correspondants ont lu mes messages. */
+  readsFor(uuid) {
+    return this.sql.exec(`SELECT u.number AS by, r.upto AS upTo, r.ts FROM msg_reads r JOIN users u ON u.uuid = r.reader
+      WHERE r.peer = ?`, uuid).toArray();
+  }
+
+  on_read(ws, uuid, m) {
+    const peer = this.byNumber(m.peer);
+    const upTo = Math.floor(Number(m.upTo) || 0);
+    if (!peer || peer.uuid === uuid || upTo <= 0) return;
+    const ts = Date.now();
+    this.sql.exec(`INSERT INTO msg_reads (reader, peer, upto, ts) VALUES (?, ?, ?, ?)
+      ON CONFLICT(reader, peer) DO UPDATE SET upto = MAX(upto, excluded.upto), ts = excluded.ts`, uuid, peer.uuid, upTo, ts);
+    this.sendTo(peer.uuid, { t: "read", by: this.user(uuid).number, upTo, ts });
+  }
+
+  on_typing(ws, uuid, m) {
+    const number = this.user(uuid).number, on = !!m.on;
+    if (m.grp) {
+      const grp = String(m.grp);
+      const members = this.memberUuids(grp);
+      if (!members.includes(uuid)) return;
+      for (const u of members) if (u !== uuid) this.sendTo(u, { t: "typing", from: number, grp, on });
+      return;
+    }
+    const to = this.byNumber(m.to);
+    if (to && to.uuid !== uuid) this.sendTo(to.uuid, { t: "typing", from: number, on });
   }
 
   on_contact_set(ws, uuid, m) {
@@ -707,6 +900,14 @@ export class Hub extends DurableObject {
   }
 
   on_ping(ws) { this.send(ws, { t: "pong" }); }
+}
+
+/** Retire les champs 0.13 vides d'un message (format identique à l'ancien pour un SMS simple). */
+function cleanMsg(m) {
+  const o = { id: m.id, body: m.body, ts: m.ts, src: m.src, dst: m.dst };
+  if (m.media) o.media = m.media;
+  if (m.grp) { o.grp = m.grp; o.gid = m.gid; }
+  return o;
 }
 
 function randomHex(bytes) {
