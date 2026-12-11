@@ -73,6 +73,13 @@ public final class MusicApp extends App {
         return false;
     }
 
+    @Override
+    public java.util.List<Shortcut> shortcuts() {
+        return java.util.List.of(
+                new Shortcut(isPlaying() ? "Pause" : "Lecture", isPlaying() ? "pause" : "play", this::toggle),
+                new Shortcut("Morceau suivant", "next", () -> next(1)));
+    }
+
     public boolean isPlaying() { return playing >= 0 && sound != null; }
 
     public String nowPlaying() { return playing >= 0 && playing < tracks.size() ? tracks.get(playing).title : null; }
@@ -96,13 +103,14 @@ public final class MusicApp extends App {
         }
     }
 
-    private void next(int d) {
+    public void next(int d) {
         if (tracks.isEmpty()) return;
         if (shuffle) play(random.nextInt(tracks.size()));
         else play((playing < 0 ? 0 : playing) + d);
     }
 
-    private void toggle() {
+    public void toggle() {
+        if (tracks.isEmpty()) loadTracks();
         if (sound != null) stop();
         else play(playing < 0 ? 0 : playing);
     }

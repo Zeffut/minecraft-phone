@@ -1,8 +1,8 @@
 package fr.zeffut.mcphone.client.ui;
 
-/** Défilement vertical avec inertie (molette ou glisser). */
+/** Défilement vertical : molette lissée, glisser au doigt et lancer avec inertie. */
 public final class Scroller {
-    private double offset, target, max;
+    private double offset, target, max, velocity;
 
     public double offset() { return offset; }
 
@@ -11,17 +11,28 @@ public final class Scroller {
         target = clamp(target);
     }
 
-    public void scrollBy(double dy) { target = clamp(target + dy); }
+    public void scrollBy(double dy) { velocity = 0; target = clamp(target + dy); }
 
-    public void dragBy(double dy) { target = clamp(target + dy); offset = target; }
+    /** Suit le doigt (sans lissage). */
+    public void dragBy(double dy) { velocity = 0; target = clamp(target + dy); offset = target; }
 
-    public void reset() { offset = target = 0; }
+    /** Lâcher avec une vitesse (points / s, positive = vers le bas du contenu). */
+    public void fling(double v) { velocity = Math.max(-4000, Math.min(4000, v)); }
 
-    public void toEnd() { target = max; }
+    public void reset() { offset = target = 0; velocity = 0; }
+
+    public void toEnd() { velocity = 0; target = max; }
 
     public boolean atEnd() { return target >= max - 2; }
 
     void update(double dt) {
+        if (velocity != 0) {
+            target = clamp(target + velocity * dt);
+            offset = target;
+            velocity *= Math.exp(-dt * 3.2);
+            if (Math.abs(velocity) < 15 || target <= 0 || target >= max) velocity = 0;
+            return;
+        }
         offset += (target - offset) * Math.min(1, dt * 14);
         if (Math.abs(target - offset) < 0.1) offset = target;
     }

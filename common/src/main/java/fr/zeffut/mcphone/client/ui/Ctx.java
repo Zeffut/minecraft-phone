@@ -14,6 +14,7 @@ public final class Ctx {
     record Hit(Rectangle2D rect, Runnable action) {}
 
     private final List<Hit> hits = new ArrayList<>();
+    private final List<Hit> longHits = new ArrayList<>();
     private Graphics2D g;
     /** Position du pointeur (points), ou NaN s'il n'est pas sur l'écran. */
     public double mouseX = Double.NaN, mouseY = Double.NaN;
@@ -24,11 +25,21 @@ public final class Ctx {
     void begin(Graphics2D g) {
         this.g = g;
         hits.clear();
+        longHits.clear();
     }
 
     /** Déclare une zone cliquable (coordonnées dans le repère courant). */
     public void button(double x, double y, double w, double h, Runnable action) {
-        if (action == null) return;
+        add(hits, x, y, w, h, action);
+    }
+
+    /** Déclare une action d'appui long (maintenir ~0,5 s sans bouger). */
+    public void longPress(double x, double y, double w, double h, Runnable action) {
+        add(longHits, x, y, w, h, action);
+    }
+
+    private void add(List<Hit> hits, double x, double y, double w, double h, Runnable action) {
+        if (action == null || g == null) return;
         Rectangle2D r = g.getTransform().createTransformedShape(new Rectangle2D.Double(x, y, w, h)).getBounds2D();
         // Le Graphics2D est mis à l'échelle (2x) : on revient en points.
         double s = PhoneOS.SCALE;
@@ -54,7 +65,11 @@ public final class Ctx {
         }
     }
 
-    Runnable find(double x, double y) {
+    Runnable find(double x, double y) { return find(hits, x, y); }
+
+    Runnable findLong(double x, double y) { return find(longHits, x, y); }
+
+    private static Runnable find(List<Hit> hits, double x, double y) {
         for (int i = hits.size() - 1; i >= 0; i--) {
             if (hits.get(i).rect.contains(x, y)) return hits.get(i).action;
         }

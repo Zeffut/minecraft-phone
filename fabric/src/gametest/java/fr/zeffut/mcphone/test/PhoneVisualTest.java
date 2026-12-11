@@ -30,6 +30,36 @@ public class PhoneVisualTest implements FabricClientGameTest {
         ctx.waitTicks(8);
     }
 
+    private static void cursor(ClientGameTestContext ctx, double px, double py) {
+        double[] n = ctx.computeOnClient(mc -> PhoneProjection.toWindow(px, py));
+        int[] size = ctx.computeOnClient(mc -> new int[]{mc.getWindow().getScreenWidth(), mc.getWindow().getScreenHeight()});
+        ctx.getInput().setCursorPos(n[0] * size[0], n[1] * size[1]);
+    }
+
+    /** Glisser au doigt : appui, déplacement en plusieurs étapes, pause éventuelle, relâchement. */
+    private static void drag(ClientGameTestContext ctx, double x0, double y0, double x1, double y1, int steps, int holdTicks) {
+        cursor(ctx, x0, y0);
+        ctx.waitTick();
+        ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        ctx.waitTick();
+        for (int i = 1; i <= steps; i++) {
+            cursor(ctx, x0 + (x1 - x0) * i / steps, y0 + (y1 - y0) * i / steps);
+            ctx.waitTick();
+        }
+        if (holdTicks > 0) ctx.waitTicks(holdTicks);
+        ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+        ctx.waitTicks(12);
+    }
+
+    private static String state(ClientGameTestContext ctx) {
+        return ctx.computeOnClient(mc -> PhoneOS.get().overlayState() + "/" + (PhoneOS.get().current() == null ? "home" : PhoneOS.get().current().id));
+    }
+
+    private static void expect(ClientGameTestContext ctx, String expected, String what) {
+        String st = state(ctx);
+        if (!st.equals(expected)) throw new AssertionError(what + " : état " + st + " au lieu de " + expected);
+    }
+
     private static void open(ClientGameTestContext ctx, String app) {
         ctx.runOnClient(mc -> PhoneOS.get().open(app));
         ctx.waitTicks(12);
@@ -91,6 +121,62 @@ public class PhoneVisualTest implements FabricClientGameTest {
             open(ctx, "gallery");
             ctx.waitTicks(20);
             shot(ctx, String.format("%02d-galerie-photo", i++));
+            // ---- Gestes tactiles ----
+            drag(ctx, 140, 590, 140, 380, 3, 0);                 // glisser vite depuis la barre : accueil
+            expect(ctx, "page1/home", "Glisser depuis la barre d'accueil");
+            shot(ctx, String.format("%02d-geste-accueil", i++));
+            open(ctx, "notes");
+            drag(ctx, 140, 590, 140, 420, 5, 14);                // glisser + maintenir : multitâche
+            ctx.waitTicks(10);
+            expect(ctx, "switcher/home", "Glisser et maintenir");
+            shot(ctx, String.format("%02d-multitache", i++));
+            drag(ctx, 60, 300, 230, 300, 5, 0);                  // faire défiler les cartes
+            shot(ctx, String.format("%02d-multitache-defile", i++));
+            tap(ctx, 140, 60);                                     // clic dans le vide : fermer
+            ctx.waitTicks(10);
+            expect(ctx, "page1/home", "Fermer le multitâche");
+            drag(ctx, 240, 300, 40, 300, 5, 0);                  // page suivante : bibliothèque
+            ctx.waitTicks(10);
+            expect(ctx, "page2/home", "Balayer vers la gauche");
+            shot(ctx, String.format("%02d-bibliotheque", i++));
+            drag(ctx, 40, 300, 240, 300, 5, 0);
+            drag(ctx, 40, 300, 240, 300, 5, 0);                  // page des widgets
+            ctx.waitTicks(10);
+            expect(ctx, "page0/home", "Balayer vers la droite");
+            shot(ctx, String.format("%02d-widgets", i++));
+            drag(ctx, 240, 300, 40, 300, 5, 0);
+            drag(ctx, 60, 20, 60, 380, 6, 0);                    // centre de notifications
+            ctx.waitTicks(10);
+            expect(ctx, "notif/home", "Tirer depuis le haut à gauche");
+            shot(ctx, String.format("%02d-centre-notifications", i++));
+            drag(ctx, 140, 500, 140, 100, 5, 0);                 // remonter : fermer
+            expect(ctx, "page1/home", "Fermer le centre de notifications");
+            drag(ctx, 230, 20, 230, 360, 6, 0);                  // centre de contrôle
+            ctx.waitTicks(10);
+            expect(ctx, "control/home", "Tirer depuis le haut à droite");
+            shot(ctx, String.format("%02d-centre-controle", i++));
+            tap(ctx, 140, 560);                                    // clic dans le vide : fermer
+            ctx.waitTicks(10);
+            open(ctx, "settings");
+            drag(ctx, 4, 300, 220, 300, 6, 0);                   // bord gauche : retour
+            ctx.waitTicks(10);
+            expect(ctx, "page1/home", "Glisser depuis le bord gauche");
+            double ncw = 252 / 4.0;
+            cursor(ctx, 14 + ncw * 2 + ncw / 2, 142 + 86 + 26);   // appui long sur Notes
+            ctx.waitTick();
+            ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            ctx.waitTicks(20);
+            ctx.getInput().releaseMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            ctx.waitTicks(8);
+            expect(ctx, "menu/home", "Appui long sur une icône");
+            shot(ctx, String.format("%02d-appui-long", i++));
+            ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
+            ctx.waitTicks(6);
+            open(ctx, "music");
+            drag(ctx, 140, 500, 140, 300, 3, 0);                 // lancer : défilement avec inertie
+            ctx.waitTicks(4);
+            shot(ctx, String.format("%02d-inertie", i++));
+
             ctx.runOnClient(mc -> { fr.zeffut.mcphone.client.data.PhoneData.get().settings.dark = true; PhoneOS.get().home(); });
             ctx.waitTicks(10);
             ctx.runOnClient(mc -> PhoneOS.get().notify("messages", "Steve", "On se retrouve à la base ?"));

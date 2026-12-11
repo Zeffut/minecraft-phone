@@ -16,6 +16,7 @@ import org.lwjgl.system.MemoryUtil;
 
 import java.awt.*;
 import java.awt.geom.AffineTransform;
+import java.awt.geom.Point2D;
 import java.awt.geom.Rectangle2D;
 import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
@@ -40,8 +41,9 @@ public final class PhoneOS {
     public final List<App> apps = new ArrayList<>();
     private final Map<String, App> byId = new HashMap<>();
     private final List<String> dock = List.of("phone", "messages", "camera", "music");
-    private final List<String> grid = List.of("facetime", "contacts", "gallery", "social", "bank", "gps", "notes", "weather",
+    private static final List<String> DEFAULT_GRID = List.of("facetime", "contacts", "gallery", "social", "bank", "gps", "notes", "weather",
             "calculator", "settings");
+    private final List<String> grid = new ArrayList<>(DEFAULT_GRID);
     private final Map<String, Integer> badges = new HashMap<>();
     private final Map<String, Rectangle2D> iconRects = new HashMap<>();
 
@@ -55,6 +57,11 @@ public final class PhoneOS {
     private final Ctx ctx = new Ctx();
     private final Ctx homeCtx = new Ctx();
     private final Ctx callCtx = new Ctx();
+    private final Ctx switcherCtx = new Ctx();
+    private final Ctx notifCtx = new Ctx();
+    private final Ctx ctrlCtx = new Ctx();
+    private final Ctx menuCtx = new Ctx();
+    private final Ctx scratch = new Ctx();
     private boolean callShown;
 
     private BufferedImage image;
@@ -63,10 +70,41 @@ public final class PhoneOS {
     private final long start = System.nanoTime();
     private double lastTime;
 
-    // Pointeur
-    private double downX, downY, lastX, lastY;
-    private boolean down, dragging;
+    // ---- Pointeur et gestes ------------------------------------------------------------------------
+    private enum Gesture { NONE, PENDING, SCROLL, HOME_BAR, BACK, NOTIF, CONTROL, PANEL_CLOSE, PAGES, SWITCHER_PAN, CARD, SLIDER, ICON_DRAG }
+
+    private Gesture gesture = Gesture.NONE;
+    private double downX, downY, lastX, lastY, downT, lastMoveT, velX, velY;
+    private boolean down, longFired;
     private final List<double[]> ripples = new ArrayList<>(); // x, y, t0
+
+    // Barre d'accueil (glisser vers le haut)
+    private double barDX, barDY, barStillSince;
+    private boolean barArmed;
+    // Retour (glisser depuis le bord gauche)
+    private double backDX;
+    // Pages de l'écran d'accueil : 0 = widgets, 1 = accueil, 2 = bibliothèque d'apps
+    private int page = 1;
+    private double pageOffset = 1, pageDrag;
+    // Centres de notifications / de contrôle
+    private double notifAnim, notifTarget, ctrlAnim, ctrlTarget;
+    private int slider;
+    // Multitâche
+    private static final double CARD_W = 176, CARD_H = CARD_W * Ui.H / Ui.W, CARD_STEP = 196;
+    private final List<String> recents = new ArrayList<>();
+    private double switcherAnim, switcherTarget, switcherPos, switcherPanStart;
+    private int cardIdx = -1;
+    private double cardDY;
+    // Appui long sur une icône
+    private String menuApp;
+    private Rectangle2D menuRect;
+    private double menuAnim;
+    private boolean jiggle;
+    private String dragIcon;
+    private double dragIconX, dragIconY;
+    // Petit message temporaire
+    private String toast;
+    private double toastT;
 
     // Bannière de notification
     private record Banner(String app, String title, String body, double t0) {}
@@ -87,6 +125,11 @@ public final class PhoneOS {
         register(new WeatherApp());
         register(new CalculatorApp());
         register(new SettingsApp());
+        List<String> saved = PhoneData.get().settings.homeOrder;
+        if (saved != null && saved.size() == DEFAULT_GRID.size() && new HashSet<>(saved).equals(new HashSet<>(DEFAULT_GRID))) {
+            grid.clear();
+            grid.addAll(saved);
+        }
     }
 
     public static PhoneOS get() {
@@ -105,18 +148,35 @@ public final class PhoneOS {
 
     public App current() { return current; }
 
+    /** État des surcouches (tests). */
+    public String overlayState() {
+        if (menuApp != null) return "menu";
+        if (ctrlTarget > 0) return "control";
+        if (notifTarget > 0) return "notif";
+        if (switcherTarget > 0) return "switcher";
+        return "page" + page;
+    }
+
     // ---- Navigation ---------------------------------------------------------------------------
 
-    public void open(String id) {
+    public void open(String id) { open(id, null); }
+
+    private void open(String id, Rectangle2D from) {
         App app = byId.get(id);
         if (app == null || app == current) return;
         if (current != null) current.onClose();
         focus = null;
-        Rectangle2D r = iconRects.get(id);
+        menuApp = null;
+        switcherTarget = 0;
+        switcherAnim = 0;
+        Rectangle2D r = from != null ? from : iconRects.get(id);
         animFrom = r != null ? r : new Rectangle2D.Double(Ui.W / 2.0 - 26, Ui.H / 2.0 - 26, 52, 52);
+        if (from != null) appAnim = 0.35;
         current = app;
         closing = null;
         badges.remove(id);
+        recents.remove(id);
+        recents.add(0, id);
         app.scroll.reset();
         app.onOpen();
     }
@@ -131,15 +191,22 @@ public final class PhoneOS {
         focus = null;
     }
 
-    /** Retour (Échap) : champ de saisie, puis app, puis accueil. Retourne false si rien à faire. */
+    /** Retour (Échap) : menus et panneaux, champ de saisie, puis app, puis accueil. Retourne false si rien à faire. */
     public boolean back() {
+        if (menuApp != null) { menuApp = null; return true; }
+        if (notifTarget > 0 || ctrlTarget > 0) { closePanels(); return true; }
+        if (switcherTarget > 0) { switcherTarget = 0; return true; }
+        if (jiggle) { setJiggle(false); return true; }
         if (focus != null) { focus = null; return true; }
         if (current != null) {
             if (!current.back()) home();
             return true;
         }
+        if (page != 1) { page = 1; return true; }
         return false;
     }
+
+    void closePanels() { notifTarget = 0; ctrlTarget = 0; }
 
     public void badge(String app, int delta) { badges.merge(app, delta, Integer::sum); }
 
@@ -149,9 +216,13 @@ public final class PhoneOS {
         if ((current == null || !current.id.equals(app)) && !app.equals("messages")) badge(app, 1);
         banners.addLast(new Banner(app, title, body, -1));
         while (banners.size() > 3) banners.removeFirst();
+        NotificationCenter.add(app, title, body);
         playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.6f, 0.6f);
         fr.zeffut.mcphone.client.PhoneHud.notify(app, title, body);
     }
+
+    /** Petit message en bas de l'écran pendant 2 secondes. */
+    public void toast(String text) { toast = text; toastT = time(); }
 
     public static void playSound(SoundEvent sound, float pitch, float volume) {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
@@ -161,30 +232,195 @@ public final class PhoneOS {
         if (PhoneData.get().settings.clickSounds) playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.8f, 0.12f);
     }
 
+    /** Petit « retour haptique » sonore (appui long, multitâche). */
+    private void haptic() {
+        if (PhoneData.get().settings.clickSounds) playSound(SoundEvents.UI_BUTTON_CLICK.value(), 0.9f, 0.18f);
+    }
+
+    private void openSwitcher() {
+        if (current != null) {
+            current.onClose();
+            closing = null;
+            current = null;
+            appAnim = 0;
+            focus = null;
+        }
+        switcherTarget = 1;
+        switcherPos = 0;
+        cardIdx = -1;
+        haptic();
+    }
+
+    private void setJiggle(boolean on) {
+        jiggle = on;
+        dragIcon = null;
+        if (!on) {
+            PhoneData.get().settings.homeOrder = new ArrayList<>(grid);
+            PhoneData.save();
+        }
+    }
+
     // ---- Entrées --------------------------------------------------------------------------------
 
     public void pointerMove(double x, double y) {
         ctx.mouseX = x; ctx.mouseY = y;
+        homeCtx.mouseX = x; homeCtx.mouseY = y;
+        double t = time();
+        double dt = Math.max(0.004, t - lastMoveT);
         if (down) {
-            double dy = y - lastY;
-            if (!dragging && Math.hypot(x - downX, y - downY) > 5) dragging = true;
-            if (dragging && current != null) current.scroll.dragBy(-dy);
+            velX = velX * 0.5 + (x - lastX) / dt * 0.5;
+            velY = velY * 0.5 + (y - lastY) / dt * 0.5;
+            double tx = x - downX, ty = y - downY;
+            if (gesture == Gesture.PENDING && Math.hypot(tx, ty) > 6) decide(tx, ty);
+            switch (gesture) {
+                case SCROLL -> { if (current != null) current.scroll.dragBy(-(y - lastY)); }
+                case HOME_BAR -> {
+                    barDX = tx;
+                    barDY = Math.max(0, -ty);
+                    if (Math.hypot(velX, velY) > 90) barStillSince = t;
+                    if (!barArmed && barDY > 55 && t - barStillSince > 0.22) { barArmed = true; haptic(); }
+                }
+                case BACK -> backDX = Math.max(0, tx);
+                case NOTIF -> notifAnim = clamp01(ty / 360);
+                case CONTROL -> ctrlAnim = clamp01(ty / 300);
+                case PANEL_CLOSE -> {
+                    if (notifTarget > 0) notifAnim = clamp01(1 + ty / 360);
+                    if (ctrlTarget > 0) ctrlAnim = clamp01(1 + ty / 300);
+                }
+                case PAGES -> pageDrag = (page == 0 && tx > 0) || (page == 2 && tx < 0) ? tx * 0.3 : tx;
+                case SWITCHER_PAN -> switcherPos = Math.max(-0.3, Math.min(Math.max(0, recents.size() - 1) + 0.3, switcherPanStart + tx / CARD_STEP));
+                case CARD -> cardDY = Math.min(0, ty);
+                case SLIDER -> ControlCenter.setSlider(slider, y);
+                case ICON_DRAG -> { dragIconX = x; dragIconY = y; reorderTo(x, y); }
+                default -> { }
+            }
         }
+        lastMoveT = t;
         lastX = x; lastY = y;
     }
 
-    public void pointerLeave() { ctx.mouseX = Double.NaN; ctx.mouseY = Double.NaN; }
+    /** Premier mouvement franc : on décide de quel geste il s'agit selon l'endroit et la direction. */
+    private void decide(double tx, double ty) {
+        boolean vertical = Math.abs(ty) > Math.abs(tx);
+        if (menuApp != null || callShown) { gesture = Gesture.NONE; return; }
+        if (notifTarget > 0 || ctrlTarget > 0) { gesture = vertical && ty < 0 ? Gesture.PANEL_CLOSE : Gesture.NONE; return; }
+        if (switcherTarget > 0) {
+            if (vertical && ty < 0) {
+                cardIdx = cardAt(downX, downY);
+                gesture = cardIdx >= 0 ? Gesture.CARD : Gesture.NONE;
+            } else if (!vertical) {
+                switcherPanStart = switcherPos;
+                gesture = Gesture.SWITCHER_PAN;
+            } else gesture = Gesture.NONE;
+            return;
+        }
+        if (downY > Ui.H - 28 && ty < 0) { gesture = Gesture.HOME_BAR; barStillSince = time(); barArmed = false; return; }
+        if (current != null && downX < 22 && tx > 0 && !vertical) { gesture = Gesture.BACK; return; }
+        if (downY < 46 && ty > 0) { gesture = downX < Ui.W * 0.55 ? Gesture.NOTIF : Gesture.CONTROL; return; }
+        if (current != null) { gesture = vertical ? Gesture.SCROLL : Gesture.NONE; return; }
+        if (!jiggle && appAnim < 0.05) { gesture = vertical ? Gesture.NONE : Gesture.PAGES; return; }
+        gesture = Gesture.NONE;
+    }
+
+    public void pointerLeave() { ctx.mouseX = Double.NaN; ctx.mouseY = Double.NaN; homeCtx.mouseX = Double.NaN; homeCtx.mouseY = Double.NaN; }
 
     public void pointerDown(double x, double y) {
-        down = true; dragging = false;
+        down = true;
+        longFired = false;
         downX = lastX = x; downY = lastY = y;
+        downT = lastMoveT = time();
+        velX = velY = 0;
+        gesture = Gesture.PENDING;
+        if (ctrlTarget > 0 && ctrlAnim > 0.9) {
+            int s = ControlCenter.sliderAt(x, y);
+            if (s != 0) { slider = s; gesture = Gesture.SLIDER; ControlCenter.setSlider(s, y); return; }
+        }
+        if (jiggle && current == null && notifTarget == 0 && ctrlTarget == 0 && page == 1) {
+            String id = iconAt(x, y);
+            if (id != null && grid.contains(id)) { gesture = Gesture.ICON_DRAG; dragIcon = id; dragIconX = x; dragIconY = y; }
+        }
     }
 
     public void pointerUp(double x, double y) {
         if (!down) return;
         down = false;
-        if (dragging) return;
+        Gesture g = gesture;
+        gesture = Gesture.NONE;
+        if (longFired) return;
+        if (time() - lastMoveT > 0.1) { velX = 0; velY = 0; } // doigt arrêté avant de lâcher : pas d'élan
+        switch (g) {
+            case HOME_BAR -> endHomeBar();
+            case BACK -> {
+                if (backDX > 90 || velX > 600) { click(); back(); backDX = 0; }
+            }
+            case NOTIF -> notifTarget = notifAnim > 0.3 || velY > 500 ? 1 : 0;
+            case CONTROL -> ctrlTarget = ctrlAnim > 0.3 || velY > 500 ? 1 : 0;
+            case PANEL_CLOSE -> {
+                if (notifTarget > 0) notifTarget = notifAnim < 0.75 || velY < -500 ? 0 : 1;
+                if (ctrlTarget > 0) ctrlTarget = ctrlAnim < 0.75 || velY < -500 ? 0 : 1;
+            }
+            case PAGES -> {
+                int old = page;
+                if (pageDrag < -60 || velX < -500) page = Math.min(2, page + 1);
+                else if (pageDrag > 60 || velX > 500) page = Math.max(0, page - 1);
+                pageOffset -= pageDrag / Ui.W;
+                pageDrag = 0;
+                if (page != old) click();
+            }
+            case SCROLL -> { if (current != null) current.scroll.fling(-velY); }
+            case SWITCHER_PAN -> switcherPos = Math.max(0, Math.min(Math.max(0, recents.size() - 1), Math.round(switcherPos + velX / CARD_STEP * 0.12)));
+            case CARD -> {
+                if ((cardDY < -110 || velY < -700) && cardIdx >= 0 && cardIdx < recents.size()) {
+                    recents.remove(cardIdx);
+                    switcherPos = Math.max(0, Math.min(switcherPos, recents.size() - 1));
+                    haptic();
+                }
+                cardIdx = -1;
+                cardDY = 0;
+            }
+            case SLIDER -> ControlCenter.sliderReleased(slider);
+            case ICON_DRAG -> {
+                if (Math.hypot(x - downX, y - downY) < 6) setJiggle(true); // simple clic : rien
+                dragIcon = null;
+            }
+            case PENDING -> tap(x, y);
+            default -> { }
+        }
+    }
+
+    private void endHomeBar() {
+        if (barArmed) {
+            openSwitcher();
+        } else if (current != null && (barDY > 60 || velY < -500)) {
+            // L'app rétrécit vers son icône depuis la taille de la carte.
+            double k = cardScale();
+            double e = Math.max(0, Math.min(1, (Ui.W * k - 52) / (Ui.W - 52)));
+            appAnim = 1 - Math.cbrt(1 - e);
+            click();
+            home();
+            barDX = barDY = 0;
+        } else if (current == null) {
+            if (jiggle) setJiggle(false);
+            else if (page != 1) page = 1;
+        }
+        barArmed = false;
+    }
+
+    private void tap(double x, double y) {
         ripples.add(new double[]{x, y, time()});
+        if (menuApp != null) {
+            Runnable a = menuCtx.find(x, y);
+            menuApp = null;
+            if (a != null) { click(); a.run(); }
+            return;
+        }
+        if (ctrlTarget > 0) { run(ctrlCtx.find(x, y)); return; }
+        if (notifTarget > 0) { run(notifCtx.find(x, y)); return; }
+        if (switcherTarget > 0) {
+            Runnable a = switcherCtx.find(x, y);
+            if (a != null) a.run(); else switcherTarget = 0;
+            return;
+        }
         // Bannière
         if (!banners.isEmpty() && y < 110 && banners.peekFirst().t0 >= 0) {
             Banner b = banners.removeFirst();
@@ -195,16 +431,34 @@ public final class PhoneOS {
         // Barre d'accueil (bas de l'écran) = retour à l'accueil
         if (current != null && y > Ui.H - 18 && Math.abs(x - Ui.W / 2.0) < 70) { click(); home(); return; }
         Runnable action = callShown ? callCtx.find(x, y) : (current != null && appAnim > 0.6 ? ctx : homeCtx).find(x, y);
-        if (callShown) { if (action != null) { click(); action.run(); } return; }
+        if (callShown) { run(action); return; }
         if (current != null && focus != null && action == null) focus = null;
+        run(action);
+    }
+
+    private void run(Runnable action) {
         if (action != null) {
             click();
             action.run();
         }
     }
 
+    /** Appui long : maintenu ~0,5 s sans bouger. */
+    private void checkLongPress(double t) {
+        if (!down || longFired || gesture != Gesture.PENDING || t - downT < 0.5) return;
+        if (menuApp != null || notifTarget > 0 || ctrlTarget > 0 || switcherTarget > 0 || callShown) return;
+        Runnable a = current != null ? (appAnim > 0.6 ? ctx.findLong(downX, downY) : null) : homeCtx.findLong(downX, downY);
+        if (a != null) {
+            longFired = true;
+            haptic();
+            a.run();
+        }
+    }
+
     public void scroll(double amount) {
+        if (switcherTarget > 0) { switcherPos = Math.max(0, Math.min(Math.max(0, recents.size() - 1), Math.round(switcherPos - Math.signum(amount)))); return; }
         if (current != null) current.onScroll(-amount * 40);
+        else if (amount != 0 && notifTarget == 0 && ctrlTarget == 0) page = Math.max(0, Math.min(2, page + (amount < 0 ? 1 : -1)));
     }
 
     public boolean keyPressed(int key, int mods) {
@@ -224,6 +478,8 @@ public final class PhoneOS {
         if (current != null) return current.charTyped(c);
         return false;
     }
+
+    private static double clamp01(double v) { return Math.max(0, Math.min(1, v)); }
 
     // ---- Tick -------------------------------------------------------------------------------------
 
@@ -255,10 +511,29 @@ public final class PhoneOS {
         texture();
         long now = System.nanoTime();
         boolean live = current != null && (current.id.equals("camera") || CallScreen.visible());
-        long interval = live ? 16_000_000L : PhoneState.isFocused() ? 33_000_000L : 66_000_000L;
+        boolean animating = down || gesture != Gesture.NONE || Math.abs(switcherAnim - switcherTarget) > 0.002
+                || Math.abs(notifAnim - notifTarget) > 0.002 || Math.abs(ctrlAnim - ctrlTarget) > 0.002
+                || Math.abs(pageOffset - page) > 0.002 || barDY > 0.5 || backDX > 0.5 || jiggle;
+        long interval = live || (animating && PhoneState.isFocused()) ? 16_000_000L : PhoneState.isFocused() ? 33_000_000L : 66_000_000L;
         if (now - lastRender < interval) return;
         lastRender = now;
         renderNow();
+    }
+
+    private void animate(double dt) {
+        double target = current != null ? 1 : 0;
+        appAnim += (target - appAnim) * Math.min(1, dt * 11);
+        if (Math.abs(target - appAnim) < 0.004) { appAnim = target; if (target == 0) closing = null; }
+        if (current != null) current.scroll.update(dt);
+        double k = Math.min(1, dt * 12);
+        if (gesture != Gesture.NOTIF && gesture != Gesture.PANEL_CLOSE) notifAnim += (notifTarget - notifAnim) * k;
+        if (gesture != Gesture.CONTROL && gesture != Gesture.PANEL_CLOSE) ctrlAnim += (ctrlTarget - ctrlAnim) * k;
+        switcherAnim += (switcherTarget - switcherAnim) * k;
+        if (gesture != Gesture.PAGES) pageOffset += (page - pageOffset) * Math.min(1, dt * 10);
+        if (gesture != Gesture.HOME_BAR) { barDX *= Math.exp(-dt * 14); barDY *= Math.exp(-dt * 14); if (barDY < 0.5) barDY = 0; }
+        if (gesture != Gesture.BACK) { backDX *= Math.exp(-dt * 14); if (backDX < 0.5) backDX = 0; }
+        if (gesture != Gesture.CARD) cardDY *= Math.exp(-dt * 14);
+        menuAnim += ((menuApp != null ? 1 : 0) - menuAnim) * Math.min(1, dt * 16);
     }
 
     private void renderNow() {
@@ -267,12 +542,10 @@ public final class PhoneOS {
         lastTime = t;
         ctx.time = homeCtx.time = t;
         ctx.interactive = PhoneState.isFocused();
-
-        // Animation d'ouverture / fermeture
-        double target = current != null ? 1 : 0;
-        appAnim += (target - appAnim) * Math.min(1, dt * 11);
-        if (Math.abs(target - appAnim) < 0.004) { appAnim = target; if (target == 0) closing = null; }
-        if (current != null) current.scroll.update(dt);
+        animate(dt);
+        checkLongPress(t);
+        // Doigt immobile sur la barre d'accueil après l'avoir remontée : on « arme » le multitâche.
+        if (gesture == Gesture.HOME_BAR && !barArmed && barDY > 55 && t - Math.max(lastMoveT, barStillSince) > 0.22) { barArmed = true; haptic(); }
 
         Graphics2D g = image.createGraphics();
         try {
@@ -293,10 +566,20 @@ public final class PhoneOS {
             renderHome(g, homeCtx);
 
             App shown = current != null ? current : closing;
-            if (shown != null && appAnim > 0.001) {
-                drawApp(g, shown, appAnim);
+            boolean light;
+            if (current != null && gesture == Gesture.HOME_BAR || current != null && barDY > 0.5) {
+                renderAppCard(g, current);
+                ctx.begin(g);
+                light = Wallpapers.isDark();
+            } else {
+                if (shown != null && appAnim > 0.001) drawApp(g, shown, appAnim);
+                light = shown != null && appAnim > 0.5 ? shown.lightStatusBar() : Wallpapers.isDark();
             }
-            boolean light = shown != null && appAnim > 0.5 ? shown.lightStatusBar() : Wallpapers.isDark();
+            if (switcherAnim > 0.003) {
+                switcherCtx.begin(g);
+                renderSwitcher(g, switcherCtx, switcherAnim);
+                light = true;
+            }
             callShown = CallScreen.visible();
             if (callShown) {
                 callCtx.time = t;
@@ -304,9 +587,24 @@ public final class PhoneOS {
                 CallScreen.render(g, callCtx);
                 light = true;
             }
+            if (menuAnim > 0.003 && menuApp != null) {
+                menuCtx.begin(g);
+                renderMenu(g, menuCtx, menuAnim);
+            }
+            if (notifAnim > 0.003) {
+                notifCtx.begin(g);
+                NotificationCenter.render(g, notifCtx, this, notifAnim);
+                if (notifAnim > 0.5) light = true;
+            }
+            if (ctrlAnim > 0.003) {
+                ctrlCtx.begin(g);
+                ControlCenter.render(g, ctrlCtx, this, ctrlAnim);
+                if (ctrlAnim > 0.5) light = true;
+            }
             renderStatusBar(g, light ? Color.WHITE : new Color(0x1C1C1E));
-            renderHomeIndicator(g, light ? Color.WHITE : new Color(0x1C1C1E));
+            if (notifAnim < 0.5 && switcherAnim < 0.5) renderHomeIndicator(g, light ? Color.WHITE : new Color(0x1C1C1E));
             renderBanner(g, t);
+            renderToast(g, t);
             renderRipples(g, t);
         } catch (Exception e) {
             PhoneMod.LOG.error("Erreur de rendu de l'écran du téléphone", e);
@@ -317,22 +615,33 @@ public final class PhoneOS {
     }
 
     private void drawApp(Graphics2D g, App app, double p) {
-        AffineTransform old = g.getTransform();
-        Shape oldClip = g.getClip();
-        Composite oldComp = g.getComposite();
         double e = 1 - Math.pow(1 - p, 3);
         // Le cadre de l'app grandit depuis l'icône jusqu'à l'écran entier.
         double x = lerp(animFrom.getX(), 0, e), y = lerp(animFrom.getY(), 0, e);
         double w = lerp(animFrom.getWidth(), Ui.W, e), h = lerp(animFrom.getHeight(), Ui.H, e);
         double r = lerp(12, CORNER, e);
+        if (backDX > 0.5 && app == current) {
+            // Geste retour : l'app glisse vers la droite, l'accueil apparaît dessous.
+            Ui.fill(g, new Color(0, 0, 0, (int) (90 * (1 - backDX / Ui.W))), 0, 0, Ui.W, Ui.H, 0);
+            for (int i = 0; i < 8; i++) Ui.fill(g, new Color(0, 0, 0, 10), backDX - i * 1.5, 0, i * 1.5, Ui.H, 0);
+            x += backDX;
+        }
+        drawAppFrame(g, app, x, y, w, h, r, p < 0.999 ? Math.min(1, p * 1.6) : 1, ctx);
+    }
+
+    /** Dessine une app dans un cadre arrondi (mise à l'échelle). */
+    private void drawAppFrame(Graphics2D g, App app, double x, double y, double w, double h, double r, double alpha, Ctx c) {
+        AffineTransform old = g.getTransform();
+        Shape oldClip = g.getClip();
+        Composite oldComp = g.getComposite();
         g.clip(new RoundRectangle2D.Double(x, y, w, h, r * 2, r * 2));
         Ui.fill(g, app.background(), x, y, w, h, 0);
         g.translate(x, y);
         g.scale(w / Ui.W, h / Ui.H);
-        if (p < 0.999) g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Math.min(1, p * 1.6)));
-        ctx.begin(g);
+        if (alpha < 0.999) g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) alpha));
+        c.begin(g);
         try {
-            app.render(g, ctx);
+            app.render(g, c);
         } catch (Exception ex) {
             PhoneMod.LOG.error("Erreur de rendu de l'app {}", app.id, ex);
         }
@@ -341,7 +650,102 @@ public final class PhoneOS {
         g.setClip(oldClip);
     }
 
+    private double cardScale() { return Math.max(0.42, 1 - barDY / 620); }
+
+    /** Pendant le glisser depuis la barre d'accueil : l'app devient une carte qui suit le doigt. */
+    private void renderAppCard(Graphics2D g, App app) {
+        double k = cardScale();
+        double w = Ui.W * k, h = Ui.H * k;
+        double x = (Ui.W - w) / 2 + barDX * 0.8;
+        double y = Ui.H - barDY * 0.9 - h;
+        Ui.fill(g, new Color(0, 0, 0, (int) (70 * (1 - k))), 0, 0, Ui.W, Ui.H, 0);
+        Ui.fill(g, new Color(0, 0, 0, 50), x + 2, y + 4, w, h, CORNER);
+        drawAppFrame(g, app, x, y, w, h, CORNER, 1, scratch);
+        if (barArmed) Ui.stroke(g, new Color(255, 255, 255, 120), x, y, w, h, CORNER, 1.5f);
+    }
+
     private static double lerp(double a, double b, double t) { return a + (b - a) * t; }
+
+    // ---- Multitâche -------------------------------------------------------------------------------
+
+    private int cardAt(double x, double y) {
+        for (int i = 0; i < recents.size(); i++) {
+            double cx = Ui.W / 2.0 + (switcherPos - i) * CARD_STEP;
+            double cy = Ui.H / 2.0 + 12;
+            if (Math.abs(x - cx) < CARD_W / 2 && Math.abs(y - cy) < CARD_H / 2) return i;
+        }
+        return -1;
+    }
+
+    private void renderSwitcher(Graphics2D g, Ctx c, double anim) {
+        double e = 1 - Math.pow(1 - anim, 3);
+        Ui.fill(g, new Color(18, 18, 22, (int) (215 * e)), 0, 0, Ui.W, Ui.H, 0);
+        c.button(0, 0, Ui.W, Ui.H, () -> switcherTarget = 0);
+        if (recents.isEmpty()) {
+            Ui.text(g, "Aucune app récente", Ui.W / 2.0, Ui.H / 2.0, Ui.font(600, 15), Ui.alpha(Color.WHITE, e), Ui.Align.CENTER);
+            return;
+        }
+        // Des plus anciennes (à gauche) à la plus récente, pour que la plus récente soit dessinée au-dessus.
+        for (int i = recents.size() - 1; i >= 0; i--) {
+            String id = recents.get(i);
+            App app = byId.get(id);
+            if (app == null) continue;
+            double cx = Ui.W / 2.0 + (switcherPos - i) * CARD_STEP;
+            if (cx < -CARD_W || cx > Ui.W + CARD_W) continue;
+            double cy = Ui.H / 2.0 + 12 + (i == cardIdx ? cardDY : 0);
+            // Entrée : les cartes partent de la taille de l'écran.
+            double w = lerp(Ui.W, CARD_W, e), h = lerp(Ui.H, CARD_H, e);
+            double x = lerp(Ui.W / 2.0 + (switcherPos - i) * Ui.W, cx, e) - w / 2, y = lerp(Ui.H / 2.0, cy, e) - h / 2;
+            Ui.fill(g, new Color(0, 0, 0, 70), x + 2, y + 5, w, h, 24);
+            drawAppFrame(g, app, x, y, w, h, lerp(CORNER, 24, e), 1, scratch);
+            Ui.drawImage(g, Ui.icon(id), x + 4, y - 30, 22, 22);
+            Ui.text(g, app.name, x + 32, y - 14, Ui.font(600, 12), Ui.alpha(Color.WHITE, e));
+            Rectangle2D r = new Rectangle2D.Double(x, y, w, h);
+            c.button(x, y - 34, w, h + 34, () -> { click(); open(id, r); });
+        }
+    }
+
+    // ---- Menu d'appui long ------------------------------------------------------------------------
+
+    private void openMenu(String id) {
+        if (jiggle) return;
+        menuApp = id;
+        menuRect = iconRects.get(id);
+        menuAnim = 0;
+    }
+
+    private void renderMenu(Graphics2D g, Ctx c, double anim) {
+        App app = byId.get(menuApp);
+        if (app == null || menuRect == null) return;
+        double e = 1 - Math.pow(1 - anim, 3);
+        Ui.fill(g, new Color(0, 0, 0, (int) (110 * e)), 0, 0, Ui.W, Ui.H, 0);
+        c.button(0, 0, Ui.W, Ui.H, () -> menuApp = null);
+        double s = 52 * (1 + 0.12 * e);
+        double ix = menuRect.getCenterX() - s / 2, iy = menuRect.getCenterY() - s / 2;
+        Ui.drawImage(g, Ui.icon(menuApp), ix, iy, s, s);
+
+        List<App.Shortcut> items = new ArrayList<>(app.shortcuts());
+        items.add(0, new App.Shortcut("Ouvrir", "arrow", () -> open(app.id)));
+        if (grid.contains(app.id)) items.add(new App.Shortcut("Modifier l'écran d'accueil", "grid", () -> setJiggle(true)));
+        double mw = 214, rowH = 40, mh = items.size() * rowH;
+        boolean below = iy + s + 10 + mh < Ui.H - 30;
+        double mx = Math.max(10, Math.min(Ui.W - 10 - mw, menuRect.getCenterX() - mw / 2));
+        double my = below ? iy + s + 10 : iy - 10 - mh;
+        Composite old = g.getComposite();
+        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) e));
+        Color bg = Ui.dark() ? new Color(44, 44, 46, 245) : new Color(248, 248, 250, 245);
+        Ui.fill(g, new Color(0, 0, 0, 40), mx + 1, my + 3, mw, mh, 14);
+        Ui.fill(g, bg, mx, my, mw, mh, 14);
+        for (int i = 0; i < items.size(); i++) {
+            App.Shortcut it = items.get(i);
+            double ry = my + i * rowH;
+            if (i > 0) Ui.fill(g, Ui.separator(), mx, ry, mw, 0.6, 0);
+            Ui.text(g, it.label(), mx + 14, ry + 25, Ui.font(400, 13), Ui.text());
+            Ui.glyph(g, it.glyph(), Ui.text(), mx + mw - 32, ry + 11, 18);
+            c.button(mx, ry, mw, rowH, it.action());
+        }
+        g.setComposite(old);
+    }
 
     // ---- Accueil --------------------------------------------------------------------------------
 
@@ -349,7 +753,39 @@ public final class PhoneOS {
         Wallpapers.draw(g);
         boolean darkWall = Wallpapers.isDark();
         Color label = darkWall ? Color.WHITE : new Color(0x1C1C1E);
+        double off = pageOffset - pageDrag / Ui.W;
+        for (int p = 0; p < 3; p++) {
+            double dx = (p - off) * Ui.W;
+            if (Math.abs(dx) >= Ui.W) continue;
+            AffineTransform old = g.getTransform();
+            g.translate(dx, 0);
+            switch (p) {
+                case 0 -> renderWidgets(g, c, darkWall);
+                case 1 -> renderMainPage(g, c, darkWall, label);
+                default -> renderLibrary(g, c, darkWall, label);
+            }
+            g.setTransform(old);
+        }
+        // Points de page
+        double dy = Ui.H - 20 - 72;
+        for (int p = 0; p < 3; p++) {
+            boolean on = Math.round(off) == p;
+            Ui.circle(g, darkWall ? new Color(255, 255, 255, on ? 230 : 110) : new Color(0, 0, 0, on ? 170 : 70), Ui.W / 2.0 + (p - 1) * 12, dy - 12, 3);
+        }
+        // Dock (fixe)
+        Ui.fill(g, new Color(255, 255, 255, darkWall ? 50 : 140), 10, dy, 260, 72, 28);
+        for (int i = 0; i < dock.size(); i++) {
+            double cx = 10 + 260 / 4.0 * i + 260 / 8.0;
+            drawIcon(g, c, dock.get(i), cx - 26, dy + 10, 52, 0);
+        }
+        if (jiggle) {
+            Ui.fill(g, new Color(255, 255, 255, 210), Ui.W - 64, 44, 50, 26, 13);
+            Ui.text(g, "OK", Ui.W - 39, 62, Ui.font(700, 13), new Color(0x1C1C1E), Ui.Align.CENTER);
+            c.button(Ui.W - 70, 38, 62, 38, () -> setJiggle(false));
+        }
+    }
 
+    private void renderMainPage(Graphics2D g, Ctx c, boolean darkWall, Color label) {
         // Widget GPS
         GpsApp gps = app("gps");
         Ui.fill(g, new Color(255, 255, 255, darkWall ? 46 : 184), 14, 50, 252, 76, 20);
@@ -357,7 +793,7 @@ public final class PhoneOS {
         Color wt = darkWall ? Color.WHITE : new Color(0x1C1C1E);
         Ui.text(g, Ui.ellipsize(g, gps.placeName(), Ui.font(600, 17), 220), 28, 92, Ui.font(600, 17), wt);
         Ui.text(g, gps.coordsLine(), 28, 111, Ui.font(400, 11), darkWall ? new Color(0xDDDDE2) : new Color(0x3A3A3F));
-        c.button(14, 50, 252, 76, () -> open("gps"));
+        if (!jiggle) c.button(14, 50, 252, 76, () -> open("gps"));
 
         double cw = 252 / 4.0;
         for (int i = 0; i < grid.size(); i++) {
@@ -365,31 +801,138 @@ public final class PhoneOS {
             App app = byId.get(id);
             double cx = 14 + cw * (i % 4) + cw / 2;
             double y = 142 + (i / 4) * 86;
-            drawIcon(g, c, id, cx - 26, y, 52);
+            if (id.equals(dragIcon)) continue;
+            double rot = jiggle ? Math.sin(time() * 18 + i * 1.7) * 0.035 : 0;
+            drawIcon(g, c, id, cx - 26, y, 52, rot);
             Ui.text(g, app.name, cx, y + 66, Ui.font(400, 10.5f), label, Ui.Align.CENTER);
         }
-        // Dock
-        double dy = Ui.H - 20 - 72;
-        Ui.fill(g, new Color(255, 255, 255, darkWall ? 50 : 140), 10, dy, 260, 72, 28);
-        for (int i = 0; i < dock.size(); i++) {
-            double cx = 10 + 260 / 4.0 * i + 260 / 8.0;
-            drawIcon(g, c, dock.get(i), cx - 26, dy + 10, 52);
+        if (dragIcon != null) {
+            Ui.drawImage(g, Ui.icon(dragIcon), dragIconX - 30, dragIconY - 30, 60, 60);
         }
     }
 
-    private void drawIcon(Graphics2D g, Ctx c, String id, double x, double y, double s) {
-        boolean hover = c.hover(x, y, s, s) && current == null;
+    private void renderWidgets(Graphics2D g, Ctx c, boolean darkWall) {
+        Color glass = new Color(255, 255, 255, darkWall ? 46 : 184);
+        Color fg = darkWall ? Color.WHITE : new Color(0x1C1C1E);
+        Color fg2 = darkWall ? new Color(0xDDDDE2) : new Color(0x3A3A3F);
+        String date = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", java.util.Locale.FRENCH));
+        Ui.text(g, Character.toUpperCase(date.charAt(0)) + date.substring(1), 18, 70, Ui.font(600, 14), fg2);
+        Ui.text(g, clock(), 18, 112, Ui.font(700, 42), fg);
+
+        // Musique (large)
+        MusicApp music = app("music");
+        double y = 132;
+        Ui.fill(g, glass, 14, y, 252, 92, 20);
+        Ui.drawImage(g, Ui.icon("music"), 28, y + 16, 34, 34);
+        String title = music.nowPlaying();
+        Ui.text(g, Ui.ellipsize(g, title == null ? "Aucune lecture" : title, Ui.font(600, 15), 150), 74, y + 32, Ui.font(600, 15), fg);
+        Ui.text(g, music.isPlaying() ? "En lecture" : "Musique", 74, y + 49, Ui.font(400, 11), fg2);
+        c.button(14, y, 160, 92, () -> open("music"));
+        Ui.glyph(g, music.isPlaying() ? "pause" : "play", fg, 190, y + 56, 22);
+        c.button(180, y + 46, 40, 40, music::toggle);
+        Ui.glyph(g, "next", fg, 228, y + 56, 22);
+        c.button(220, y + 46, 40, 40, () -> music.next(1));
+
+        // Banque + Messages (petits)
+        y += 104;
+        fr.zeffut.mcphone.client.net.Online on = fr.zeffut.mcphone.client.net.Online.get();
+        Ui.fill(g, new Color(0x1E8E3E), 14, y, 120, 120, 20);
+        Ui.text(g, "MineBanque", 28, y + 26, Ui.font(600, 11), new Color(255, 255, 255, 210));
+        Ui.text(g, on.me != null ? BankApp.money(on.balance) : "—", 28, y + 70, Ui.font(700, 18), Color.WHITE);
+        Ui.text(g, on.me != null ? on.me.number() : "Hors ligne", 28, y + 98, Ui.font(400, 10), new Color(255, 255, 255, 190));
+        c.button(14, y, 120, 120, () -> open("bank"));
+
+        int unread = on.unreadTotal();
+        Ui.fill(g, glass, 146, y, 120, 120, 20);
+        Ui.drawImage(g, Ui.icon("messages"), 160, y + 14, 30, 30);
+        Ui.text(g, String.valueOf(unread), 160, y + 86, Ui.font(700, 30), fg);
+        Ui.text(g, unread > 1 ? "non lus" : "non lu", 160, y + 104, Ui.font(400, 11), fg2);
+        c.button(146, y, 120, 120, () -> open("messages"));
+
+        // Météo / heure du jeu
+        y += 132;
+        Ui.fill(g, new Color(0x3A7BD5), 14, y, 252, 60, 20);
+        Ui.drawImage(g, Ui.icon("weather"), 26, y + 13, 34, 34);
+        Ui.text(g, "Heure du jeu " + clockGame(), 72, y + 28, Ui.font(600, 14), Color.WHITE);
+        Ui.text(g, weatherLine(), 72, y + 45, Ui.font(400, 11), new Color(255, 255, 255, 210));
+        c.button(14, y, 252, 60, () -> open("weather"));
+    }
+
+    private static String weatherLine() {
+        var level = Minecraft.getInstance().level;
+        if (level == null) return "—";
+        if (level.isThundering()) return "Orage";
+        if (level.isRaining()) return "Pluie";
+        return "Ciel dégagé";
+    }
+
+    private void renderLibrary(Graphics2D g, Ctx c, boolean darkWall, Color label) {
+        Ui.fill(g, new Color(255, 255, 255, darkWall ? 40 : 150), 14, 50, 252, 34, 17);
+        Ui.text(g, "Bibliothèque d'apps", Ui.W / 2.0, 72, Ui.font(600, 13), label, Ui.Align.CENTER);
+        List<App> sorted = new ArrayList<>(apps);
+        sorted.sort(Comparator.comparing(a -> a.name.toLowerCase(java.util.Locale.FRENCH)));
+        double cw = 252 / 4.0;
+        for (int i = 0; i < sorted.size(); i++) {
+            App app = sorted.get(i);
+            double cx = 14 + cw * (i % 4) + cw / 2;
+            double y = 100 + (i / 4) * 80;
+            Ui.drawImage(g, Ui.icon(app.id), cx - 23, y, 46, 46);
+            Ui.text(g, app.name, cx, y + 60, Ui.font(400, 10), label, Ui.Align.CENTER);
+            c.button(cx - 26, y - 2, 52, 52, () -> open(app.id));
+        }
+    }
+
+    private String iconAt(double x, double y) {
+        for (var e : iconRects.entrySet()) if (e.getValue().contains(x, y) && grid.contains(e.getKey())) return e.getKey();
+        return null;
+    }
+
+    /** Mode édition : déplace l'icône tirée vers la case la plus proche. */
+    private void reorderTo(double x, double y) {
+        if (dragIcon == null) return;
+        double cw = 252 / 4.0;
+        int col = (int) Math.max(0, Math.min(3, Math.floor((x - 14) / cw)));
+        int row = (int) Math.max(0, Math.floor((y - 142) / 86));
+        int idx = Math.min(grid.size() - 1, row * 4 + col);
+        int cur = grid.indexOf(dragIcon);
+        if (cur >= 0 && idx != cur) {
+            grid.remove(cur);
+            grid.add(idx, dragIcon);
+        }
+    }
+
+    private void drawIcon(Graphics2D g, Ctx c, String id, double x, double y, double s, double rot) {
+        boolean hover = c.hover(x, y, s, s) && current == null && !jiggle;
         double grow = hover ? 2 : 0;
+        AffineTransform old = g.getTransform();
+        if (rot != 0) g.rotate(rot, x + s / 2, y + s / 2);
         Ui.drawImage(g, Ui.icon(id), x - grow, y - grow, s + grow * 2, s + grow * 2);
-        iconRects.put(id, new Rectangle2D.Double(x, y, s, s));
+        g.setTransform(old);
+        // Les rectangles servent aux animations et à l'édition : seulement pour la page d'accueil visible.
+        if (Math.abs(pageOffset - 1) < 0.5) {
+            Point2D p = old.transform(new Point2D.Double(x, y), null);
+            iconRects.put(id, new Rectangle2D.Double(p.getX() / SCALE, p.getY() / SCALE, s, s));
+        }
         Integer b = id.equals("messages") ? Integer.valueOf(fr.zeffut.mcphone.client.net.Online.get().unreadTotal()) : badges.get(id);
-        if (b != null && b > 0) {
+        if (b != null && b > 0 && !jiggle) {
             String txt = b > 99 ? "99+" : String.valueOf(b);
             double bw = Math.max(20, Ui.width(g, txt, Ui.font(600, 11)) + 10);
             Ui.fill(g, new Color(0xFF3B30), x + s - bw + 6, y - 6, bw, 20, 10);
             Ui.text(g, txt, x + s - bw / 2 + 6, y + 8, Ui.font(600, 11), Color.WHITE, Ui.Align.CENTER);
         }
+        if (jiggle) return;
         c.button(x, y, s, s, () -> open(id));
+        c.longPress(x, y, s, s, () -> openMenu(id));
+    }
+
+    private void renderToast(Graphics2D g, double t) {
+        if (toast == null) return;
+        double age = t - toastT;
+        if (age > 2) { toast = null; return; }
+        double a = Math.min(1, Math.min(age, 2 - age) / 0.2);
+        double w = Ui.width(g, toast, Ui.font(600, 12)) + 30;
+        Ui.fill(g, new Color(30, 30, 32, (int) (225 * a)), (Ui.W - w) / 2, Ui.H - 120, w, 32, 16);
+        Ui.text(g, toast, Ui.W / 2.0, Ui.H - 99, Ui.font(600, 12), Ui.alpha(Color.WHITE, a), Ui.Align.CENTER);
     }
 
     // ---- Chrome -----------------------------------------------------------------------------------

@@ -41,6 +41,12 @@ public abstract class App {
     /** La barre d'état doit-elle être claire (texte blanc) ? */
     public boolean lightStatusBar() { return Ui.dark(); }
 
+    /** Raccourci du menu d'appui long sur l'icône. */
+    public record Shortcut(String label, String glyph, Runnable action) {}
+
+    /** Raccourcis proposés par appui long sur l'icône (en plus de « Ouvrir »). */
+    public java.util.List<Shortcut> shortcuts() { return java.util.List.of(); }
+
     /** Couleur de fond de l'app (utilisée pendant l'animation d'ouverture). */
     public Color background() { return Ui.bg(); }
 

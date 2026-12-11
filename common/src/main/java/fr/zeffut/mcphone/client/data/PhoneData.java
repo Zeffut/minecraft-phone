@@ -45,6 +45,8 @@ public final class PhoneData {
         public boolean clickSounds = true;
         public float musicVolume = 0.8f;
         public boolean notifications = true;
+        /** Ordre des icônes de l'écran d'accueil (null = ordre par défaut). */
+        public java.util.List<String> homeOrder = null;
     }
 
     public static final class Note {

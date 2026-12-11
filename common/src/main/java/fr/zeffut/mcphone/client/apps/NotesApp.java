@@ -43,6 +43,17 @@ public final class NotesApp extends App {
         scroll.reset();
     }
 
+    public void newNote() {
+        PhoneData.Note n = new PhoneData.Note();
+        PhoneData.get().notes.add(0, n);
+        edit(n);
+    }
+
+    @Override
+    public java.util.List<Shortcut> shortcuts() {
+        return java.util.List.of(new Shortcut("Nouvelle note", "edit", () -> { PhoneOS.get().open(id); newNote(); }));
+    }
+
     private void edit(PhoneData.Note n) {
         editing = n;
         field.set(n.text);
@@ -78,6 +89,7 @@ public final class NotesApp extends App {
                 Ui.text(g, Ui.ellipsize(g, sub, Ui.font(400, 12), 230), 26, ry + 43, Ui.font(400, 12), Ui.text2());
                 if (i < notes.size() - 1) Ui.fill(g, Ui.separator(), 26, ry + 57.5, Ui.W - 38, 0.7, 0);
                 ctx.button(12, ry, Ui.W - 24, 58, () -> edit(n));
+                ctx.longPress(12, ry, Ui.W - 24, 58, () -> { PhoneData.get().notes.remove(n); PhoneData.save(); PhoneOS.get().toast("Note supprimée"); });
             }
         }
         double contentH = y + notes.size() * 58 + 80 + scroll.offset() * 0;
@@ -88,11 +100,7 @@ public final class NotesApp extends App {
         Ui.fill(g, Ui.alpha(Ui.bg(), 0.94), 0, Ui.H - 56, Ui.W, 56, 0);
         Ui.text(g, notes.size() + (notes.size() > 1 ? " notes" : " note"), Ui.W / 2.0, Ui.H - 28, Ui.font(400, 11), Ui.text2(), Ui.Align.CENTER);
         Ui.glyph(g, "edit", Ui.ORANGE, Ui.W - 44, Ui.H - 46, 24);
-        ctx.button(Ui.W - 56, Ui.H - 56, 56, 46, () -> {
-            PhoneData.Note n = new PhoneData.Note();
-            PhoneData.get().notes.add(0, n);
-            edit(n);
-        });
+        ctx.button(Ui.W - 56, Ui.H - 56, 56, 46, this::newNote);
     }
 
     private void renderEditor(Graphics2D g, Ctx ctx) {

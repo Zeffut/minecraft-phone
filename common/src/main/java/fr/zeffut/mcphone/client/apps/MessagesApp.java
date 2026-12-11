@@ -33,6 +33,13 @@ public final class MessagesApp extends App {
     public String openThread() { return thread; }
 
     /** Ouvre directement une conversation (depuis Contacts). */
+    public void newMessage() { thread = null; composing = true; to.set(""); to.focus(); }
+
+    @Override
+    public java.util.List<Shortcut> shortcuts() {
+        return java.util.List.of(new Shortcut("Nouveau message", "edit", () -> { PhoneOS.get().open(id); newMessage(); }));
+    }
+
     public void openWith(String number) {
         PhoneOS.get().open(id);
         startThread(number);
@@ -75,7 +82,7 @@ public final class MessagesApp extends App {
         g.translate(0, -scroll.offset());
         double y = header(g, ctx, "Messages", null, null);
         Ui.glyph(g, "edit", Ui.ACCENT, Ui.W - 40, 78, 22);
-        ctx.button(Ui.W - 52, 68, 48, 40, () -> { composing = true; to.set(""); to.focus(); });
+        ctx.button(Ui.W - 52, 68, 48, 40, this::newMessage);
         if (!requireOnline(g, ctx, y)) { g.translate(0, scroll.offset()); g.setClip(clip); return; }
         if (composing) {
             Ui.fill(g, Ui.card(), 12, y - 4, Ui.W - 24, 40, 10);
