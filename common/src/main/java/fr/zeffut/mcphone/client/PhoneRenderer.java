@@ -45,12 +45,18 @@ public final class PhoneRenderer {
     // ---- Pose en main (position finale) -------------------------------------------------------
     static float POS_X = 0.27f, POS_Y = -0.11f, POS_Z = -0.52f;
     static float ROT_X = -4f, ROT_Y = -12f, ROT_Z = -6f;
+    /** Pose « regarder de près » : au centre, plus près, bien face à la caméra. */
+    static float FOCUS_X = 0.0f, FOCUS_Y = -0.015f, FOCUS_Z = -0.36f;
+    static float FOCUS_ROT_X = 0f, FOCUS_ROT_Y = 0f, FOCUS_ROT_Z = 0f;
+    /** Part des mouvements physiques conservée en mode « de près » (plus stable pour lire l'écran). */
+    static float FOCUS_MOTION = 0.35f;
+
     /** Position de départ (sous l'écran) pour l'animation de sortie. */
     static float HIDDEN_DY = -0.62f, HIDDEN_DX = 0.10f, HIDDEN_ROT_X = 55f, HIDDEN_ROT_Z = -25f;
 
     // ---- Bras (repère local du téléphone) -------------------------------------------------
     static float ARM_SCALE = 0.85f;
-    static Vector3f ARM_HAND = new Vector3f(0.04f, -0.15f, -0.13f);
+    static Vector3f ARM_HAND = new Vector3f(0.045f, -0.185f, -0.17f);
     static Vector3f ARM_DIR = new Vector3f(0.45f, -0.80f, 0.40f); // de la main vers l'épaule
     static float ARM_ROLL = 200f;
 
@@ -64,16 +70,20 @@ public final class PhoneRenderer {
         float up = PhoneState.phoneUp();
         if (up <= 0.001f && !PhoneState.isOpen()) return;
         float hidden = 1f - up;
+        float f = PhoneState.focus();
+        float m = lerp(1f, FOCUS_MOTION, f);
+        // Petit arc pendant la transition : le téléphone remonte légèrement en venant au centre.
+        float arc = (float) Math.sin(f * Math.PI) * 0.03f;
 
         poseStack.pushPose();
-        // Position finale + mouvement physique, interpolée depuis la position cachée.
+        // Pose tenue <-> pose « de près », + mouvement physique, interpolée depuis la position cachée.
         poseStack.translate(
-                POS_X + hidden * HIDDEN_DX + PhoneMotion.xOffset,
-                POS_Y + hidden * HIDDEN_DY + PhoneMotion.yOffset,
-                POS_Z + PhoneMotion.zOffset);
-        poseStack.mulPose(Axis.YP.rotationDegrees(ROT_Y + PhoneMotion.yawOffset));
-        poseStack.mulPose(Axis.XP.rotationDegrees(ROT_X + hidden * HIDDEN_ROT_X + PhoneMotion.pitchOffset));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(ROT_Z + hidden * HIDDEN_ROT_Z + PhoneMotion.rollOffset));
+                lerp(POS_X, FOCUS_X, f) + hidden * HIDDEN_DX + PhoneMotion.xOffset * m,
+                lerp(POS_Y, FOCUS_Y, f) + arc + hidden * HIDDEN_DY + PhoneMotion.yOffset * m,
+                lerp(POS_Z, FOCUS_Z, f) + PhoneMotion.zOffset * m);
+        poseStack.mulPose(Axis.YP.rotationDegrees(lerp(ROT_Y, FOCUS_ROT_Y, f) + PhoneMotion.yawOffset * m));
+        poseStack.mulPose(Axis.XP.rotationDegrees(lerp(ROT_X, FOCUS_ROT_X, f) + hidden * HIDDEN_ROT_X + PhoneMotion.pitchOffset * m));
+        poseStack.mulPose(Axis.ZP.rotationDegrees(lerp(ROT_Z, FOCUS_ROT_Z, f) + hidden * HIDDEN_ROT_Z + PhoneMotion.rollOffset * m));
 
         submitPhone(poseStack, collector, light);
         if (!player.isInvisible()) {

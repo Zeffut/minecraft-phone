@@ -23,6 +23,9 @@ public abstract class MinecraftMixin {
 
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void mcphone$noUse(CallbackInfo ci) {
-        if (PhoneState.isOpen()) ci.cancel();
+        if (PhoneState.isOpen()) {
+            fr.zeffut.mcphone.client.PhoneKeys.onUsePressedWithPhone();
+            ci.cancel();
+        }
     }
 }

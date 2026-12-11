@@ -15,7 +15,22 @@ public final class PhoneKeys {
     public static final KeyMapping TOGGLE_PHONE = new KeyMapping(
             "key.mcphone.toggle", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_UP, CATEGORY);
 
+    /** « Regarder de près » (flèche du bas). Le clic droit fait la même chose, via la touche Utiliser. */
+    public static final KeyMapping FOCUS_PHONE = new KeyMapping(
+            "key.mcphone.focus", InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_DOWN, CATEGORY);
+
+    private static boolean useWasDown;
+
     private PhoneKeys() {}
+
+    /**
+     * Appelé quand le joueur fait clic droit (touche Utiliser) téléphone en main : bascule le mode
+     * « regarder de près ». On ne réagit qu'à l'appui, pas à la répétition quand on maintient.
+     */
+    public static void onUsePressedWithPhone() {
+        if (!useWasDown) PhoneState.toggleFocus();
+        useWasDown = true;
+    }
 
     /** Appelé à la fin de chaque tick client. */
     public static void onClientTick(Minecraft mc) {
@@ -24,6 +39,12 @@ public final class PhoneKeys {
                 PhoneState.toggle();
             }
         }
+        while (FOCUS_PHONE.consumeClick()) {
+            if (mc.player != null && mc.screen == null) {
+                PhoneState.toggleFocus();
+            }
+        }
+        useWasDown = mc.options.keyUse.isDown();
         PhoneState.tick(mc);
     }
 }

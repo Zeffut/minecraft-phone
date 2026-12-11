@@ -11,6 +11,7 @@ public final class PhoneFabricClient implements ClientModInitializer {
     public void onInitializeClient() {
         KeyMapping.Category.register(PhoneKeys.CATEGORY.id());
         KeyMappingHelper.registerKeyMapping(PhoneKeys.TOGGLE_PHONE);
+        KeyMappingHelper.registerKeyMapping(PhoneKeys.FOCUS_PHONE);
         ClientTickEvents.END_CLIENT_TICK.register(PhoneKeys::onClientTick);
     }
 }

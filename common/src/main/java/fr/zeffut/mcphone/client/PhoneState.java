@@ -14,17 +14,30 @@ public final class PhoneState {
     public static final float OPEN_SECONDS = 0.55f;
     public static final float CLOSE_SECONDS = 0.45f;
 
+    /** Durée de la transition « regarder de près », en secondes. */
+    public static final float FOCUS_SECONDS = 0.38f;
+
     private static boolean open;
+    private static boolean focused;
     private static float progress;
+    private static float focusProgress;
     private static long lastNanos = -1;
 
     private PhoneState() {}
 
     public static boolean isOpen() { return open; }
 
-    public static void setOpen(boolean value) { open = value; }
+    public static void setOpen(boolean value) { open = value; if (!value) focused = false; }
 
-    public static void toggle() { open = !open; }
+    public static void toggle() { setOpen(!open); }
+
+    /** Mode « regarder de près » : le téléphone vient au centre de l'écran, en grand. */
+    public static boolean isFocused() { return focused; }
+
+    public static void toggleFocus() { if (open) focused = !focused; }
+
+    /** 0 = tenu en bas à droite, 1 = au centre en grand (avec easing). */
+    public static float focus() { return easeInOutCubic(focusProgress); }
 
     /** Le téléphone est-il visible (en main ou en cours d'animation) ? */
     public static boolean isVisible() { return progress > 0f; }
@@ -37,8 +50,8 @@ public final class PhoneState {
     /** Tick client : range le téléphone si le joueur n'est plus là ou est mort. */
     public static void tick(Minecraft mc) {
         if (mc.player == null || !mc.player.isAlive()) {
-            open = false;
-            if (mc.player == null) progress = 0f;
+            setOpen(false);
+            if (mc.player == null) { progress = 0f; focusProgress = 0f; }
         }
     }
 
@@ -50,6 +63,8 @@ public final class PhoneState {
         dt = Math.min(dt, 0.1f);
         if (open) progress = Math.min(1f, progress + dt / OPEN_SECONDS);
         else progress = Math.max(0f, progress - dt / CLOSE_SECONDS);
+        if (focused) focusProgress = Math.min(1f, focusProgress + dt / FOCUS_SECONDS);
+        else focusProgress = Math.max(0f, focusProgress - dt / FOCUS_SECONDS);
         return dt;
     }
 

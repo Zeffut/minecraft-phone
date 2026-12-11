@@ -20,6 +20,7 @@ public final class PhoneNeoForge {
     private static void registerKeys(RegisterKeyMappingsEvent event) {
         event.registerCategory(PhoneKeys.CATEGORY);
         event.register(PhoneKeys.TOGGLE_PHONE);
+        event.register(PhoneKeys.FOCUS_PHONE);
     }
 
     private static void onClientTick(ClientTickEvent.Post event) {

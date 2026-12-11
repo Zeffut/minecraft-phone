@@ -35,6 +35,18 @@ public class PhoneVisualTest implements FabricClientGameTest {
             ctx.waitTicks(20);
             shot(ctx, "03-en-main");
 
+            ctx.getInput().pressMouse(1); // clic droit -> regarder de près
+            ctx.waitTicks(3);
+            shot(ctx, "03b-zoom-transition");
+            ctx.waitTicks(15);
+            shot(ctx, "03c-zoom");
+            ctx.getInput().holdKeyFor(o -> o.keyJump, 4);
+            shot(ctx, "03d-zoom-saut");
+            ctx.waitTicks(25);
+            ctx.getInput().pressKey(PhoneKeys.FOCUS_PHONE);
+            ctx.waitTicks(20);
+            shot(ctx, "03e-dezoom");
+
             ctx.getInput().holdKeyFor(o -> o.keyJump, 4);
             shot(ctx, "04-saut");
             ctx.waitFor(mc -> mc.player.onGround());
