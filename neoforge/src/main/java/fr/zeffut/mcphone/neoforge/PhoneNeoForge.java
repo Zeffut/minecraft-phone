@@ -14,6 +14,10 @@ import net.neoforged.neoforge.common.NeoForge;
 public final class PhoneNeoForge {
     public PhoneNeoForge(IEventBus modBus, net.neoforged.fml.ModContainer container) {
         PhoneMod.setVersion(container.getModInfo().getVersion().toString());
+        try {
+            java.nio.file.Path jar = container.getModInfo().getOwningFile().getFile().getFilePath();
+            if (jar != null && jar.toString().endsWith(".jar")) fr.zeffut.mcphone.update.UpdateManager.setOwnJar(jar);
+        } catch (Throwable ignored) { }
         modBus.addListener(PhoneNeoForge::registerKeys);
         NeoForge.EVENT_BUS.addListener(PhoneNeoForge::onClientTick);
         // Bouton « Configurer » dans la liste des mods.

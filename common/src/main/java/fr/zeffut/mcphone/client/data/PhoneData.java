@@ -59,6 +59,8 @@ public final class PhoneData {
         public String relay = "";
         /** Appels et FaceTime en direct (pair-à-pair) avec tes contacts : meilleure qualité, l'autre voit ton IP. */
         public boolean directCalls = true;
+        /** Télécharge et installe tout seul la dernière version du mod (releases GitHub). */
+        public boolean autoUpdate = true;
     }
 
     public static final class Note {

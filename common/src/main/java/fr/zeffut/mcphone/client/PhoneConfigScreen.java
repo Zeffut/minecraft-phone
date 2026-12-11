@@ -52,6 +52,12 @@ public final class PhoneConfigScreen extends Screen {
                 "Appels et FaceTime en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence. "
                         + "Ton contact voit ton adresse IP. Si la connexion directe échoue, l'appel passe par le relais.",
                 v -> s().directCalls = v)), 2);
+        if (!fr.zeffut.mcphone.update.UpdateManager.storeBuild()) {
+            rows.addChild(wide(toggle("Mise à jour automatique", s().autoUpdate,
+                    "Au démarrage, télécharge la dernière version du mod (GitHub) et l'installe quand tu fermes le jeu.",
+                    v -> { s().autoUpdate = v; if (v) fr.zeffut.mcphone.update.UpdateManager.check(); })), 2);
+            rows.addChild(new StringWidget(W * 2 + 8, 12, Component.literal(fr.zeffut.mcphone.update.UpdateManager.describe()), font), 2);
+        }
 
         rows.addChild(slider("Taille en main", (s().handScale - 0.7) / 0.6, v -> s().handScale = (float) (0.7 + v * 0.6),
                 v -> Math.round((0.7 + v * 0.6) * 100) + " %"));
@@ -77,6 +83,7 @@ public final class PhoneConfigScreen extends Screen {
             cur.showToOthers = d.showToOthers;
             cur.chatTouch = d.chatTouch;
             cur.directCalls = d.directCalls;
+            cur.autoUpdate = d.autoUpdate;
             cur.clickSounds = d.clickSounds;
             cur.notifications = d.notifications;
             cur.dark = d.dark;

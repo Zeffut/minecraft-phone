@@ -33,6 +33,7 @@ public final class PhoneKeys {
 
     /** Appelé à la fin de chaque tick client. */
     public static void onClientTick(Minecraft mc) {
+        fr.zeffut.mcphone.update.UpdateManager.tick();
         while (TOGGLE_PHONE.consumeClick()) {
             if (mc.player != null && mc.gui.screen() == null) {
                 PhoneState.toggle();

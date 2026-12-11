@@ -1,9 +1,22 @@
 subprojects {
-    version = rootProject.mod_version
+    // Le nom du jar porte la version du jeu : mcphone-fabric-0.11.0+mc26.3.jar (la mise à jour auto s'en sert).
+    version = "${rootProject.mod_version}+mc${rootProject.minecraft_version}"
     group = rootProject.mod_group
     tasks.withType(JavaCompile).configureEach {
         options.encoding = 'UTF-8'
         options.release = 25
         options.compilerArgs += ['-Xmaxerrs', '1000']
+    }
+}
+
+// mcphone-build.properties : loader, version du jeu, et « store » (Modrinth / CurseForge : pas de mise à jour auto).
+subprojects {
+    afterEvaluate {
+        tasks.named('processResources') {
+            def store = (project.findProperty('store') ?: 'false').toString()
+            def info = "loader=${project.name}\nmc=${rootProject.minecraft_version}\nstore=${store}\n"
+            inputs.property 'mcphoneBuild', info
+            doLast { new File(destinationDir, 'mcphone-build.properties').text = info }
+        }
     }
 }
