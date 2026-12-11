@@ -175,7 +175,31 @@ public final class PhoneNet {
                 PhoneMod.LOG.info("Session Minecraft non vérifiée pour le relais : {}", e.getMessage());
             }
         }
-        send(Map.of("t", "auth", "name", user.getName(), "uuid", user.getProfileId().toString().replace("-", "")));
+        java.util.Map<String, Object> msg = new java.util.HashMap<>();
+        msg.put("t", "auth");
+        msg.put("name", user.getName());
+        msg.put("uuid", user.getProfileId().toString().replace("-", ""));
+        // Preuve d'identité sans jeton : certificat de profil signé par Mojang (celui des messages signés du chat)
+        // + signature du défi avec la clé privée du joueur. Le relais vérifie les deux sans appeler Mojang.
+        try {
+            java.util.Optional<net.minecraft.world.entity.player.ProfileKeyPair> kp =
+                    mc.getProfileKeyPairManager().prepareKeyPair().get(15, java.util.concurrent.TimeUnit.SECONDS);
+            if (kp.isPresent()) {
+                net.minecraft.world.entity.player.ProfilePublicKey.Data d = kp.get().publicKey().data();
+                java.util.Base64.Encoder b64 = java.util.Base64.getEncoder();
+                msg.put("keyExpires", d.expiresAt().toEpochMilli());
+                msg.put("key", b64.encodeToString(d.key().getEncoded()));
+                msg.put("keySig", b64.encodeToString(d.keySignature()));
+                byte[] sig = net.minecraft.util.Signer.from(kp.get().privateKey(), "SHA256withRSA")
+                        .sign(("mcphone:" + serverId).getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                msg.put("sig", b64.encodeToString(sig));
+            } else {
+                PhoneMod.LOG.info("Pas de certificat de profil Mojang disponible pour le relais");
+            }
+        } catch (Exception e) {
+            PhoneMod.LOG.info("Certificat de profil indisponible pour le relais : {}", e.toString());
+        }
+        send(msg);
     }
 
     /** Envoie un message JSON (objet ou Map). Ignoré si hors ligne. */

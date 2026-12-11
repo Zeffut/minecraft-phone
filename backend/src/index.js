@@ -11,6 +11,43 @@
 import { DurableObject } from "cloudflare:workers";
 
 const UA = "mcphone-relay/1.0";
+import MOJANG_KEYS from "./mojang-keys.json";
+
+// ---- Vérification d'identité par certificat de profil Mojang ----------------------------------
+// Les API Mojang refusent les requêtes venant de Cloudflare (403). On vérifie donc hors ligne :
+// le client envoie le certificat de sa clé de chat (signé par Mojang) et signe le défi avec sa clé privée.
+const b64 = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+let mojangKeysPromise = null;
+function mojangKeys() {
+  if (!mojangKeysPromise) {
+    mojangKeysPromise = Promise.all((MOJANG_KEYS.playerCertificateKeys || []).map((k) =>
+      crypto.subtle.importKey("spki", b64(k.publicKey), { name: "RSASSA-PKCS1-v1_5", hash: "SHA-1" }, false, ["verify"]).catch(() => null)
+    )).then((l) => l.filter(Boolean));
+  }
+  return mojangKeysPromise;
+}
+
+async function verifyCertificate(uuid, m, challenge) {
+  if (!m.key || !m.keySig || !m.sig || !m.keyExpires) return "pas de certificat";
+  const expires = Number(m.keyExpires);
+  if (!(expires > Date.now())) return "certificat expiré";
+  const key = b64(m.key);
+  const payload = new Uint8Array(24 + key.length);
+  const dv = new DataView(payload.buffer);
+  for (let i = 0; i < 16; i++) payload[i] = parseInt(uuid.substr(i * 2, 2), 16);
+  dv.setBigInt64(16, BigInt(expires));
+  payload.set(key, 24);
+  const keys = await mojangKeys();
+  if (!keys.length) return "clés Mojang absentes";
+  let ok = false;
+  for (const k of keys) {
+    if (await crypto.subtle.verify("RSASSA-PKCS1-v1_5", k, b64(m.keySig), payload)) { ok = true; break; }
+  }
+  if (!ok) return "certificat non signé par Mojang";
+  const player = await crypto.subtle.importKey("spki", key, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  const good = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", player, b64(m.sig), new TextEncoder().encode("mcphone:" + challenge));
+  return good ? null : "signature du défi invalide";
+}
 
 export default {
   async fetch(request, env) {
@@ -153,7 +190,12 @@ export class Hub extends DurableObject {
     if (!/^[a-z0-9_]{1,16}$/i.test(name)) return this.send(ws, { t: "auth_err", reason: "Pseudo invalide" });
     let verified = false;
     let authStatus = 0;
-    try {
+    let certErr = null;
+    if (/^[0-9a-f]{32}$/.test(uuid)) {
+      try { certErr = await verifyCertificate(uuid, m, att.challenge); } catch (e) { certErr = "erreur " + e; }
+      if (certErr === null) verified = true;
+    }
+    if (!verified) try {
       const r = await fetch(`https://sessionserver.mojang.com/session/minecraft/hasJoined?username=${encodeURIComponent(name)}&serverId=${att.challenge}`, { headers: { "User-Agent": UA } });
       authStatus = r.status;
       if (r.status === 200) {
@@ -162,7 +204,7 @@ export class Hub extends DurableObject {
       }
     } catch (_) { /* Mojang injoignable */ }
     if (!verified && this.env.ALLOW_OFFLINE !== "1") {
-      return this.send(ws, { t: "auth_err", reason: `Session Minecraft non vérifiée par Mojang (code ${authStatus})` });
+      return this.send(ws, { t: "auth_err", reason: `Compte Minecraft non vérifié (${certErr || "?"} ; Mojang ${authStatus})` });
     }
     if (!/^[0-9a-f]{32}$/.test(uuid)) return this.send(ws, { t: "auth_err", reason: "UUID invalide" });
 

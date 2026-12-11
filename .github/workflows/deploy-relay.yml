@@ -30,6 +30,9 @@ jobs:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
           set -o pipefail
+          # Clés publiques Mojang (certificats de profil) : injoignables depuis Cloudflare, on les embarque au déploiement.
+          curl -fsS https://api.minecraftservices.com/publickeys -o src/mojang-keys.json
+          node -e 'const k=require("./src/mojang-keys.json");if(!(k.playerCertificateKeys||[]).length)process.exit(1);console.log("Clés Mojang :",k.playerCertificateKeys.length)'
           npm ci || npm install
           npx wrangler deploy 2>&1 | tee deploy.log
       - name: Tester le relais
