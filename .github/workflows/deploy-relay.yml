@@ -29,7 +29,10 @@ jobs:
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
         run: |
+          set -o pipefail
           npm ci || npm install
+          # Diagnostic sans afficher le token : comptes visibles et droits du token
+          npx wrangler whoami || true
           npx wrangler deploy 2>&1 | tee deploy.log
       - name: Tester le relais
         if: env.SKIP != '1'
