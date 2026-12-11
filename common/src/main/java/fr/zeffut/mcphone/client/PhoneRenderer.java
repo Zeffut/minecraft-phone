@@ -30,7 +30,7 @@ public final class PhoneRenderer {
     private static final RenderType BODY = RenderTypes.entityCutout(TEXTURE);
 
     // ---- Dimensions du téléphone (unités de vue ≈ blocs) ------------------------------------
-    static final float HEIGHT = 0.40f;
+    public static final float HEIGHT = 0.40f;
     static final float WIDTH = HEIGHT * (480f / 992f);
     static final float DEPTH = 0.018f;
     static final float RADIUS = WIDTH * 0.17f;
@@ -87,15 +87,19 @@ public final class PhoneRenderer {
         // Petit arc pendant la transition : le téléphone remonte légèrement en venant au centre.
         float arc = (float) Math.sin(f * Math.PI) * 0.03f;
 
+        fr.zeffut.mcphone.client.data.PhoneData.Settings cfg = fr.zeffut.mcphone.client.data.PhoneData.get().settings;
         poseStack.pushPose();
         // Pose tenue <-> pose « de près », + mouvement physique, interpolée depuis la position cachée.
         poseStack.translate(
-                lerp(POS_X, FOCUS_X, f) + hidden * HIDDEN_DX + PhoneMotion.xOffset * m,
-                lerp(POS_Y, FOCUS_Y, f) + arc + hidden * HIDDEN_DY + PhoneMotion.yOffset * m,
+                lerp(POS_X + cfg.handX, FOCUS_X, f) + hidden * HIDDEN_DX + PhoneMotion.xOffset * m,
+                lerp(POS_Y + cfg.handY, FOCUS_Y, f) + arc + hidden * HIDDEN_DY + PhoneMotion.yOffset * m,
                 lerp(POS_Z, FOCUS_Z, f) + PhoneMotion.zOffset * m);
         poseStack.rotateDegrees(Axis.YP, lerp(ROT_Y, FOCUS_ROT_Y, f) + PhoneMotion.yawOffset * m);
         poseStack.rotateDegrees(Axis.XP, lerp(ROT_X, FOCUS_ROT_X, f) + hidden * HIDDEN_ROT_X + PhoneMotion.pitchOffset * m);
         poseStack.rotateDegrees(Axis.ZP, lerp(ROT_Z, FOCUS_ROT_Z, f) + hidden * HIDDEN_ROT_Z + PhoneMotion.rollOffset * m);
+        // Réglages Mod Menu : taille et position en main (la vue « de près » reste au centre).
+        float scale = lerp(cfg.handScale, 1f, f);
+        if (scale != 1f) poseStack.scale(scale, scale, scale);
 
         submitPhone(poseStack, collector, light);
         submitScreen(poseStack, collector);
@@ -164,11 +168,35 @@ public final class PhoneRenderer {
         });
     }
 
+    /** Fond d'écran affiché sur le téléphone des autres joueurs (leur écran reste privé). */
+    private static final Identifier OTHERS_SCREEN = PhoneMod.id("textures/phone/ui/wallpapers/0.png");
+
+    /**
+     * Téléphone tenu par un joueur vu en troisième personne (repère : main du joueur, écran vers +Z).
+     * {@code own} : notre propre téléphone (vue F5), qui montre le vrai écran.
+     */
+    public static void submitHeld(PoseStack poseStack, SubmitNodeCollector collector, int light, boolean own) {
+        submitPhone(poseStack, collector, light);
+        Identifier tex;
+        if (own) {
+            fr.zeffut.mcphone.client.ui.PhoneOS os = fr.zeffut.mcphone.client.ui.PhoneOS.get();
+            os.frame();
+            tex = os.texture();
+        } else {
+            tex = OTHERS_SCREEN;
+        }
+        submitScreen(poseStack, collector, tex);
+    }
+
     private static void submitScreen(PoseStack poseStack, SubmitNodeCollector collector) {
         fr.zeffut.mcphone.client.ui.PhoneOS os = fr.zeffut.mcphone.client.ui.PhoneOS.get();
         os.frame();
+        submitScreen(poseStack, collector, os.texture());
+    }
+
+    private static void submitScreen(PoseStack poseStack, SubmitNodeCollector collector, Identifier tex) {
         // Rendu « texte » : pas d'ombrage, l'écran garde ses vraies couleurs (il éclaire, il n'est pas éclairé).
-        RenderType type = RenderTypes.text(os.texture());
+        RenderType type = RenderTypes.text(tex);
         final float[] r = screenRect();
         final float z = screenZ();
         final int full = LightCoordsUtil.FULL_BRIGHT;

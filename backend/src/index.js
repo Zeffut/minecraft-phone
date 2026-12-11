@@ -176,6 +176,7 @@ export class Hub extends DurableObject {
     const a = ws.deserializeAttachment() || {};
     if (a.uuid && this.online.get(a.uuid) === ws) {
       this.online.delete(a.uuid);
+      if (a.server && a.phone) this.castServer(a.server, a.uuid, { t: "phone", uuid: a.uuid, on: false });
       this.sql.exec("UPDATE users SET seen = ? WHERE uuid = ?", Date.now(), a.uuid);
       // Raccroche un appel en cours.
       for (const c of this.sql.exec("SELECT * FROM calls WHERE caller = ? OR callee = ?", a.uuid, a.uuid).toArray()) {
@@ -233,6 +234,39 @@ export class Hub extends DurableObject {
     const u = this.user(uuid);
     return { uuid: u.uuid, name: u.name, number: u.number, balance: u.balance,
       dailyReady: Date.now() - u.daily > 20 * 3600 * 1000 };
+  }
+
+  // ---- Présence en jeu : téléphone sorti, vu par les joueurs du même serveur ------------------
+  // `server` est un condensé de l'adresse du serveur calculé par le client (jamais l'adresse elle-même).
+
+  castServer(server, except, obj) {
+    for (const [u, w] of this.online) {
+      if (u === except) continue;
+      const a = w.deserializeAttachment() || {};
+      if (a.server === server) this.send(w, obj);
+    }
+  }
+
+  on_presence(ws, uuid, m) {
+    const att = ws.deserializeAttachment() || {};
+    const server = typeof m.server === "string" && /^[0-9a-f]{16,64}$/.test(m.server) ? m.server : null;
+    const phone = !!m.phone && !!server;
+    const prevServer = att.server || null, prevPhone = !!att.phone;
+    att.server = server;
+    att.phone = phone;
+    ws.serializeAttachment(att);
+    if (prevServer && prevServer !== server && prevPhone) this.castServer(prevServer, uuid, { t: "phone", uuid, on: false });
+    if (!server) return;
+    if (server !== prevServer) {
+      const list = [];
+      for (const [u, w] of this.online) {
+        if (u === uuid) continue;
+        const a = w.deserializeAttachment() || {};
+        if (a.server === server && a.phone) list.push(u);
+      }
+      this.send(ws, { t: "phones", uuids: list });
+    }
+    if (server !== prevServer ? phone : phone !== prevPhone) this.castServer(server, uuid, { t: "phone", uuid, on: phone });
   }
 
   // ---- Synchronisation ----------------------------------------------------------------------

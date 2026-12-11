@@ -7,7 +7,12 @@
     "GameRendererAccessor",
     "GuiMixin",
     "FirstPersonHandsMixin",
-    "MinecraftMixin"
+    "MinecraftMixin",
+    "AvatarRenderStateMixin",
+    "AvatarRendererMixin",
+    "HumanoidModelMixin",
+    "LivingEntityRendererInvoker",
+    "MouseHandlerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

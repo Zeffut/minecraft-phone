@@ -189,6 +189,40 @@ public class PhoneVisualTest implements FabricClientGameTest {
             ctx.getInput().pressKey(InputConstants.KEY_ESCAPE);
             ctx.waitTicks(20);
             shot(ctx, String.format("%02d-retour-en-main", i++));
+            // Main gauche (objet en main secondaire) toujours affichée, et chat ouvert : le téléphone en petit se manipule à la souris.
+            ctx.runOnClient(mc -> {
+                mc.player.setItemInHand(net.minecraft.world.InteractionHand.OFF_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.TORCH));
+                PhoneOS.get().open("notes");
+            });
+            ctx.waitTicks(15);
+            ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false)));
+            ctx.waitTicks(10);
+            drag(ctx, 140, 590, 140, 330, 8, 0);
+            shot(ctx, String.format("%02d-chat-geste-accueil", i++));
+            String chatState = state(ctx);
+            if (!chatState.endsWith("/home")) throw new AssertionError("Geste depuis le chat : état " + chatState);
+            ctx.runOnClient(mc -> mc.gui.setScreen(null));
+            ctx.waitTicks(5);
+            // Vu en troisième personne (ce que voient les autres joueurs qui ont le mod).
+            ctx.runOnClient(mc -> {
+                mc.player.setItemInHand(net.minecraft.world.InteractionHand.MAIN_HAND, new net.minecraft.world.item.ItemStack(net.minecraft.world.item.Items.DIAMOND_SWORD));
+                mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_FRONT);
+            });
+            ctx.waitTicks(20);
+            shot(ctx, String.format("%02d-troisieme-personne-face", i++));
+            ctx.runOnClient(mc -> { mc.player.setYRot(mc.player.getYRot() + 70); mc.player.setXRot(20); });
+            ctx.waitTicks(10);
+            shot(ctx, String.format("%02d-troisieme-personne-profil", i++));
+            ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.THIRD_PERSON_BACK));
+            ctx.waitTicks(10);
+            shot(ctx, String.format("%02d-troisieme-personne-dos", i++));
+            ctx.runOnClient(mc -> mc.options.setCameraType(net.minecraft.client.CameraType.FIRST_PERSON));
+            ctx.waitTicks(5);
+            ctx.runOnClient(mc -> mc.gui.setScreen(new fr.zeffut.mcphone.client.PhoneConfigScreen(null)));
+            ctx.waitTicks(10);
+            shot(ctx, String.format("%02d-reglages-modmenu", i++));
+            ctx.runOnClient(mc -> mc.gui.setScreen(null));
+            ctx.waitTicks(5);
             ctx.getInput().pressKey(PhoneKeys.TOGGLE_PHONE);
             ctx.waitTicks(25);
             if (PhoneState.isVisible()) throw new AssertionError("Le téléphone devrait être rangé");

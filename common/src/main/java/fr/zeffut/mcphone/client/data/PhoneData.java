@@ -47,6 +47,14 @@ public final class PhoneData {
         public boolean notifications = true;
         /** Ordre des icônes de l'écran d'accueil (null = ordre par défaut). */
         public java.util.List<String> homeOrder = null;
+        /** Les joueurs du même serveur (avec le mod) voient le téléphone en main. */
+        public boolean showToOthers = true;
+        /** Chat ouvert : le téléphone tenu en main se manipule à la souris. */
+        public boolean chatTouch = true;
+        /** Taille et décalage du téléphone tenu en main (réglages Mod Menu). */
+        public float handScale = 1f, handX = 0f, handY = 0f;
+        /** Adresse du relais (vide = relais officiel). */
+        public String relay = "";
     }
 
     public static final class Note {

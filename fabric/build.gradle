@@ -9,7 +9,13 @@ sourceSets {
         java.srcDir '../common/src/main/java'
         resources.srcDir '../common/src/main/resources'
     }
+    // API Mod Menu (stubs de compilation seulement, jamais inclus dans le jar).
+    modmenuStub {
+        java.srcDir 'src/modmenuStub/java'
+    }
 }
+sourceSets.modmenuStub.compileClasspath += sourceSets.main.compileClasspath
+sourceSets.main.compileClasspath += sourceSets.modmenuStub.output
 
 loom {
     mods {

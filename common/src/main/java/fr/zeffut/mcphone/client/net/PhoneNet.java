@@ -53,7 +53,9 @@ public final class PhoneNet {
 
     public static String relayUrl() {
         String env = System.getenv("MCPHONE_RELAY");
-        return System.getProperty("mcphone.relay", env != null && !env.isBlank() ? env : DEFAULT_RELAY);
+        String custom = fr.zeffut.mcphone.client.data.PhoneData.get().settings.relay;
+        String fallback = custom != null && !custom.isBlank() ? custom.trim() : DEFAULT_RELAY;
+        return System.getProperty("mcphone.relay", env != null && !env.isBlank() ? env : fallback);
     }
 
     public static void setBinaryHandler(Consumer<ByteBuffer> h) { binaryHandler = h; }
@@ -161,7 +163,7 @@ public final class PhoneNet {
             }
             default -> { }
         }
-        Minecraft.getInstance().execute(() -> Online.get().handle(t, m));
+        Minecraft.getInstance().execute(() -> { Presence.handle(t, m); Online.get().handle(t, m); });
     }
 
     private static void authenticate(WebSocket ws, String serverId) {
