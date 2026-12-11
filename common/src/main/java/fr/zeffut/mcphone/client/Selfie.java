@@ -35,6 +35,9 @@ public final class Selfie {
         previous = mc.options.getCameraType();
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
         PhoneState.setFocused(false);
+        // Le bouton est touché depuis la vue de près (ou le chat) : on ferme cet écran tout de suite,
+        // sinon il resterait ouvert pendant son animation et le mode selfie s'arrêterait aussitôt.
+        if (mc.gui.screen() != null) mc.gui.setScreen(null);
         PhoneOS.playSound(SoundEvents.SPYGLASS_USE, 1.4f, 0.6f);
     }
 
@@ -52,7 +55,7 @@ public final class Selfie {
         if (!active) return;
         anim = Math.min(1f, anim + 0.2f);
         if (mc.player == null || !PhoneState.isOpen() || mc.options.getCameraType() != CameraType.THIRD_PERSON_FRONT
-                || mc.gui.screen() != null) {
+                || mc.gui.screen() != null && !(mc.gui.screen() instanceof PhoneScreen)) {
             active = false;
             if (mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT) mc.options.setCameraType(CameraType.FIRST_PERSON);
         }

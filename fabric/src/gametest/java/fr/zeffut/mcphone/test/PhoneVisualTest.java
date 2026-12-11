@@ -209,8 +209,13 @@ public class PhoneVisualTest implements FabricClientGameTest {
             shot(ctx, String.format("%02d-camera-en-petit", i++));
             if (!ctx.computeOnClient(mc -> fr.zeffut.mcphone.client.LiveView.ready() && PhoneOS.get().liveRect != null))
                 throw new AssertionError("Viseur GPU inactif");
+            // Comme un vrai clic sur le bouton : depuis la vue de près (écran du téléphone ouvert).
+            ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
+            ctx.waitTicks(15);
+            if (!ctx.computeOnClient(mc -> mc.gui.screen() instanceof fr.zeffut.mcphone.client.PhoneScreen)) throw new AssertionError("Vue de près non ouverte");
             ctx.runOnClient(mc -> fr.zeffut.mcphone.client.Selfie.start());
             ctx.waitTicks(20);
+            if (!ctx.computeOnClient(mc -> fr.zeffut.mcphone.client.Selfie.active())) throw new AssertionError("Le selfie s'est arrêté tout seul");
             shot(ctx, String.format("%02d-selfie", i++));
             ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
             ctx.waitTicks(20);
