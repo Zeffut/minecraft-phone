@@ -71,7 +71,7 @@ public final class PhoneOS {
     private double lastTime;
 
     // ---- Pointeur et gestes ------------------------------------------------------------------------
-    private enum Gesture { NONE, PENDING, SCROLL, HOME_BAR, BACK, NOTIF, CONTROL, PANEL_CLOSE, PAGES, SWITCHER_PAN, CARD, SLIDER, ICON_DRAG }
+    private enum Gesture { NONE, PENDING, SCROLL, HOME_BAR, BACK, NOTIF, CONTROL, PANEL_CLOSE, PAGES, SWITCHER_PAN, CARD, SLIDER, ICON_DRAG, APP_DRAG }
 
     private Gesture gesture = Gesture.NONE;
     private double downX, downY, lastX, lastY, downT, lastMoveT, velX, velY;
@@ -147,6 +147,14 @@ public final class PhoneOS {
     public <T extends App> T app(String id) { return (T) byId.get(id); }
 
     public App current() { return current; }
+
+    /** Copie de l'image de l'écran (tests : captures en pleine résolution). */
+    public BufferedImage snapshot() {
+        if (image == null) return null;
+        BufferedImage c = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        c.getGraphics().drawImage(image, 0, 0, null);
+        return c;
+    }
 
     /** État des surcouches (tests). */
     public String overlayState() {
@@ -293,6 +301,7 @@ public final class PhoneOS {
                 case CARD -> cardDY = Math.min(0, ty);
                 case SLIDER -> ControlCenter.setSlider(slider, y);
                 case ICON_DRAG -> { dragIconX = x; dragIconY = y; reorderTo(x, y); }
+                case APP_DRAG -> { if (current != null) current.drag(tx, ty); }
                 default -> { }
             }
         }
@@ -318,6 +327,7 @@ public final class PhoneOS {
         if (downY > Ui.H - 28 && ty < 0) { gesture = Gesture.HOME_BAR; barStillSince = time(); barArmed = false; return; }
         if (current != null && downX < 22 && tx > 0 && !vertical) { gesture = Gesture.BACK; return; }
         if (downY < 46 && ty > 0) { gesture = downX < Ui.W * 0.55 ? Gesture.NOTIF : Gesture.CONTROL; return; }
+        if (current != null && appAnim > 0.6 && current.dragStart(downX, downY, !vertical)) { gesture = Gesture.APP_DRAG; return; }
         if (current != null) { gesture = vertical ? Gesture.SCROLL : Gesture.NONE; return; }
         if (!jiggle && appAnim < 0.05) { gesture = vertical ? Gesture.NONE : Gesture.PAGES; return; }
         gesture = Gesture.NONE;
@@ -380,6 +390,7 @@ public final class PhoneOS {
                 cardDY = 0;
             }
             case SLIDER -> ControlCenter.sliderReleased(slider);
+            case APP_DRAG -> { if (current != null) current.dragEnd(velX, velY); }
             case ICON_DRAG -> {
                 if (Math.hypot(x - downX, y - downY) < 6) setJiggle(true); // simple clic : rien
                 dragIcon = null;
@@ -514,7 +525,8 @@ public final class PhoneOS {
         boolean live = current != null && (current.id.equals("camera") || CallScreen.visible());
         boolean animating = down || gesture != Gesture.NONE || Math.abs(switcherAnim - switcherTarget) > 0.002
                 || Math.abs(notifAnim - notifTarget) > 0.002 || Math.abs(ctrlAnim - ctrlTarget) > 0.002
-                || Math.abs(pageOffset - page) > 0.002 || barDY > 0.5 || backDX > 0.5 || jiggle;
+                || Math.abs(pageOffset - page) > 0.002 || barDY > 0.5 || backDX > 0.5 || jiggle
+                || current != null && current.animating();
         long interval = live || (animating && PhoneState.isFocused()) ? 16_000_000L : PhoneState.isFocused() ? 33_000_000L : 66_000_000L;
         if (now - lastRender < interval) return;
         lastRender = now;

@@ -33,6 +33,21 @@ public abstract class App {
 
     public void onScroll(double dy) { scroll.scrollBy(dy); }
 
+    /**
+     * Glisser au doigt dans l'app (balayage d'une ligne, photo suivante…). Appelé au premier mouvement franc :
+     * retourner true pour prendre le geste ({@code horizontal} = mouvement surtout horizontal). Sinon défilement normal.
+     */
+    public boolean dragStart(double x, double y, boolean horizontal) { return false; }
+
+    /** Déplacement depuis le point d'appui (points). */
+    public void drag(double dx, double dy) {}
+
+    /** Doigt levé, avec sa vitesse (points / s). */
+    public void dragEnd(double vx, double vy) {}
+
+    /** true pendant une animation de l'app : l'écran est redessiné à pleine cadence. */
+    public boolean animating() { return false; }
+
     /** Touche clavier (codes GLFW). true si consommée. */
     public boolean keyPressed(int key, int mods) { return false; }
 

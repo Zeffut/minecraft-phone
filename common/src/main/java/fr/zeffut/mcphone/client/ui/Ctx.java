@@ -19,6 +19,8 @@ public final class Ctx {
     /** Position du pointeur (points), ou NaN s'il n'est pas sur l'écran. */
     public double mouseX = Double.NaN, mouseY = Double.NaN;
     public boolean interactive;
+    /** Zones ignorées (ex. écran qui sort pendant une transition). */
+    public boolean muted;
     /** Temps écoulé depuis le démarrage, en secondes (pour les animations). */
     public double time;
 
@@ -39,7 +41,7 @@ public final class Ctx {
     }
 
     private void add(List<Hit> hits, double x, double y, double w, double h, Runnable action) {
-        if (action == null || g == null) return;
+        if (action == null || g == null || muted) return;
         Rectangle2D r = g.getTransform().createTransformedShape(new Rectangle2D.Double(x, y, w, h)).getBounds2D();
         // Le Graphics2D est mis à l'échelle (2x) : on revient en points.
         double s = PhoneOS.SCALE;

@@ -59,9 +59,43 @@ ws.on("message", (d, bin) => {
     console.log("[bot] connecté, numéro", me.number);
     if (jpg && NAME === "Steve") send({ t: "post", text: "Coucher de soleil sur ma base 🌅 #minecraft", image: jpg.toString("base64") });
   }
+  // 0.13 : messages de groupe, photos, réactions, accusés de lecture, « en train d'écrire ».
+  if (m.t === "sms" && me && m.msg.src !== me.number && m.msg.grp && m.peer && (m.peer.name === "Steve" || m.peer.name === "Alex")) return;
+  if (m.t === "sms" && me && m.msg.src !== me.number && m.msg.grp) {
+    const grp = m.msg.grp;
+    console.log("[bot] message de groupe :", m.msg.body);
+    if (NAME === "Steve") {
+      send({ t: "typing", grp, on: true });
+      setTimeout(() => send({ t: "gsms", grp, body: "Trop bien ce groupe ! On construit quoi ?" }), 1500);
+      if (/photo/i.test(m.msg.body) && jpg) setTimeout(() => send({ t: "gsms", grp, media: jpg.toString("base64"), mw: 640, mh: 360 }), 2200);
+    } else {
+      setTimeout(() => send({ t: "react", id: m.msg.gid || m.msg.id, emoji: "haha" }), 700);
+      setTimeout(() => send({ t: "typing", grp, on: true }), 2600);
+      setTimeout(() => send({ t: "gsms", grp, body: "Une ferme à villageois 😄" }), 4200);
+    }
+    return;
+  }
+  if (m.t === "sms" && me && m.msg.src !== me.number && m.msg.media) {
+    console.log("[bot] photo reçue", m.msg.media);
+    send({ t: "media_get", id: m.msg.media });
+    send({ t: "read", peer: m.msg.src, upTo: m.msg.id });
+    setTimeout(() => send({ t: "react", id: m.msg.id, emoji: "heart" }), 900);
+    return;
+  }
+  if (m.t === "media" && m.data) console.log("[bot] photo téléchargée", m.id, m.data.length, "car. base64");
+  if (m.t === "sms" && me && m.msg.src !== me.number && /photo|réagis/i.test(m.msg.body)) {
+    const from = m.msg.src;
+    send({ t: "read", peer: from, upTo: m.msg.id });
+    if (/réagis/i.test(m.msg.body)) setTimeout(() => send({ t: "react", id: m.msg.id, emoji: "like" }), 500);
+    setTimeout(() => send({ t: "typing", to: from, on: true }), 600);
+    setTimeout(() => send({ t: "sms", to: from, body: "Regarde ce que j'ai construit !" }), 2600);
+    if (/photo/i.test(m.msg.body) && jpg) setTimeout(() => send({ t: "sms", to: from, media: jpg.toString("base64"), mw: 640, mh: 360 }), 3200);
+    return;
+  }
   if (m.t === "sms" && me && m.msg.src !== me.number) {
     console.log("[bot] SMS reçu :", m.msg.body);
     const from = m.msg.src;
+    send({ t: "read", peer: from, upTo: m.msg.id });
     setTimeout(() => send({ t: "sms", to: from, body: "Bien reçu « " + m.msg.body + " » ! On se retrouve au village ?" }), 400);
     if (/argent|thune|ém/i.test(m.msg.body)) setTimeout(() => send({ t: "pay", to: from, amount: 42, memo: "Pour le pain" }), 800);
     if (/fiche/i.test(m.msg.body)) setTimeout(() => send({ t: "share", to: from }), 600);
