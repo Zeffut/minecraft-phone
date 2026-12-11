@@ -23,6 +23,17 @@ public final class PhoneData {
     public List<Note> notes = new ArrayList<>();
     /** Repères GPS par monde / serveur (clé = {@link #worldKey()}). */
     public Map<String, List<Waypoint>> waypoints = new HashMap<>();
+    /** Dernier SMS lu par conversation (numéro -> id du message). */
+    public Map<String, Long> readUpTo = new HashMap<>();
+    /** Journal des appels (le plus récent en premier). */
+    public List<CallLog> calls = new ArrayList<>();
+
+    public static final class CallLog {
+        public String number;
+        public boolean outgoing, video, missed;
+        public long ts;
+        public int seconds;
+    }
 
     public static final class Settings {
         public int wallpaper = 0;
@@ -85,6 +96,8 @@ public final class PhoneData {
         if (instance.settings == null) instance.settings = new Settings();
         if (instance.notes == null) instance.notes = new ArrayList<>();
         if (instance.waypoints == null) instance.waypoints = new HashMap<>();
+        if (instance.readUpTo == null) instance.readUpTo = new HashMap<>();
+        if (instance.calls == null) instance.calls = new ArrayList<>();
     }
 
     /** Marque les données comme modifiées ; elles sont écrites peu après (voir {@link #tick()}). */

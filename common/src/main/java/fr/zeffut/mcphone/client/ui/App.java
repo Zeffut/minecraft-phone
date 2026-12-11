@@ -85,6 +85,32 @@ public abstract class App {
         ctx.button(x, y, w, h, action);
     }
 
+    /**
+     * Pour les apps en ligne : si le relais n'est pas joignable, dessine un écran d'attente et retourne false.
+     */
+    protected boolean requireOnline(Graphics2D g, Ctx ctx, double y) {
+        fr.zeffut.mcphone.client.net.PhoneNet.Status st = fr.zeffut.mcphone.client.net.PhoneNet.status();
+        if (st == fr.zeffut.mcphone.client.net.PhoneNet.Status.ONLINE && fr.zeffut.mcphone.client.net.Online.get().me != null) return true;
+        if (st == fr.zeffut.mcphone.client.net.PhoneNet.Status.CONNECTING) {
+            empty(g, "Connexion…", "Connexion au réseau du téléphone.", y + 140);
+            return false;
+        }
+        String why = fr.zeffut.mcphone.client.net.PhoneNet.error();
+        empty(g, "Pas de réseau", (why == null || why.isEmpty() ? "Le relais en ligne est injoignable." : why)
+                + (st == fr.zeffut.mcphone.client.net.PhoneNet.Status.ERROR ? "" : " Nouvelle tentative automatique."), y + 140);
+        pill(g, ctx, "Réessayer", Ui.W / 2.0 - 60, y + 210, 120, 34, Ui.ACCENT, Color.WHITE, fr.zeffut.mcphone.client.net.PhoneNet::retry);
+        return false;
+    }
+
+    /** Petit bandeau d'erreur en bas de l'écran (erreur récente du relais). */
+    protected void errorToast(Graphics2D g) {
+        String e = fr.zeffut.mcphone.client.net.Online.get().recentError();
+        if (e == null) return;
+        double w = Math.min(Ui.W - 30, Ui.width(g, e, Ui.font(600, 12)) + 30);
+        Ui.fill(g, new Color(0xE6FF3B30, true), (Ui.W - w) / 2, Ui.H - 120, w, 32, 16);
+        Ui.text(g, e, Ui.W / 2.0, Ui.H - 99, Ui.font(600, 12), Color.WHITE, Ui.Align.CENTER);
+    }
+
     /** Message centré pour les écrans vides. */
     protected void empty(Graphics2D g, String title, String sub, double y) {
         Ui.text(g, title, Ui.W / 2.0, y, Ui.font(600, 16), Ui.text(), Ui.Align.CENTER);

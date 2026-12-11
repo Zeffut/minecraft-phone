@@ -26,6 +26,18 @@ public final class FrameGrabber {
     private static long lastPreview;
     private static int previewHeight = 300;
     private static Consumer<BufferedImage> photoRequest;
+    private static long streamWanted;
+    private static int streamHeight = 288;
+    private static Consumer<BufferedImage> streamConsumer;
+    private static boolean streamInFlight;
+    private static long lastStream;
+
+    /** Flux d'images (FaceTime) : à appeler régulièrement tant qu'on en veut. */
+    public static void wantStream(int height, Consumer<BufferedImage> consumer) {
+        streamWanted = System.currentTimeMillis();
+        streamHeight = height;
+        streamConsumer = consumer;
+    }
 
     private FrameGrabber() {}
 
@@ -59,8 +71,18 @@ public final class FrameGrabber {
                 int x = (target.width - w) / 2;
                 capture(target, x, 0, w, h, previewHeight, img -> { preview = img; previewInFlight = false; });
             }
+            if (now - streamWanted < 500 && !streamInFlight && now - lastStream > 120 && streamConsumer != null) {
+                lastStream = now;
+                streamInFlight = true;
+                int h = target.height;
+                int w = Math.min(target.width, (int) (h * PORTRAIT));
+                int x = (target.width - w) / 2;
+                Consumer<BufferedImage> c = streamConsumer;
+                capture(target, x, 0, w, h, streamHeight, img -> { streamInFlight = false; c.accept(img); });
+            }
         } catch (Exception e) {
             previewInFlight = false;
+            streamInFlight = false;
             PhoneMod.LOG.debug("Capture d'image impossible", e);
         }
     }

@@ -96,20 +96,21 @@ public final class GalleryApp extends App {
             pill(g, ctx, "Annuler", Ui.W - 102, by, 82, 36, new Color(0x3A3A3C), Color.WHITE, () -> confirmDelete = false);
             return;
         }
-        action(g, ctx, "prev", "", 30, by, () -> step(-1));
-        action(g, ctx, "wallpaper", "Fond d'écran", Ui.W / 2.0 - 50, by, () -> {
+        action(g, ctx, "prev", "", 24, by, () -> step(-1));
+        action(g, ctx, "heart", "Partager", 84, by, () -> PhoneOS.get().<SocialApp>app("social").share(viewing));
+        action(g, ctx, "wallpaper", "Fond d'écran", 140, by, () -> {
             PhoneData.get().settings.wallpaperPhoto = viewing.getAbsolutePath();
             PhoneData.save();
             PhoneOS.get().notify("settings", "Fond d'écran", "Photo définie comme fond d'écran");
         });
-        action(g, ctx, "trash", "Supprimer", Ui.W / 2.0 + 50, by, () -> confirmDelete = true);
-        action(g, ctx, "next", "", Ui.W - 30, by, () -> step(1));
+        action(g, ctx, "trash", "Supprimer", 196, by, () -> confirmDelete = true);
+        action(g, ctx, "next", "", Ui.W - 24, by, () -> step(1));
     }
 
     private void action(Graphics2D g, Ctx ctx, String glyph, String label, double cx, double y, Runnable a) {
         Ui.glyph(g, glyph, Ui.ACCENT, cx - 11, y, 22);
         if (!label.isEmpty()) Ui.text(g, label, cx, y + 38, Ui.font(400, 10), Ui.ACCENT, Ui.Align.CENTER);
-        ctx.button(cx - 40, y - 8, 80, 52, a);
+        ctx.button(cx - 28, y - 8, 56, 52, a);
     }
 
     private File neighbour(int d) {

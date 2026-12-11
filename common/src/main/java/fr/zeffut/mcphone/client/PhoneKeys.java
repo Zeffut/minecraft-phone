@@ -53,6 +53,7 @@ public final class PhoneKeys {
             mc.setScreen(null);
         }
         fr.zeffut.mcphone.client.ui.Battery.tick(PhoneState.isOpen());
+        fr.zeffut.mcphone.client.net.PhoneNet.tick(mc);
         fr.zeffut.mcphone.client.ui.PhoneOS.get().tick();
     }
 }

@@ -2,7 +2,7 @@
 
 Un téléphone façon iPhone (DA « Verre ») tenu dans la main du joueur, pour Minecraft **26.1.x** sur **Fabric** et **NeoForge**.
 
-## Ce que fait cette version (0.3.0)
+## Ce que fait cette version (0.4.0)
 - Touche **Sortir / ranger le téléphone** (flèche du haut par défaut, modifiable dans *Options › Commandes › Téléphone*), animation façon GTA, mouvements réalistes, bras du joueur.
 - **Clic droit** (ou flèche du bas) : le téléphone vient au centre et devient **interactif** : on clique directement sur l'écran avec la souris, molette / glisser pour défiler, clavier pour écrire, Échap pour revenir (puis baisser le téléphone).
 - Écran HD dessiné en direct (DA « Verre », police Inter), écran d'accueil, notifications, mode sombre.
@@ -12,7 +12,14 @@ Un téléphone façon iPhone (DA « Verre ») tenu dans la main du joueur, pour 
   - **GPS** : carte du terrain autour du joueur (3 zooms), biome, coordonnées, repères enregistrés par monde avec distance et direction.
   - **Musique** : tous les disques du jeu en « écouteurs », lecture aléatoire / en boucle, la musique continue téléphone rangé.
   - **Notes**, **Calculette**, **Météo** (temps, heure du jeu, phase de lune), **Réglages** (6 fonds d'écran, mode sombre, heure réelle / du jeu, sons, volume).
-- À venir : Téléphone, Messages, FaceTime, Contacts, Social, Banque (relais en ligne).
+- Apps en ligne, entre tous les joueurs du mod, même s'ils sont dans des mondes ou serveurs différents (via un relais Cloudflare, connexion avec le compte Minecraft) :
+  - **Numéro de téléphone** perso (06…), **Contacts**, **Messages** (SMS), **Téléphone** (appels vocaux, micro du jeu) et **FaceTime** (on voit l'image du jeu de l'autre joueur).
+  - **Blocstagram** (réseau social avec photos et likes), **MineBanque** (solde, bonus quotidien, virements entre joueurs).
+
+## Relais en ligne (`backend/`)
+Cloudflare Worker + Durable Object (offre gratuite). Déployé automatiquement par `.github/workflows/deploy-relay.yml` dès que les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` sont présents dans le repo.
+Le mod utilise l'adresse `PhoneNet.DEFAULT_RELAY`, modifiable avec `-Dmcphone.relay=wss://…/ws` ou la variable `MCPHONE_RELAY`.
+Test local à deux joueurs (relais `wrangler dev` + faux joueur « Steve ») : `tools/run-online-test.sh`.
 
 Données locales : `config/mcphone/phone.json`.
 

@@ -1,0 +1,277 @@
+package fr.zeffut.mcphone.client.net;
+
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import fr.zeffut.mcphone.client.data.PhoneData;
+import fr.zeffut.mcphone.client.ui.PhoneOS;
+
+import javax.imageio.ImageIO;
+import java.awt.image.BufferedImage;
+import java.io.ByteArrayInputStream;
+import java.util.*;
+
+/** État en ligne (compte, contacts, SMS, publications, banque) tenu à jour par les messages du relais. Thread de rendu. */
+public final class Online {
+    private static final Online INSTANCE = new Online();
+
+    public record Person(String uuid, String name, String number, boolean online) {}
+    public record Msg(long id, String src, String dst, String body, long ts) {}
+    public record Contact(String number, String name) {}
+    public record Tx(long id, long amount, String memo, long ts, String srcName, String srcNumber, String dstName, String dstNumber, boolean incoming) {}
+
+    public static final class Post {
+        public long id, ts;
+        public String text, name, number;
+        public boolean hasImage, liked;
+        public int likes;
+    }
+
+    public Person me;
+    public long balance;
+    public boolean dailyReady;
+    public final Map<String, Person> people = new HashMap<>();
+    public final List<Contact> contacts = new ArrayList<>();
+    public final List<Msg> messages = new ArrayList<>();
+    public final List<Post> posts = new ArrayList<>();
+    public final List<Tx> txs = new ArrayList<>();
+    public final Map<Long, BufferedImage> postImages = new HashMap<>();
+    private final Set<Long> imageRequested = new HashSet<>();
+    public boolean synced;
+    public String lastError;
+    public long lastErrorAt;
+    /** Dernier résultat de recherche de numéro. */
+    public Person lookup;
+    public String lookupQuery;
+
+    private Online() {}
+
+    public static Online get() { return INSTANCE; }
+
+    void onDisconnected() { /* on garde les données affichées ; elles seront resynchronisées */ }
+
+    // ---- Lecture ------------------------------------------------------------------------------------
+
+    public static String format(String number) {
+        if (number == null || number.length() != 10) return number == null ? "" : number;
+        return number.substring(0, 2) + " " + number.substring(2, 4) + " " + number.substring(4, 6) + " " + number.substring(6, 8) + " " + number.substring(8);
+    }
+
+    public String contactName(String number) {
+        for (Contact c : contacts) if (c.number.equals(number)) return c.name;
+        return null;
+    }
+
+    /** Nom à afficher pour un numéro : contact > pseudo > numéro. */
+    public String displayName(String number) {
+        String c = contactName(number);
+        if (c != null) return c;
+        Person p = people.get(number);
+        if (p != null) return p.name;
+        return format(number);
+    }
+
+    public boolean isOnline(String number) {
+        Person p = people.get(number);
+        return p != null && p.online;
+    }
+
+    /** Numéros des conversations, les plus récentes d'abord. */
+    public List<String> conversations() {
+        LinkedHashMap<String, Long> last = new LinkedHashMap<>();
+        for (Msg m : messages) last.put(peerOf(m), m.ts);
+        List<String> out = new ArrayList<>(last.keySet());
+        out.sort(Comparator.comparingLong((String n) -> last.get(n)).reversed());
+        return out;
+    }
+
+    public String peerOf(Msg m) { return me != null && m.src.equals(me.number) ? m.dst : m.src; }
+
+    public List<Msg> thread(String number) {
+        List<Msg> out = new ArrayList<>();
+        for (Msg m : messages) if (peerOf(m).equals(number)) out.add(m);
+        return out;
+    }
+
+    public Msg lastMessage(String number) {
+        for (int i = messages.size() - 1; i >= 0; i--) if (peerOf(messages.get(i)).equals(number)) return messages.get(i);
+        return null;
+    }
+
+    public int unread(String number) {
+        long seen = PhoneData.get().readUpTo.getOrDefault(number, 0L);
+        int n = 0;
+        for (Msg m : messages) if (m.id > seen && peerOf(m).equals(number) && !m.src.equals(me == null ? "" : me.number)) n++;
+        return n;
+    }
+
+    public int unreadTotal() {
+        int n = 0;
+        for (String c : conversations()) n += unread(c);
+        return n;
+    }
+
+    public void markRead(String number) {
+        Msg last = lastMessage(number);
+        if (last != null && PhoneData.get().readUpTo.getOrDefault(number, 0L) < last.id) {
+            PhoneData.get().readUpTo.put(number, last.id);
+            PhoneData.save();
+        }
+    }
+
+    public BufferedImage postImage(Post p) {
+        if (!p.hasImage) return null;
+        BufferedImage img = postImages.get(p.id);
+        if (img == null && imageRequested.add(p.id)) PhoneNet.send(Map.of("t", "post_image", "id", p.id));
+        return img;
+    }
+
+    public void error(String msg) {
+        lastError = msg;
+        lastErrorAt = System.currentTimeMillis();
+    }
+
+    /** Erreur récente (moins de 4 s) à afficher, ou null. */
+    public String recentError() {
+        return lastError != null && System.currentTimeMillis() - lastErrorAt < 4000 ? lastError : null;
+    }
+
+    // ---- Messages du relais -------------------------------------------------------------------------
+
+    void handle(String t, JsonObject m) {
+        switch (t) {
+            case "auth_ok" -> setMe(m.getAsJsonObject("me"));
+            case "state" -> {
+                setMe(m.getAsJsonObject("me"));
+                messages.clear();
+                for (JsonElement e : m.getAsJsonArray("messages")) messages.add(msg(e.getAsJsonObject()));
+                contacts(m);
+                posts.clear();
+                for (JsonElement e : m.getAsJsonArray("posts")) posts.add(post(e.getAsJsonObject()));
+                txs(m.getAsJsonArray("txs"));
+                if (!synced) notifyUnread();
+                synced = true;
+            }
+            case "sms" -> {
+                Msg msg = msg(m.getAsJsonObject("msg"));
+                if (m.has("peer") && m.get("peer").isJsonObject()) person(m.getAsJsonObject("peer"));
+                messages.add(msg);
+                if (me != null && !msg.src.equals(me.number)) {
+                    PhoneOS os = PhoneOS.get();
+                    fr.zeffut.mcphone.client.apps.MessagesApp app = os.app("messages");
+                    if (os.current() != app || !msg.src.equals(app.openThread())) {
+                        os.notify("messages", displayName(msg.src), msg.body);
+                    } else markRead(msg.src);
+                }
+            }
+            case "contacts" -> contacts(m);
+            case "lookup" -> {
+                lookupQuery = str(m, "query");
+                lookup = m.get("person").isJsonObject() ? person(m.getAsJsonObject("person")) : null;
+            }
+            case "post" -> {
+                Post p = post(m.getAsJsonObject("post"));
+                posts.removeIf(x -> x.id == p.id);
+                posts.add(0, p);
+                if (!m.get("mine").getAsBoolean() && PhoneOS.get().current() != PhoneOS.get().app("social")) PhoneOS.get().badge("social", 1);
+            }
+            case "feed" -> {
+                if (!m.has("before") || m.get("before").isJsonNull()) posts.clear();
+                for (JsonElement e : m.getAsJsonArray("posts")) {
+                    Post p = post(e.getAsJsonObject());
+                    posts.removeIf(x -> x.id == p.id);
+                    posts.add(p);
+                }
+                posts.sort(Comparator.comparingLong((Post p) -> p.id).reversed());
+            }
+            case "post_image" -> {
+                long id = m.get("id").getAsLong();
+                if (m.get("image").isJsonNull()) return;
+                try {
+                    byte[] bytes = Base64.getDecoder().decode(m.get("image").getAsString());
+                    BufferedImage img = ImageIO.read(new ByteArrayInputStream(bytes));
+                    if (img != null) postImages.put(id, img);
+                } catch (Exception ignored) { }
+            }
+            case "like" -> {
+                long id = m.get("id").getAsLong();
+                for (Post p : posts) if (p.id == id) {
+                    p.likes = m.get("likes").getAsInt();
+                    if (m.has("liked")) p.liked = m.get("liked").getAsBoolean();
+                }
+            }
+            case "post_del" -> { long id = m.get("id").getAsLong(); posts.removeIf(p -> p.id == id); }
+            case "bank" -> {
+                setMe(m.getAsJsonObject("me"));
+                txs(m.getAsJsonArray("txs"));
+                if (m.has("received")) {
+                    JsonObject r = m.getAsJsonObject("received");
+                    Person from = person(r.getAsJsonObject("from"));
+                    PhoneOS.get().notify("bank", "Virement reçu", "+" + r.get("amount").getAsLong() + " ém de " + displayName(from.number()));
+                }
+            }
+            case "error" -> error(str(m, "msg"));
+            case "kicked" -> error(str(m, "reason"));
+            default -> Calls.get().handle(t, m);
+        }
+    }
+
+    private void notifyUnread() {
+        int n = unreadTotal();
+        if (n > 0) {
+            PhoneOS.get().notify("messages", "Messages", n == 1 ? "1 nouveau message" : n + " nouveaux messages");
+        }
+    }
+
+    private void setMe(JsonObject o) {
+        me = new Person(str(o, "uuid"), str(o, "name"), str(o, "number"), true);
+        balance = o.get("balance").getAsLong();
+        dailyReady = o.has("dailyReady") && o.get("dailyReady").getAsBoolean();
+        people.put(me.number(), me);
+    }
+
+    private void contacts(JsonObject m) {
+        contacts.clear();
+        for (JsonElement e : m.getAsJsonArray("contacts")) {
+            JsonObject o = e.getAsJsonObject();
+            contacts.add(new Contact(str(o, "number"), str(o, "name")));
+        }
+        if (m.has("people")) for (JsonElement e : m.getAsJsonArray("people")) person(e.getAsJsonObject());
+    }
+
+    private void txs(JsonArray arr) {
+        txs.clear();
+        for (JsonElement e : arr) {
+            JsonObject o = e.getAsJsonObject();
+            txs.add(new Tx(o.get("id").getAsLong(), o.get("amount").getAsLong(), str(o, "memo"), o.get("ts").getAsLong(),
+                    str(o, "srcName"), str(o, "srcNumber"), str(o, "dstName"), str(o, "dstNumber"), o.get("incoming").getAsBoolean()));
+        }
+    }
+
+    Person person(JsonObject o) {
+        Person p = new Person(str(o, "uuid"), str(o, "name"), str(o, "number"), o.has("online") && o.get("online").getAsBoolean());
+        people.put(p.number(), p);
+        return p;
+    }
+
+    private static Msg msg(JsonObject o) {
+        return new Msg(o.get("id").getAsLong(), str(o, "src"), str(o, "dst"), str(o, "body"), o.get("ts").getAsLong());
+    }
+
+    private static Post post(JsonObject o) {
+        Post p = new Post();
+        p.id = o.get("id").getAsLong();
+        p.ts = o.get("ts").getAsLong();
+        p.text = str(o, "text");
+        p.name = str(o, "name");
+        p.number = str(o, "number");
+        p.hasImage = o.get("hasImage").getAsBoolean();
+        p.liked = o.has("liked") && o.get("liked").getAsBoolean();
+        p.likes = o.has("likes") ? o.get("likes").getAsInt() : 0;
+        return p;
+    }
+
+    static String str(JsonObject o, String k) {
+        return o.has(k) && !o.get(k).isJsonNull() ? o.get(k).getAsString() : "";
+    }
+}

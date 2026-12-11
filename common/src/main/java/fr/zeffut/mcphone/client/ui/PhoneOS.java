@@ -54,6 +54,8 @@ public final class PhoneOS {
     public TextField focus;
     private final Ctx ctx = new Ctx();
     private final Ctx homeCtx = new Ctx();
+    private final Ctx callCtx = new Ctx();
+    private boolean callShown;
 
     private BufferedImage image;
     private ScreenTexture texture;
@@ -71,15 +73,15 @@ public final class PhoneOS {
     private final Deque<Banner> banners = new ArrayDeque<>();
 
     private PhoneOS() {
-        register(new PlaceholderApp("phone", "Téléphone"));
-        register(new PlaceholderApp("messages", "Messages"));
+        register(new PhoneApp("phone", "Téléphone", false));
+        register(new MessagesApp());
         register(new CameraApp());
         register(new MusicApp());
-        register(new PlaceholderApp("facetime", "FaceTime"));
-        register(new PlaceholderApp("contacts", "Contacts"));
+        register(new PhoneApp("facetime", "FaceTime", true));
+        register(new ContactsApp());
         register(new GalleryApp());
-        register(new PlaceholderApp("social", "Social"));
-        register(new PlaceholderApp("bank", "Banque"));
+        register(new SocialApp());
+        register(new BankApp());
         register(new GpsApp());
         register(new NotesApp());
         register(new WeatherApp());
@@ -144,7 +146,7 @@ public final class PhoneOS {
     /** Notification : bannière en haut de l'écran du téléphone + son. */
     public void notify(String app, String title, String body) {
         if (!PhoneData.get().settings.notifications) return;
-        if (current == null || !current.id.equals(app)) badge(app, 1);
+        if ((current == null || !current.id.equals(app)) && !app.equals("messages")) badge(app, 1);
         banners.addLast(new Banner(app, title, body, -1));
         while (banners.size() > 3) banners.removeFirst();
         playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.6f, 0.6f);
@@ -192,7 +194,8 @@ public final class PhoneOS {
         }
         // Barre d'accueil (bas de l'écran) = retour à l'accueil
         if (current != null && y > Ui.H - 18 && Math.abs(x - Ui.W / 2.0) < 70) { click(); home(); return; }
-        Runnable action = (current != null && appAnim > 0.6 ? ctx : homeCtx).find(x, y);
+        Runnable action = callShown ? callCtx.find(x, y) : (current != null && appAnim > 0.6 ? ctx : homeCtx).find(x, y);
+        if (callShown) { if (action != null) { click(); action.run(); } return; }
         if (current != null && focus != null && action == null) focus = null;
         if (action != null) {
             click();
@@ -205,9 +208,14 @@ public final class PhoneOS {
     }
 
     public boolean keyPressed(int key, int mods) {
+        if (callShown) {
+            fr.zeffut.mcphone.client.net.Calls c = fr.zeffut.mcphone.client.net.Calls.get();
+            if (key == GLFW.GLFW_KEY_ENTER && c.state() == fr.zeffut.mcphone.client.net.Calls.State.INCOMING) { c.answer(); return true; }
+            return false;
+        }
         if (focus != null && focus.keyPressed(key, mods)) return true;
+        if (current != null && current.keyPressed(key, mods)) return true;
         if (key == GLFW.GLFW_KEY_ESCAPE || key == GLFW.GLFW_KEY_BACKSPACE && focus == null) return back();
-        if (current != null) return current.keyPressed(key, mods);
         return false;
     }
 
@@ -220,6 +228,7 @@ public final class PhoneOS {
     // ---- Tick -------------------------------------------------------------------------------------
 
     public void tick() {
+        fr.zeffut.mcphone.client.net.Calls.get().tick();
         for (App a : apps) {
             try { a.tick(); } catch (Exception e) { PhoneMod.LOG.error("Erreur dans l'app {}", a.id, e); }
         }
@@ -287,6 +296,13 @@ public final class PhoneOS {
                 drawApp(g, shown, appAnim);
             }
             boolean light = shown != null && appAnim > 0.5 ? shown.lightStatusBar() : Wallpapers.isDark();
+            callShown = CallScreen.visible();
+            if (callShown) {
+                callCtx.time = t;
+                callCtx.begin(g);
+                CallScreen.render(g, callCtx);
+                light = true;
+            }
             renderStatusBar(g, light ? Color.WHITE : new Color(0x1C1C1E));
             renderHomeIndicator(g, light ? Color.WHITE : new Color(0x1C1C1E));
             renderBanner(g, t);
@@ -365,7 +381,7 @@ public final class PhoneOS {
         double grow = hover ? 2 : 0;
         Ui.drawImage(g, Ui.icon(id), x - grow, y - grow, s + grow * 2, s + grow * 2);
         iconRects.put(id, new Rectangle2D.Double(x, y, s, s));
-        Integer b = badges.get(id);
+        Integer b = id.equals("messages") ? Integer.valueOf(fr.zeffut.mcphone.client.net.Online.get().unreadTotal()) : badges.get(id);
         if (b != null && b > 0) {
             String txt = b > 99 ? "99+" : String.valueOf(b);
             double bw = Math.max(20, Ui.width(g, txt, Ui.font(600, 11)) + 10);

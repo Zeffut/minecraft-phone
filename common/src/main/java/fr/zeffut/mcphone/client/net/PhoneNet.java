@@ -1,0 +1,200 @@
+package fr.zeffut.mcphone.client.net;
+
+import com.google.gson.Gson;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import fr.zeffut.mcphone.PhoneMod;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.User;
+
+import java.net.URI;
+import java.net.http.HttpClient;
+import java.net.http.WebSocket;
+import java.nio.ByteBuffer;
+import java.time.Duration;
+import java.util.Map;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.CompletionStage;
+import java.util.function.Consumer;
+
+/**
+ * Connexion WebSocket au relais en ligne (Cloudflare). Entièrement côté client : marche en solo et sur
+ * n'importe quel serveur, et relie des joueurs qui ne sont pas sur le même serveur.
+ * Authentification par la session Minecraft (comme un serveur en « online-mode »), sans mot de passe.
+ */
+public final class PhoneNet {
+    /** Adresse du relais. Remplaçable avec -Dmcphone.relay=ws://... (tests). */
+    public static final String DEFAULT_RELAY = "wss://mcphone.zeffut.workers.dev/ws";
+    private static final Gson GSON = new Gson();
+    /** Les envois WebSocket doivent être séquentiels : une file dédiée. */
+    private static final java.util.concurrent.ExecutorService SENDER = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "mcphone-net");
+        t.setDaemon(true);
+        return t;
+    });
+
+    public enum Status { OFFLINE, CONNECTING, ONLINE, ERROR }
+
+    private static volatile Status status = Status.OFFLINE;
+    private static volatile String error = "";
+    private static WebSocket socket;
+    private static long nextAttempt;
+    private static int failures;
+    private static long leftWorldAt = -1;
+    private static Consumer<ByteBuffer> binaryHandler = b -> {};
+
+    private PhoneNet() {}
+
+    public static Status status() { return status; }
+
+    public static String error() { return error; }
+
+    public static boolean online() { return status == Status.ONLINE; }
+
+    public static String relayUrl() {
+        String env = System.getenv("MCPHONE_RELAY");
+        return System.getProperty("mcphone.relay", env != null && !env.isBlank() ? env : DEFAULT_RELAY);
+    }
+
+    public static void setBinaryHandler(Consumer<ByteBuffer> h) { binaryHandler = h; }
+
+    /** Tick client : se connecte quand le joueur est dans un monde, se déconnecte un peu après en être sorti. */
+    public static void tick(Minecraft mc) {
+        long now = System.currentTimeMillis();
+        if (mc.player == null) {
+            if (leftWorldAt < 0) leftWorldAt = now;
+            if (socket != null && now - leftWorldAt > 60_000) disconnect();
+            return;
+        }
+        leftWorldAt = -1;
+        if (socket == null && status != Status.CONNECTING && now >= nextAttempt) connect();
+    }
+
+    /** Force une nouvelle tentative de connexion tout de suite. */
+    public static void retry() {
+        nextAttempt = 0;
+        failures = 0;
+        if (status == Status.ERROR) status = Status.OFFLINE;
+    }
+
+    private static void connect() {
+        status = Status.CONNECTING;
+        StringBuilder buf = new StringBuilder();
+        HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()
+                .newWebSocketBuilder()
+                .buildAsync(URI.create(relayUrl()), new WebSocket.Listener() {
+                    @Override
+                    public void onOpen(WebSocket ws) {
+                        socket = ws;
+                        ws.request(1);
+                    }
+
+                    @Override
+                    public CompletionStage<?> onText(WebSocket ws, CharSequence data, boolean last) {
+                        buf.append(data);
+                        if (last) {
+                            String s = buf.toString();
+                            buf.setLength(0);
+                            handle(ws, s);
+                        }
+                        ws.request(1);
+                        return null;
+                    }
+
+                    @Override
+                    public CompletionStage<?> onBinary(WebSocket ws, ByteBuffer data, boolean last) {
+                        ByteBuffer copy = ByteBuffer.allocate(data.remaining());
+                        copy.put(data).flip();
+                        try { binaryHandler.accept(copy); } catch (Exception e) { PhoneMod.LOG.debug("Trame ignorée", e); }
+                        ws.request(1);
+                        return null;
+                    }
+
+                    @Override
+                    public CompletionStage<?> onClose(WebSocket ws, int code, String reason) {
+                        closed(code == 4000 ? "Connecté sur un autre ordinateur" : "Connexion fermée");
+                        return null;
+                    }
+
+                    @Override
+                    public void onError(WebSocket ws, Throwable e) {
+                        closed("Relais injoignable");
+                    }
+                })
+                .exceptionally(e -> {
+                    closed("Relais injoignable");
+                    return null;
+                });
+    }
+
+    private static void closed(String reason) {
+        socket = null;
+        if (status == Status.ERROR) { /* garde le message d'erreur d'authentification */ }
+        else { status = Status.OFFLINE; error = reason; }
+        failures++;
+        nextAttempt = System.currentTimeMillis() + Math.min(120_000, 3_000L * (1L << Math.min(5, failures)));
+        Minecraft.getInstance().execute(() -> Online.get().onDisconnected());
+    }
+
+    public static void disconnect() {
+        WebSocket ws = socket;
+        socket = null;
+        status = Status.OFFLINE;
+        if (ws != null) ws.sendClose(WebSocket.NORMAL_CLOSURE, "bye");
+    }
+
+    private static void handle(WebSocket ws, String text) {
+        JsonObject m;
+        try { m = JsonParser.parseString(text).getAsJsonObject(); } catch (Exception e) { return; }
+        String t = m.has("t") ? m.get("t").getAsString() : "";
+        switch (t) {
+            case "challenge" -> CompletableFuture.runAsync(() -> authenticate(ws, m.get("serverId").getAsString()));
+            case "auth_ok" -> {
+                status = Status.ONLINE;
+                failures = 0;
+                error = "";
+            }
+            case "auth_err" -> {
+                status = Status.ERROR;
+                error = m.get("reason").getAsString();
+                nextAttempt = System.currentTimeMillis() + 10 * 60_000;
+            }
+            default -> { }
+        }
+        Minecraft.getInstance().execute(() -> Online.get().handle(t, m));
+    }
+
+    private static void authenticate(WebSocket ws, String serverId) {
+        socket = ws;
+        Minecraft mc = Minecraft.getInstance();
+        User user = mc.getUser();
+        if (!Boolean.getBoolean("mcphone.offline") && System.getenv("MCPHONE_OFFLINE") == null) {
+            try {
+                mc.services().sessionService().joinServer(user.getProfileId(), user.getAccessToken(), serverId);
+            } catch (Exception e) {
+                PhoneMod.LOG.info("Session Minecraft non vérifiée pour le relais : {}", e.getMessage());
+            }
+        }
+        send(Map.of("t", "auth", "name", user.getName(), "uuid", user.getProfileId().toString().replace("-", "")));
+    }
+
+    /** Envoie un message JSON (objet ou Map). Ignoré si hors ligne. */
+    public static boolean send(Object msg) {
+        WebSocket ws = socket;
+        if (ws == null) return false;
+        String json = msg instanceof JsonObject j ? j.toString() : GSON.toJson(msg);
+        SENDER.execute(() -> {
+            try { ws.sendText(json, true).get(); } catch (Exception ignored) { }
+        });
+        return true;
+    }
+
+    /** Envoie une trame binaire (audio / vidéo d'un appel). */
+    public static void sendBinary(ByteBuffer data) {
+        WebSocket ws = socket;
+        if (ws == null || status != Status.ONLINE) return;
+        SENDER.execute(() -> {
+            try { ws.sendBinary(data, true).get(); } catch (Exception ignored) { }
+        });
+    }
+}
