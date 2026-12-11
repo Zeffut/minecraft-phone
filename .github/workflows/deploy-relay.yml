@@ -40,7 +40,7 @@ jobs:
           echo "Relais : $URL"
           # Un nouveau sous-domaine workers.dev peut mettre une minute ou deux à répondre
           for i in $(seq 1 24); do
-            if curl -fsS "$URL/"; then exit 0; fi
+            if curl -fsS "$URL/"; then curl -sS "$URL/diag"; exit 0; fi
             sleep 10
           done
           exit 1

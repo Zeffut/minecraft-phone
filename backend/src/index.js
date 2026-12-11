@@ -10,6 +10,8 @@
 
 import { DurableObject } from "cloudflare:workers";
 
+const UA = "mcphone-relay/1.0";
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -19,6 +21,16 @@ export default {
       return hub.fetch(request);
     }
     if (url.pathname === "/") return new Response("Minecraft Phone : relais en ligne OK (protocole 1)\n");
+    if (url.pathname === "/diag") {
+      // Vérifie que le serveur de sessions Mojang répond depuis Cloudflare (204 attendu pour une session inconnue).
+      try {
+        const r = await fetch("https://sessionserver.mojang.com/session/minecraft/hasJoined?username=Notch&serverId=diag" + Date.now(), { headers: { "User-Agent": UA } });
+        const body = (await r.text()).slice(0, 200);
+        return new Response(`hasJoined -> HTTP ${r.status} ${body}\n`);
+      } catch (e) {
+        return new Response(`hasJoined -> erreur ${e}\n`);
+      }
+    }
     return new Response("Introuvable", { status: 404 });
   },
 };
@@ -133,15 +145,17 @@ export class Hub extends DurableObject {
     let uuid = String(m.uuid || "").replace(/-/g, "").toLowerCase();
     if (!/^[a-z0-9_]{1,16}$/i.test(name)) return this.send(ws, { t: "auth_err", reason: "Pseudo invalide" });
     let verified = false;
+    let authStatus = 0;
     try {
-      const r = await fetch(`https://sessionserver.mojang.com/session/minecraft/hasJoined?username=${encodeURIComponent(name)}&serverId=${att.challenge}`);
+      const r = await fetch(`https://sessionserver.mojang.com/session/minecraft/hasJoined?username=${encodeURIComponent(name)}&serverId=${att.challenge}`, { headers: { "User-Agent": UA } });
+      authStatus = r.status;
       if (r.status === 200) {
         const p = await r.json();
         if (p && p.id) { uuid = p.id.toLowerCase(); verified = true; }
       }
     } catch (_) { /* Mojang injoignable */ }
     if (!verified && this.env.ALLOW_OFFLINE !== "1") {
-      return this.send(ws, { t: "auth_err", reason: "Compte Minecraft officiel requis (session non vérifiée)" });
+      return this.send(ws, { t: "auth_err", reason: `Session Minecraft non vérifiée par Mojang (code ${authStatus})` });
     }
     if (!/^[0-9a-f]{32}$/.test(uuid)) return this.send(ws, { t: "auth_err", reason: "UUID invalide" });
 
