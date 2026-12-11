@@ -38,4 +38,9 @@ jobs:
         run: |
           URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
           echo "Relais : $URL"
-          curl -fsS "$URL/"
+          # Un nouveau sous-domaine workers.dev peut mettre une minute ou deux à répondre
+          for i in $(seq 1 24); do
+            if curl -fsS "$URL/"; then exit 0; fi
+            sleep 10
+          done
+          exit 1
