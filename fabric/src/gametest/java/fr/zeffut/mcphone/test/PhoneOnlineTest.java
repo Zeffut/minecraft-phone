@@ -125,6 +125,12 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             System.out.println("[mcphone-online] appel en direct (pair-à-pair) : OK");
             ctx.waitTicks(20);
             shot(ctx, "07b-facetime-direct");
+            // Téléphone rangé : l'île FaceTime (petite vidéo) reste à l'écran.
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.PhoneState.setOpen(false));
+            ctx.waitTicks(30);
+            shot(ctx, "07d-ile-facetime");
+            ctx.runOnClient(mc -> { fr.zeffut.mcphone.client.PhoneState.setOpen(true); fr.zeffut.mcphone.client.PhoneState.setFocused(true); });
+            ctx.waitTicks(30);
 
             // Appel de groupe : on ajoute Alex (2e faux joueur). La liaison directe s'arrête, tout passe par le relais.
             String bot2 = readNumber("/tmp/bot2-number.txt");
@@ -203,6 +209,11 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
             ctx.waitTicks(15);
             shot(ctx, "09-appel-en-cours");
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.PhoneState.setOpen(false));
+            ctx.waitTicks(30);
+            shot(ctx, "09b-ile-appel");
+            ctx.runOnClient(mc -> { fr.zeffut.mcphone.client.PhoneState.setOpen(true); fr.zeffut.mcphone.client.PhoneState.setFocused(true); });
+            ctx.waitTicks(20);
             ctx.runOnClient(mc -> Calls.get().hangup());
             ctx.waitTicks(80);
             open(ctx, "phone");
