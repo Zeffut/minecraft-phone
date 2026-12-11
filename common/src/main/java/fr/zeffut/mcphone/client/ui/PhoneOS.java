@@ -254,7 +254,8 @@ public final class PhoneOS {
     public void frame() {
         texture();
         long now = System.nanoTime();
-        long interval = PhoneState.isFocused() ? 33_000_000L : 66_000_000L;
+        boolean live = current != null && (current.id.equals("camera") || CallScreen.visible());
+        long interval = live ? 16_000_000L : PhoneState.isFocused() ? 33_000_000L : 66_000_000L;
         if (now - lastRender < interval) return;
         lastRender = now;
         renderNow();

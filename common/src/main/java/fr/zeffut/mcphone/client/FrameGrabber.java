@@ -64,7 +64,7 @@ public final class FrameGrabber {
                 capture(target, 0, 0, target.width, target.height, Math.max(target.width, target.height), cb);
             }
             long now = System.currentTimeMillis();
-            if (now - previewWanted < 500 && !previewInFlight && now - lastPreview > 90) {
+            if (now - previewWanted < 500 && !previewInFlight && now - lastPreview > 30) {
                 lastPreview = now;
                 previewInFlight = true;
                 int h = target.height;
@@ -105,16 +105,15 @@ public final class FrameGrabber {
                 double s = Math.min(1.0, (double) maxSide / Math.max(w, h));
                 int ow = Math.max(1, (int) (w * s)), oh = Math.max(1, (int) (h * s));
                 out = new BufferedImage(ow, oh, BufferedImage.TYPE_INT_RGB);
-                int[] row = new int[ow];
+                int[] dst = ((java.awt.image.DataBufferInt) out.getRaster().getDataBuffer()).getData();
                 for (int oy = 0; oy < oh; oy++) {
                     int sy = h - 1 - (int) ((oy + 0.5) / s); // GL : lignes de bas en haut
                     if (sy < 0) sy = 0;
                     for (int ox = 0; ox < ow; ox++) {
                         int sx = Math.min(w - 1, (int) ((ox + 0.5) / s));
                         int p = data.getInt((sx + sy * w) * px);
-                        row[ox] = ((p & 0xFF) << 16) | (p & 0xFF00) | ((p >> 16) & 0xFF);
+                        dst[oy * ow + ox] = ((p & 0xFF) << 16) | (p & 0xFF00) | ((p >> 16) & 0xFF);
                     }
-                    out.setRGB(0, oy, ow, 1, row, 0, ow);
                 }
             } catch (Exception e) {
                 PhoneMod.LOG.debug("Lecture de capture impossible", e);

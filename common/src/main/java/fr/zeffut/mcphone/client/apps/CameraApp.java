@@ -26,7 +26,7 @@ public final class CameraApp extends App {
     @Override
     public void render(Graphics2D g, Ctx ctx) {
         Ui.fill(g, Color.BLACK, 0, 0, Ui.W, Ui.H, 0);
-        FrameGrabber.wantPreview(landscape ? 300 : 600);
+        FrameGrabber.wantPreview(landscape ? 260 : 460);
         BufferedImage p = FrameGrabber.preview();
         double vx = 0, vy = 70, vw = Ui.W, vh = Ui.H - 70 - 150;
         if (p != null) {
