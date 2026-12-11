@@ -18,7 +18,7 @@ export default {
       const hub = env.HUB.get(env.HUB.idFromName("global"));
       return hub.fetch(request);
     }
-    if (url.pathname === "/") return new Response("Minecraft Phone : relais en ligne OK\n");
+    if (url.pathname === "/") return new Response("Minecraft Phone : relais en ligne OK (protocole 1)\n");
     return new Response("Introuvable", { status: 404 });
   },
 };
