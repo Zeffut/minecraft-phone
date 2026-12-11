@@ -105,8 +105,21 @@ public final class PhoneScreen extends Screen {
         return true;
     }
 
+    /**
+     * 26.3 (SDL) : les caractères tapés n'arrivent que si la saisie de texte est activée.
+     * On l'active tant qu'un champ du téléphone a le focus (comme le fait EditBox).
+     */
+    @Override
+    public void tick() {
+        super.tick();
+        var tim = net.minecraft.client.Minecraft.getInstance().textInputManager();
+        if (PhoneOS.get().focus != null) tim.startTextInput(this);
+        else tim.stopTextInput(this);
+    }
+
     @Override
     public void removed() {
+        net.minecraft.client.Minecraft.getInstance().textInputManager().stopTextInput(this);
         PhoneOS.get().pointerLeave();
         if (PhoneState.isFocused()) PhoneState.setFocused(false);
     }

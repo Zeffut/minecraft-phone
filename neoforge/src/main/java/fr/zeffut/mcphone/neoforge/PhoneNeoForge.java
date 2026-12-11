@@ -16,6 +16,9 @@ public final class PhoneNeoForge {
         PhoneMod.setVersion(container.getModInfo().getVersion().toString());
         modBus.addListener(PhoneNeoForge::registerKeys);
         NeoForge.EVENT_BUS.addListener(PhoneNeoForge::onClientTick);
+        // Bouton « Configurer » dans la liste des mods.
+        container.registerExtensionPoint(net.neoforged.neoforge.client.gui.IConfigScreenFactory.class,
+                (mod, parent) -> new fr.zeffut.mcphone.client.PhoneConfigScreen(parent));
     }
 
     private static void registerKeys(RegisterKeyMappingsEvent event) {

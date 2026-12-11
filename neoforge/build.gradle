@@ -5,6 +5,14 @@ plugins {
 
 base { archivesName = "${mod_id}-neoforge" }
 
+repositories {
+    // Artefacts NeoForge uniquement depuis le dépôt NeoForged (évite les 429 de Maven Central).
+    exclusiveContent {
+        forRepository { maven { url = 'https://maven.neoforged.net/releases' } }
+        filter { includeModuleByRegex 'net\\.neoforged.*', '^(?!minecraft-dependencies$).*' }
+    }
+}
+
 java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 sourceSets {

@@ -61,8 +61,10 @@ public final class ContactsApp extends App {
         g.clip(new Rectangle.Double(0, 40, Ui.W, Ui.H - 40));
         g.translate(0, -scroll.offset());
         double y = header(g, ctx, "Contacts", null, null);
-        Ui.glyph(g, "plus", Ui.ACCENT, Ui.W - 40, 78, 22);
-        ctx.button(Ui.W - 52, 68, 48, 40, () -> add(""));
+        // « + » aligné sur le titre (il ne doit pas passer sous la carte « ma fiche »).
+        Ui.circle(g, Ui.card(), Ui.W - 30, 64, 16);
+        Ui.glyph(g, "plus", Ui.ACCENT, Ui.W - 41, 53, 22);
+        ctx.button(Ui.W - 56, 40, 52, 46, () -> add(""));
         if (!requireOnline(g, ctx, y)) { g.translate(0, scroll.offset()); g.setClip(clip); return; }
         // Ma fiche
         Ui.fill(g, Ui.card(), 12, y - 4, Ui.W - 24, 62, 12);
