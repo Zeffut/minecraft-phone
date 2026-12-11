@@ -24,7 +24,7 @@ import java.util.function.Consumer;
  */
 public final class PhoneNet {
     /** Adresse du relais. Remplaçable avec -Dmcphone.relay=ws://... (tests). */
-    public static final String DEFAULT_RELAY = "wss://mcphone.zeffut.workers.dev/ws";
+    public static final String DEFAULT_RELAY = "wss://mcphone.tom77ds.workers.dev/ws";
     private static final Gson GSON = new Gson();
     /** Les envois WebSocket doivent être séquentiels : une file dédiée. */
     private static final java.util.concurrent.ExecutorService SENDER = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {

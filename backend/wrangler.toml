@@ -3,6 +3,7 @@
 name = "mcphone"
 main = "src/index.js"
 compatibility_date = "2026-11-01"
+account_id = "e9f961f44af1fab5689c78dd57fcbd96"
 
 [[durable_objects.bindings]]
 name = "HUB"

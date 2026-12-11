@@ -17,7 +17,7 @@ Un téléphone façon iPhone (DA « Verre ») tenu dans la main du joueur, pour 
   - **Blocstagram** (réseau social avec photos et likes), **MineBanque** (solde, bonus quotidien, virements entre joueurs).
 
 ## Relais en ligne (`backend/`)
-Cloudflare Worker + Durable Object (offre gratuite). Déployé automatiquement par `.github/workflows/deploy-relay.yml` dès que les secrets `CLOUDFLARE_API_TOKEN` et `CLOUDFLARE_ACCOUNT_ID` sont présents dans le repo.
+Cloudflare Worker + Durable Object (offre gratuite). Déployé automatiquement par `.github/workflows/deploy-relay.yml` dès que le secret `CLOUDFLARE_API_TOKEN` est présent (account_id dans `backend/wrangler.toml`) dans le repo.
 Le mod utilise l'adresse `PhoneNet.DEFAULT_RELAY`, modifiable avec `-Dmcphone.relay=wss://…/ws` ou la variable `MCPHONE_RELAY`.
 Test local à deux joueurs (relais `wrangler dev` + faux joueur « Steve ») : `tools/run-online-test.sh`.
 
