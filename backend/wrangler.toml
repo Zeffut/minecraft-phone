@@ -1,0 +1,17 @@
+# Relais en ligne du mod Minecraft Phone.
+# Déploiement : npx wrangler deploy   (compte Cloudflare gratuit, Durable Objects SQLite)
+name = "mcphone"
+main = "src/index.js"
+compatibility_date = "2026-11-01"
+
+[[durable_objects.bindings]]
+name = "HUB"
+class_name = "Hub"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Hub"]
+
+[vars]
+# "1" = accepte les comptes non vérifiés (tests locaux uniquement). Laisser "0" en production.
+ALLOW_OFFLINE = "0"

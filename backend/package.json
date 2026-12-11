@@ -1,0 +1,15 @@
+{
+  "name": "mcphone-relay",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Relais en ligne du mod Minecraft Phone (Cloudflare Workers + Durable Objects)",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node test/smoke.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0",
+    "ws": "^8.18.0"
+  }
+}
