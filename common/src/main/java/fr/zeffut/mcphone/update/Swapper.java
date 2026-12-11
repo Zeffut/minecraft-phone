@@ -7,8 +7,17 @@ import java.time.Instant;
 
 /**
  * Petit programme lancé à la fermeture du jeu (processus séparé, sans Minecraft) : attend que le jeu soit
- * fermé et que l'ancien jar ne soit plus verrouillé (Windows), le supprime, puis met le nouveau jar à sa place.
- * Usage : java -cp nouveau.jar fr.zeffut.mcphone.update.Swapper pid ancien.jar nouveau.jar destination.jar journal
+ * fermé puis remplace l'ancien jar par le nouveau.
+ * Usage : java -cp &lt;dossier ou jar&gt; fr.zeffut.mcphone.update.Swapper pid ancien.jar nouveau.jar destination.jar journal
+ *
+ * Ordre choisi pour ne jamais laisser le dossier mods sans le mod, ni avec deux versions à la fois :
+ *  1. copie (et non déplacement) du nouveau jar vers « destination.jar.part » : sous Windows le nouveau jar peut
+ *     être verrouillé (ancienne version de l'updater qui lançait ce programme depuis ce même jar, antivirus) ;
+ *     une copie ne demande que la lecture. Fabric/NeoForge ignorent les fichiers qui ne finissent pas par .jar ;
+ *  2. suppression de l'ancien jar (réessayée tant que Windows le verrouille) ;
+ *  3. renommage du .part en .jar.
+ * Si l'ancien jar reste verrouillé trop longtemps, on abandonne en le gardant (nouvel essai au prochain lancement).
+ * Ce fichier ne doit dépendre d'aucune autre classe du mod : il est copié seul hors du jar avant d'être lancé.
  */
 public final class Swapper {
     private Swapper() {}
@@ -17,23 +26,52 @@ public final class Swapper {
         long pid = Long.parseLong(a[0]);
         Path old = Path.of(a[1]), fresh = Path.of(a[2]), dest = Path.of(a[3]);
         Path log = a.length > 4 ? Path.of(a[4]) : null;
+        Path part = dest.resolveSibling(dest.getFileName() + ".part");
         log(log, "attente de la fermeture du jeu (pid " + pid + ")");
         ProcessHandle.of(pid).ifPresent(p -> {
             try { p.onExit().get(); } catch (Exception ignored) { }
         });
-        // Le jar peut rester verrouillé quelques secondes après la fermeture (antivirus, launcher…).
         long until = System.currentTimeMillis() + 180_000;
-        while (true) {
+        boolean copied = false;
+        Exception last = null;
+        while (System.currentTimeMillis() < until) {
             try {
-                if (!Files.exists(fresh)) { log(log, "nouveau jar absent, abandon"); return; }
-                Files.deleteIfExists(old);
-                Files.move(fresh, dest, StandardCopyOption.REPLACE_EXISTING);
+                if (!copied) {
+                    if (!Files.exists(fresh)) { log(log, "nouveau jar absent, abandon"); return; }
+                    Files.copy(fresh, part, StandardCopyOption.REPLACE_EXISTING);
+                    if (Files.size(part) != Files.size(fresh)) throw new IllegalStateException("copie incomplète");
+                    copied = true;
+                }
+                if (!old.equals(dest)) Files.deleteIfExists(old);
+                move(part, dest);
                 log(log, "mise à jour installée : " + dest.getFileName());
+                try { Files.deleteIfExists(fresh); } catch (Exception ignored) { } // nettoyé au prochain lancement sinon
                 return;
             } catch (Exception e) {
-                if (System.currentTimeMillis() > until) { log(log, "échec : " + e); return; }
+                last = e;
                 Thread.sleep(1000);
             }
+        }
+        // Délai dépassé.
+        if (Files.exists(old) && !old.equals(dest)) {
+            try { Files.deleteIfExists(part); } catch (Exception ignored) { }
+            log(log, "échec, ancienne version conservée (nouvel essai au prochain lancement) : " + last);
+        } else {
+            // L'ancien jar est parti : on installe le nouveau coûte que coûte.
+            try {
+                if (copied) move(part, dest); else Files.copy(fresh, dest, StandardCopyOption.REPLACE_EXISTING);
+                log(log, "mise à jour installée (tardivement) : " + dest.getFileName());
+            } catch (Exception e) {
+                log(log, "échec : " + e);
+            }
+        }
+    }
+
+    private static void move(Path from, Path to) throws Exception {
+        try {
+            Files.move(from, to, StandardCopyOption.REPLACE_EXISTING, StandardCopyOption.ATOMIC_MOVE);
+        } catch (java.nio.file.AtomicMoveNotSupportedException e) {
+            Files.move(from, to, StandardCopyOption.REPLACE_EXISTING);
         }
     }
 

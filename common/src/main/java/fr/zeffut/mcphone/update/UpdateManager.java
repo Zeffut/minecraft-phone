@@ -37,7 +37,7 @@ public final class UpdateManager {
     private static Path ownJar;
     private static Path pendingJar;
     private static String pendingName;
-    private static boolean started, hookInstalled;
+    private static boolean started, started2, hookInstalled;
     private static long firstTick;
     private static final Properties BUILD = new Properties();
 
@@ -89,8 +89,53 @@ public final class UpdateManager {
         check();
     }
 
+    /**
+     * Ménage au démarrage :
+     *  - OneClient (et d'autres launchers) gardent une photo du dossier mods ; quand un jar suivi disparaît,
+     *    ils le remettent en « .jar.disabled » au lancement suivant. On supprime ces copies désactivées de nos
+     *    anciennes versions (le launcher les oublie ensuite) ;
+     *  - jars téléchargés déjà installés ou périmés, .part abandonnés.
+     */
+    static void housekeeping(Path jar) {
+        try {
+            Path mods = jar.getParent();
+            String prefix = "mcphone-" + loader() + "-";
+            String own = jar.getFileName().toString();
+            try (var files = Files.list(mods)) {
+                for (Path f : (Iterable<Path>) files::iterator) {
+                    String n = f.getFileName().toString();
+                    if (!n.startsWith(prefix) || n.equals(own)) continue;
+                    if (n.endsWith(".jar.disabled") || n.endsWith(".jar.part")) {
+                        try { Files.deleteIfExists(f); PhoneMod.LOG.info("Ancienne version retirée : {}", n); } catch (Exception ignored) { }
+                    }
+                }
+            }
+            Path dir = Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("mcphone").resolve("update");
+            if (!Files.isDirectory(dir)) return;
+            String current = PhoneMod.version().replaceAll("\\+.*", "");
+            try (var files = Files.list(dir)) {
+                for (Path f : (Iterable<Path>) files::iterator) {
+                    String n = f.getFileName().toString();
+                    if (n.endsWith(".part") || n.endsWith(".jar") && compare(versionOf(n), current) <= 0) {
+                        try { Files.deleteIfExists(f); } catch (Exception ignored) { }
+                    }
+                }
+            }
+        } catch (Exception e) {
+            PhoneMod.LOG.debug("Ménage de mise à jour : {}", e.toString());
+        }
+    }
+
+    /** « mcphone-fabric-0.12.2+mc26.3.jar » → « 0.12.2 ». */
+    static String versionOf(String name) {
+        String s = name.replaceFirst("^mcphone-[a-z]+-", "").replaceFirst("\\.jar$", "");
+        return s.replaceAll("\\+.*", "");
+    }
+
     /** Vérifie (en arrière-plan) et télécharge la mise à jour s'il y en a une. */
     public static void check() {
+        Path self = selfJar();
+        if (self != null && !started2) { started2 = true; housekeeping(self); }
         if (storeBuild() || !PhoneData.get().settings.autoUpdate) { status = Status.DISABLED; return; }
         Path jar = selfJar();
         if (jar == null) { status = Status.DISABLED; return; } // développement : pas de jar à remplacer
@@ -213,7 +258,22 @@ public final class UpdateManager {
             // Sous Windows, javaw évite d'ouvrir une fenêtre de console.
             Path javaw = Path.of(java).resolveSibling("javaw.exe");
             if (Files.exists(javaw)) java = javaw.toString();
-            new ProcessBuilder(java, "-cp", fresh.toString(), Swapper.class.getName(),
+            // Le programme de remplacement tourne depuis une copie de sa seule classe, hors du nouveau jar :
+            // lancé depuis le nouveau jar, Windows verrouillait ce jar et empêchait de le mettre en place.
+            String cp = fresh.toString();
+            try {
+                Path dir = fresh.resolveSibling("swapper");
+                Path cls = dir.resolve("fr/zeffut/mcphone/update/Swapper.class");
+                Files.createDirectories(cls.getParent());
+                try (InputStream in = UpdateManager.class.getResourceAsStream("/fr/zeffut/mcphone/update/Swapper.class")) {
+                    if (in == null) throw new IllegalStateException("Swapper.class introuvable");
+                    Files.copy(in, cls, StandardCopyOption.REPLACE_EXISTING);
+                }
+                cp = dir.toString();
+            } catch (Exception e) {
+                PhoneMod.LOG.warn("Copie du programme de mise à jour impossible, lancement depuis le jar", e);
+            }
+            new ProcessBuilder(java, "-cp", cp, Swapper.class.getName(),
                     String.valueOf(ProcessHandle.current().pid()), jar.toString(), fresh.toString(), dest.toString(), log.toString())
                     .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
             Swapper.log(log, "jeu fermé, remplacement de " + jar.getFileName() + " par " + pendingName);
