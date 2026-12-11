@@ -98,7 +98,7 @@ public final class PhoneApp extends App {
             y += 16;
             if (on.contacts.isEmpty()) { Ui.text(g, "Ajoute des contacts pour les appeler en vidéo.", 18, y + 20, Ui.font(400, 12), Ui.text2()); y += 40; }
             for (Online.Contact c : on.contacts) {
-                Ui.avatar(g, c.name(), 34, y + 22, 15);
+                Ui.avatar(g, c.name(), on.uuidOf(c.number()), 34, y + 22, 15);
                 Ui.text(g, c.name(), 58, y + 20, Ui.font(600, 14), Ui.text());
                 Ui.text(g, on.isOnline(c.number()) ? "en ligne" : "hors ligne", 58, y + 35, Ui.font(400, 11), on.isOnline(c.number()) ? Ui.GREEN : Ui.text2());
                 Ui.glyph(g, "video", Ui.GREEN, Ui.W - 42, y + 11, 24);
@@ -123,6 +123,13 @@ public final class PhoneApp extends App {
             Ui.text(g, df.format(new Date(c.ts)), Ui.W - 16, y + 21, Ui.font(400, 11), Ui.text2(), Ui.Align.RIGHT);
             Ui.fill(g, Ui.separator(), 40, y + 47.5, Ui.W - 40, 0.7, 0);
             ctx.button(0, y, Ui.W, 48, () -> Calls.get().call(c.number, c.video));
+            if (!Online.get().isContact(c.number) && Online.get().me != null) {
+                // Pas encore contact : « + » pour l'ajouter depuis l'historique.
+                Ui.circle(g, Ui.alpha(Ui.ACCENT, 0.14), Ui.W - 104, y + 24, 12);
+                Ui.glyph(g, "plus", Ui.ACCENT, Ui.W - 112, y + 16, 16);
+                final String num = c.number;
+                ctx.button(Ui.W - 120, y + 6, 34, 36, () -> PhoneOS.get().<ContactsApp>app("contacts").add(num));
+            }
             y += 48;
         }
         if (shown == 0) Ui.text(g, "Aucun appel récent.", 18, y + 20, Ui.font(400, 13), Ui.text2());

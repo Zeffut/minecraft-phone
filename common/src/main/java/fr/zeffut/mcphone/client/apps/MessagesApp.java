@@ -93,7 +93,7 @@ public final class MessagesApp extends App {
             // Suggestions : contacts
             for (Online.Contact c : on.contacts) {
                 if (!to.text.isBlank() && !c.name().toLowerCase().contains(to.text.toLowerCase()) && !c.number().contains(to.text.replaceAll("[^0-9]", "x"))) continue;
-                Ui.avatar(g, c.name(), 34, y + 20, 14);
+                Ui.avatarOf(g, c.number(), 34, y + 20, 14);
                 Ui.text(g, c.name(), 58, y + 18, Ui.font(600, 13), Ui.text());
                 Ui.text(g, Online.format(c.number()), 58, y + 33, Ui.font(400, 11), Ui.text2());
                 ctx.button(12, y, Ui.W - 24, 40, () -> startThread(c.number()));
@@ -110,7 +110,7 @@ public final class MessagesApp extends App {
             if (ctx.hover(0, y, Ui.W, 66)) Ui.fill(g, Ui.card2(), 6, y + 2, Ui.W - 12, 62, 10);
             if (unread > 0) Ui.circle(g, Ui.ACCENT, 9, y + 33, 4.5);
             String name = on.displayName(n);
-            Ui.avatar(g, name, 40, y + 33, 21);
+            Ui.avatarOf(g, n, 40, y + 33, 21);
             if (on.isOnline(n)) { Ui.circle(g, Ui.bg(), 55, y + 48, 6); Ui.circle(g, Ui.GREEN, 55, y + 48, 4.5); }
             Ui.text(g, Ui.ellipsize(g, name, Ui.font(600, 14), 140), 70, y + 27, Ui.font(600, 14), Ui.text());
             Ui.text(g, when(last.ts()), Ui.W - 16, y + 27, Ui.font(400, 11), Ui.text2(), Ui.Align.RIGHT);
@@ -135,7 +135,7 @@ public final class MessagesApp extends App {
         Ui.fill(g, Ui.separator(), 0, 107.5, Ui.W, 0.7, 0);
         Ui.glyph(g, "back", Ui.ACCENT, 6, 54, 20);
         ctx.button(0, 40, 50, 50, this::back);
-        Ui.avatar(g, name, Ui.W / 2.0, 66, 18);
+        Ui.avatarOf(g, thread, Ui.W / 2.0, 66, 18);
         Ui.text(g, Ui.ellipsize(g, name, Ui.font(600, 12), 180), Ui.W / 2.0, 99, Ui.font(600, 12), Ui.text(), Ui.Align.CENTER);
         if (on.isOnline(thread)) Ui.circle(g, Ui.GREEN, Ui.W / 2.0 + 14, 80, 4.5);
         Ui.glyph(g, "video", Ui.ACCENT, Ui.W - 72, 56, 22);
@@ -147,6 +147,15 @@ public final class MessagesApp extends App {
         List<Online.Msg> msgs = on.thread(thread);
         if (msgs.size() != lastCount) { lastCount = msgs.size(); scroll.toEnd(); on.markRead(thread); }
         double top = 108, bottom = Ui.H - 58;
+        if (!on.isContact(thread)) {
+            // Numéro inconnu : ajout en un geste (avec le pseudo du joueur).
+            Ui.fill(g, Ui.alpha(Ui.card(), 0.96), 0, 108, Ui.W, 36, 0);
+            Ui.fill(g, Ui.separator(), 0, 143.5, Ui.W, 0.7, 0);
+            Ui.glyph(g, "plus", Ui.ACCENT, Ui.W / 2.0 - 78, 117, 16);
+            Ui.text(g, "Ajouter aux contacts", Ui.W / 2.0 + 8, 130, Ui.font(600, 13), Ui.ACCENT, Ui.Align.CENTER);
+            ctx.button(0, 108, Ui.W, 36, () -> PhoneOS.get().<ContactsApp>app("contacts").add(thread));
+            top = 144;
+        }
         Shape clip = g.getClip();
         g.clip(new Rectangle.Double(0, top, Ui.W, bottom - top));
         g.translate(0, -scroll.offset());

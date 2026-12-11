@@ -245,6 +245,30 @@ public final class Ui {
     }
 
     /** Pastille ronde avec initiale. */
+    /** Avatar d'un numéro : tête du skin du joueur si on la connaît, sinon initiale. */
+    public static void avatarOf(Graphics2D g, String number, double cx, double cy, double r) {
+        fr.zeffut.mcphone.client.net.Online on = fr.zeffut.mcphone.client.net.Online.get();
+        avatar(g, on.displayName(number), on.uuidOf(number), cx, cy, r);
+    }
+
+    public static void avatar(Graphics2D g, String name, String uuid, double cx, double cy, double r) {
+        java.awt.image.BufferedImage face = fr.zeffut.mcphone.client.net.SkinHeads.face(uuid);
+        if (face == null) { avatar(g, name, cx, cy, r); return; }
+        Shape oldClip = g.getClip();
+        Object oldInterp = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+        circle(g, new Color(0, 0, 0, 40), cx, cy, r);
+        g.clip(new java.awt.geom.Ellipse2D.Double(cx - r, cy - r, r * 2, r * 2));
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        // Le visage remplit le cercle (les coins du carré sont rognés).
+        double s = r * 2 * 1.08;
+        java.awt.geom.AffineTransform at = new java.awt.geom.AffineTransform();
+        at.translate(cx - s / 2, cy - s / 2);
+        at.scale(s / face.getWidth(), s / face.getHeight());
+        g.drawImage(face, at, null);
+        g.setClip(oldClip);
+        if (oldInterp != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, oldInterp);
+    }
+
     public static void avatar(Graphics2D g, String name, double cx, double cy, double r) {
         circle(g, colorFor(name), cx, cy, r);
         String ini = name == null || name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase();

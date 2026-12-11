@@ -27,6 +27,8 @@ public final class PhoneData {
     public Map<String, Long> readUpTo = new HashMap<>();
     /** Journal des appels (le plus récent en premier). */
     public List<CallLog> calls = new ArrayList<>();
+    /** Contacts favoris (numéros), affichés en haut de Contacts. */
+    public List<String> favorites = new ArrayList<>();
 
     public static final class CallLog {
         public String number;

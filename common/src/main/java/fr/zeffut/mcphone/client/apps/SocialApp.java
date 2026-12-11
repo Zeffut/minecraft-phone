@@ -68,7 +68,7 @@ public final class SocialApp extends App {
         for (Online.Post p : on.posts) {
             double top = y;
             boolean visible = top - scroll.offset() < Ui.H && top - scroll.offset() > -600;
-            Ui.avatar(g, p.name, 30, y + 20, 14);
+            Ui.avatar(g, p.name, on.uuidOf(p.number), 30, y + 20, 14);
             Ui.text(g, p.name, 52, y + 18, Ui.font(600, 13), Ui.text());
             Ui.text(g, ago(p.ts), 52, y + 32, Ui.font(400, 10), Ui.text2());
             if (on.me != null && p.number.equals(on.me.number())) {

@@ -68,6 +68,30 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             open(ctx, "messages");
             shot(ctx, "05-liste-messages");
 
+            // Têtes de skin (injectée pour le bot : pas d'accès aux serveurs de Mojang en test).
+            ctx.runOnClient(mc -> {
+                java.awt.image.BufferedImage skin = new java.awt.image.BufferedImage(64, 64, java.awt.image.BufferedImage.TYPE_INT_ARGB);
+                for (int y = 0; y < 64; y++) for (int x = 0; x < 64; x++) skin.setRGB(x, y, 0xFF000000 | ((x * 4) << 16) | ((y * 4) << 8) | 0x60);
+                for (int x = 8; x < 16; x++) skin.setRGB(x, 12, 0xFFFFFFFF);
+                fr.zeffut.mcphone.client.net.SkinHeads.put("5".repeat(32), skin);
+            });
+            // Ajout rapide : recherche par pseudo.
+            ctx.runOnClient(mc -> PhoneOS.get().<fr.zeffut.mcphone.client.apps.ContactsApp>app("contacts").add(""));
+            ctx.waitTicks(10);
+            ctx.runOnClient(mc -> PhoneOS.get().<fr.zeffut.mcphone.client.apps.ContactsApp>app("contacts").focusSearch());
+            ctx.getInput().typeChars("Ste");
+            ctx.waitFor(mc -> Online.get().searchResults.stream().anyMatch(p -> p.number().equals(bot)), 100);
+            ctx.waitTicks(10);
+            shot(ctx, "05b-recherche-pseudo");
+            // « AirDrop » : le bot nous envoie sa fiche.
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.net.PhoneNet.send(java.util.Map.of("t", "contact_del", "number", bot)));
+            ctx.waitFor(mc -> !Online.get().isContact(bot), 100);
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.net.PhoneNet.send(java.util.Map.of("t", "sms", "to", bot, "body", "envoie ta fiche")));
+            ctx.waitFor(mc -> !Online.get().shares.isEmpty(), 100);
+            ctx.runOnClient(mc -> PhoneOS.get().<fr.zeffut.mcphone.client.apps.ContactsApp>app("contacts").back());
+            ctx.waitTicks(10);
+            shot(ctx, "05c-fiche-recue");
+
             // FaceTime sortant : le bot décroche et envoie son image + sa voix.
             // Le bot est un contact : l'appel doit passer en direct (pair-à-pair).
             ctx.runOnClient(mc -> fr.zeffut.mcphone.client.net.PhoneNet.send(java.util.Map.of("t", "contact_set", "number", bot, "name", "Steve")));
@@ -104,6 +128,10 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             ctx.waitTicks(80);
             open(ctx, "phone");
             shot(ctx, "10-recents");
+
+            ctx.runOnClient(mc -> { fr.zeffut.mcphone.client.data.PhoneData.get().favorites.add(bot); });
+            open(ctx, "contacts");
+            shot(ctx, "11-contacts-favoris");
         }
     }
 }

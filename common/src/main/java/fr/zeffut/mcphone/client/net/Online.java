@@ -43,6 +43,14 @@ public final class Online {
     /** Dernier résultat de recherche de numéro. */
     public Person lookup;
     public String lookupQuery;
+    /** Ajout rapide : résultats de recherche par pseudo / numéro. */
+    public final List<Person> searchResults = new ArrayList<>();
+    public String searchQuery = "";
+    /** Joueurs connectés au même serveur Minecraft (avec le mod). */
+    public final List<Person> nearby = new ArrayList<>();
+    public long nearbyAt;
+    /** Fiches reçues (« AirDrop ») en attente d'ajout. */
+    public final List<Person> shares = new ArrayList<>();
 
     private Online() {}
 
@@ -69,6 +77,18 @@ public final class Online {
         Person p = people.get(number);
         if (p != null) return p.name;
         return format(number);
+    }
+
+    public boolean isContact(String number) {
+        for (Contact c : contacts) if (c.number().equals(number)) return true;
+        return false;
+    }
+
+    /** UUID Mojang (sans tirets) du joueur derrière ce numéro, s'il est connu. */
+    public String uuidOf(String number) {
+        if (me != null && me.number().equals(number)) return me.uuid();
+        Person p = people.get(number);
+        return p == null ? null : p.uuid();
     }
 
     public boolean isOnline(String number) {
@@ -165,6 +185,27 @@ public final class Online {
                 }
             }
             case "contacts" -> contacts(m);
+            case "search" -> {
+                searchQuery = str(m, "q");
+                searchResults.clear();
+                for (JsonElement e : m.getAsJsonArray("people")) searchResults.add(person(e.getAsJsonObject()));
+            }
+            case "nearby" -> {
+                nearby.clear();
+                for (JsonElement e : m.getAsJsonArray("people")) nearby.add(person(e.getAsJsonObject()));
+                nearbyAt = System.currentTimeMillis();
+            }
+            case "share" -> {
+                Person p = person(m.getAsJsonObject("peer"));
+                if (isContact(p.number())) return;
+                shares.removeIf(x -> x.number().equals(p.number()));
+                shares.add(0, p);
+                PhoneOS.get().notify("contacts", p.name(), "t'envoie sa fiche de contact. Ouvre Contacts pour l'ajouter.");
+            }
+            case "shared" -> {
+                Person p = person(m.getAsJsonObject("peer"));
+                PhoneOS.get().notify("contacts", "Fiche envoyée", "Ta fiche a été envoyée à " + p.name() + ".");
+            }
             case "lookup" -> {
                 lookupQuery = str(m, "query");
                 lookup = m.get("person").isJsonObject() ? person(m.getAsJsonObject("person")) : null;
@@ -237,6 +278,7 @@ public final class Online {
             contacts.add(new Contact(str(o, "number"), str(o, "name")));
         }
         if (m.has("people")) for (JsonElement e : m.getAsJsonArray("people")) person(e.getAsJsonObject());
+        shares.removeIf(p -> isContact(p.number()));
     }
 
     private void txs(JsonArray arr) {

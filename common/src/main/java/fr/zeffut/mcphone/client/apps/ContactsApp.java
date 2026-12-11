@@ -1,20 +1,36 @@
 package fr.zeffut.mcphone.client.apps;
 
+import fr.zeffut.mcphone.client.data.PhoneData;
 import fr.zeffut.mcphone.client.net.Calls;
 import fr.zeffut.mcphone.client.net.Online;
 import fr.zeffut.mcphone.client.net.PhoneNet;
 import fr.zeffut.mcphone.client.ui.*;
 import fr.zeffut.mcphone.client.ui.TextField;
+import net.minecraft.client.Minecraft;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.player.Player;
 
 import java.awt.*;
+import java.util.ArrayList;
+import java.util.Comparator;
+import java.util.List;
 import java.util.Map;
+import java.util.UUID;
 
-/** Contacts : synchronisés avec le compte (on les retrouve sur tous ses ordinateurs). */
+/**
+ * Contacts : synchronisés avec le compte (on les retrouve sur tous ses ordinateurs).
+ * Ajout rapide : joueur visé, joueurs du même serveur, recherche par pseudo, fiche envoyée (« AirDrop »).
+ */
 public final class ContactsApp extends App {
+    private enum Mode { LIST, ADD, MANUAL, SHARE, CARD }
+
+    private Mode mode = Mode.LIST;
     private Online.Contact selected;
-    private boolean adding;
     private final TextField name = new TextField(false);
     private final TextField number = new TextField(false);
+    private final TextField search = new TextField(false);
+    private String sentQuery = "";
+    private long searchChanged, nearbyAsked;
 
     public ContactsApp() {
         super("contacts", "Contacts");
@@ -23,39 +39,92 @@ public final class ContactsApp extends App {
         name.onSubmit = s -> number.focus();
         number.placeholder = "Numéro (06…)";
         number.maxLength = 14;
-        number.onSubmit = s -> save();
+        number.onSubmit = s -> saveManual();
+        search.placeholder = "Pseudo ou numéro";
+        search.maxLength = 16;
+        search.onChange = () -> searchChanged = System.currentTimeMillis();
     }
 
-    @Override public void onOpen() { selected = null; adding = false; }
+    @Override public void onOpen() { mode = Mode.LIST; selected = null; }
 
     @Override
     public boolean back() {
-        if (adding || selected != null) { adding = false; selected = null; PhoneOS.get().focus = null; return true; }
-        return false;
+        PhoneOS.get().focus = null;
+        switch (mode) {
+            case MANUAL -> mode = Mode.ADD;
+            case ADD, SHARE, CARD -> { mode = Mode.LIST; selected = null; }
+            default -> { return false; }
+        }
+        return true;
     }
 
-    /** Ouvre la fiche « nouveau contact » pré-remplie. */
+    /** Ouvre l'ajout de contact ; avec un numéro, directement la saisie pré-remplie. */
     public void add(String num) {
         PhoneOS.get().open(id);
-        adding = true;
-        name.set("");
+        if (num == null || num.isEmpty()) {
+            mode = Mode.ADD;
+            search.set("");
+            sentQuery = "";
+            Online.get().searchResults.clear();
+            nearbyAsked = 0;
+            return;
+        }
+        mode = Mode.MANUAL;
+        Online.Person p = Online.get().people.get(num);
+        name.set(p != null ? p.name() : "");
         number.set(Online.format(num));
-        name.focus();
+        (p != null ? number : name).focus();
+        if (p != null) PhoneOS.get().focus = null;
     }
 
-    private void save() {
+    public void focusSearch() { search.focus(); }
+
+    /** Ouvre la fiche d'un contact. */
+    public void show(String num) {
+        PhoneOS.get().open(id);
+        for (Online.Contact c : Online.get().contacts) if (c.number().equals(num)) { selected = c; mode = Mode.CARD; return; }
+        add(num);
+    }
+
+    private void saveManual() {
         String n = number.text.replaceAll("[^0-9]", "");
         if (n.length() != 10 || name.text.isBlank()) { Online.get().error("Nom et numéro à 10 chiffres requis"); return; }
         PhoneNet.send(Map.of("t", "contact_set", "number", n, "name", name.text.strip()));
-        adding = false;
+        mode = Mode.LIST;
         PhoneOS.get().focus = null;
     }
+
+    private static void addPerson(Online.Person p) {
+        if (p == null || Online.get().isContact(p.number())) return;
+        PhoneNet.send(Map.of("t", "contact_set", "number", p.number(), "name", p.name()));
+        Online.get().shares.removeIf(x -> x.number().equals(p.number()));
+        PhoneOS.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.6f, 0.4f);
+    }
+
+    private static boolean favorite(String num) { return PhoneData.get().favorites.contains(num); }
+
+    private static void toggleFavorite(String num) {
+        List<String> f = PhoneData.get().favorites;
+        if (!f.remove(num)) f.add(num);
+        PhoneData.save();
+    }
+
+    // ---- Rendu ----------------------------------------------------------------------------------------
 
     @Override
     public void render(Graphics2D g, Ctx ctx) {
         Ui.fill(g, Ui.bg(), 0, 0, Ui.W, Ui.H, 0);
-        if (adding) { renderAdd(g, ctx); errorToast(g); return; }
-        if (selected != null) { renderContact(g, ctx); return; }
+        switch (mode) {
+            case ADD -> renderAdd(g, ctx);
+            case MANUAL -> renderManual(g, ctx);
+            case SHARE -> renderShare(g, ctx);
+            case CARD -> { if (selected != null) renderContact(g, ctx); else mode = Mode.LIST; }
+            default -> renderList(g, ctx);
+        }
+        errorToast(g);
+    }
+
+    private void renderList(Graphics2D g, Ctx ctx) {
         Online on = Online.get();
         Shape clip = g.getClip();
         g.clip(new Rectangle.Double(0, 40, Ui.W, Ui.H - 40));
@@ -66,42 +135,190 @@ public final class ContactsApp extends App {
         Ui.glyph(g, "plus", Ui.ACCENT, Ui.W - 41, 53, 22);
         ctx.button(Ui.W - 56, 40, 52, 46, () -> add(""));
         if (!requireOnline(g, ctx, y)) { g.translate(0, scroll.offset()); g.setClip(clip); return; }
-        // Ma fiche
+        // Ma fiche, avec « Partager » (envoie sa fiche aux joueurs autour).
         Ui.fill(g, Ui.card(), 12, y - 4, Ui.W - 24, 62, 12);
-        Ui.avatar(g, on.me.name(), 42, y + 27, 20);
-        Ui.text(g, on.me.name(), 72, y + 22, Ui.font(600, 15), Ui.text());
-        Ui.text(g, "Mon numéro : " + Online.format(on.me.number()), 72, y + 40, Ui.font(400, 12), Ui.text2());
+        Ui.avatar(g, on.me.name(), on.me.uuid(), 42, y + 27, 20);
+        Ui.text(g, Ui.ellipsize(g, on.me.name(), Ui.font(600, 15), 110), 72, y + 22, Ui.font(600, 15), Ui.text());
+        Ui.text(g, Online.format(on.me.number()), 72, y + 40, Ui.font(400, 12), Ui.text2());
+        pill(g, ctx, "Partager", Ui.W - 100, y + 13, 78, 28, Ui.alpha(Ui.ACCENT, 0.14), Ui.ACCENT, () -> { mode = Mode.SHARE; nearbyAsked = 0; });
         y += 72;
+
+        // Fiches reçues
+        for (Online.Person p : new ArrayList<>(on.shares)) {
+            Ui.fill(g, Ui.alpha(Ui.ACCENT, 0.10), 12, y, Ui.W - 24, 54, 12);
+            Ui.avatar(g, p.name(), p.uuid(), 38, y + 27, 15);
+            Ui.text(g, Ui.ellipsize(g, p.name(), Ui.font(600, 13), 100), 62, y + 23, Ui.font(600, 13), Ui.text());
+            Ui.text(g, "t'envoie sa fiche", 62, y + 39, Ui.font(400, 11), Ui.text2());
+            pill(g, ctx, "Ajouter", Ui.W - 124, y + 13, 70, 28, Ui.ACCENT, Color.WHITE, () -> addPerson(p));
+            Ui.glyph(g, "close", Ui.text2(), Ui.W - 46, y + 18, 18);
+            ctx.button(Ui.W - 52, y + 8, 36, 38, () -> on.shares.remove(p));
+            y += 62;
+        }
+
         if (on.contacts.isEmpty()) {
-            empty(g, "Aucun contact", "Ajoute tes amis avec « + ». Donne-leur ton numéro pour qu'ils t'écrivent.", y + 60);
+            empty(g, "Aucun contact", "Touche « + » pour ajouter le joueur que tu regardes, ceux de ton serveur, ou n'importe qui par son pseudo.", y + 60);
         } else {
+            // Favoris : bulles en haut, comme sur iPhone.
+            List<Online.Contact> favs = on.contacts.stream().filter(c -> favorite(c.number())).limit(4).toList();
+            if (!favs.isEmpty()) {
+                Ui.text(g, "FAVORIS", 18, y + 8, Ui.font(400, 11), Ui.text2());
+                y += 16;
+                Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 82, 12);
+                double cw = (Ui.W - 24) / 4.0;
+                for (int i = 0; i < favs.size(); i++) {
+                    Online.Contact c = favs.get(i);
+                    double cx = 12 + cw * i + cw / 2;
+                    Ui.avatar(g, c.name(), on.uuidOf(c.number()), cx, y + 32, 21);
+                    if (on.isOnline(c.number())) { Ui.circle(g, Ui.card(), cx + 16, y + 47, 6); Ui.circle(g, Ui.GREEN, cx + 16, y + 47, 4.5); }
+                    Ui.text(g, Ui.ellipsize(g, c.name(), Ui.font(400, 11), cw - 8), cx, y + 70, Ui.font(400, 11), Ui.text(), Ui.Align.CENTER);
+                    ctx.button(12 + cw * i, y, cw, 82, () -> { selected = c; mode = Mode.CARD; });
+                }
+                y += 92;
+            }
             Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, on.contacts.size() * 48, 12);
-            String lastLetter = "";
             for (int i = 0; i < on.contacts.size(); i++) {
                 Online.Contact c = on.contacts.get(i);
                 double ry = y + i * 48;
                 if (ctx.hover(12, ry, Ui.W - 24, 48)) Ui.fill(g, Ui.card2(), 12, ry, Ui.W - 24, 48, 12);
-                Ui.avatar(g, c.name(), 38, ry + 24, 15);
-                Ui.text(g, Ui.ellipsize(g, c.name(), Ui.font(600, 14), 170), 62, ry + 22, Ui.font(600, 14), Ui.text());
+                Ui.avatar(g, c.name(), on.uuidOf(c.number()), 38, ry + 24, 15);
+                Ui.text(g, Ui.ellipsize(g, c.name(), Ui.font(600, 14), 160), 62, ry + 22, Ui.font(600, 14), Ui.text());
                 Ui.text(g, Online.format(c.number()), 62, ry + 38, Ui.font(400, 11), Ui.text2());
-                if (on.isOnline(c.number())) {
-                    Ui.circle(g, Ui.GREEN, Ui.W - 34, ry + 24, 4.5);
-                }
+                if (favorite(c.number())) Ui.glyph(g, "star", Ui.YELLOW, Ui.W - 62, ry + 16, 14);
+                if (on.isOnline(c.number())) Ui.circle(g, Ui.GREEN, Ui.W - 34, ry + 24, 4.5);
                 if (i < on.contacts.size() - 1) Ui.fill(g, Ui.separator(), 62, ry + 47.5, Ui.W - 74, 0.7, 0);
-                ctx.button(12, ry, Ui.W - 24, 48, () -> selected = c);
+                ctx.button(12, ry, Ui.W - 24, 48, () -> { selected = c; mode = Mode.CARD; });
             }
             y += on.contacts.size() * 48;
         }
         g.translate(0, scroll.offset());
         g.setClip(clip);
         scroll.setMax(y + 40, Ui.H);
-        errorToast(g);
+    }
+
+    /** Joueurs du même serveur (avec le mod), le plus proche d'abord ; rafraîchi toutes les 4 s. */
+    private List<Online.Person> nearby() {
+        Online on = Online.get();
+        long now = System.currentTimeMillis();
+        if (now - nearbyAsked > 4000 && PhoneNet.online()) { nearbyAsked = now; PhoneNet.send(Map.of("t", "nearby")); }
+        List<Online.Person> list = new ArrayList<>(on.nearby);
+        Minecraft mc = Minecraft.getInstance();
+        list.sort(Comparator.comparingDouble(p -> {
+            Player pl = worldPlayer(p.uuid());
+            return pl == null || mc.player == null ? 1e9 : pl.distanceToSqr(mc.player);
+        }));
+        return list;
+    }
+
+    private static Player worldPlayer(String uuid) {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.level == null || uuid == null || uuid.length() != 32) return null;
+        try {
+            UUID id = UUID.fromString(uuid.replaceFirst("(.{8})(.{4})(.{4})(.{4})(.{12})", "$1-$2-$3-$4-$5"));
+            return mc.level.getPlayerByUUID(id);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    /** Le joueur visé au viseur, s'il a le mod (il est dans la liste du serveur). */
+    private static Online.Person aimed(List<Online.Person> nearby) {
+        Entity e = Minecraft.getInstance().crosshairPickEntity;
+        if (!(e instanceof Player pl)) return null;
+        String id = pl.getUUID().toString().replace("-", "");
+        for (Online.Person p : nearby) if (id.equalsIgnoreCase(p.uuid())) return p;
+        return null;
     }
 
     private void renderAdd(Graphics2D g, Ctx ctx) {
+        Online on = Online.get();
         double y = navBar(g, ctx, "Nouveau contact", "Annuler", this::back);
+        if (!requireOnline(g, ctx, y)) return;
+        // Recherche par pseudo / numéro (autocomplétion).
+        Ui.fill(g, Ui.card(), 12, y + 4, Ui.W - 24, 38, 10);
+        Ui.glyph(g, "search", Ui.text2(), 22, y + 14, 18);
+        search.draw(g, ctx, 46, y + 14, Ui.W - 70, 20, Ui.font(400, 15), Ui.text());
+        String q = search.text.strip();
+        long now = System.currentTimeMillis();
+        if (!q.equals(sentQuery) && now - searchChanged > 250) {
+            sentQuery = q;
+            if (q.length() >= 2) PhoneNet.send(Map.of("t", "search", "q", q));
+            else on.searchResults.clear();
+        }
+        y += 52;
+
+        Shape clip = g.getClip();
+        g.clip(new Rectangle.Double(0, y, Ui.W, Ui.H - y));
+        g.translate(0, -scroll.offset());
+        double top = y;
+        if (q.length() >= 2) {
+            Ui.text(g, "RÉSULTATS", 18, y + 8, Ui.font(400, 11), Ui.text2());
+            y += 16;
+            List<Online.Person> res = q.equals(on.searchQuery) ? on.searchResults : List.of();
+            if (res.isEmpty()) {
+                Ui.text(g, q.equals(on.searchQuery) ? "Aucun joueur trouvé. Il doit avoir ouvert son téléphone au moins une fois." : "Recherche…",
+                        18, y + 20, Ui.font(400, 12), Ui.text2());
+                y += 40;
+            } else y = people(g, ctx, res, y);
+        } else {
+            List<Online.Person> near = nearby();
+            Online.Person aim = aimed(near);
+            if (aim != null) {
+                Ui.text(g, "JOUEUR QUE TU REGARDES", 18, y + 8, Ui.font(400, 11), Ui.text2());
+                y += 16;
+                y = people(g, ctx, List.of(aim), y) + 6;
+            }
+            Ui.text(g, "SUR CE SERVEUR", 18, y + 8, Ui.font(400, 11), Ui.text2());
+            y += 16;
+            if (near.isEmpty()) {
+                String why = Minecraft.getInstance().getCurrentServer() == null
+                        ? "En solo, personne autour. Cherche un ami par son pseudo ci-dessus."
+                        : "Personne d'autre avec le mod sur ce serveur pour l'instant.";
+                for (String l : Ui.wrap(g, why, Ui.font(400, 12), Ui.W - 40)) { Ui.text(g, l, 18, y + 18, Ui.font(400, 12), Ui.text2()); y += 16; }
+                y += 16;
+            } else y = people(g, ctx, near, y);
+        }
+        y += 8;
+        Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 44, 12);
+        Ui.glyph(g, "edit", Ui.ACCENT, 24, y + 13, 18);
+        Ui.text(g, "Saisir un numéro", 50, y + 27, Ui.font(400, 14), Ui.ACCENT);
+        Ui.glyph(g, "chevron", Ui.text2(), Ui.W - 38, y + 15, 14);
+        ctx.button(12, y, Ui.W - 24, 44, () -> { mode = Mode.MANUAL; name.set(""); number.set(""); name.focus(); });
+        y += 56;
+        g.translate(0, scroll.offset());
+        g.setClip(clip);
+        scroll.setMax(y + 40, Ui.H);
+    }
+
+    /** Liste de joueurs avec un bouton « Ajouter » (ou une coche s'ils sont déjà contacts). */
+    private double people(Graphics2D g, Ctx ctx, List<Online.Person> list, double y) {
+        Online on = Online.get();
+        Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, list.size() * 50, 12);
+        for (int i = 0; i < list.size(); i++) {
+            Online.Person p = list.get(i);
+            double ry = y + i * 50;
+            Ui.avatar(g, p.name(), p.uuid(), 38, ry + 25, 16);
+            Ui.text(g, Ui.ellipsize(g, p.name(), Ui.font(600, 14), 120), 63, ry + 22, Ui.font(600, 14), Ui.text());
+            Player pl = worldPlayer(p.uuid());
+            Minecraft mc = Minecraft.getInstance();
+            String sub = Online.format(p.number());
+            if (pl != null && mc.player != null) sub = Math.round(Math.sqrt(pl.distanceToSqr(mc.player))) + " m · " + sub;
+            Ui.text(g, sub, 63, ry + 38, Ui.font(400, 11), p.online() ? Ui.text2() : Ui.alpha(Ui.text2(), 0.7));
+            if (on.isContact(p.number())) {
+                Ui.glyph(g, "check", Ui.GREEN, Ui.W - 46, ry + 16, 18);
+                ctx.button(12, ry, Ui.W - 24, 50, () -> show(p.number()));
+            } else {
+                ctx.button(12, ry, Ui.W - 24, 50, () -> addPerson(p));
+                pill(g, ctx, "Ajouter", Ui.W - 96, ry + 11, 72, 28, Ui.ACCENT, Color.WHITE, () -> addPerson(p));
+            }
+            if (i < list.size() - 1) Ui.fill(g, Ui.separator(), 63, ry + 49.5, Ui.W - 75, 0.7, 0);
+        }
+        return y + list.size() * 50 + 6;
+    }
+
+    private void renderManual(Graphics2D g, Ctx ctx) {
+        double y = navBar(g, ctx, "Nouveau contact", "Retour", this::back);
         Ui.text(g, "OK", Ui.W - 16, 62, Ui.font(600, 14), Ui.ACCENT, Ui.Align.RIGHT);
-        ctx.button(Ui.W - 56, 40, 56, 34, this::save);
+        ctx.button(Ui.W - 56, 40, 56, 34, this::saveManual);
         Ui.avatar(g, name.text.isBlank() ? "?" : name.text, Ui.W / 2.0, y + 50, 38);
         y += 110;
         Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 88, 12);
@@ -115,11 +332,42 @@ public final class ContactsApp extends App {
         }
     }
 
+    private void renderShare(Graphics2D g, Ctx ctx) {
+        Online on = Online.get();
+        double y = navBar(g, ctx, "Partager ma fiche", "Contacts", this::back);
+        if (!requireOnline(g, ctx, y)) return;
+        for (String l : Ui.wrap(g, "Touche un joueur : il reçoit ta fiche et t'ajoute en un geste.", Ui.font(400, 12), Ui.W - 40)) {
+            Ui.text(g, l, 20, y + 14, Ui.font(400, 12), Ui.text2());
+            y += 16;
+        }
+        y += 14;
+        List<Online.Person> near = nearby();
+        Ui.text(g, "SUR CE SERVEUR", 18, y + 8, Ui.font(400, 11), Ui.text2());
+        y += 16;
+        if (near.isEmpty()) {
+            Ui.text(g, "Personne d'autre avec le mod ici.", 18, y + 18, Ui.font(400, 12), Ui.text2());
+            y += 34;
+        }
+        Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, near.size() * 50, 12);
+        for (int i = 0; i < near.size(); i++) {
+            Online.Person p = near.get(i);
+            double ry = y + i * 50;
+            Ui.avatar(g, p.name(), p.uuid(), 38, ry + 25, 16);
+            Ui.text(g, Ui.ellipsize(g, p.name(), Ui.font(600, 14), 130), 63, ry + 29, Ui.font(600, 14), Ui.text());
+            Ui.glyph(g, "send", Ui.ACCENT, Ui.W - 48, ry + 15, 20);
+            ctx.button(12, ry, Ui.W - 24, 50, () -> PhoneNet.send(Map.of("t", "share", "to", p.number())));
+            if (i < near.size() - 1) Ui.fill(g, Ui.separator(), 63, ry + 49.5, Ui.W - 75, 0.7, 0);
+        }
+    }
+
     private void renderContact(Graphics2D g, Ctx ctx) {
         Online on = Online.get();
         Online.Contact c = selected;
-        navBar(g, ctx, "", "Contacts", () -> selected = null);
-        Ui.avatar(g, c.name(), Ui.W / 2.0, 140, 44);
+        navBar(g, ctx, "", "Contacts", this::back);
+        boolean fav = favorite(c.number());
+        Ui.glyph(g, "star", fav ? Ui.YELLOW : Ui.text2(), Ui.W - 40, 46, 24);
+        ctx.button(Ui.W - 52, 38, 48, 40, () -> toggleFavorite(c.number()));
+        Ui.avatar(g, c.name(), on.uuidOf(c.number()), Ui.W / 2.0, 140, 44);
         Ui.text(g, c.name(), Ui.W / 2.0, 214, Ui.font(700, 22), Ui.text(), Ui.Align.CENTER);
         Online.Person p = on.people.get(c.number());
         String sub = (p != null ? "Joueur " + p.name() + " · " : "") + (on.isOnline(c.number()) ? "en ligne" : "hors ligne");
@@ -148,10 +396,17 @@ public final class ContactsApp extends App {
         Ui.text(g, Online.format(c.number()), 26, y + 40, Ui.font(400, 15), Ui.ACCENT);
         y += 66;
         Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 44, 12);
+        Ui.text(g, fav ? "Retirer des favoris" : "Ajouter aux favoris", 26, y + 27, Ui.font(400, 14), Ui.ACCENT);
+        ctx.button(12, y, Ui.W - 24, 44, () -> toggleFavorite(c.number()));
+        y += 52;
+        Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 44, 12);
         Ui.text(g, "Supprimer le contact", 26, y + 27, Ui.font(400, 14), Ui.RED);
         ctx.button(12, y, Ui.W - 24, 44, () -> {
             PhoneNet.send(Map.of("t", "contact_del", "number", c.number()));
+            PhoneData.get().favorites.remove(c.number());
+            PhoneData.save();
             selected = null;
+            mode = Mode.LIST;
         });
     }
 }

@@ -61,6 +61,7 @@ ws.on("message", (d, bin) => {
     const from = m.msg.src;
     setTimeout(() => send({ t: "sms", to: from, body: "Bien reçu « " + m.msg.body + " » ! On se retrouve au village ?" }), 400);
     if (/argent|thune|ém/i.test(m.msg.body)) setTimeout(() => send({ t: "pay", to: from, amount: 42, memo: "Pour le pain" }), 800);
+    if (/fiche/i.test(m.msg.body)) setTimeout(() => send({ t: "share", to: from }), 600);
     if (/appelle|facetime/i.test(m.msg.body)) setTimeout(() => send({ t: "call", to: from, video: /facetime/i.test(m.msg.body) }), 1200);
     send({ t: "contact_set", number: from, name: "Mon pote" });
   }

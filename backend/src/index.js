@@ -343,6 +343,46 @@ export class Hub extends DurableObject {
     this.send(ws, { t: "lookup", query: m.number || m.name, person: this.pub(u) });
   }
 
+  // Recherche de joueurs par pseudo (début du nom) ou numéro, pour l'ajout rapide de contacts.
+  on_search(ws, uuid, m) {
+    const q = String(m.q || "").trim().slice(0, 16);
+    let rows = [];
+    if (/^[0-9 ]{2,}$/.test(q)) {
+      rows = this.sql.exec("SELECT * FROM users WHERE number LIKE ? AND uuid != ? LIMIT 8", normNumber(q) + "%", uuid).toArray();
+    } else if (/^[A-Za-z0-9_]{2,16}$/.test(q)) {
+      rows = this.sql.exec("SELECT * FROM users WHERE name LIKE ? ESCAPE '\\' AND uuid != ? ORDER BY length(name) LIMIT 8",
+        q.replace(/_/g, "\\_") + "%", uuid).toArray();
+    }
+    rows.sort((a, b) => (this.online.has(b.uuid) ? 1 : 0) - (this.online.has(a.uuid) ? 1 : 0));
+    this.send(ws, { t: "search", q, people: rows.map(u => this.pub(u)) });
+  }
+
+  // Joueurs connectés au même serveur Minecraft (avec le mod), pour les ajouter d'un geste.
+  on_nearby(ws, uuid) {
+    const att = ws.deserializeAttachment() || {};
+    const people = [];
+    if (att.server) {
+      for (const [u, w] of this.online) {
+        if (u === uuid) continue;
+        const a = w.deserializeAttachment() || {};
+        if (a.server === att.server) { const p = this.pub(this.user(u)); if (p) people.push(p); }
+      }
+    }
+    this.send(ws, { t: "nearby", people: people.slice(0, 50) });
+  }
+
+  // « AirDrop » : envoie sa fiche à un joueur, qui peut l'ajouter en un geste.
+  on_share(ws, uuid, m) {
+    const to = this.byNumber(m.to);
+    if (!to || to.uuid === uuid || !this.online.has(to.uuid)) return this.send(ws, { t: "error", msg: "Ce joueur n'est pas connecté" });
+    const now = Date.now(), att = ws.deserializeAttachment() || {};
+    if (att.lastShare && now - att.lastShare < 1500) return;
+    att.lastShare = now;
+    ws.serializeAttachment(att);
+    this.sendTo(to.uuid, { t: "share", peer: this.pub(this.user(uuid)) });
+    this.send(ws, { t: "shared", peer: this.pub(to) });
+  }
+
   // ---- Réseau social ------------------------------------------------------------------------
 
   on_post(ws, uuid, m) {

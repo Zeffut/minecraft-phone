@@ -36,7 +36,7 @@ final class CallScreen {
         }
 
         if (!c.active()) {
-            Ui.avatar(g, name, Ui.W / 2.0, 190, 46);
+            Ui.avatar(g, name, peer == null ? null : peer.uuid(), Ui.W / 2.0, 190, 46);
             Ui.text(g, name, Ui.W / 2.0, 272, Ui.font(600, 22), Color.WHITE, Ui.Align.CENTER);
             Ui.text(g, c.endReason(), Ui.W / 2.0, 298, Ui.font(400, 14), new Color(255, 255, 255, 190), Ui.Align.CENTER);
             return;
@@ -53,7 +53,7 @@ final class CallScreen {
         } else {
             double pulse = st == Calls.State.ACTIVE ? c.voice().level() * 14 : (Math.sin(ctx.time * 4) + 1) * 4;
             Ui.circle(g, new Color(255, 255, 255, 40), Ui.W / 2.0, 170, 50 + pulse);
-            Ui.avatar(g, name, Ui.W / 2.0, 170, 46);
+            Ui.avatar(g, name, peer == null ? null : peer.uuid(), Ui.W / 2.0, 170, 46);
             Ui.text(g, name, Ui.W / 2.0, 252, Ui.font(600, 24), Color.WHITE, Ui.Align.CENTER);
             Ui.text(g, status, Ui.W / 2.0, 276, Ui.font(400, 14), new Color(255, 255, 255, 200), Ui.Align.CENTER);
             if (videoView && !c.peerCameraOn()) Ui.text(g, "Caméra coupée", Ui.W / 2.0, 298, Ui.font(400, 12), new Color(255, 255, 255, 160), Ui.Align.CENTER);
