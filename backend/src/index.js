@@ -104,8 +104,14 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS likes (post INTEGER NOT NULL, uuid TEXT NOT NULL, PRIMARY KEY (post, uuid));
       CREATE TABLE IF NOT EXISTS txs (id INTEGER PRIMARY KEY AUTOINCREMENT, src TEXT, dst TEXT NOT NULL, amount INTEGER NOT NULL,
         memo TEXT NOT NULL, ts INTEGER NOT NULL);
-      CREATE TABLE IF NOT EXISTS calls (id TEXT PRIMARY KEY, caller TEXT NOT NULL, callee TEXT NOT NULL, video INTEGER NOT NULL,
-        state TEXT NOT NULL, ts INTEGER NOT NULL);
+      DROP TABLE IF EXISTS calls;
+      CREATE TABLE IF NOT EXISTS rooms (id TEXT PRIMARY KEY, video INTEGER NOT NULL, key TEXT NOT NULL, ts INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS members (room TEXT NOT NULL, uuid TEXT NOT NULL, state TEXT NOT NULL, slot INTEGER NOT NULL,
+        inviter TEXT, ts INTEGER NOT NULL, PRIMARY KEY (room, uuid));
+      CREATE INDEX IF NOT EXISTS members_uuid ON members(uuid);
+      CREATE TABLE IF NOT EXISTS voicemails (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, src TEXT NOT NULL,
+        ts INTEGER NOT NULL, secs INTEGER NOT NULL, data TEXT NOT NULL);
+      CREATE INDEX IF NOT EXISTS voicemails_owner ON voicemails(owner);
     `);
     // Sockets authentifiés par uuid (reconstruit après hibernation).
     this.online = new Map();
@@ -178,10 +184,8 @@ export class Hub extends DurableObject {
       this.online.delete(a.uuid);
       if (a.server && a.phone) this.castServer(a.server, a.uuid, { t: "phone", uuid: a.uuid, on: false });
       this.sql.exec("UPDATE users SET seen = ? WHERE uuid = ?", Date.now(), a.uuid);
-      // Raccroche un appel en cours.
-      for (const c of this.sql.exec("SELECT * FROM calls WHERE caller = ? OR callee = ?", a.uuid, a.uuid).toArray()) {
-        this.endCall(c, "Déconnecté");
-      }
+      // Quitte les appels en cours.
+      for (const r of this.roomsOf(a.uuid)) this.leave(r.room, a.uuid, "Déconnecté", r.state === "ringing" ? "offline" : null);
     }
   }
 
@@ -280,6 +284,7 @@ export class Hub extends DurableObject {
     const numbers = new Set([...messages.flatMap(m => [m.src, m.dst]), ...contacts.map(c => c.number)]);
     const people = [...numbers].map(n => this.pub(this.byNumber(n))).filter(Boolean);
     this.send(ws, { t: "state", me: this.me(uuid), messages, contacts, people, posts: this.feed(uuid), txs: this.txs(uuid) });
+    this.sendVoicemails(ws, uuid);
   }
 
   feed(uuid, before) {
@@ -457,75 +462,248 @@ export class Hub extends DurableObject {
 
   on_bank(ws, uuid) { this.send(ws, { t: "bank", me: this.me(uuid), txs: this.txs(uuid) }); }
 
-  // ---- Appels (voix + vidéo) ------------------------------------------------------------------
+  // ---- Appels (voix + vidéo, à plusieurs) -----------------------------------------------------
+  // Un appel = une « salle » (rooms) et ses participants (members) : ringing (ça sonne chez lui),
+  // active (en ligne) ou held (mis en attente par ce participant). Chaque joueur a au plus un appel actif,
+  // un appel en attente et peut recevoir un double appel. Au plus 6 participants.
 
-  callOf(uuid) {
-    return this.sql.exec("SELECT * FROM calls WHERE caller = ? OR callee = ?", uuid, uuid).toArray()[0];
+  roomsOf(uuid) { return this.sql.exec("SELECT * FROM members WHERE uuid = ?", uuid).toArray(); }
+  membersOf(room) { return this.sql.exec("SELECT * FROM members WHERE room = ? ORDER BY slot", room).toArray(); }
+  room(id) { return this.sql.exec("SELECT * FROM rooms WHERE id = ?", id).toArray()[0]; }
+  activeOf(uuid) { return this.roomsOf(uuid).find(r => r.state === "active"); }
+  heldOf(uuid) { return this.roomsOf(uuid).find(r => r.state === "held"); }
+  memberOf(room, uuid) { return this.sql.exec("SELECT * FROM members WHERE room = ? AND uuid = ?", room, uuid).toArray()[0]; }
+
+  setState(room, uuid, state) { this.sql.exec("UPDATE members SET state = ?, ts = ? WHERE room = ? AND uuid = ?", state, Date.now(), room, uuid); }
+
+  addMember(room, uuid, state, inviter) {
+    const used = new Set(this.membersOf(room).map(m => m.slot));
+    let slot = 0;
+    while (used.has(slot)) slot++;
+    this.sql.exec("INSERT OR REPLACE INTO members (room, uuid, state, slot, inviter, ts) VALUES (?, ?, ?, ?, ?, ?)",
+      room, uuid, state, slot, inviter || null, Date.now());
+  }
+
+  /** Envoie l'état de l'appel à tous ses participants. */
+  broadcastRoom(id) {
+    const r = this.room(id);
+    if (!r) return;
+    const ms = this.membersOf(id);
+    const members = ms.map(m => ({ ...this.pub(this.user(m.uuid)), state: m.state, slot: m.slot }));
+    for (const m of ms) this.sendTo(m.uuid, { t: "call_state", id, video: !!r.video, key: r.key, me: m.state, slot: m.slot, members });
+  }
+
+  /** Un participant quitte l'appel (raccroche, refuse, se déconnecte). why : decline / dnd / timeout / offline / busy. */
+  leave(id, uuid, reason, why) {
+    const me = this.memberOf(id, uuid);
+    if (!me) return;
+    this.sql.exec("DELETE FROM members WHERE room = ? AND uuid = ?", id, uuid);
+    this.sendTo(uuid, { t: "call_end", id, reason });
+    const user = this.user(uuid);
+    // Il ne répondait pas : on prévient celui qui l'appelait (qui peut laisser un message vocal).
+    if (me.state === "ringing" && me.inviter && user) {
+      const text = why === "dnd" ? user.name + " ne souhaite pas être dérangé"
+        : why === "busy" ? user.name + " est déjà en ligne"
+        : why === "offline" ? user.name + " n'est pas connecté"
+        : why === "timeout" ? user.name + " ne répond pas" : user.name + " a refusé l'appel";
+      this.sendTo(me.inviter, { t: "call_missed", id, peer: this.pub(user), reason: text });
+    }
+    this.settle(id, me.state === "ringing" && user ? user.name : null);
+  }
+
+  /** Termine l'appel s'il ne reste personne à qui parler, sinon diffuse le nouvel état. */
+  settle(id, missedName) {
+    const ms = this.membersOf(id);
+    const connected = ms.filter(m => m.state !== "ringing"), ringing = ms.filter(m => m.state === "ringing");
+    if (connected.length === 0 || (connected.length === 1 && ringing.length === 0)) {
+      for (const m of ms) {
+        this.sql.exec("DELETE FROM members WHERE room = ? AND uuid = ?", id, m.uuid);
+        const solo = connected.length === 1 && missedName != null;
+        this.sendTo(m.uuid, { t: "call_end", id, reason: m.state === "ringing" ? "Appel manqué" : solo ? "Pas de réponse" : "Appel terminé" });
+        // Seul l'appelant reste : il pourra laisser un message vocal.
+        if (m.state !== "ringing") this.resumeHeld(m.uuid);
+      }
+      this.sql.exec("DELETE FROM rooms WHERE id = ?", id);
+      return;
+    }
+    this.broadcastRoom(id);
+  }
+
+  /** Après la fin de l'appel actif, l'appel en attente reprend tout seul. */
+  resumeHeld(uuid) {
+    if (this.activeOf(uuid)) return;
+    const h = this.heldOf(uuid);
+    if (h) { this.setState(h.room, uuid, "active"); this.broadcastRoom(h.room); }
+  }
+
+  /** Peut-on faire sonner ce joueur ? Renvoie la raison sinon. */
+  ringable(to) {
+    if (!this.online.has(to.uuid)) return "offline";
+    const rs = this.roomsOf(to.uuid);
+    if (rs.some(r => r.state === "ringing") || rs.length >= 2) return "busy";
+    return null;
+  }
+
+  missedText(to, why) {
+    return why === "offline" ? to.name + " n'est pas connecté" : to.name + " est déjà en ligne";
   }
 
   on_call(ws, uuid, m) {
     const to = this.byNumber(m.to);
-    const video = m.video ? 1 : 0;
     if (!to) return this.send(ws, { t: "call_end", reason: "Numéro inconnu" });
     if (to.uuid === uuid) return this.send(ws, { t: "call_end", reason: "Tu ne peux pas t'appeler toi-même" });
-    const old = this.callOf(uuid);
-    if (old) this.endCall(old, "Raccroché");
-    if (!this.online.has(to.uuid)) return this.send(ws, { t: "call_end", reason: to.name + " n'est pas connecté" });
-    if (this.callOf(to.uuid)) return this.send(ws, { t: "call_end", reason: to.name + " est déjà en ligne" });
+    const why = this.ringable(to);
+    if (why) return this.send(ws, { t: "call_end", reason: this.missedText(to, why), vm: to.number });
+    // Un nouvel appel met l'appel en cours en attente (on libère l'éventuel appel déjà en attente).
+    const held = this.heldOf(uuid);
+    if (held) this.leave(held.room, uuid, "Appel terminé");
+    const act = this.activeOf(uuid);
+    if (act) { this.setState(act.room, uuid, "held"); this.broadcastRoom(act.room); }
     const id = randomHex(8);
-    this.sql.exec("INSERT INTO calls (id, caller, callee, video, state, ts) VALUES (?, ?, ?, ?, 'ringing', ?)", id, uuid, to.uuid, video, Date.now());
-    const me = this.user(uuid);
-    this.send(ws, { t: "calling", id, peer: this.pub(to), video: !!video });
-    this.sendTo(to.uuid, { t: "ring", id, peer: this.pub(me), video: !!video });
+    this.sql.exec("INSERT INTO rooms (id, video, key, ts) VALUES (?, ?, ?, ?)", id, m.video ? 1 : 0, randomHex(16), Date.now());
+    this.addMember(id, uuid, "active", null);
+    this.addMember(id, to.uuid, "ringing", uuid);
+    this.broadcastRoom(id);
+  }
+
+  /** Ajoute un joueur à l'appel en cours (appel groupé). */
+  on_add(ws, uuid, m) {
+    const act = this.activeOf(uuid);
+    const to = this.byNumber(m.to);
+    if (!act || !to || to.uuid === uuid) return;
+    if (this.memberOf(act.room, to.uuid)) return;
+    if (this.membersOf(act.room).length >= 6) return this.send(ws, { t: "error", msg: "6 participants au maximum" });
+    const why = this.ringable(to);
+    if (why) return this.send(ws, { t: "error", msg: this.missedText(to, why) });
+    this.addMember(act.room, to.uuid, "ringing", uuid);
+    this.broadcastRoom(act.room);
   }
 
   on_answer(ws, uuid, m) {
-    const c = this.callOf(uuid);
-    if (!c || c.id !== m.id || c.callee !== uuid) return;
-    this.sql.exec("UPDATE calls SET state = 'active', ts = ? WHERE id = ?", Date.now(), c.id);
-    // Clé de l'appel : chiffre la liaison directe (pair-à-pair) si les deux clients arrivent à l'établir.
-    const key = randomHex(16);
-    this.sendTo(c.caller, { t: "call_active", id: c.id, key });
-    this.sendTo(c.callee, { t: "call_active", id: c.id, key });
+    const me = this.memberOf(m.id, uuid);
+    if (!me || me.state !== "ringing") return;
+    const act = this.activeOf(uuid);
+    if (act) {
+      if (m.mode === "end") this.leave(act.room, uuid, "Appel terminé");
+      else {
+        const held = this.heldOf(uuid);
+        if (held) this.leave(held.room, uuid, "Appel terminé");
+        this.setState(act.room, uuid, "held");
+        this.broadcastRoom(act.room);
+      }
+    }
+    this.setState(m.id, uuid, "active");
+    this.broadcastRoom(m.id);
   }
 
-  // Adresses pour l'appel direct (pair-à-pair), transmises telles quelles à l'autre participant.
-  on_p2p(ws, uuid, m) {
-    const c = this.callOf(uuid);
-    if (!c || c.state !== "active" || !Array.isArray(m.cands)) return;
-    const cands = m.cands.filter(x => typeof x === "string" && /^[0-9a-fA-F.:\[\]]{3,60}:[0-9]{1,5}$/.test(x)).slice(0, 8);
-    const peer = c.caller === uuid ? c.callee : c.caller;
-    this.sendTo(peer, { t: "p2p", id: c.id, cands });
+  on_hangup(ws, uuid, m) {
+    const rs = this.roomsOf(uuid);
+    const r = m.id ? rs.find(x => x.room === m.id) : (rs.find(x => x.state === "active") || rs.find(x => x.state === "ringing"));
+    if (!r) return;
+    const why = r.state === "ringing" ? (["dnd", "timeout", "busy"].includes(m.why) ? m.why : "decline") : null;
+    this.leave(r.room, uuid, r.state === "ringing" ? "Appel refusé" : "Appel terminé", why);
+    if (r.state === "active") this.resumeHeld(uuid);
   }
 
-  on_hangup(ws, uuid) {
-    const c = this.callOf(uuid);
-    if (c) this.endCall(c, c.state === "ringing" && c.callee === uuid ? "Appel refusé" : "Appel terminé");
+  /** Échange l'appel actif et l'appel en attente. */
+  on_swap(ws, uuid) {
+    const act = this.activeOf(uuid), held = this.heldOf(uuid);
+    if (act) { this.setState(act.room, uuid, "held"); this.broadcastRoom(act.room); }
+    if (held) { this.setState(held.room, uuid, "active"); this.broadcastRoom(held.room); }
+  }
+
+  /** Fusionne l'appel en attente dans l'appel actif. */
+  on_merge(ws, uuid) {
+    const act = this.activeOf(uuid), held = this.heldOf(uuid);
+    if (!act || !held) return;
+    const others = this.membersOf(held.room).filter(x => x.uuid !== uuid);
+    if (this.membersOf(act.room).length + others.length > 6) return this.send(ws, { t: "error", msg: "6 participants au maximum" });
+    this.sql.exec("DELETE FROM members WHERE room = ?", held.room);
+    this.sql.exec("DELETE FROM rooms WHERE id = ?", held.room);
+    for (const o of others) {
+      if (this.memberOf(act.room, o.uuid)) continue;
+      this.addMember(act.room, o.uuid, o.state, o.inviter);
+      this.sendTo(o.uuid, { t: "call_moved", from: held.room, to: act.room });
+    }
+    this.sendTo(uuid, { t: "call_moved", from: held.room, to: act.room });
+    this.broadcastRoom(act.room);
   }
 
   on_call_video(ws, uuid, m) {
-    const c = this.callOf(uuid);
-    if (!c) return;
-    const peer = c.caller === uuid ? c.callee : c.caller;
-    this.sendTo(peer, { t: "call_video", id: c.id, on: !!m.on });
+    const act = this.activeOf(uuid);
+    if (!act) return;
+    for (const o of this.membersOf(act.room)) {
+      if (o.uuid !== uuid) this.sendTo(o.uuid, { t: "call_video", id: act.room, slot: act.slot, on: !!m.on });
+    }
   }
 
-  endCall(c, reason) {
-    this.sql.exec("DELETE FROM calls WHERE id = ?", c.id);
-    this.sendTo(c.caller, { t: "call_end", id: c.id, reason });
-    this.sendTo(c.callee, { t: "call_end", id: c.id, reason });
+  // Adresses pour l'appel direct (pair-à-pair, seulement à deux), transmises telles quelles à l'autre.
+  on_p2p(ws, uuid, m) {
+    const act = this.activeOf(uuid);
+    if (!act || !Array.isArray(m.cands)) return;
+    const others = this.membersOf(act.room).filter(o => o.uuid !== uuid);
+    if (others.length !== 1 || others[0].state !== "active") return;
+    const cands = m.cands.filter(x => typeof x === "string" && /^[0-9a-fA-F.:\[\]]{3,60}:[0-9]{1,5}$/.test(x)).slice(0, 8);
+    this.sendTo(others[0].uuid, { t: "p2p", id: act.room, cands });
   }
 
-  // Trames binaires : [type (1 = audio, 2 = vidéo)] + données. Relayées telles quelles à l'autre participant.
+  // Trames binaires : [type (1 = audio, 2 = vidéo)] + données. À deux, relayées telles quelles ;
+  // à plusieurs, marquées de l'emplacement de l'émetteur : [type + 2][emplacement] + données.
   relayFrame(ws, att, data) {
     if (!att.uuid) return;
     const bytes = new Uint8Array(data);
     if (bytes.length < 2 || bytes.length > 64_000) return;
     if (bytes[0] !== FRAME_AUDIO && bytes[0] !== FRAME_VIDEO) return;
-    const c = this.callOf(att.uuid);
-    if (!c || c.state !== "active") return;
-    const peer = this.online.get(c.caller === att.uuid ? c.callee : c.caller);
-    if (peer) { try { peer.send(data); } catch (_) {} }
+    const act = this.activeOf(att.uuid);
+    if (!act) return;
+    const targets = this.membersOf(act.room).filter(o => o.uuid !== att.uuid && o.state === "active");
+    if (targets.length === 0) return;
+    let out = data;
+    if (targets.length > 1) {
+      const t = new Uint8Array(bytes.length + 1);
+      t[0] = bytes[0] + 2;
+      t[1] = act.slot;
+      t.set(bytes.subarray(1), 2);
+      out = t;
+    }
+    for (const o of targets) {
+      const peer = this.online.get(o.uuid);
+      if (peer) { try { peer.send(out); } catch (_) {} }
+    }
+  }
+
+  // ---- Messagerie vocale --------------------------------------------------------------------
+
+  sendVoicemails(ws, uuid) {
+    this.sql.exec("DELETE FROM voicemails WHERE ts < ?", Date.now() - 14 * 86400_000);
+    const list = this.sql.exec("SELECT id, src, ts, secs FROM voicemails WHERE owner = ? ORDER BY id DESC", uuid).toArray()
+      .map(v => ({ id: v.id, ts: v.ts, secs: v.secs, peer: this.pub(this.user(v.src)) })).filter(v => v.peer);
+    this.send(ws, { t: "voicemails", list });
+  }
+
+  on_voicemail(ws, uuid, m) {
+    const to = this.byNumber(m.to);
+    const data = typeof m.data === "string" ? m.data : "";
+    const secs = Math.max(1, Math.min(30, Math.round(Number(m.secs) || 0)));
+    if (!to || to.uuid === uuid || data.length < 100 || data.length > 700_000 || !/^[A-Za-z0-9+/=]+$/.test(data)) return;
+    const ts = Date.now();
+    const id = this.sql.exec("INSERT INTO voicemails (owner, src, ts, secs, data) VALUES (?, ?, ?, ?, ?) RETURNING id",
+      to.uuid, uuid, ts, secs, data).one().id;
+    // 20 messages au plus par personne : les plus anciens partent.
+    this.sql.exec("DELETE FROM voicemails WHERE owner = ? AND id NOT IN (SELECT id FROM voicemails WHERE owner = ? ORDER BY id DESC LIMIT 20)",
+      to.uuid, to.uuid);
+    this.sendTo(to.uuid, { t: "voicemail", vm: { id, ts, secs, peer: this.pub(this.user(uuid)) } });
+    this.send(ws, { t: "vm_sent", peer: this.pub(to) });
+  }
+
+  on_vm_get(ws, uuid, m) {
+    const v = this.sql.exec("SELECT id, data FROM voicemails WHERE id = ? AND owner = ?", Number(m.id) || 0, uuid).toArray()[0];
+    if (v) this.send(ws, { t: "vm_data", id: v.id, data: v.data });
+  }
+
+  on_vm_del(ws, uuid, m) {
+    this.sql.exec("DELETE FROM voicemails WHERE id = ? AND owner = ?", Number(m.id) || 0, uuid);
+    this.sendVoicemails(ws, uuid);
   }
 
   on_ping(ws) { this.send(ws, { t: "pong" }); }

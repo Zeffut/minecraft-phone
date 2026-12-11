@@ -35,6 +35,8 @@ public final class PhoneData {
         public boolean outgoing, video, missed;
         public long ts;
         public int seconds;
+        /** Appel de groupe : nombre d'autres participants (0 = à deux). */
+        public int group;
     }
 
     public static final class Settings {
@@ -61,6 +63,8 @@ public final class PhoneData {
         public boolean directCalls = true;
         /** Télécharge et installe tout seul la dernière version du mod (releases GitHub). */
         public boolean autoUpdate = true;
+        /** Ne pas déranger : appels refusés automatiquement (sauf favoris), notifications silencieuses. */
+        public boolean dnd = false;
     }
 
     public static final class Note {

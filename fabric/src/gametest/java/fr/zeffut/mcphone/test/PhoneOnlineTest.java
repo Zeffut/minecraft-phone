@@ -30,6 +30,10 @@ public class PhoneOnlineTest implements FabricClientGameTest {
         ctx.waitTicks(15);
     }
 
+    private static String readNumber(String f) {
+        try { return Files.readString(Path.of(f)).trim(); } catch (Exception e) { throw new AssertionError(f + " absent", e); }
+    }
+
     @Override
     public void runTest(ClientGameTestContext ctx) {
         if (System.getenv("MCPHONE_RELAY") == null) return;
@@ -107,7 +111,68 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             System.out.println("[mcphone-online] appel en direct (pair-à-pair) : OK");
             ctx.waitTicks(20);
             shot(ctx, "07b-facetime-direct");
+
+            // Appel de groupe : on ajoute Alex (2e faux joueur). La liaison directe s'arrête, tout passe par le relais.
+            String bot2 = readNumber("/tmp/bot2-number.txt");
+            ctx.runOnClient(mc -> Calls.get().add(bot2));
+            ctx.waitFor(mc -> { Calls.Call c = Calls.get().current(); return c != null && c.others().size() == 2
+                    && c.others().stream().allMatch(m -> m.state().equals("active")); }, 200);
+            ctx.waitFor(mc -> Calls.get().remoteFrames().size() == 2, 300);
+            if (ctx.computeOnClient(mc -> Calls.get().direct())) throw new AssertionError("Un appel de groupe ne doit pas rester en direct");
+            ctx.waitTicks(20);
+            shot(ctx, "07c-facetime-groupe");
+            System.out.println("[mcphone-online] appel de groupe à 3 : OK");
             ctx.runOnClient(mc -> Calls.get().hangup());
+            ctx.waitFor(mc -> Calls.get().state() == Calls.State.NONE, 100);
+            ctx.waitTicks(20);
+
+            // Double appel : en ligne avec Steve, Alex appelle → attente + répondre → fusionner.
+            ctx.runOnClient(mc -> Calls.get().call(bot, false));
+            ctx.waitFor(mc -> Calls.get().state() == Calls.State.ACTIVE, 200);
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.net.PhoneNet.send(java.util.Map.of("t", "sms", "to", bot2, "body", "appelle-moi")));
+            ctx.waitFor(mc -> Calls.get().waiting() != null, 200);
+            ctx.waitTicks(10);
+            shot(ctx, "08a-double-appel");
+            ctx.runOnClient(mc -> Calls.get().answer());
+            ctx.waitFor(mc -> Calls.get().held() != null && Calls.get().current() != null && Calls.get().current().connected(), 200);
+            ctx.waitTicks(15);
+            shot(ctx, "08b-un-en-attente");
+            ctx.runOnClient(mc -> Calls.get().merge());
+            ctx.waitFor(mc -> Calls.get().held() == null && Calls.get().current() != null && Calls.get().current().others().size() == 2, 200);
+            ctx.waitTicks(15);
+            shot(ctx, "08c-fusionne");
+            System.out.println("[mcphone-online] double appel + fusion : OK");
+            ctx.runOnClient(mc -> Calls.get().hangup());
+            ctx.waitFor(mc -> Calls.get().state() == Calls.State.NONE, 100);
+            ctx.waitTicks(80);
+
+            // Appel refusé : on propose de laisser un message vocal.
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.net.PhoneNet.send(java.util.Map.of("t", "sms", "to", bot, "body", "refuse le prochain appel")));
+            ctx.waitTicks(30);
+            ctx.runOnClient(mc -> Calls.get().call(bot, false));
+            ctx.waitFor(mc -> bot.equals(Calls.get().voicemailTarget()), 200);
+            ctx.waitTicks(5);
+            shot(ctx, "08d-refuse-message-vocal");
+            System.out.println("[mcphone-online] refus → message vocal proposé : " + ctx.computeOnClient(mc -> Calls.get().endReason()));
+            ctx.runOnClient(mc -> Calls.get().dismissEnd());
+
+            // Message vocal reçu (laissé par Alex).
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.net.PhoneNet.send(java.util.Map.of("t", "sms", "to", bot2, "body", "laisse moi un message")));
+            ctx.waitFor(mc -> !Calls.get().voicemails.isEmpty(), 200);
+            ctx.runOnClient(mc -> { PhoneOS.get().open("phone"); PhoneOS.get().<fr.zeffut.mcphone.client.apps.PhoneApp>app("phone").showVoicemail(); });
+            ctx.waitTicks(20);
+            shot(ctx, "08e-messagerie");
+
+            // Ne pas déranger : l'appel de Steve est refusé tout seul (et noté manqué).
+            int before = ctx.computeOnClient(mc -> fr.zeffut.mcphone.client.data.PhoneData.get().calls.size());
+            ctx.runOnClient(mc -> { fr.zeffut.mcphone.client.data.PhoneData.get().settings.dnd = true;
+                fr.zeffut.mcphone.client.data.PhoneData.get().favorites.remove(bot); });
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.net.PhoneNet.send(java.util.Map.of("t", "sms", "to", bot, "body", "appelle-moi")));
+            ctx.waitFor(mc -> fr.zeffut.mcphone.client.data.PhoneData.get().calls.size() > before, 200);
+            if (!ctx.computeOnClient(mc -> fr.zeffut.mcphone.client.data.PhoneData.get().calls.get(0).missed)) throw new AssertionError("Appel non noté manqué");
+            if (ctx.computeOnClient(mc -> Calls.get().state() != Calls.State.NONE)) throw new AssertionError("Ne pas déranger : l'appel aurait dû être refusé");
+            System.out.println("[mcphone-online] ne pas déranger : OK");
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.data.PhoneData.get().settings.dnd = false);
             ctx.waitTicks(20);
 
             // Appel entrant : on demande au bot de nous rappeler (le téléphone sort tout seul).

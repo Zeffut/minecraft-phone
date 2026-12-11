@@ -1,5 +1,5 @@
-// Faux joueur « Steve » pour tester le mod contre le relais local :
-//   node test/bot.mjs ws://127.0.0.1:8787/ws image.jpg
+// Faux joueur (« Steve » par défaut) pour tester le mod contre le relais local :
+//   node test/bot.mjs ws://127.0.0.1:8787/ws image.jpg [nom] [chiffre de l'uuid] [fichier du numéro] [fréquence de la voix]
 // Répond aux SMS, publie une photo, envoie de l'argent, décroche les appels (voix + image de test).
 import WebSocket from "ws";
 import fs from "fs";
@@ -8,7 +8,10 @@ import crypto from "crypto";
 
 const url = process.argv[2] || "ws://127.0.0.1:8787/ws";
 const jpg = process.argv[3] ? fs.readFileSync(process.argv[3]) : null;
+const NAME = process.argv[4] || "Steve", UUID_CHAR = process.argv[5] || "5";
+const NUMBER_FILE = process.argv[6] || "/tmp/bot-number.txt", FREQ = Number(process.argv[7] || 440);
 const ws = new WebSocket(url);
+let declineNext = false, active = null;
 const send = o => ws.send(JSON.stringify(o));
 let me = null, call = null, timer = null;
 
@@ -49,12 +52,12 @@ function media(frame) {
 ws.on("message", (d, bin) => {
   if (bin) return;
   const m = JSON.parse(d.toString());
-  if (m.t === "challenge") send({ t: "auth", name: "Steve", uuid: "5".repeat(32) });
+  if (m.t === "challenge") send({ t: "auth", name: NAME, uuid: UUID_CHAR.repeat(32) });
   if (m.t === "auth_ok") {
     me = m.me;
-    fs.writeFileSync("/tmp/bot-number.txt", me.number);
+    fs.writeFileSync(NUMBER_FILE, me.number);
     console.log("[bot] connecté, numéro", me.number);
-    if (jpg) send({ t: "post", text: "Coucher de soleil sur ma base 🌅 #minecraft", image: jpg.toString("base64") });
+    if (jpg && NAME === "Steve") send({ t: "post", text: "Coucher de soleil sur ma base 🌅 #minecraft", image: jpg.toString("base64") });
   }
   if (m.t === "sms" && me && m.msg.src !== me.number) {
     console.log("[bot] SMS reçu :", m.msg.body);
@@ -65,21 +68,46 @@ ws.on("message", (d, bin) => {
     if (/appelle|facetime/i.test(m.msg.body)) setTimeout(() => send({ t: "call", to: from, video: /facetime/i.test(m.msg.body) }), 1200);
     send({ t: "contact_set", number: from, name: "Mon pote" });
   }
-  if (m.t === "ring") { console.log("[bot] ça sonne, je décroche"); call = m.id; setTimeout(() => send({ t: "answer", id: m.id }), 600); }
-  if (m.t === "call_active") {
-    console.log("[bot] appel actif", m.key ? "(clé directe reçue)" : "");
-    if (m.key) udpOpen(m.key);
-    let phase = 0;
-    timer = setInterval(() => {
-      const a = Buffer.alloc(641); a[0] = 1;
-      for (let i = 0; i < 640; i++) { const s = Math.round(Math.sin(phase++ * 2 * Math.PI * 440 / 16000) * 4000); a[i + 1] = ulaw(s); }
-      media(a);
-      if (jpg && phase % 3200 < 640) media(Buffer.concat([Buffer.from([2]), jpg]));
-    }, 40);
+  if (m.t === "sms" && me && m.msg.src !== me.number) {
+    const from = m.msg.src;
+    if (/refuse/i.test(m.msg.body)) declineNext = true;
+    if (/laisse.*message/i.test(m.msg.body)) setTimeout(() => {
+      // Message vocal de 3 s (bip), µ-law 16 kHz en base64.
+      const a = Buffer.alloc(16000 * 3);
+      for (let i = 0; i < a.length; i++) a[i] = ulaw(Math.round(Math.sin(i * 2 * Math.PI * FREQ / 16000) * 3000 * (i % 8000 < 6000 ? 1 : 0)));
+      send({ t: "voicemail", to: from, secs: 3, data: a.toString("base64") });
+    }, 500);
   }
+  if (m.t === "call_state") {
+    if (m.me === "ringing" && call !== m.id) {
+      call = m.id;
+      if (declineNext) { declineNext = false; console.log("[bot] je refuse l'appel"); setTimeout(() => send({ t: "hangup", id: m.id }), 600); }
+      else { console.log("[bot] ça sonne, je décroche"); setTimeout(() => send({ t: "answer", id: m.id }), 600); }
+    }
+    const others = m.members.filter(x => x.slot !== m.slot);
+    // Plus de vrai joueur dans l'appel : le bot raccroche aussi.
+    if (m.me !== "ringing" && others.every(x => x.name === "Steve" || x.name === "Alex")) { send({ t: "hangup", id: m.id }); return; }
+    const talking = m.me === "active" && others.some(x => x.state === "active");
+    if (talking && active !== m.id) {
+      active = m.id;
+      console.log("[bot] appel actif avec", others.map(x => x.name).join(", "));
+      clearInterval(timer);
+      let phase = 0;
+      timer = setInterval(() => {
+        const a = Buffer.alloc(641); a[0] = 1;
+        for (let i = 0; i < 640; i++) { const s = Math.round(Math.sin(phase++ * 2 * Math.PI * FREQ / 16000) * 4000); a[i + 1] = ulaw(s); }
+        media(a);
+        if (jpg && phase % 3200 < 640) media(Buffer.concat([Buffer.from([2]), jpg]));
+      }, 40);
+    }
+    // Liaison directe seulement à deux.
+    if (talking && others.length === 1 && m.key && !udp) udpOpen(m.key);
+    if (others.length > 1 && udp) { udp.close(); udp = null; peerAddr = null; console.log("[bot] appel de groupe : retour au relais"); }
+  }
+  if (m.t === "call_missed") console.log("[bot] appel manqué :", m.reason);
   if (m.t === "call_end") {
     console.log("[bot] fin d'appel :", m.reason, peerAddr ? "(était en direct)" : "");
-    clearInterval(timer);
+    if (m.id === active) { clearInterval(timer); active = null; }
     if (udp) { udp.close(); udp = null; peerAddr = null; }
   }
   if (m.t === "bank" && m.received) console.log("[bot] virement reçu", m.received.amount);

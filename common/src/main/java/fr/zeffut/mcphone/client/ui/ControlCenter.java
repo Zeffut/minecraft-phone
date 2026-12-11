@@ -80,8 +80,17 @@ final class ControlCenter {
         slider(g, mx, y1, t, t * 2 + gap, gamma, "sun", brightRect);
         slider(g, mx + t + gap, y1, t, t * 2 + gap, st.musicVolume, "speaker", volRect);
 
-        // Ligne 3 : lien vers les réglages
+        // Ligne 3 : « Ne pas déranger » (appels refusés sauf favoris, notifications silencieuses)
         double y2 = y1 + (t + gap) * 2;
+        Ui.fill(g, st.dnd ? new Color(94, 92, 230, 230) : glass, x0, y2, Ui.W - x0 * 2, 44, 22);
+        Ui.circle(g, st.dnd ? Color.WHITE : new Color(255, 255, 255, 50), x0 + 22, y2 + 22, 15);
+        Ui.glyph(g, "moon", st.dnd ? new Color(94, 92, 230) : Color.WHITE, x0 + 13, y2 + 13, 18);
+        Ui.text(g, "Ne pas déranger", x0 + 48, y2 + 21, Ui.font(600, 14), Color.WHITE);
+        Ui.text(g, st.dnd ? "Activé · favoris autorisés" : "Désactivé", x0 + 48, y2 + 36, Ui.font(400, 11), new Color(255, 255, 255, 170));
+        c.button(x0, y2, Ui.W - x0 * 2, 44, () -> { st.dnd = !st.dnd; PhoneData.save(); });
+        y2 += 56;
+
+        // Ligne 4 : lien vers les réglages
         Ui.fill(g, glass, x0, y2, Ui.W - x0 * 2, 44, 22);
         Ui.drawImage(g, Ui.icon("settings"), x0 + 8, y2 + 7, 30, 30);
         Ui.text(g, "Réglages", x0 + 48, y2 + 27, Ui.font(600, 14), Color.WHITE);

@@ -214,9 +214,10 @@ public final class PhoneOS {
     public void notify(String app, String title, String body) {
         if (!PhoneData.get().settings.notifications) return;
         if ((current == null || !current.id.equals(app)) && !app.equals("messages")) badge(app, 1);
+        NotificationCenter.add(app, title, body);
+        if (PhoneData.get().settings.dnd) return; // Ne pas déranger : ni bannière ni son
         banners.addLast(new Banner(app, title, body, -1));
         while (banners.size() > 3) banners.removeFirst();
-        NotificationCenter.add(app, title, body);
         playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.6f, 0.6f);
         fr.zeffut.mcphone.client.PhoneHud.notify(app, title, body);
     }
