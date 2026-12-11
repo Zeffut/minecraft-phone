@@ -62,6 +62,18 @@ public final class PhoneRenderer {
 
     private static float[] outline;
 
+    // ---- Écran (zone de l'atlas couverte par l'affichage dynamique) -----------------------------
+    private static final float SCREEN_U0 = 14, SCREEN_V0 = 14, SCREEN_U1 = 466, SCREEN_V1 = 978;
+    private static final float SCREEN_LIFT = 0.0006f;
+
+    /** Rectangle de l'écran dans le repère local du téléphone : x0, y0 (haut gauche), x1, y1 (bas droite). */
+    static float[] screenRect() {
+        return new float[]{(SCREEN_U0 / FRONT_U1 - 0.5f) * WIDTH, (0.5f - SCREEN_V0 / FRONT_V1) * HEIGHT,
+                (SCREEN_U1 / FRONT_U1 - 0.5f) * WIDTH, (0.5f - SCREEN_V1 / FRONT_V1) * HEIGHT};
+    }
+
+    static float screenZ() { return DEPTH / 2f + SCREEN_LIFT; }
+
     private PhoneRenderer() {}
 
     /** Rendu complet du téléphone et du bras pour l'image courante. */
@@ -86,6 +98,8 @@ public final class PhoneRenderer {
         poseStack.mulPose(Axis.ZP.rotationDegrees(lerp(ROT_Z, FOCUS_ROT_Z, f) + hidden * HIDDEN_ROT_Z + PhoneMotion.rollOffset * m));
 
         submitPhone(poseStack, collector, light);
+        submitScreen(poseStack, collector);
+        PhoneProjection.capture(new org.joml.Matrix4f(poseStack.last().pose()));
         if (!player.isInvisible()) {
             submitArm(poseStack, collector, player, light);
         }
@@ -147,6 +161,22 @@ public final class PhoneRenderer {
                 vertex(buf, pose, x1, y1, -hd, su, sv, light, nx, ny, 0);
                 vertex(buf, pose, x1, y1, hd, su, sv, light, nx, ny, 0);
             }
+        });
+    }
+
+    private static void submitScreen(PoseStack poseStack, SubmitNodeCollector collector) {
+        fr.zeffut.mcphone.client.ui.PhoneOS os = fr.zeffut.mcphone.client.ui.PhoneOS.get();
+        os.frame();
+        // Rendu « texte » : pas d'ombrage, l'écran garde ses vraies couleurs (il éclaire, il n'est pas éclairé).
+        RenderType type = RenderTypes.text(os.texture());
+        final float[] r = screenRect();
+        final float z = screenZ();
+        final int full = LightCoordsUtil.FULL_BRIGHT;
+        collector.submitCustomGeometry(poseStack, type, (pose, buf) -> {
+            buf.addVertex(pose, r[0], r[1], z).setColor(-1).setUv(0, 0).setLight(full);
+            buf.addVertex(pose, r[0], r[3], z).setColor(-1).setUv(0, 1).setLight(full);
+            buf.addVertex(pose, r[2], r[3], z).setColor(-1).setUv(1, 1).setLight(full);
+            buf.addVertex(pose, r[2], r[1], z).setColor(-1).setUv(1, 0).setLight(full);
         });
     }
 

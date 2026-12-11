@@ -1,0 +1,104 @@
+package fr.zeffut.mcphone.client;
+
+import com.mojang.blaze3d.buffers.GpuBuffer;
+import com.mojang.blaze3d.pipeline.RenderTarget;
+import com.mojang.blaze3d.systems.CommandEncoder;
+import com.mojang.blaze3d.systems.RenderSystem;
+import com.mojang.blaze3d.textures.GpuTexture;
+import fr.zeffut.mcphone.PhoneMod;
+import net.minecraft.client.Minecraft;
+
+import java.awt.image.BufferedImage;
+import java.nio.ByteBuffer;
+import java.util.function.Consumer;
+
+/**
+ * Capture l'image du jeu (le monde, avant que la main / le téléphone et l'interface soient dessinés).
+ * Sert au viseur et aux photos de l'appareil photo, et à l'image envoyée pendant un FaceTime.
+ */
+public final class FrameGrabber {
+    /** Rapport largeur / hauteur de l'écran du téléphone (portrait). */
+    public static final double PORTRAIT = 280.0 / 597.0;
+
+    private static volatile BufferedImage preview;
+    private static long previewWanted;
+    private static boolean previewInFlight;
+    private static long lastPreview;
+    private static int previewHeight = 300;
+    private static Consumer<BufferedImage> photoRequest;
+
+    private FrameGrabber() {}
+
+    /** À appeler à chaque image tant qu'on veut un aperçu en direct (cadré en portrait). */
+    public static void wantPreview(int height) {
+        previewWanted = System.currentTimeMillis();
+        previewHeight = height;
+    }
+
+    public static BufferedImage preview() { return preview; }
+
+    /** Demande une capture pleine résolution (paysage, image entière) ; callback sur le thread de rendu. */
+    public static void takePhoto(Consumer<BufferedImage> callback) { photoRequest = callback; }
+
+    /** Appelé par le rendu de la main, juste après le dessin du monde. */
+    public static void onWorldRendered() {
+        try {
+            Minecraft mc = Minecraft.getInstance();
+            RenderTarget target = mc.getMainRenderTarget();
+            if (photoRequest != null) {
+                Consumer<BufferedImage> cb = photoRequest;
+                photoRequest = null;
+                capture(target, 0, 0, target.width, target.height, Math.max(target.width, target.height), cb);
+            }
+            long now = System.currentTimeMillis();
+            if (now - previewWanted < 500 && !previewInFlight && now - lastPreview > 90) {
+                lastPreview = now;
+                previewInFlight = true;
+                int h = target.height;
+                int w = Math.min(target.width, (int) (h * PORTRAIT));
+                int x = (target.width - w) / 2;
+                capture(target, x, 0, w, h, previewHeight, img -> { preview = img; previewInFlight = false; });
+            }
+        } catch (Exception e) {
+            previewInFlight = false;
+            PhoneMod.LOG.debug("Capture d'image impossible", e);
+        }
+    }
+
+    /**
+     * Copie une zone de l'image (coordonnées GL, origine en bas à gauche pour y) vers une BufferedImage
+     * dont le plus grand côté fait au plus maxSide pixels.
+     */
+    private static void capture(RenderTarget target, int x, int y, int w, int h, int maxSide, Consumer<BufferedImage> cb) {
+        GpuTexture tex = target.getColorTexture();
+        if (tex == null || w <= 0 || h <= 0) { cb.accept(null); return; }
+        int px = tex.getFormat().pixelSize();
+        GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "mcphone capture", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, (long) w * h * px);
+        CommandEncoder enc = RenderSystem.getDevice().createCommandEncoder();
+        enc.copyTextureToBuffer(tex, buffer, 0L, () -> {
+            BufferedImage out = null;
+            try (GpuBuffer.MappedView view = enc.mapBuffer(buffer, true, false)) {
+                ByteBuffer data = view.data();
+                double s = Math.min(1.0, (double) maxSide / Math.max(w, h));
+                int ow = Math.max(1, (int) (w * s)), oh = Math.max(1, (int) (h * s));
+                out = new BufferedImage(ow, oh, BufferedImage.TYPE_INT_RGB);
+                int[] row = new int[ow];
+                for (int oy = 0; oy < oh; oy++) {
+                    int sy = h - 1 - (int) ((oy + 0.5) / s); // GL : lignes de bas en haut
+                    if (sy < 0) sy = 0;
+                    for (int ox = 0; ox < ow; ox++) {
+                        int sx = Math.min(w - 1, (int) ((ox + 0.5) / s));
+                        int p = data.getInt((sx + sy * w) * px);
+                        row[ox] = ((p & 0xFF) << 16) | (p & 0xFF00) | ((p >> 16) & 0xFF);
+                    }
+                    out.setRGB(0, oy, ow, 1, row, 0, ow);
+                }
+            } catch (Exception e) {
+                PhoneMod.LOG.debug("Lecture de capture impossible", e);
+            } finally {
+                buffer.close();
+            }
+            cb.accept(out);
+        }, 0, x, y, w, h);
+    }
+}

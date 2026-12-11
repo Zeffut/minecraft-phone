@@ -26,6 +26,7 @@ public abstract class ItemInHandRendererMixin {
     @Inject(method = "renderHandsWithItems", at = @At("HEAD"), cancellable = true)
     private void mcphone$renderPhone(float frameInterp, PoseStack poseStack, SubmitNodeCollector collector,
                                      LocalPlayer player, int lightCoords, CallbackInfo ci) {
+        fr.zeffut.mcphone.client.FrameGrabber.onWorldRendered();
         float dt = PhoneState.advanceFrame();
         PhoneMotion.update(player, frameInterp, dt);
         if (!PhoneState.isVisible()) return;

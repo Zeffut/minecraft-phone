@@ -1,0 +1,97 @@
+package fr.zeffut.mcphone.client.ui;
+
+import java.awt.*;
+
+/**
+ * Une application du téléphone. Le dessin est « immédiat » : à chaque image, {@link #render} dessine
+ * l'app et déclare ses zones cliquables via {@link Ctx#button}.
+ */
+public abstract class App {
+    public final String id;
+    public final String name;
+    protected final Scroller scroll = new Scroller();
+
+    protected App(String id, String name) {
+        this.id = id;
+        this.name = name;
+    }
+
+    /** Dessine l'app sur tout l'écran (0..W, 0..H). La barre d'état est dessinée par-dessus. */
+    public abstract void render(Graphics2D g, Ctx ctx);
+
+    /** Appelée à l'ouverture de l'app (depuis l'écran d'accueil). */
+    public void onOpen() {}
+
+    /** Appelée quand l'app est quittée. */
+    public void onClose() {}
+
+    /** Tick client (20 / s), même quand l'app n'est pas affichée. */
+    public void tick() {}
+
+    /** Retour : true si l'app a géré (ex. revenir à la liste), false pour revenir à l'accueil. */
+    public boolean back() { return false; }
+
+    public void onScroll(double dy) { scroll.scrollBy(dy); }
+
+    /** Touche clavier (codes GLFW). true si consommée. */
+    public boolean keyPressed(int key, int mods) { return false; }
+
+    public boolean charTyped(char c) { return false; }
+
+    /** La barre d'état doit-elle être claire (texte blanc) ? */
+    public boolean lightStatusBar() { return Ui.dark(); }
+
+    /** Couleur de fond de l'app (utilisée pendant l'animation d'ouverture). */
+    public Color background() { return Ui.bg(); }
+
+    // ---- Éléments d'interface communs -----------------------------------------------------------
+
+    /** En-tête « grand titre » façon iOS avec bouton retour optionnel. Retourne le y du contenu. */
+    protected double header(Graphics2D g, Ctx ctx, String title, String backLabel, Runnable onBack) {
+        double y = 44;
+        if (backLabel != null) {
+            Ui.glyph(g, "back", Ui.ACCENT, 8, y + 2, 18);
+            Ui.text(g, backLabel, 26, y + 16, Ui.font(400, 14), Ui.ACCENT);
+            ctx.button(0, y - 4, 110, 30, onBack);
+            y += 26;
+        }
+        Ui.text(g, title, 16, y + 30, Ui.font(700, 26), Ui.text());
+        return y + 44;
+    }
+
+    /** Barre de titre compacte (centrée) avec retour. */
+    protected double navBar(Graphics2D g, Ctx ctx, String title, String backLabel, Runnable onBack) {
+        double y = 44;
+        Ui.text(g, Ui.ellipsize(g, title, Ui.font(600, 15), 150), Ui.W / 2.0, y + 18, Ui.font(600, 15), Ui.text(), Ui.Align.CENTER);
+        if (backLabel != null) {
+            Ui.glyph(g, "back", Ui.ACCENT, 6, y + 4, 18);
+            Ui.text(g, backLabel, 24, y + 18, Ui.font(400, 14), Ui.ACCENT);
+            ctx.button(0, y - 4, 90, 32, onBack);
+        }
+        return y + 34;
+    }
+
+    /** Bouton rond avec pictogramme. */
+    protected void roundButton(Graphics2D g, Ctx ctx, String glyph, double cx, double cy, double r, Color bg, Color fg, Runnable action) {
+        Ui.circle(g, bg, cx, cy, r);
+        Ui.glyph(g, glyph, fg, cx - r * 0.55, cy - r * 0.55, r * 1.1);
+        ctx.button(cx - r, cy - r, r * 2, r * 2, action);
+    }
+
+    /** Bouton « pilule » avec texte. */
+    protected void pill(Graphics2D g, Ctx ctx, String label, double x, double y, double w, double h, Color bg, Color fg, Runnable action) {
+        Ui.fill(g, bg, x, y, w, h, h / 2);
+        Ui.text(g, label, x + w / 2, y + h / 2 + 5, Ui.font(600, 14), fg, Ui.Align.CENTER);
+        ctx.button(x, y, w, h, action);
+    }
+
+    /** Message centré pour les écrans vides. */
+    protected void empty(Graphics2D g, String title, String sub, double y) {
+        Ui.text(g, title, Ui.W / 2.0, y, Ui.font(600, 16), Ui.text(), Ui.Align.CENTER);
+        double yy = y + 20;
+        for (String l : Ui.wrap(g, sub, Ui.font(400, 13), 220)) {
+            Ui.text(g, l, Ui.W / 2.0, yy, Ui.font(400, 13), Ui.text2(), Ui.Align.CENTER);
+            yy += 17;
+        }
+    }
+}

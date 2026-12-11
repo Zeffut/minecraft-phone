@@ -30,6 +30,12 @@ public abstract class GuiMixin {
         if (PhoneState.hidesHud()) ci.cancel();
     }
 
+    @Inject(method = "extractRenderState(" + G + D + ")V", at = @At("TAIL"), require = 0)
+    private void mcphone$notification(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
+                                      @SuppressWarnings("unused") net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo ci) {
+        fr.zeffut.mcphone.client.PhoneHud.render(graphics);
+    }
+
     @Inject(method = {
             "extractPlayerHealth(" + G + ")V",
             "extractHealthLevel(" + G + ")V",

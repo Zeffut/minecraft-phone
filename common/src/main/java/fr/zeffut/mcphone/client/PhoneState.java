@@ -36,6 +36,8 @@ public final class PhoneState {
 
     public static void toggleFocus() { if (open) focused = !focused; }
 
+    public static void setFocused(boolean value) { focused = open && value; }
+
     /** 0 = tenu en bas à droite, 1 = au centre en grand (avec easing). */
     public static float focus() { return easeInOutCubic(focusProgress); }
 

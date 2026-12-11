@@ -1,0 +1,63 @@
+package fr.zeffut.mcphone.client.ui;
+
+import java.awt.geom.Point2D;
+import java.awt.geom.Rectangle2D;
+import java.awt.Graphics2D;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Contexte d'une image : collecte les zones cliquables déclarées pendant le dessin.
+ * Les zones tiennent compte de la transformation courante du Graphics2D (défilement, animations).
+ */
+public final class Ctx {
+    record Hit(Rectangle2D rect, Runnable action) {}
+
+    private final List<Hit> hits = new ArrayList<>();
+    private Graphics2D g;
+    /** Position du pointeur (points), ou NaN s'il n'est pas sur l'écran. */
+    public double mouseX = Double.NaN, mouseY = Double.NaN;
+    public boolean interactive;
+    /** Temps écoulé depuis le démarrage, en secondes (pour les animations). */
+    public double time;
+
+    void begin(Graphics2D g) {
+        this.g = g;
+        hits.clear();
+    }
+
+    /** Déclare une zone cliquable (coordonnées dans le repère courant). */
+    public void button(double x, double y, double w, double h, Runnable action) {
+        if (action == null) return;
+        Rectangle2D r = g.getTransform().createTransformedShape(new Rectangle2D.Double(x, y, w, h)).getBounds2D();
+        // Le Graphics2D est mis à l'échelle (2x) : on revient en points.
+        double s = PhoneOS.SCALE;
+        Rectangle2D pr = new Rectangle2D.Double(r.getX() / s, r.getY() / s, r.getWidth() / s, r.getHeight() / s);
+        Rectangle2D clip = g.getClipBounds();
+        if (clip != null) {
+            Rectangle2D c = g.getTransform().createTransformedShape(clip).getBounds2D();
+            Rectangle2D pc = new Rectangle2D.Double(c.getX() / s, c.getY() / s, c.getWidth() / s, c.getHeight() / s);
+            pr = pr.createIntersection(pc);
+            if (pr.isEmpty()) return;
+        }
+        hits.add(new Hit(pr, action));
+    }
+
+    /** La souris survole-t-elle ce rectangle (repère courant) ? */
+    public boolean hover(double x, double y, double w, double h) {
+        if (Double.isNaN(mouseX)) return false;
+        try {
+            Point2D p = g.getTransform().inverseTransform(new Point2D.Double(mouseX * PhoneOS.SCALE, mouseY * PhoneOS.SCALE), null);
+            return p.getX() >= x && p.getX() <= x + w && p.getY() >= y && p.getY() <= y + h;
+        } catch (Exception e) {
+            return false;
+        }
+    }
+
+    Runnable find(double x, double y) {
+        for (int i = hits.size() - 1; i >= 0; i--) {
+            if (hits.get(i).rect.contains(x, y)) return hits.get(i).action;
+        }
+        return null;
+    }
+}

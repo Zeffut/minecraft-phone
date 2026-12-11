@@ -1,0 +1,126 @@
+package fr.zeffut.mcphone.client.data;
+
+import com.google.gson.Gson;
+import com.google.gson.GsonBuilder;
+import fr.zeffut.mcphone.PhoneMod;
+import net.minecraft.client.Minecraft;
+
+import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.util.*;
+
+/**
+ * Données locales du téléphone (réglages, notes, repères GPS…), stockées dans
+ * {@code config/mcphone/phone.json}. Tout reste sur l'ordinateur du joueur.
+ */
+public final class PhoneData {
+    private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
+    private static PhoneData instance;
+    private static long dirtySince = -1;
+
+    public Settings settings = new Settings();
+    public List<Note> notes = new ArrayList<>();
+    /** Repères GPS par monde / serveur (clé = {@link #worldKey()}). */
+    public Map<String, List<Waypoint>> waypoints = new HashMap<>();
+
+    public static final class Settings {
+        public int wallpaper = 0;
+        /** Chemin d'une photo de la galerie utilisée comme fond (prioritaire si non vide). */
+        public String wallpaperPhoto = "";
+        public boolean dark = false;
+        /** true = heure réelle, false = heure du jeu. */
+        public boolean realTime = true;
+        public boolean clickSounds = true;
+        public float musicVolume = 0.8f;
+        public boolean notifications = true;
+    }
+
+    public static final class Note {
+        public String id = UUID.randomUUID().toString();
+        public String text = "";
+        public long updated = System.currentTimeMillis();
+
+        public String title() {
+            String t = text.strip();
+            int nl = t.indexOf('\n');
+            if (nl >= 0) t = t.substring(0, nl);
+            return t.isEmpty() ? "Nouvelle note" : t;
+        }
+    }
+
+    public static final class Waypoint {
+        public String name;
+        public int x, y, z;
+        public String dimension;
+
+        public Waypoint() {}
+
+        public Waypoint(String name, int x, int y, int z, String dimension) {
+            this.name = name; this.x = x; this.y = y; this.z = z; this.dimension = dimension;
+        }
+    }
+
+    private PhoneData() {}
+
+    public static PhoneData get() {
+        if (instance == null) load();
+        return instance;
+    }
+
+    private static Path file() {
+        return Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("mcphone").resolve("phone.json");
+    }
+
+    private static void load() {
+        Path f = file();
+        try {
+            if (Files.exists(f)) {
+                instance = GSON.fromJson(Files.readString(f, StandardCharsets.UTF_8), PhoneData.class);
+            }
+        } catch (Exception e) {
+            PhoneMod.LOG.warn("Lecture de {} impossible, données réinitialisées", f, e);
+        }
+        if (instance == null) instance = new PhoneData();
+        if (instance.settings == null) instance.settings = new Settings();
+        if (instance.notes == null) instance.notes = new ArrayList<>();
+        if (instance.waypoints == null) instance.waypoints = new HashMap<>();
+    }
+
+    /** Marque les données comme modifiées ; elles sont écrites peu après (voir {@link #tick()}). */
+    public static void save() {
+        if (dirtySince < 0) dirtySince = System.currentTimeMillis();
+    }
+
+    public static void tick() {
+        if (dirtySince >= 0 && System.currentTimeMillis() - dirtySince > 1500) flush();
+    }
+
+    public static void flush() {
+        if (instance == null) return;
+        dirtySince = -1;
+        Path f = file();
+        try {
+            Files.createDirectories(f.getParent());
+            Path tmp = f.resolveSibling("phone.json.tmp");
+            Files.writeString(tmp, GSON.toJson(instance), StandardCharsets.UTF_8);
+            Files.move(tmp, f, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+        } catch (Exception e) {
+            PhoneMod.LOG.warn("Écriture de {} impossible", f, e);
+        }
+    }
+
+    /** Identifiant du monde / serveur courant, pour ranger les repères. */
+    public static String worldKey() {
+        Minecraft mc = Minecraft.getInstance();
+        if (mc.getSingleplayerServer() != null) {
+            return "solo:" + mc.getSingleplayerServer().getWorldData().getLevelName();
+        }
+        if (mc.getCurrentServer() != null) return "serveur:" + mc.getCurrentServer().ip;
+        return "inconnu";
+    }
+
+    public List<Waypoint> currentWaypoints() {
+        return waypoints.computeIfAbsent(worldKey(), k -> new ArrayList<>());
+    }
+}

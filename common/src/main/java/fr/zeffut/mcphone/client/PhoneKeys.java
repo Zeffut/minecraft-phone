@@ -46,5 +46,13 @@ public final class PhoneKeys {
         }
         useWasDown = mc.options.keyUse.isDown();
         PhoneState.tick(mc);
+        // Mode « de près » <-> écran qui libère la souris.
+        if (PhoneState.isFocused() && mc.screen == null && mc.player != null) {
+            mc.setScreen(new PhoneScreen());
+        } else if (!PhoneState.isFocused() && mc.screen instanceof PhoneScreen) {
+            mc.setScreen(null);
+        }
+        fr.zeffut.mcphone.client.ui.Battery.tick(PhoneState.isOpen());
+        fr.zeffut.mcphone.client.ui.PhoneOS.get().tick();
     }
 }

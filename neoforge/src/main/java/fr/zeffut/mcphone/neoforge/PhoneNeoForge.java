@@ -12,7 +12,8 @@ import net.neoforged.neoforge.common.NeoForge;
 
 @Mod(value = PhoneMod.MOD_ID, dist = Dist.CLIENT)
 public final class PhoneNeoForge {
-    public PhoneNeoForge(IEventBus modBus) {
+    public PhoneNeoForge(IEventBus modBus, net.neoforged.fml.ModContainer container) {
+        PhoneMod.setVersion(container.getModInfo().getVersion().toString());
         modBus.addListener(PhoneNeoForge::registerKeys);
         NeoForge.EVENT_BUS.addListener(PhoneNeoForge::onClientTick);
     }
