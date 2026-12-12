@@ -80,6 +80,19 @@ public class PhoneMusicTest implements FabricClientGameTest {
             String me = ctx.computeOnClient(mc -> Online.get().me.number());
             log(role, "connecté au relais, numéro " + me);
             signal(role + "-number", me);
+            signal(role + "-id", ctx.computeOnClient(mc -> Online.get().me.uuid()));
+            // L'écoute en groupe n'est possible qu'entre amis réciproques.
+            String other = role.equals("host") ? "guest" : "host";
+            String otherNum = await(ctx, other + "-number"), otherId = await(ctx, other + "-id");
+            if (!ctx.computeOnClient(mc -> Online.get().isFriendUuid(otherId))) {
+                if (role.equals("host")) ctx.runOnClient(mc -> Online.requestFriend(new Online.Person(otherId, "Invite", otherNum, false)));
+                else {
+                    ctx.waitFor(mc -> Online.get().incomingFrom(otherId) != null, 1200);
+                    ctx.runOnClient(mc -> Online.friendAction("friend_accept", otherId));
+                }
+                ctx.waitFor(mc -> Online.get().isFriendUuid(otherId), 1200);
+            }
+            log(role, "ami avec " + otherNum);
 
             ctx.getInput().pressKey(PhoneKeys.TOGGLE_PHONE);
             ctx.waitTicks(25);
@@ -149,6 +162,7 @@ public class PhoneMusicTest implements FabricClientGameTest {
         ctx.waitTicks(40);
 
         // Son du PC (lecteur fictif MCPHONE_FAKE_PC + vrai son capturé sur la sortie PulseAudio) partagé en direct.
+        System.setProperty("mcphone.fakePc", "1");
         ctx.runOnClient(mc -> PcMedia.get().touch());
         ctx.waitFor(mc -> PcMedia.get().state() != null, 400);
         ctx.runOnClient(mc -> { Player.get().pause(); MusicSource.chosen = MusicSource.PC; nowPlaying(app, false); });
