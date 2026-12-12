@@ -16,7 +16,17 @@ public final class Online {
     private static final Online INSTANCE = new Online();
 
     public record Person(String uuid, String name, String number, boolean online) {}
-    public record Msg(long id, String src, String dst, String body, long ts) {}
+    /**
+     * Message. 0.13 : {@code media} = photo jointe (id sur le relais, négatif = envoi en cours), {@code grp} = groupe,
+     * {@code gid} = id commun aux copies d'un message de groupe. {@code local} = numéro d'envoi tant que le relais n'a pas confirmé.
+     */
+    public record Msg(long id, String src, String dst, String body, long ts, long media, String grp, long gid, long local) {
+        public boolean pending() { return id < 0; }
+        /** Identifiant commun (réactions) : celui du groupe, sinon celui du message. */
+        public long canon() { return gid > 0 ? gid : id; }
+        public boolean isGroup() { return grp != null && !grp.isEmpty(); }
+    }
+    public record Group(String id, String name, List<String> members) {}
     public record Contact(String number, String name) {}
     public record Tx(long id, long amount, String memo, long ts, String srcName, String srcNumber, String dstName, String dstNumber, boolean incoming) {}
     /** Demande d'ami (reçue ou envoyée) ou joueur bloqué. Le numéro peut être vide s'il le réserve à ses amis. */
@@ -64,11 +74,28 @@ public final class Online {
     /** Réglages de confidentialité (tenus par le relais, synchronisés entre PC). */
     public final Map<String, Object> privacy = new HashMap<>();
     public boolean privacyLoaded;
-    /** Accusés de lecture : numéro -> id de mon dernier message lu par l'autre. */
-    public final Map<String, Long> readBy = new HashMap<>();
     /** Dernier virement confirmé (pour l'animation de la Banque). */
     public JsonObject lastSent;
     public long lastSentAt;
+    // ---- Messages enrichis (0.13) ----
+    /** Fonctions annoncées par le relais (vide = ancien relais : ni photos ni groupes). */
+    public final Set<String> features = new HashSet<>();
+    public final Map<String, Group> groups = new LinkedHashMap<>();
+    /** Réactions : id commun du message -> (numéro -> réaction). */
+    public final Map<Long, LinkedHashMap<String, String>> reactions = new HashMap<>();
+    /** Accusés de lecture : numéro du correspondant -> {lu jusqu'à l'id, heure}. */
+    public final Map<String, long[]> reads = new HashMap<>();
+    /** « En train d'écrire » : conversation -> (numéro -> fin d'affichage). */
+    public final Map<String, Map<String, Long>> typing = new HashMap<>();
+    /** Envois confirmés : id commun -> numéro d'envoi local (pour garder la même bulle à l'écran). */
+    public final Map<Long, Long> confirmed = new HashMap<>();
+    /** Messages envoyés pas encore confirmés par le relais. */
+    public final List<Msg> pending = new ArrayList<>();
+    /** Groupe créé à la demande : référence -> premier message à envoyer. */
+    private final Map<String, Runnable> groupWaiters = new HashMap<>();
+    /** Dernier groupe créé (pour ouvrir sa conversation). */
+    public String lastMadeGroup;
+    private long nextLocal = 1;
 
     private Online() {}
 
@@ -161,7 +188,7 @@ public final class Online {
     }
 
     /** Id de mon dernier message que ce correspondant a lu (0 si inconnu ou accusés désactivés). */
-    public long readUpTo(String number) { return readBy.getOrDefault(number, 0L); }
+    public long readUpTo(String number) { long[] r = reads.get(number); return r == null ? 0 : r[0]; }
 
     public boolean isContact(String number) {
         for (Contact c : contacts) if (c.number().equals(number)) return true;
@@ -183,30 +210,182 @@ public final class Online {
     /** Numéros des conversations, les plus récentes d'abord. */
     public List<String> conversations() {
         LinkedHashMap<String, Long> last = new LinkedHashMap<>();
-        for (Msg m : messages) last.put(peerOf(m), m.ts);
+        for (Group gr : groups.values()) last.put("g:" + gr.id(), 0L);
+        for (Msg m : messages) last.put(keyOf(m), m.ts);
+        for (Msg m : pending) last.put(keyOf(m), m.ts);
         List<String> out = new ArrayList<>(last.keySet());
+        Map<String, Long> hidden = PhoneData.get().hiddenThreads;
+        out.removeIf(k -> {
+            Long h = hidden.get(k);
+            if (h == null) return false;
+            Msg lm = lastMessage(k);
+            return lm == null || lm.id() > 0 && lm.id() <= h;
+        });
         out.sort(Comparator.comparingLong((String n) -> last.get(n)).reversed());
         return out;
     }
 
     public String peerOf(Msg m) { return me != null && m.src.equals(me.number) ? m.dst : m.src; }
 
-    public List<Msg> thread(String number) {
+    /** Clé de conversation : numéro du correspondant, ou « g:<id> » pour un groupe. */
+    public String keyOf(Msg m) { return m.isGroup() ? "g:" + m.grp : peerOf(m); }
+
+    public static boolean isGroupKey(String key) { return key != null && key.startsWith("g:"); }
+
+    public Group group(String key) { return isGroupKey(key) ? groups.get(key.substring(2)) : null; }
+
+    public boolean mine(Msg m) { return me != null && m.src.equals(me.number); }
+
+    /** Messages d'une conversation (copies d'un message de groupe fusionnées), envois en cours compris. */
+    public List<Msg> thread(String key) {
         List<Msg> out = new ArrayList<>();
-        for (Msg m : messages) if (peerOf(m).equals(number)) out.add(m);
+        Set<Long> seenGid = new HashSet<>();
+        long hidden = hiddenUpTo(key);
+        for (Msg m : messages) {
+            if (m.id() <= hidden || !keyOf(m).equals(key)) continue;
+            if (m.gid > 0 && !seenGid.add(m.gid)) continue;
+            out.add(m);
+        }
+        for (Msg m : pending) if (keyOf(m).equals(key)) out.add(m);
         return out;
     }
 
-    public Msg lastMessage(String number) {
-        for (int i = messages.size() - 1; i >= 0; i--) if (peerOf(messages.get(i)).equals(number)) return messages.get(i);
+    public Msg lastMessage(String key) {
+        for (int i = pending.size() - 1; i >= 0; i--) if (keyOf(pending.get(i)).equals(key)) return pending.get(i);
+        for (int i = messages.size() - 1; i >= 0; i--) if (keyOf(messages.get(i)).equals(key)) return messages.get(i);
         return null;
     }
 
-    public int unread(String number) {
-        long seen = PhoneData.get().readUpTo.getOrDefault(number, 0L);
+    public int unread(String key) {
+        long seen = PhoneData.get().readUpTo.getOrDefault(key, 0L);
         int n = 0;
-        for (Msg m : messages) if (m.id > seen && peerOf(m).equals(number) && !m.src.equals(me == null ? "" : me.number)) n++;
+        for (Msg m : messages) if (m.id > seen && !mine(m) && keyOf(m).equals(key)) n++;
         return n;
+    }
+
+    /** Nom d'une conversation : contact / pseudo, ou nom du groupe (sinon ses membres). */
+    public String title(String key) {
+        Group gr = group(key);
+        if (gr == null) return isGroupKey(key) ? "Groupe" : displayName(key);
+        if (gr.name() != null && !gr.name().isBlank()) return gr.name();
+        List<String> names = new ArrayList<>();
+        for (String n : gr.members()) if (me == null || !n.equals(me.number)) names.add(displayName(n));
+        return names.isEmpty() ? "Groupe" : String.join(", ", names);
+    }
+
+    /** Membres d'une conversation, sans moi. */
+    public List<String> others(String key) {
+        Group gr = group(key);
+        if (gr == null) return isGroupKey(key) ? List.of() : List.of(key);
+        List<String> out = new ArrayList<>();
+        for (String n : gr.members()) if (me == null || !n.equals(me.number)) out.add(n);
+        return out;
+    }
+
+    public boolean has(String feature) { return features.contains(feature); }
+
+    /** Qui écrit en ce moment dans cette conversation. */
+    public List<String> typers(String key) {
+        Map<String, Long> m = typing.get(key);
+        if (m == null) return List.of();
+        long now = System.currentTimeMillis();
+        m.values().removeIf(t -> t < now);
+        return new ArrayList<>(m.keySet());
+    }
+
+    public Map<String, String> reactionsOf(Msg m) {
+        Map<String, String> r = reactions.get(m.canon());
+        return r == null ? Map.of() : r;
+    }
+
+    // ---- Envoi --------------------------------------------------------------------------------------
+
+    private Msg pendingMsg(String key, String body, long media, long local) {
+        String grp = isGroupKey(key) ? key.substring(2) : null;
+        return new Msg(-local, me.number, grp != null ? "" : key, body, System.currentTimeMillis(), media, grp, 0, local);
+    }
+
+    /** Envoie un texte (avec affichage immédiat en attendant la confirmation du relais). */
+    public void sendText(String key, String body) {
+        if (me == null || body.isBlank()) return;
+        long local = nextLocal++;
+        Map<String, Object> msg = new HashMap<>();
+        if (isGroupKey(key)) { msg.put("t", "gsms"); msg.put("grp", key.substring(2)); }
+        else { msg.put("t", "sms"); msg.put("to", key); }
+        msg.put("body", body);
+        msg.put("local", local);
+        if (PhoneNet.send(msg)) pending.add(pendingMsg(key, body, 0, local));
+        typingSent.remove(key);
+    }
+
+    /** Envoie une photo (JPEG réduit, quelques dizaines de Ko). */
+    public void sendPhoto(String key, BufferedImage img) { sendPhoto(key, img, null); }
+
+    /** Envoie une photo puis lance {@code after} (ex. la légende), pour garder l'ordre photo → texte. */
+    public void sendPhoto(String key, BufferedImage img, Runnable after) {
+        if (me == null || img == null) return;
+        if (!has("media")) { error("Le relais ne prend pas encore les photos"); if (after != null) after.run(); return; }
+        if (isGroupKey(key) && !has("group")) { error("Le relais ne gère pas encore les groupes"); return; }
+        long local = nextLocal++;
+        Media.put(-local, img);
+        pending.add(pendingMsg(key, "[Photo]", -local, local));
+        Media.encode(img, enc -> {
+            if (enc == null) { error("Photo trop lourde"); pending.removeIf(p -> p.local == local); if (after != null) after.run(); return; }
+            Map<String, Object> msg = new HashMap<>();
+            if (isGroupKey(key)) { msg.put("t", "gsms"); msg.put("grp", key.substring(2)); }
+            else { msg.put("t", "sms"); msg.put("to", key); }
+            msg.put("media", enc.base64());
+            msg.put("mw", enc.w());
+            msg.put("mh", enc.h());
+            msg.put("local", local);
+            if (!PhoneNet.send(msg)) pending.removeIf(p -> p.local == local);
+            if (after != null) after.run();
+        });
+    }
+
+    /** Crée un groupe puis appelle {@code then} avec sa clé de conversation. */
+    public void createGroup(List<String> members, String name, java.util.function.Consumer<String> then) {
+        if (!has("group")) { error("Le relais ne gère pas encore les groupes"); return; }
+        String ref = Long.toHexString(System.nanoTime());
+        groupWaiters.put(ref, () -> then.accept("g:" + lastMadeGroup));
+        PhoneNet.send(Map.of("t", "group_new", "members", members, "name", name == null ? "" : name, "ref", ref));
+    }
+
+    public void renameGroup(String key, String name) {
+        if (isGroupKey(key)) PhoneNet.send(Map.of("t", "group_set", "id", key.substring(2), "name", name));
+    }
+
+    public void leaveGroup(String key) {
+        if (isGroupKey(key)) PhoneNet.send(Map.of("t", "group_leave", "id", key.substring(2)));
+    }
+
+    /** Réaction (« tapback ») ; la même réaction une 2e fois la retire. */
+    public void react(Msg m, String emoji) {
+        if (me == null || m.pending()) return;
+        if (!has("react")) { error("Le relais ne gère pas encore les réactions"); return; }
+        String cur = reactionsOf(m).get(me.number);
+        String e = emoji.equals(cur) ? "" : emoji;
+        // Affichage immédiat.
+        LinkedHashMap<String, String> r = reactions.computeIfAbsent(m.canon(), k -> new LinkedHashMap<>());
+        if (e.isEmpty()) r.remove(me.number); else r.put(me.number, e);
+        PhoneNet.send(Map.of("t", "react", "id", m.canon(), "emoji", e));
+    }
+
+    private final Map<String, Long> typingSent = new HashMap<>();
+
+    /** Signale qu'on écrit (au plus toutes les 3 s) ou qu'on a arrêté. */
+    public void typing(String key, boolean on) {
+        if (me == null || key == null || !has("typing")) return;
+        long now = System.currentTimeMillis();
+        Long last = typingSent.get(key);
+        if (on && last != null && now - last < 3000) return;
+        if (!on && last == null) return;
+        if (on) typingSent.put(key, now); else typingSent.remove(key);
+        Map<String, Object> msg = new HashMap<>();
+        msg.put("t", "typing");
+        msg.put("on", on);
+        if (isGroupKey(key)) msg.put("grp", key.substring(2)); else msg.put("to", key);
+        PhoneNet.send(msg);
     }
 
     public int unreadTotal() {
@@ -215,12 +394,35 @@ public final class Online {
         return n;
     }
 
-    public void markRead(String number) {
-        Msg last = lastMessage(number);
-        if (last != null && PhoneData.get().readUpTo.getOrDefault(number, 0L) < last.id) {
-            PhoneData.get().readUpTo.put(number, last.id);
+    public void markRead(String key) {
+        Msg last = null;
+        for (int i = messages.size() - 1; i >= 0; i--) if (keyOf(messages.get(i)).equals(key)) { last = messages.get(i); break; }
+        if (last != null && PhoneData.get().readUpTo.getOrDefault(key, 0L) < last.id) {
+            PhoneData.get().readUpTo.put(key, last.id);
             PhoneData.save();
-            if (!last.src.equals(me == null ? "" : me.number)) PhoneNet.send(Map.of("t", "read", "number", number, "upTo", last.id));
+            // Accusé de lecture (conversations à deux), si on ne l'a pas désactivé.
+            if (!isGroupKey(key) && !mine(last) && has("read") && PhoneData.get().settings.readReceipts) {
+                PhoneNet.send(Map.of("t", "read", "peer", key, "upTo", last.id));
+            }
+        }
+    }
+
+    /** Supprime une conversation de la liste (elle revient si un nouveau message arrive). */
+    public void deleteThread(String key) {
+        long max = 0;
+        for (Msg m : messages) if (keyOf(m).equals(key)) max = Math.max(max, m.id());
+        PhoneData.get().hiddenThreads.put(key, max);
+        PhoneData.save();
+    }
+
+    /** Messages masqués (conversation supprimée) jusqu'à cet id. */
+    public long hiddenUpTo(String key) { return PhoneData.get().hiddenThreads.getOrDefault(key, 0L); }
+
+    /** Marque une conversation comme non lue (le dernier message reçu redevient nouveau). */
+    public void markUnread(String key) {
+        for (int i = messages.size() - 1; i >= 0; i--) {
+            Msg m = messages.get(i);
+            if (keyOf(m).equals(key) && !mine(m)) { PhoneData.get().readUpTo.put(key, m.id - 1); PhoneData.save(); return; }
         }
     }
 
@@ -245,7 +447,12 @@ public final class Online {
 
     void handle(String t, JsonObject m) {
         switch (t) {
-            case "auth_ok" -> setMe(m.getAsJsonObject("me"));
+            case "auth_ok" -> {
+                setMe(m.getAsJsonObject("me"));
+                features.clear();
+                if (m.has("features") && m.get("features").isJsonArray()) for (JsonElement e : m.getAsJsonArray("features")) features.add(e.getAsString());
+                pending.clear();
+            }
             case "state" -> {
                 setMe(m.getAsJsonObject("me"));
                 messages.clear();
@@ -254,21 +461,78 @@ public final class Online {
                 posts.clear();
                 for (JsonElement e : m.getAsJsonArray("posts")) posts.add(post(e.getAsJsonObject()));
                 txs(m.getAsJsonArray("txs"));
+                groups.clear();
+                if (m.has("groups")) for (JsonElement e : m.getAsJsonArray("groups")) group(e.getAsJsonObject());
+                reactions.clear();
+                if (m.has("reactions")) for (JsonElement e : m.getAsJsonArray("reactions")) {
+                    JsonObject o = e.getAsJsonObject();
+                    reactions.computeIfAbsent(o.get("id").getAsLong(), k -> new LinkedHashMap<>()).put(str(o, "number"), str(o, "emoji"));
+                }
+                if (m.has("reads")) for (JsonElement e : m.getAsJsonArray("reads")) {
+                    JsonObject o = e.getAsJsonObject();
+                    reads.put(str(o, "by"), new long[]{o.get("upTo").getAsLong(), o.get("ts").getAsLong()});
+                }
                 if (!synced) notifyUnread();
                 synced = true;
             }
             case "sms" -> {
                 Msg msg = msg(m.getAsJsonObject("msg"));
                 if (m.has("peer") && m.get("peer").isJsonObject()) person(m.getAsJsonObject("peer"));
+                if (m.has("local") && m.get("local").isJsonPrimitive() && m.get("local").getAsJsonPrimitive().isNumber()) {
+                    long local = m.get("local").getAsLong();
+                    if (pending.removeIf(p -> p.local == local)) confirmed.put(msg.canon(), local);
+                    BufferedImage img = Media.get(-local);
+                    if (img != null && msg.media > 0) Media.adopt(msg.media, img, -local);
+                }
                 messages.add(msg);
                 boolean quiet = m.has("quiet") && m.get("quiet").getAsBoolean();
                 if (me != null && !msg.src.equals(me.number) && !quiet) {
+                    String key = keyOf(msg);
+                    Map<String, Long> ty = typing.get(key);
+                    if (ty != null) ty.remove(msg.src);
                     PhoneOS os = PhoneOS.get();
                     fr.zeffut.mcphone.client.apps.MessagesApp app = os.app("messages");
-                    if (os.current() != app || !msg.src.equals(app.openThread())) {
-                        os.notify("messages", displayName(msg.src), msg.body);
-                    } else markRead(msg.src);
+                    String body = msg.media > 0 ? "Photo" : msg.body;
+                    if (os.current() != app || !key.equals(app.openThread())) {
+                        os.notify("messages", msg.isGroup() ? title(key) : displayName(msg.src), msg.isGroup() ? displayName(msg.src) + " : " + body : body,
+                                () -> { if (app != null) app.openWith(key); });
+                    } else markRead(key);
+                    if (app != null) app.arrived(msg);
                 }
+            }
+            case "media" -> Media.received(m, this);
+            case "group" -> {
+                group(m.getAsJsonObject("group"));
+                if (m.has("people")) for (JsonElement e : m.getAsJsonArray("people")) person(e.getAsJsonObject());
+            }
+            case "group_made" -> {
+                lastMadeGroup = str(m, "id");
+                Runnable w = groupWaiters.remove(str(m, "ref"));
+                if (w != null) w.run();
+            }
+            case "group_left" -> groups.remove(str(m, "id"));
+            case "react" -> {
+                long id = m.get("id").getAsLong();
+                String who = str(m, "number"), e = str(m, "emoji");
+                LinkedHashMap<String, String> r = reactions.computeIfAbsent(id, k -> new LinkedHashMap<>());
+                if (e.isEmpty()) r.remove(who); else { r.remove(who); r.put(who, e); }
+                if (me != null && !who.equals(me.number) && !e.isEmpty()) {
+                    for (Msg x : messages) if (x.canon() == id && mine(x)) {
+                        PhoneOS os = PhoneOS.get();
+                        fr.zeffut.mcphone.client.apps.MessagesApp app = os.app("messages");
+                        if (app != null) app.reacted(id);
+                        if (os.current() != app || !keyOf(x).equals(app.openThread()))
+                            os.notify("messages", displayName(who), reactionText(e) + " « " + (x.media > 0 ? "une photo" : x.body) + " »");
+                        break;
+                    }
+                }
+            }
+            case "read" -> reads.put(str(m, "by"), new long[]{m.get("upTo").getAsLong(), m.get("ts").getAsLong()});
+            case "typing" -> {
+                String key = m.has("grp") ? "g:" + str(m, "grp") : str(m, "from");
+                Map<String, Long> t2 = typing.computeIfAbsent(key, k -> new HashMap<>());
+                if (m.get("on").getAsBoolean()) t2.put(str(m, "from"), System.currentTimeMillis() + 6000);
+                else t2.remove(str(m, "from"));
             }
             case "contacts" -> contacts(m);
             case "search" -> {
@@ -376,16 +640,11 @@ public final class Online {
                 Person p = person(m.getAsJsonObject("peer"));
                 if (!m.get("friend").getAsBoolean()) PhoneOS.get().notify("contacts", "Demande envoyée", p.name() + " doit l'accepter pour que vous soyez amis.");
             }
-            case "read" -> readBy.merge(str(m, "number"), m.get("upTo").getAsLong(), Math::max);
-            case "reads" -> {
-                for (JsonElement e : m.getAsJsonArray("list")) {
-                    JsonObject o = e.getAsJsonObject();
-                    readBy.merge(str(o, "number"), o.get("upTo").getAsLong(), Math::max);
-                }
-            }
             case "bank_audit" -> { }
             case "error" -> {
                 error(str(m, "msg"));
+                // Envoi refusé par le relais : la bulle « Envoi… » disparaît.
+                if ("sms".equals(str(m, "ref")) && !pending.isEmpty()) pending.remove(pending.size() - 1);
                 // Demande d'ami refusée par le relais : on retire l'affichage « Envoyée » anticipé.
                 if ("friend".equals(str(m, "ref"))) PhoneNet.send(Map.of("t", "sync_social"));
                 if (m.has("held") && m.get("held").getAsBoolean() && m.has("peer") && m.get("peer").isJsonObject()) {
@@ -469,7 +728,31 @@ public final class Online {
     }
 
     private static Msg msg(JsonObject o) {
-        return new Msg(o.get("id").getAsLong(), str(o, "src"), str(o, "dst"), str(o, "body"), o.get("ts").getAsLong());
+        return new Msg(o.get("id").getAsLong(), str(o, "src"), str(o, "dst"), str(o, "body"), o.get("ts").getAsLong(),
+                num(o, "media"), o.has("grp") && !o.get("grp").isJsonNull() ? o.get("grp").getAsString() : null, num(o, "gid"), 0);
+    }
+
+    private static long num(JsonObject o, String k) {
+        return o.has(k) && o.get(k).isJsonPrimitive() && o.get(k).getAsJsonPrimitive().isNumber() ? o.get(k).getAsLong() : 0;
+    }
+
+    private void group(JsonObject o) {
+        List<String> members = new ArrayList<>();
+        for (JsonElement e : o.getAsJsonArray("members")) members.add(e.getAsString());
+        groups.put(str(o, "id"), new Group(str(o, "id"), str(o, "name"), members));
+    }
+
+    /** Texte d'une réaction (notifications, aperçus). */
+    public static String reactionText(String e) {
+        return switch (e) {
+            case "heart" -> "A adoré";
+            case "like" -> "A aimé";
+            case "dislike" -> "N'a pas aimé";
+            case "haha" -> "A ri de";
+            case "emph" -> "A souligné";
+            case "question" -> "S'interroge sur";
+            default -> "A réagi à";
+        };
     }
 
     private static Post post(JsonObject o) {

@@ -71,7 +71,7 @@ public final class PhoneOS {
     private double lastTime;
 
     // ---- Pointeur et gestes ------------------------------------------------------------------------
-    private enum Gesture { NONE, PENDING, SCROLL, HOME_BAR, BACK, NOTIF, CONTROL, PANEL_CLOSE, PAGES, SWITCHER_PAN, CARD, SLIDER, ICON_DRAG }
+    private enum Gesture { NONE, PENDING, SCROLL, HOME_BAR, BACK, NOTIF, CONTROL, PANEL_CLOSE, PAGES, SWITCHER_PAN, CARD, SLIDER, ICON_DRAG, APP_DRAG }
 
     private Gesture gesture = Gesture.NONE;
     private double downX, downY, lastX, lastY, downT, lastMoveT, velX, velY;
@@ -107,7 +107,7 @@ public final class PhoneOS {
     private double toastT;
 
     // Bannière de notification
-    private record Banner(String app, String title, String body, double t0) {}
+    private record Banner(String app, String title, String body, double t0, Runnable onTap) {}
     private final Deque<Banner> banners = new ArrayDeque<>();
 
     private PhoneOS() {
@@ -147,6 +147,14 @@ public final class PhoneOS {
     public <T extends App> T app(String id) { return (T) byId.get(id); }
 
     public App current() { return current; }
+
+    /** Copie de l'image de l'écran (tests : captures en pleine résolution). */
+    public BufferedImage snapshot() {
+        if (image == null) return null;
+        BufferedImage c = new BufferedImage(image.getWidth(), image.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        c.getGraphics().drawImage(image, 0, 0, null);
+        return c;
+    }
 
     /** État des surcouches (tests). */
     public String overlayState() {
@@ -211,12 +219,15 @@ public final class PhoneOS {
     public void badge(String app, int delta) { badges.merge(app, delta, Integer::sum); }
 
     /** Notification : bannière en haut de l'écran du téléphone + son. */
-    public void notify(String app, String title, String body) {
+    public void notify(String app, String title, String body) { notify(app, title, body, null); }
+
+    /** Notification dont la bannière, touchée, ouvre l'app puis lance {@code onTap} (ex. la bonne conversation). */
+    public void notify(String app, String title, String body, Runnable onTap) {
         if (!PhoneData.get().settings.notifications) return;
         if ((current == null || !current.id.equals(app)) && !app.equals("messages")) badge(app, 1);
         NotificationCenter.add(app, title, body);
         if (PhoneData.get().settings.dnd) return; // Ne pas déranger : ni bannière ni son
-        banners.addLast(new Banner(app, title, body, -1));
+        banners.addLast(new Banner(app, title, body, -1, onTap));
         while (banners.size() > 3) banners.removeFirst();
         playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.6f, 0.6f);
         fr.zeffut.mcphone.client.PhoneHud.notify(app, title, body);
@@ -293,6 +304,7 @@ public final class PhoneOS {
                 case CARD -> cardDY = Math.min(0, ty);
                 case SLIDER -> ControlCenter.setSlider(slider, y);
                 case ICON_DRAG -> { dragIconX = x; dragIconY = y; reorderTo(x, y); }
+                case APP_DRAG -> { if (current != null) current.drag(tx, ty); }
                 default -> { }
             }
         }
@@ -318,6 +330,7 @@ public final class PhoneOS {
         if (downY > Ui.H - 28 && ty < 0) { gesture = Gesture.HOME_BAR; barStillSince = time(); barArmed = false; return; }
         if (current != null && downX < 22 && tx > 0 && !vertical) { gesture = Gesture.BACK; return; }
         if (downY < 46 && ty > 0) { gesture = downX < Ui.W * 0.55 ? Gesture.NOTIF : Gesture.CONTROL; return; }
+        if (current != null && appAnim > 0.6 && current.dragStart(downX, downY, !vertical)) { gesture = Gesture.APP_DRAG; return; }
         if (current != null) { gesture = vertical ? Gesture.SCROLL : Gesture.NONE; return; }
         if (!jiggle && appAnim < 0.05) { gesture = vertical ? Gesture.NONE : Gesture.PAGES; return; }
         gesture = Gesture.NONE;
@@ -380,6 +393,7 @@ public final class PhoneOS {
                 cardDY = 0;
             }
             case SLIDER -> ControlCenter.sliderReleased(slider);
+            case APP_DRAG -> { if (current != null) current.dragEnd(velX, velY); }
             case ICON_DRAG -> {
                 if (Math.hypot(x - downX, y - downY) < 6) setJiggle(true); // simple clic : rien
                 dragIcon = null;
@@ -427,6 +441,7 @@ public final class PhoneOS {
             Banner b = banners.removeFirst();
             click();
             open(b.app);
+            if (b.onTap != null) b.onTap.run();
             return;
         }
         // Barre d'accueil (bas de l'écran) = retour à l'accueil
@@ -514,7 +529,8 @@ public final class PhoneOS {
         boolean live = current != null && (current.id.equals("camera") || CallScreen.visible());
         boolean animating = down || gesture != Gesture.NONE || Math.abs(switcherAnim - switcherTarget) > 0.002
                 || Math.abs(notifAnim - notifTarget) > 0.002 || Math.abs(ctrlAnim - ctrlTarget) > 0.002
-                || Math.abs(pageOffset - page) > 0.002 || barDY > 0.5 || backDX > 0.5 || jiggle;
+                || Math.abs(pageOffset - page) > 0.002 || barDY > 0.5 || backDX > 0.5 || jiggle
+                || current != null && current.animating();
         fr.zeffut.mcphone.client.VideoTextures.flush();
         long interval = animating && PhoneState.isFocused() ? 16_000_000L : live ? 33_000_000L : PhoneState.isFocused() ? 33_000_000L : 66_000_000L;
         if (now - lastRender < interval) return;
@@ -1028,7 +1044,7 @@ public final class PhoneOS {
     private void renderBanner(Graphics2D g, double t) {
         Banner b = banners.peekFirst();
         if (b == null) return;
-        if (b.t0 < 0) { banners.removeFirst(); b = new Banner(b.app, b.title, b.body, t); banners.addFirst(b); }
+        if (b.t0 < 0) { banners.removeFirst(); b = new Banner(b.app, b.title, b.body, t, b.onTap); banners.addFirst(b); }
         double age = t - b.t0;
         if (age > 4.5) { banners.removeFirst(); return; }
         double in = Math.min(1, age / 0.35), out = Math.min(1, Math.max(0, (4.5 - age) / 0.35));

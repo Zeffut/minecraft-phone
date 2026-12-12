@@ -208,7 +208,8 @@ public final class SettingsApp extends App {
             section(g, "Ce que les autres voient", 4);
             choiceRow(g, ctx, "info", Ui.PURPLE, NUMBER, false);
             choiceRow(g, ctx, "clock", Ui.PURPLE, ONLINE, false);
-            privToggle(g, ctx, "check", Ui.PURPLE, "Accusés de lecture", "reads", true, false);
+            toggleRow(g, ctx, "check", Ui.PURPLE, "Accusés de lecture", () -> s.readReceipts,
+                    v -> { s.readReceipts = v; on.setPrivacy("reads", v); }, false);
             choiceRow(g, ctx, "phone", Ui.PURPLE, PHONE, true);
             note(g, "Accusés de lecture désactivés : tes correspondants ne savent pas quand tu as lu leurs messages.");
 
