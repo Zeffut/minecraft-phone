@@ -53,6 +53,7 @@ for role in B A; do
   name=$([ $role = A ] && echo Zeffut || echo Steve)
   w=$([ $role = A ] && echo 1920 || echo 960); h=$([ $role = A ] && echo 1080 || echo 540)
   dir="$OUT/$role"; mkdir -p "$dir"
+  echo "lang:${MCPHONE_SC_LANG:-en_us}" > "$dir/options.txt"
   (cd "$dir" && PATH=/tmp/scbin:$PATH DISPLAY=:78 LIBGL_ALWAYS_SOFTWARE=1 MCPHONE_ONLY=showcase MCPHONE_SC_ROLE=$role \
      MCPHONE_SC_W=$w MCPHONE_SC_H=$h MCPHONE_RELAY=ws://127.0.0.1:8788/ws MCPHONE_OFFLINE=1 \
      "$JAVA_HOME/bin/java" -Xmx3G "${JVM[@]}" -cp "$(cat "$OUT/cp.txt")" "$(cat "$OUT/main.txt")" --username $name > "$OUT/$role.log" 2>&1) &

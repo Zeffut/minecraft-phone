@@ -45,9 +45,9 @@ def compose(W, H, title_size, phones, fname, sub=True, phone_h=.74, center=.77):
     d.text((pad + icon.width + round(title_size * .35), y + icon.height // 2), "Minecraft Phone", font=F(700, title_size), fill="white", anchor="lm")
     y += icon.height + round(title_size * .45)
     if sub:
-        d.text((pad, y), "Un vrai smartphone dans la main de ton joueur", font=F(600, round(title_size * .42)), fill=(255, 226, 236))
+        d.text((pad, y), "A real smartphone in your player's hand", font=F(600, round(title_size * .42)), fill=(255, 226, 236))
         y += round(title_size * .75)
-        chips = ["Messages", "Appels", "FaceTime", "Photo", "Musique", "Banque", "GPS"]
+        chips = ["Messages", "Calls", "FaceTime", "Camera", "Music", "Bank", "GPS"]
         x = pad; f = F(600, round(title_size * .26))
         ov = Image.new("RGBA", bg.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
         for c in chips:
@@ -61,7 +61,7 @@ def compose(W, H, title_size, phones, fname, sub=True, phone_h=.74, center=.77):
             d.text((x + ph / 2, y + ph / 2), c, font=f, fill="white", anchor="lm")
             x += tw + ph + round(title_size * .14)
         y += round(title_size * .8)
-        d.text((pad, y), "100 % côté client · Solo et tous les serveurs · Fabric et NeoForge 26.3", font=F(400, round(title_size * .24)), fill=(235, 225, 240))
+        d.text((pad, y), "100% client-side · Singleplayer and any server · Fabric and NeoForge 26.3", font=F(400, round(title_size * .24)), fill=(235, 225, 240))
     ph_h = round(H * phone_h)
     cx = round(W * center)
     imgs = [phone(n, round(ph_h * sc)) for n, sc, dy in phones]
