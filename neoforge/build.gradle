@@ -53,4 +53,5 @@ repositories {
 dependencies {
     // Codec vidéo H.264 du FaceTime (pur Java), embarqué dans le jar du mod.
     jarJar(implementation("org.jcodec:jcodec")) { version { strictly "[${jcodec_version},)"; prefer jcodec_version } }
+    jarJar(implementation("io.github.jaredmdobson:concentus")) { version { strictly "[${concentus_version},)"; prefer concentus_version } }
 }

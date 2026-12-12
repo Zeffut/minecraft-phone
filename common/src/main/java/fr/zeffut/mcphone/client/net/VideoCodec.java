@@ -24,7 +24,10 @@ import java.nio.ByteBuffer;
  */
 public final class VideoCodec {
     public static final byte CTRL = 0, H264 = 1;
-    public static final byte[] HELLO = {CTRL, 'H', 1};
+    /** « Je lis le H.264 » (v1) ; v2 = et l'Opus pour la voix. */
+    public static final byte[] HELLO = {CTRL, 'H', 2};
+
+    public static int helloVersion(byte[] p) { return p.length >= 3 ? p[2] & 0xFF : 1; }
     public static final byte[] KEY_REQUEST = {CTRL, 'K'};
 
     private VideoCodec() {}

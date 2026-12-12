@@ -74,6 +74,7 @@ final class CallScreen {
             if (videoView && !c.peerCameraOn()) extra = "Caméra coupée";
             else if (videoView) extra = "En attente de l'image…";
             if (st == Calls.State.ACTIVE && c.voice().micError() != null) extra = c.voice().micError();
+            if (c.reconnecting()) extra = "Reconnexion au réseau…";
             if (extra != null) Ui.text(g, extra, Ui.W / 2.0, ay + 122, Ui.font(400, 12), new Color(255, 255, 255, 160), Ui.Align.CENTER);
         }
 

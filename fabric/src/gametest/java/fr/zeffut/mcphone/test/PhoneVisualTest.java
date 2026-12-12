@@ -67,6 +67,7 @@ public class PhoneVisualTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext ctx) {
+        if (System.getenv("MCPHONE_DUO") != null) return;
         try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
             ctx.waitTicks(100);
             world.getServer().runCommand("time set 6000");

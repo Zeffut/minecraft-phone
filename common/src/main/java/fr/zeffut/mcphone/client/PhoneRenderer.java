@@ -43,7 +43,7 @@ public final class PhoneRenderer {
     private static final float SIDE_U = 1008, SIDE_V = 8;
 
     // ---- Pose en main (position finale) -------------------------------------------------------
-    static float POS_X = 0.27f, POS_Y = -0.11f, POS_Z = -0.52f;
+    static float POS_X = 0.27f, POS_Y = -0.075f, POS_Z = -0.52f; // assez haut pour rester au-dessus des barres du HUD (armure, faim) même avec des mods de HUD
     static float ROT_X = -4f, ROT_Y = -12f, ROT_Z = -6f;
     /** Pose « regarder de près » : au centre, plus près, bien face à la caméra. */
     static float FOCUS_X = 0.0f, FOCUS_Y = -0.015f, FOCUS_Z = -0.36f;
@@ -211,23 +211,34 @@ public final class PhoneRenderer {
             // Image du jeu : première ligne en bas (convention OpenGL), d'où v inversé.
             final float u0 = (float) lr[4], u1 = (float) lr[6];
             final float v0 = h.flipV() ? 1f - (float) lr[5] : (float) lr[5], v1 = h.flipV() ? 1f - (float) lr[7] : (float) lr[7];
-            // Rendu opaque (avant les couches translucides) : l'écran percé se superpose proprement par-dessus.
-            collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(h.texture()), (pose, buf) -> {
-                vertex(buf, pose, x0, y0, z, u0, v0, full, 0, 0, 1);
-                vertex(buf, pose, x0, y1, z, u0, v1, full, 0, 0, 1);
-                vertex(buf, pose, x1, y1, z, u1, v1, full, 0, 0, 1);
-                vertex(buf, pose, x1, y0, z, u1, v0, full, 0, 0, 1);
-            });
+            if (h.flipV()) {
+                // Viseur : rendu opaque (avant les couches translucides) ; l'écran percé se superpose par-dessus.
+                collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(h.texture()), (pose, buf) -> {
+                    vertex(buf, pose, x0, y0, z, u0, v0, full, 0, 0, 1);
+                    vertex(buf, pose, x0, y1, z, u0, v1, full, 0, 0, 1);
+                    vertex(buf, pose, x1, y1, z, u1, v1, full, 0, 0, 1);
+                    vertex(buf, pose, x1, y0, z, u1, v0, full, 0, 0, 1);
+                });
+            } else {
+                // Vidéo reçue : rendu « texte » comme l'écran (pas d'ombrage, vraies couleurs), dessiné avant lui.
+                collector.submitCustomGeometry(poseStack, RenderTypes.text(h.texture()), (pose, buf) -> {
+                    buf.addVertex(pose, x0, y0, z).setColor(-1).setUv(u0, v0).setLight(full);
+                    buf.addVertex(pose, x0, y1, z).setColor(-1).setUv(u0, v1).setLight(full);
+                    buf.addVertex(pose, x1, y1, z).setColor(-1).setUv(u1, v1).setLight(full);
+                    buf.addVertex(pose, x1, y0, z).setColor(-1).setUv(u1, v0).setLight(full);
+                });
+            }
         }
     }
 
     private static void submitScreen(PoseStack poseStack, SubmitNodeCollector collector, Identifier tex) {
         // Rendu « texte » : pas d'ombrage, l'écran garde ses vraies couleurs (il éclaire, il n'est pas éclairé).
+        // Ordre 1 : après les vidéos (ordre 0) qu'il recouvre en partie (dégradés, boutons).
         RenderType type = RenderTypes.text(tex);
         final float[] r = screenRect();
         final float z = screenZ();
         final int full = LightCoordsUtil.FULL_BRIGHT;
-        collector.submitCustomGeometry(poseStack, type, (pose, buf) -> {
+        collector.order(1).submitCustomGeometry(poseStack, type, (pose, buf) -> {
             buf.addVertex(pose, r[0], r[1], z).setColor(-1).setUv(0, 0).setLight(full);
             buf.addVertex(pose, r[0], r[3], z).setColor(-1).setUv(0, 1).setLight(full);
             buf.addVertex(pose, r[2], r[3], z).setColor(-1).setUv(1, 1).setLight(full);

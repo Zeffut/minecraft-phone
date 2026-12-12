@@ -665,6 +665,18 @@ public final class PhoneOS {
         } finally {
             g.dispose();
         }
+        if (!nextHoles.isEmpty()) {
+            // Les images dessinées sous l'écran (vidéo, viseur) sont rectangulaires : on bouche les coins arrondis
+            // de l'écran avec la couleur du contour du téléphone, sinon elles dépassent.
+            Graphics2D m = image.createGraphics();
+            m.scale(SCALE, SCALE);
+            java.awt.geom.Area a = new java.awt.geom.Area(new Rectangle2D.Double(0, 0, Ui.W, Ui.H));
+            a.subtract(new java.awt.geom.Area(new RoundRectangle2D.Double(0, 0, Ui.W, Ui.H, CORNER * 2, CORNER * 2)));
+            m.setComposite(AlphaComposite.Src);
+            m.setColor(new Color(28, 28, 30));
+            m.fill(a);
+            m.dispose();
+        }
         texture.upload(image);
         holes = nextHoles;
     }

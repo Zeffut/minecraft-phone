@@ -67,6 +67,8 @@ public final class PhoneData {
         public boolean dnd = false;
         /** Île sur l'écran de jeu (appel, FaceTime, musique…) quand le téléphone est rangé, et sa position. */
         public boolean overlay = true;
+        /** Migrations des touches par défaut déjà faites. */
+        public int keysVersion = 0;
         public float overlayX = 0.5f, overlayY = 0.015f;
     }
 

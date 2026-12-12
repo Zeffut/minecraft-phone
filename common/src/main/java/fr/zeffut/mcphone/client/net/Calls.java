@@ -106,10 +106,15 @@ public final class Calls {
     private final Map<Integer, VideoCodec.Decoder> decoders = new ConcurrentHashMap<>();
     /** Participants (par emplacement) qui savent lire le H.264. */
     private final Set<Integer> h264Peers = ConcurrentHashMap.newKeySet();
+    private final Set<Integer> opusPeers = ConcurrentHashMap.newKeySet();
+    private volatile boolean opusAll;
     private final Map<Integer, Long> lastKeyRequest = new ConcurrentHashMap<>();
     private long lastHello;
-    private volatile int level = LEVEL_RELAY, bad;
-    private long levelCheck, lastBad;
+    private volatile int level = LEVEL_RELAY, bad, cpuSlow;
+    private long levelCheck, lastBad, lastCpuSlow;
+    /** Processeur chargé : on espace les images (la résolution, elle, ne bouge pas pour si peu). */
+    private volatile double intervalScale = 1;
+    private int badWindows;
     /** Décodage des images reçues, hors du fil réseau (le son n'attend jamais la vidéo) et hors du rendu. */
     private final java.util.concurrent.ExecutorService videoRx = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "mcphone-video-rx");
@@ -139,7 +144,15 @@ public final class Calls {
 
     private Calls() {
         PhoneNet.setBinaryHandler(this::onBinary);
+        PhoneNet.urgent = () -> !calls.isEmpty();
     }
+
+    /** Coupure du relais pendant un appel : depuis quand (0 = connecté), et attente de l'état après reconnexion. */
+    private long offlineSince, resyncUntil;
+    private static final long RECONNECT_GRACE = 22_000;
+
+    /** Le relais est-il en train de se reconnecter pendant l'appel ? (affiché « Reconnexion… ») */
+    public boolean reconnecting() { return offlineSince > 0; }
 
     public static Calls get() { return INSTANCE; }
 
@@ -227,6 +240,15 @@ public final class Calls {
     public String voicemailTarget() { return endReason() != null ? vmTarget : null; }
 
     public boolean recording() { return recording; }
+
+    /** Statistiques de lecture du son (tests / diagnostic) : lues, trous, masquées, jetées. */
+    public int[] voiceStats() {
+        return new int[]{voice.statPlayed.get(), voice.statGaps.get(), voice.statConcealed.get(), voice.statDropped.get()};
+    }
+
+    public void resetVoiceStats() {
+        voice.statPlayed.set(0); voice.statGaps.set(0); voice.statConcealed.set(0); voice.statDropped.set(0);
+    }
 
     public int recordSeconds() { return recording ? (int) ((System.currentTimeMillis() - recordStart) / 1000) : 0; }
 
@@ -410,7 +432,17 @@ public final class Calls {
         return new Voicemail(o.get("id").getAsLong(), o.get("ts").getAsLong(), o.get("secs").getAsInt(), Online.get().person(o.getAsJsonObject("peer")));
     }
 
+    private void lostConnection() {
+        offlineSince = 0;
+        resyncUntil = 0;
+        calls.clear();
+        pending = null;
+        afterChange();
+        showEnd("Connexion perdue", endName);
+    }
+
     private void onState(JsonObject m) {
+        resyncUntil = 0;
         String id = Online.str(m, "id");
         Call c = calls.get(id);
         boolean isNew = c == null;
@@ -453,14 +485,14 @@ public final class Calls {
         boolean waiting = current() != null;
         if (!waiting && Minecraft.getInstance().player != null) fr.zeffut.mcphone.client.PhoneState.setOpen(true);
         PhoneHud.notify(c.video ? "facetime" : "phone", c.title(),
-                (waiting ? "Double appel" : (c.video ? "FaceTime" : "Appel") + " entrant") + " : sors ton téléphone (flèche du haut)");
+                (waiting ? "Double appel" : (c.video ? "FaceTime" : "Appel") + " entrant") + " : sors ton téléphone (" + fr.zeffut.mcphone.client.PhoneKeys.TOGGLE_PHONE.getTranslatedKeyMessage().getString() + ")");
     }
 
     /** Démarre / arrête le micro, la liaison directe et l'image selon l'appel en cours. */
     private void afterChange() {
         Call c = current();
         boolean talking = c != null && !c.id.isEmpty() && c.connected();
-        if (talking && !voice.running()) voice.start(this::sendMedia, this::direct);
+        if (talking && !voice.running()) voice.start(this::sendMedia, this::direct, this::opusOk);
         else if (!talking && voice.running() && !recording) voice.stop();
         // Direct seulement à deux.
         boolean wantDirect = talking && !c.group() && c.others().get(0).state().equals("active");
@@ -469,9 +501,10 @@ public final class Calls {
         soloSlot = talking && !c.group() ? c.others().get(0).slot() : -1;
         if (!talking) {
             remoteFrames.clear(); camOff.clear(); localFrame = null;
-            decoders.clear(); h264Peers.clear(); lastKeyRequest.clear();
+            decoders.clear(); h264Peers.clear(); opusPeers.clear(); lastKeyRequest.clear(); lastHello = 0;
             encoder = new VideoCodec.Encoder();
             level = LEVEL_RELAY;
+            intervalScale = 1;
             fr.zeffut.mcphone.client.VideoTextures.clearAll();
             if (fr.zeffut.mcphone.client.Selfie.inCall()) fr.zeffut.mcphone.client.Selfie.stop();
         } else {
@@ -481,6 +514,7 @@ public final class Calls {
             camOff.keySet().retainAll(slots);
             decoders.keySet().retainAll(slots);
             h264Peers.retainAll(slots);
+            opusPeers.retainAll(slots);
         }
     }
 
@@ -523,18 +557,24 @@ public final class Calls {
             PhoneOS.playSound(SoundEvents.NOTE_BLOCK_BELL.value(), 0.8f, 0.25f);
         }
         if (cur != null && !cur.connected() && now - cur.createdAt > RING_TIMEOUT + 8000) hangup(); // pas de réponse
+        // Coupure du relais : l'appel est gardé (le son continue s'il passe en direct) pendant la reconnexion.
         if (!PhoneNet.online() && (!calls.isEmpty() || pending != null)) {
-            calls.clear();
-            pending = null;
-            afterChange();
-            showEnd("Connexion perdue", endName);
+            if (offlineSince == 0) offlineSince = now;
+            if (pending != null || now - offlineSince > RECONNECT_GRACE) lostConnection();
+        } else if (offlineSince > 0) {
+            offlineSince = 0;
+            resyncUntil = now + 6000; // le relais doit nous renvoyer l'état de l'appel, sinon il s'est terminé entre-temps
         }
+        if (resyncUntil > 0 && now > resyncUntil) { resyncUntil = 0; if (!calls.isEmpty()) lostConnection(); }
         if (recording && now - recordStart > VOICEMAIL_MAX * 1000L) sendVoicemail();
-        if (cur != null && cur.connected() && cur.video) {
-            // « Je sais lire le H.264 » : régulièrement, pour les participants qui arrivent.
-            if (now - lastHello > 2000) { lastHello = now; sendMedia(withType((byte) 2, VideoCodec.HELLO)); }
-            adapt(cur, now);
+        if (cur != null && cur.connected()) {
+            // « Je sais lire le H.264 et l'Opus » : régulièrement (aussi en appel audio), pour ceux qui arrivent.
+            // Plus souvent au début pour passer vite en Opus.
+            long helloEvery = cur.connectedAt > 0 && now - cur.connectedAt < 6000 ? 500 : 2000;
+            if (now - lastHello > helloEvery) { lastHello = now; sendMedia(withType((byte) 2, VideoCodec.HELLO)); }
+            if (cur.video) adapt(cur, now);
         }
+        opusAll = computeOpus();
         if (cur != null && cur.connected() && cur.video && cameraOn) {
             int h = useH264(cur) ? LEVELS[level][0] : direct() ? VIDEO_HEIGHT_DIRECT : cur.group() ? VIDEO_HEIGHT_GROUP : VIDEO_HEIGHT;
             FrameGrabber.wantStream(h, this::onLocalFrame);
@@ -584,6 +624,18 @@ public final class Calls {
     public static final java.util.concurrent.atomic.AtomicInteger H264_DECODED = new java.util.concurrent.atomic.AtomicInteger();
 
     /** L'appel en cours utilise-t-il le H.264 ? */
+    /** Tous les autres participants savent lire l'Opus (voix). */
+    private boolean opusOk() { return opusAll; }
+
+    private boolean computeOpus() {
+        Call c = current();
+        if (c == null || !c.connected()) return false;
+        for (Member m : c.others()) if (m.state().equals("active") && !opusPeers.contains(m.slot())) return false;
+        return true;
+    }
+
+    public boolean opus() { return opusAll; }
+
     public boolean h264() { Call c = current(); return c != null && useH264(c); }
 
     public int videoLevel() { return level; }
@@ -598,7 +650,7 @@ public final class Calls {
 
     private void sendH264(BufferedImage img, long now, boolean dir) {
         int[] lv = LEVELS[level];
-        if (encoding || now - lastVideoSent < lv[1]) return;
+        if (encoding || now - lastVideoSent < lv[1] * intervalScale) return;
         // Connexion saturée : la précédente image n'est pas encore partie. On saute celle-ci (la voix passe).
         if (!dir && PhoneNet.videoBusy()) { bad++; return; }
         lastVideoSent = now;
@@ -609,7 +661,7 @@ public final class Calls {
                 long t0 = System.nanoTime();
                 encoder.setQp(qp);
                 byte[] frame = encoder.encode(img, height);
-                if ((System.nanoTime() - t0) / 1_000_000 > interval * 0.8) bad++; // le processeur ne suit pas
+                if ((System.nanoTime() - t0) / 1_000_000 > interval * 0.7) cpuSlow++; // le processeur ne suit pas
                 if (!sendVideo(withType((byte) 2, frame))) { bad++; encoder.requestKey(); }
             } catch (Throwable e) {
                 fr.zeffut.mcphone.PhoneMod.LOG.debug("Encodage vidéo : {}", e.toString());
@@ -622,16 +674,23 @@ public final class Calls {
         t.start();
     }
 
-    /** Ajuste la qualité toutes les 2 s selon les signes de saturation. */
+    /**
+     * Ajuste la qualité toutes les 2 s. Réseau saturé (2 fenêtres de suite) : résolution / compression d'un cran.
+     * Processeur chargé : on espace seulement les images. On remonte lentement (10 s sans souci).
+     */
     private void adapt(Call c, long now) {
         if (now - levelCheck < 2000) return;
         levelCheck = now;
         int min = c.group() ? LEVEL_GROUP : direct() ? 0 : LEVEL_RELAY;
-        int b = bad;
+        int b = bad, slow = cpuSlow;
         bad = 0;
-        if (b >= 2) { level = Math.min(LEVELS.length - 1, Math.max(level, min) + 1); lastBad = now; }
-        else if (b == 0 && now - lastBad > 6000 && level > min) level--;
+        cpuSlow = 0;
+        badWindows = b >= 3 ? badWindows + 1 : 0;
+        if (badWindows >= 2) { level = Math.min(LEVELS.length - 1, Math.max(level, min) + 1); lastBad = now; badWindows = 0; }
+        else if (b == 0 && now - lastBad > 10_000 && level > min) { level--; lastBad = now - 5000; }
         if (level < min) level = min;
+        if (slow >= 3) { intervalScale = Math.min(2.0, intervalScale * 1.2); lastCpuSlow = now; }
+        else if (slow == 0 && now - lastCpuSlow > 6000) intervalScale = Math.max(1.0, intervalScale / 1.1);
     }
 
     private static byte[] withType(byte type, byte[] payload) {
@@ -650,7 +709,7 @@ public final class Calls {
     }
 
     private void onVideo(int slot, byte[] bytes) {
-        if (VideoCodec.isHello(bytes)) { h264Peers.add(slot); return; }
+        if (VideoCodec.isHello(bytes)) { h264Peers.add(slot); if (VideoCodec.helloVersion(bytes) >= 2) opusPeers.add(slot); return; }
         if (VideoCodec.isKeyRequest(bytes)) { encoder.requestKey(); bad++; return; }
         // Trop de retard au décodage : on lâche, et on redemande une image complète.
         if (rxBacklog.get() > 8) { decoders.remove(slot); requestKey(slot); return; }
@@ -688,7 +747,11 @@ public final class Calls {
     /** Trame [type][données] : par la liaison directe si elle est active, sinon par le relais. */
     private void sendMedia(byte[] frame) {
         DirectLink d = direct;
-        if (d != null && d.up() && d.send(frame[0], Arrays.copyOfRange(frame, 1, frame.length))) return;
+        if (d != null && d.up() && d.send(frame[0], Arrays.copyOfRange(frame, 1, frame.length))) {
+            // Liaison directe qui faiblit : la voix part aussi par le relais (doublons ignorés grâce aux numéros
+            // de séquence Opus), pour ne rien perdre pendant la bascule.
+            if (!(frame[0] == 1 && opusAll && d.shaky())) return;
+        }
         if (frame.length > 64_000) return; // trop gros pour le relais
         PhoneNet.sendBinary(ByteBuffer.wrap(frame));
     }
@@ -734,7 +797,31 @@ public final class Calls {
         } else onMedia(type, soloSlot, data);
     }
 
+    // Tests : réseau dégradé simulé à la réception (MCPHONE_CHAOS="perte%,gigue_ms").
+    private static final double[] CHAOS = chaos();
+    private static final java.util.concurrent.ScheduledExecutorService CHAOS_DELAY = CHAOS == null ? null
+            : java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> { Thread t = new Thread(r, "mcphone-chaos"); t.setDaemon(true); return t; });
+
+    private static double[] chaos() {
+        String c = System.getenv("MCPHONE_CHAOS");
+        if (c == null || c.isBlank()) return null;
+        String[] p = c.split(",");
+        return new double[]{Double.parseDouble(p[0]) / 100.0, p.length > 1 ? Double.parseDouble(p[1]) : 0};
+    }
+
     private void onMedia(byte type, int slot, ByteBuffer data) {
+        if (CHAOS != null) {
+            java.util.concurrent.ThreadLocalRandom r = java.util.concurrent.ThreadLocalRandom.current();
+            if (r.nextDouble() < CHAOS[0]) return;
+            ByteBuffer copy = ByteBuffer.allocate(data.remaining()).put(data.duplicate());
+            copy.flip();
+            CHAOS_DELAY.schedule(() -> onMediaNow(type, slot, copy), (long) (r.nextDouble() * CHAOS[1]), java.util.concurrent.TimeUnit.MILLISECONDS);
+            return;
+        }
+        onMediaNow(type, slot, data);
+    }
+
+    private void onMediaNow(byte type, int slot, ByteBuffer data) {
         if (!voice.running()) return;
         if (type == 1) voice.play(slot, data);
         else if (type == 2) {

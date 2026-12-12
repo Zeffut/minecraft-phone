@@ -80,6 +80,7 @@ export default {
 };
 
 const START_BALANCE = 500;
+const GRACE_MS = 20_000; // délai de reconnexion pendant un appel
 const DAILY_BONUS = 100;
 const MAX_SMS = 1000;
 const MAX_POST = 500;
@@ -112,7 +113,10 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS voicemails (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, src TEXT NOT NULL,
         ts INTEGER NOT NULL, secs INTEGER NOT NULL, data TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS voicemails_owner ON voicemails(owner);
+      CREATE TABLE IF NOT EXISTS grace (uuid TEXT PRIMARY KEY, until INTEGER NOT NULL);
     `);
+    // Battement de cœur des clients : « ping » → « pong » sans réveiller l'objet (gratuit).
+    try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong")); } catch (_) {}
     // Sockets authentifiés par uuid (reconstruit après hibernation).
     this.online = new Map();
     for (const ws of ctx.getWebSockets()) {
@@ -184,9 +188,35 @@ export class Hub extends DurableObject {
       this.online.delete(a.uuid);
       if (a.server && a.phone) this.castServer(a.server, a.uuid, { t: "phone", uuid: a.uuid, on: false });
       this.sql.exec("UPDATE users SET seen = ? WHERE uuid = ?", Date.now(), a.uuid);
-      // Quitte les appels en cours.
-      for (const r of this.roomsOf(a.uuid)) this.leave(r.room, a.uuid, "Déconnecté", r.state === "ringing" ? "offline" : null);
+      // Quitte les appels en cours. Les clients récents (resume) gardent leur place quelques secondes :
+      // une coupure réseau brève (box, Wi-Fi, changement de serveur) ne raccroche plus l'appel.
+      let keep = false;
+      for (const r of this.roomsOf(a.uuid)) {
+        if (a.resume && r.state !== "ringing") keep = true;
+        else this.leave(r.room, a.uuid, "Déconnecté", r.state === "ringing" ? "offline" : null);
+      }
+      if (keep) {
+        const until = Date.now() + GRACE_MS;
+        this.sql.exec("INSERT OR REPLACE INTO grace (uuid, until) VALUES (?, ?)", a.uuid, until);
+        this.scheduleGrace();
+      }
     }
+  }
+
+  scheduleGrace() {
+    const next = this.sql.exec("SELECT MIN(until) AS t FROM grace").toArray()[0];
+    if (next && next.t) this.ctx.storage.setAlarm(next.t + 50);
+  }
+
+  /** Fin du délai de reconnexion : ceux qui ne sont pas revenus quittent leurs appels. */
+  async alarm() {
+    const now = Date.now();
+    for (const g of this.sql.exec("SELECT uuid FROM grace WHERE until <= ?", now).toArray()) {
+      this.sql.exec("DELETE FROM grace WHERE uuid = ?", g.uuid);
+      if (this.online.has(g.uuid)) continue;
+      for (const r of this.roomsOf(g.uuid)) this.leave(r.room, g.uuid, "Déconnecté", r.state === "ringing" ? "offline" : null);
+    }
+    this.scheduleGrace();
   }
 
   async auth(ws, att, m) {
@@ -228,10 +258,15 @@ export class Hub extends DurableObject {
       old.serializeAttachment({});
       try { old.close(4000, "Connecté ailleurs"); } catch (_) {}
     }
-    ws.serializeAttachment({ uuid, name });
+    ws.serializeAttachment({ uuid, name, resume: m.resume === true });
     this.online.set(uuid, ws);
     this.send(ws, { t: "auth_ok", me: this.me(uuid), verified });
     this.on_sync(ws, uuid);
+    // Reconnexion : l'appel en cours reprend (état renvoyé à tous ses participants).
+    this.sql.exec("DELETE FROM grace WHERE uuid = ?", uuid);
+    const rooms = this.roomsOf(uuid);
+    if (m.resume === true) for (const r of rooms) this.broadcastRoom(r.room);
+    else for (const r of rooms) this.leave(r.room, uuid, "Déconnecté", r.state === "ringing" ? "offline" : null); // ancien client : il a oublié l'appel
   }
 
   me(uuid) {
