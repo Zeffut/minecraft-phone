@@ -158,6 +158,13 @@ public class PhoneDuoTest implements FabricClientGameTest {
         ctx.waitTicks(40);
         shot(name + "-ile");
         ctx.runOnClient(mc -> { PhoneState.setOpen(true); PhoneState.setFocused(true); });
+        // Téléphone utilisable pendant l'appel : écran d'appel réduit, autre app ouverte, île verte pour revenir.
+        ctx.runOnClient(mc -> { fr.zeffut.mcphone.client.ui.PhoneOS.get().minimizeCall(); fr.zeffut.mcphone.client.ui.PhoneOS.get().open("notes"); });
+        ctx.waitTicks(30);
+        shot(name + "-reduit");
+        if (!ctx.computeOnClient(mc -> fr.zeffut.mcphone.client.ui.PhoneOS.get().callInBackground() && Calls.get().state() == Calls.State.ACTIVE))
+            throw new AssertionError(name + " : l'appel devrait continuer en arrière-plan");
+        ctx.runOnClient(mc -> { fr.zeffut.mcphone.client.ui.PhoneOS.get().home(); fr.zeffut.mcphone.client.ui.PhoneOS.get().restoreCall(); });
         ctx.waitTicks(PHASE_TICKS / 2);
         log(name + " : " + stats());
         barrier(name + "-stop");

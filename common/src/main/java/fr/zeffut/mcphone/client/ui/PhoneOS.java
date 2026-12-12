@@ -64,6 +64,30 @@ public final class PhoneOS {
     private final Ctx menuCtx = new Ctx();
     private final Ctx scratch = new Ctx();
     private boolean callShown;
+    /** Appel réduit : on utilise le téléphone normalement, l'île (pastille verte) ramène à l'appel. */
+    private boolean callMinimized;
+
+    /** Réduit l'écran d'appel (appel en cours ou sortant), comme le geste d'accueil sur iPhone. */
+    public void minimizeCall() {
+        var st = fr.zeffut.mcphone.client.net.Calls.get().state();
+        if (st == fr.zeffut.mcphone.client.net.Calls.State.ACTIVE || st == fr.zeffut.mcphone.client.net.Calls.State.OUTGOING) {
+            callMinimized = true;
+            haptic();
+        }
+    }
+
+    /** Revient à l'écran d'appel. */
+    public void restoreCall() { callMinimized = false; }
+
+    /** Un appel tourne en arrière-plan (écran d'appel réduit). */
+    public boolean callInBackground() { return callMinimized && fr.zeffut.mcphone.client.net.Calls.get().active(); }
+
+    private void updateCallMinimized() {
+        var c = fr.zeffut.mcphone.client.net.Calls.get();
+        if (!callMinimized) return;
+        if (c.state() == fr.zeffut.mcphone.client.net.Calls.State.INCOMING || c.recording()) callMinimized = false; // nouvel appel : plein écran
+        else if (!c.active()) { callMinimized = false; c.dismissEnd(); } // fin d'appel pendant qu'on était ailleurs
+    }
 
     private BufferedImage image;
     private ScreenTexture texture;
@@ -322,6 +346,7 @@ public final class PhoneOS {
     /** Premier mouvement franc : on décide de quel geste il s'agit selon l'endroit et la direction. */
     private void decide(double tx, double ty) {
         boolean vertical = Math.abs(ty) > Math.abs(tx);
+        if (callShown && vertical && ty < 0 && downY > Ui.H - 70) { minimizeCall(); gesture = Gesture.NONE; return; }
         if (menuApp != null || callShown) { gesture = Gesture.NONE; return; }
         if (notifTarget > 0 || ctrlTarget > 0) { gesture = vertical && ty < 0 ? Gesture.PANEL_CLOSE : Gesture.NONE; return; }
         if (switcherTarget > 0) {
@@ -443,6 +468,9 @@ public final class PhoneOS {
             if (a != null) a.run(); else switcherTarget = 0;
             return;
         }
+        // Île (pastille verte) = retour à l'appel en cours
+        if (callInBackground() && y < 42 && x > 70 && x < 210) { click(); callMinimized = false; return; }
+        if (callShown && y > Ui.H - 22 && Math.abs(x - Ui.W / 2.0) < 70) { minimizeCall(); return; }
         // Bannière
         if (!banners.isEmpty() && y < 110 && banners.peekFirst().t0 >= 0) {
             Banner b = banners.removeFirst();
@@ -488,6 +516,7 @@ public final class PhoneOS {
         if (callShown) {
             fr.zeffut.mcphone.client.net.Calls c = fr.zeffut.mcphone.client.net.Calls.get();
             if (key == InputConstants.KEY_RETURN && c.state() == fr.zeffut.mcphone.client.net.Calls.State.INCOMING) { c.answer(); return true; }
+            if (key == InputConstants.KEY_ESCAPE && c.state() != fr.zeffut.mcphone.client.net.Calls.State.INCOMING && c.endReason() == null) { minimizeCall(); return callMinimized; }
             return false;
         }
         if (focus != null && focus.keyPressed(key, mods)) return true;
@@ -533,7 +562,7 @@ public final class PhoneOS {
     public void frame() {
         texture();
         long now = System.nanoTime();
-        boolean live = current != null && (current.id.equals("camera") || CallScreen.visible());
+        boolean live = current != null && current.id.equals("camera") || CallScreen.visible();
         boolean animating = down || gesture != Gesture.NONE || Math.abs(switcherAnim - switcherTarget) > 0.002
                 || Math.abs(notifAnim - notifTarget) > 0.002 || Math.abs(ctrlAnim - ctrlTarget) > 0.002
                 || Math.abs(pageOffset - page) > 0.002 || barDY > 0.5 || backDX > 0.5 || jiggle
@@ -662,7 +691,8 @@ public final class PhoneOS {
                 renderSwitcher(g, switcherCtx, switcherAnim);
                 light = true;
             }
-            callShown = CallScreen.visible();
+            updateCallMinimized();
+            callShown = CallScreen.visible() && !callMinimized;
             if (callShown) {
                 callCtx.time = t;
                 callCtx.begin(g);
@@ -1041,8 +1071,15 @@ public final class PhoneOS {
 
     private void renderStatusBar(Graphics2D g, Color c) {
         Ui.text(g, clock(), 44, 27, Ui.font(600, 13), c, Ui.Align.CENTER);
-        // Dynamic Island
-        Ui.fill(g, Color.BLACK, 100, 10, 80, 24, 12);
+        // Dynamic Island (élargie avec une pastille verte quand un appel tourne en arrière-plan)
+        if (callInBackground()) {
+            var c2 = fr.zeffut.mcphone.client.net.Calls.get();
+            Ui.fill(g, Color.BLACK, 84, 10, 112, 24, 12);
+            Ui.glyph(g, c2.video() ? "video" : "call", Ui.GREEN, 94, 15, 14);
+            String d = c2.state() == fr.zeffut.mcphone.client.net.Calls.State.ACTIVE
+                    ? String.format("%d:%02d", c2.seconds() / 60, c2.seconds() % 60) : "···";
+            Ui.text(g, d, 186, 27, Ui.font(600, 12), Ui.GREEN, Ui.Align.RIGHT);
+        } else Ui.fill(g, Color.BLACK, 100, 10, 80, 24, 12);
         // Réseau
         for (int i = 0; i < 4; i++) Ui.fill(g, c, 206 + i * 4.5, 22 - i * 2.4, 3, 4 + i * 2.4, 1);
         // Batterie
