@@ -36,13 +36,15 @@ function Read-Cover($props) {
     } catch { return $null }
 }
 
-$in = [Console]::In
+# [Console]::In.ReadLineAsync() est bloquant sous PowerShell 5.1 : vrai lecteur asynchrone de l'entrée standard.
+$in = New-Object System.IO.StreamReader ([Console]::OpenStandardInput()), (New-Object System.Text.UTF8Encoding $false)
 $pending = $in.ReadLineAsync()
 $lastKey = ''; $coverTries = 0; $lastCoverLen = -1
 $nextPoll = [DateTime]::MinValue
 while ($true) {
     if ($pending.IsCompleted) {
         $cmd = $pending.Result
+        if ($null -ne $cmd) { $cmd = $cmd.Trim([char]0xFEFF, [char]32) }
         if ($null -eq $cmd -or $cmd -eq 'quit') { break }
         try {
             $s = $mgr.GetCurrentSession()

@@ -174,6 +174,8 @@ public final class PcMedia {
         if (s.contains("applemusic") || s.equals("music")) return "Apple Music";
         if (s.contains("tidal")) return "TIDAL";
         if (s.contains("discord")) return "Discord";
+        // Applis web / navigateurs identifiés par un code haché (ex. F0DC299D809B9700).
+        if (id.matches("[0-9A-Fa-f]{12,}")) return "Navigateur";
         String n = id.replaceAll("(?i)\\.exe$", "");
         int bang = n.indexOf('!');
         if (bang > 0) n = n.substring(0, bang);
