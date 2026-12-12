@@ -23,13 +23,12 @@ public final class PhoneScreen extends Screen {
     public boolean isPauseScreen() { return false; }
 
     @Override
+    //#if MC>=26.4
+    //$$ public void extractBackground(GuiGraphicsExtractor graphics) {
+    //#else
     public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
+    //#endif
         // Pas de fond : on voit le jeu et le téléphone.
-    }
-
-    @Override
-    public void extractRenderState(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float a) {
-        super.extractRenderState(graphics, mouseX, mouseY, a);
     }
 
     private double[] map(double x, double y) {

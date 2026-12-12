@@ -11,7 +11,6 @@ import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.renderer.RenderPipelines;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.resources.Identifier;
 import org.lwjgl.system.MemoryUtil;
 
@@ -42,7 +41,7 @@ public final class PhoneOverlay {
 
     private static final List<Supplier<Item>> SOURCES = new CopyOnWriteArrayList<>();
     private static final Identifier ID = PhoneMod.id("overlay");
-    private static Tex tex;
+    private static fr.zeffut.mcphone.compat.GpuTex tex;
     private static long lastDraw;
     private static int texW, texH;
     // Position (en px GUI) et taille courantes
@@ -220,32 +219,12 @@ public final class PhoneOverlay {
     private static void upload(BufferedImage img) {
         Minecraft mc = Minecraft.getInstance();
         if (tex == null || texW != img.getWidth() || texH != img.getHeight()) {
-            if (tex != null) mc.getTextureManager().release(ID);
+            if (tex != null) tex.close();
             texW = img.getWidth();
             texH = img.getHeight();
-            tex = new Tex(texW, texH);
-            mc.getTextureManager().register(ID, tex);
+            tex = new fr.zeffut.mcphone.compat.GpuTex(ID, texW, texH);
         }
-        tex.set(img);
-    }
-
-    static final class Tex extends DynamicTexture {
-        Tex(int w, int h) {
-            super(() -> "mcphone overlay", w, h, true);
-            this.sampler = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache()
-                    .getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
-        }
-
-        void set(BufferedImage img) {
-            var px = getPixels();
-            int[] src = ((DataBufferInt) img.getRaster().getDataBuffer()).getData();
-            long ptr = px.getPointer();
-            for (int i = 0; i < src.length; i++) {
-                int p = src[i];
-                MemoryUtil.memPutInt(ptr + i * 4L, (p & 0xFF00FF00) | ((p >> 16) & 0xFF) | ((p & 0xFF) << 16));
-            }
-            upload();
-        }
+        tex.uploadArgb(((DataBufferInt) img.getRaster().getDataBuffer()).getData(), false);
     }
 
     // ---- Souris (chat ouvert) -----------------------------------------------------------------------

@@ -1,3 +1,12 @@
+// Version du jeu visée : -Pmc=26.4 charge versions/26.4.properties (sinon : gradle.properties, version de référence).
+if (project.hasProperty('mc')) {
+    def f = file("versions/${project.property('mc')}.properties")
+    if (!f.exists()) throw new GradleException("Version du jeu inconnue : ${project.property('mc')} (pas de ${f})")
+    def p = new Properties()
+    f.withInputStream { p.load(it) }
+    allprojects { pr -> p.each { k, v -> pr.ext.set(k, v) } }
+}
+
 subprojects {
     // Le nom du jar porte la version du jeu : mcphone-fabric-0.11.0+mc26.3.jar (la mise à jour auto s'en sert).
     version = "${rootProject.mod_version}+mc${rootProject.minecraft_version}"

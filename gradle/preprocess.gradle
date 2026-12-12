@@ -1,0 +1,122 @@
+// Préprocesseur multi-versions : une seule base de code (écrite pour la version de référence, 26.3),
+// adaptée à la version du jeu visée avant la compilation.
+//
+//   //#if MC>=26.4          blocs conditionnels (MC = version du jeu), imbricables, && possible
+//   //#elseif MC>=26.2
+//   //#else
+//   //#endif
+//
+// Les lignes des blocs inactifs sont commentées avec « //$$ », celles des blocs actifs décommentées.
+// La version de référence (26.3) donne un résultat identique aux sources : l'IDE voit du code normal.
+// Pour les autres versions, quelques paquets renommés sont aussi remplacés (voir REMAPS).
+
+static int mcNum(String s) {
+    def p = s.tokenize('.').collect { it as int }
+    while (p.size() < 3) p << 0
+    return p[0] * 1000000 + p[1] * 1000 + p[2]
+}
+
+static boolean mcCond(String expr, int mc) {
+    return expr.split('&&').every { String c ->
+        def m = (c.trim() =~ /^MC\s*(>=|<=|==|!=|>|<)\s*([0-9.]+)$/)
+        if (!m.matches()) throw new IllegalArgumentException("Condition de version invalide : " + c)
+        int v = mcNum(m.group(2))
+        switch (m.group(1)) {
+            case '>=': return mc >= v
+            case '<=': return mc <= v
+            case '>': return mc > v
+            case '<': return mc < v
+            case '==': return mc == v
+            default: return mc != v
+        }
+    }
+}
+
+static String mcPreprocess(String text, int mc, List<List<String>> remaps, String where) {
+    def out = new StringBuilder()
+    def stack = [] // [parentActive, taken]
+    boolean active = true
+    int n = 0
+    text.eachLine { String line ->
+        n++
+        String t = line.trim()
+        if (t.startsWith('//#if ')) {
+            boolean c = mcCond(t.substring(6), mc)
+            stack.push([active, c])
+            active = active && c
+        } else if (t.startsWith('//#elseif ')) {
+            if (stack.isEmpty()) throw new IllegalArgumentException("$where:$n : //#elseif sans //#if")
+            def top = stack.last()
+            boolean c = !top[1] && mcCond(t.substring(10), mc)
+            top[1] = top[1] || c
+            active = top[0] && c
+        } else if (t == '//#else') {
+            if (stack.isEmpty()) throw new IllegalArgumentException("$where:$n : //#else sans //#if")
+            def top = stack.last()
+            boolean c = !top[1]
+            top[1] = true
+            active = top[0] && c
+        } else if (t == '//#endif') {
+            if (stack.isEmpty()) throw new IllegalArgumentException("$where:$n : //#endif sans //#if")
+            active = stack.pop()[0]
+        } else {
+            def m = (line =~ /^(\s*)\/\/\$\$ ?(.*)$/)
+            if (active) {
+                if (m.matches()) line = m.group(1) + m.group(2)
+            } else if (!m.matches() && !t.isEmpty()) {
+                def ind = (line =~ /^(\s*)(.*)$/)
+                ind.matches()
+                line = ind.group(1) + '//$$ ' + ind.group(2)
+            }
+        }
+        out.append(line).append('\n')
+    }
+    if (!stack.isEmpty()) throw new IllegalArgumentException("$where : //#if non fermé")
+    String s = out.toString()
+    for (r in remaps) s = s.replace(r[0], r[1])
+    return s
+}
+
+def mc = mcNum(rootProject.minecraft_version)
+def remaps = []
+if (mc < mcNum('26.3')) {
+    remaps << ['com.mojang.renderpearl.api.textures.', 'com.mojang.blaze3d.textures.']
+    remaps << ['com.mojang.renderpearl.api.buffers.', 'com.mojang.blaze3d.buffers.']
+    remaps << ['com.mojang.renderpearl.api.commands.CommandEncoder', 'com.mojang.blaze3d.systems.CommandEncoder']
+}
+if (mc >= mcNum('26.4')) {
+    remaps << ['import net.minecraft.client.renderer.RenderPipelines;', 'import net.minecraft.client.gui.GuiPipeline;']
+    remaps << ['RenderPipelines.GUI_TEXTURED', 'GuiPipeline.TEXTURED']
+}
+
+ext.mcPreprocessTask = { String name, Object srcDir, String outName ->
+    def outDir = project.layout.buildDirectory.dir("preprocessed/${outName}")
+    return tasks.register(name) {
+        def src = project.file(srcDir)
+        inputs.dir(src)
+        inputs.property('mc', mc)
+        inputs.property('remaps', remaps.toString())
+        outputs.dir(outDir)
+        doLast {
+            def dst = outDir.get().asFile
+            project.delete(dst)
+            src.eachFileRecurse { File f ->
+                if (!f.isFile()) return
+                def rel = src.toPath().relativize(f.toPath()).toString()
+                def target = new File(dst, rel)
+                target.parentFile.mkdirs()
+                if (f.name.endsWith('.java')) {
+                    target.setText(mcPreprocess(f.getText('UTF-8'), mc, remaps, rel), 'UTF-8')
+                } else {
+                    target.bytes = f.bytes
+                }
+            }
+        }
+    }
+}
+
+// Plage de versions du jeu au format Fabric (« >=26.3 <26.4 ») à partir de « [26.3,26.4) ».
+ext.fabricMcRange = {
+    def m = (rootProject.minecraft_version_range =~ /^\[([^,]+),([^)]+)\)$/)
+    m.matches() ? ">=${m.group(1)} <${m.group(2)}" : rootProject.minecraft_version_range
+}()

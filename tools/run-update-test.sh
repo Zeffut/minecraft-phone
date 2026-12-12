@@ -9,11 +9,11 @@ cd "$(dirname "$0")/.."
 T=/tmp/mcphone-update-test
 rm -rf "$T"; mkdir -p "$T/srv" "$T/mods"
 MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
-./gradlew :fabric:build :neoforge:build -x test -q -Pmod_version=0.99.0
+./gradlew ${MCPHONE_MC:+-Pmc=$MCPHONE_MC} :fabric:build :neoforge:build -x test -q -Pmod_version=0.99.0
 cp "fabric/build/libs/mcphone-fabric-0.99.0+mc$MC.jar" "$T/srv/"
 cp "neoforge/build/libs/mcphone-neoforge-0.99.0+mc$MC.jar" "$T/srv/"
 cp "fabric/build/libs/mcphone-fabric-0.99.0+mc$MC.jar" "$T/srv/mcphone-fabric-0.99.0+mc1.0.jar" # autre version du jeu : à ignorer
-./gradlew :fabric:build -x test -q
+./gradlew ${MCPHONE_MC:+-Pmc=$MCPHONE_MC} :fabric:build -x test -q
 cp "fabric/build/libs/mcphone-fabric-$(grep '^mod_version=' gradle.properties | cut -d= -f2)+mc$MC.jar" "$T/mods/"
 OLD=$(ls "$T/mods")
 # Copie désactivée laissée par un launcher type OneClient : le mod doit la retirer au démarrage.

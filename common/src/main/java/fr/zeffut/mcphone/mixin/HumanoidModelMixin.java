@@ -36,7 +36,7 @@ public abstract class HumanoidModelMixin {
             arm.zRot = 0f;
             return;
         }
-        float look = Mth.clamp(head.xRot, -0.6f, 0.9f);
+        float look = Math.clamp(head.xRot, -0.6f, 0.9f);
         arm.xRot = Mth.lerp(t, arm.xRot, -1.05f + look * 0.35f + (state.isCrouching ? 0.25f : 0f));
         arm.yRot = Mth.lerp(t, arm.yRot, (right ? -0.42f : 0.42f) + head.yRot * 0.3f);
         arm.zRot = Mth.lerp(t, arm.zRot, 0f);

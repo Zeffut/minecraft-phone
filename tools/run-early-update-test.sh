@@ -11,9 +11,9 @@ RUN=fabric/build/run/clientGameTest
 rm -rf "$T"; mkdir -p "$T/srv" "$T/mods"
 rm -rf "$RUN/config/mcphone/update"
 MC=$(grep '^minecraft_version=' gradle.properties | cut -d= -f2)
-./gradlew :fabric:build -x test -q -Pmod_version=0.99.0
+./gradlew ${MCPHONE_MC:+-Pmc=$MCPHONE_MC} :fabric:build -x test -q -Pmod_version=0.99.0
 cp "fabric/build/libs/mcphone-fabric-0.99.0+mc$MC.jar" "$T/srv/"
-./gradlew :fabric:build -x test -q
+./gradlew ${MCPHONE_MC:+-Pmc=$MCPHONE_MC} :fabric:build -x test -q
 cp "fabric/build/libs/mcphone-fabric-$(grep '^mod_version=' gradle.properties | cut -d= -f2)+mc$MC.jar" "$T/mods/"
 OLD=$(ls "$T/mods")
 python3 - "$T/srv" <<'PY'
@@ -30,7 +30,7 @@ sleep 1
 export DISPLAY=:77 LIBGL_ALWAYS_SOFTWARE=1 MCPHONE_ONLY=update
 export MCPHONE_UPDATE_URL=http://127.0.0.1:8766/releases.json MCPHONE_UPDATE_SELF="$T/mods/$OLD" MCPHONE_UPDATE_EXPECT=READY
 START=$(date +%s)
-./gradlew :fabric:runClientGameTest --no-daemon --no-parallel -q > "$T/first.log" 2>&1 || true
+./gradlew ${MCPHONE_MC:+-Pmc=$MCPHONE_MC} :fabric:runClientGameTest --no-daemon --no-parallel -q > "$T/first.log" 2>&1 || true
 echo "--- 1er lancement terminé en $(( $(date +%s) - START )) s"
 grep -h "mcphone-update" "$RUN/logs/latest.log" | head -5 || true
 # Attente de la relance puis de la fin du jeu relancé.

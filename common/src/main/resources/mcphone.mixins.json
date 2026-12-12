@@ -15,7 +15,7 @@
     "MouseHandlerMixin",
     "GameRendererMixin",
     "CameraMixin",
-    "HudInvoker"
+    "XaeroWaypointsMixin"
   ],
   "injectors": {
     "defaultRequire": 1

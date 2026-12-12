@@ -13,16 +13,16 @@ mkdir -p /tmp/mcphone-music-test
 pkill -f "wrangler dev" || true
 (cd backend && npx wrangler dev --var ALLOW_OFFLINE:1 --port 8787 --ip 127.0.0.1 > ../build-relay.log 2>&1 &)
 for i in $(seq 1 40); do sleep 2; curl -s 127.0.0.1:8787/ >/dev/null && break; done
-./gradlew :fabric:downloadAssets -q # une seule fois (les deux clients partagent le cache)
+./gradlew ${MCPHONE_MC:+-Pmc=$MCPHONE_MC} :fabric:downloadAssets -q # une seule fois (les deux clients partagent le cache)
 # 2e copie du projet pour le 2e client (dossier de jeu séparé, gradle indépendant).
 G=/tmp/mcphone-guest
 rm -rf "$G"; mkdir -p "$G"
 tar -C "$ROOT" --exclude=./fabric/build/run --exclude=./neoforge/build --exclude=./backend/node_modules --exclude='./build-*.log' -cf - . | tar -C "$G" -xf -
 export MCPHONE_RELAY=ws://127.0.0.1:8787/ws MCPHONE_OFFLINE=1 MCPHONE_TEST_AUDIO="$AUDIO"
 rm -rf fabric/build/run/clientGameTest/screenshots "$G/fabric/build/run/clientGameTest/screenshots"
-(MCPHONE_MUSIC_ROLE=host MCPHONE_MC_NAME=Hote xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew :fabric:runClientGameTest --no-daemon --no-parallel -q > build-music-host.log 2>&1; echo $? > /tmp/mcphone-music/host-exit) &
+(MCPHONE_MUSIC_ROLE=host MCPHONE_MC_NAME=Hote xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew ${MCPHONE_MC:+-Pmc=$MCPHONE_MC} :fabric:runClientGameTest --no-daemon --no-parallel -q > build-music-host.log 2>&1; echo $? > /tmp/mcphone-music/host-exit) &
 H=$!
-(cd "$G" && MCPHONE_MUSIC_ROLE=guest MCPHONE_MC_NAME=Invite xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew :fabric:runClientGameTest --no-daemon --no-parallel -q > "$ROOT/build-music-guest.log" 2>&1; echo $? > /tmp/mcphone-music/guest-exit) &
+(cd "$G" && MCPHONE_MUSIC_ROLE=guest MCPHONE_MC_NAME=Invite xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew ${MCPHONE_MC:+-Pmc=$MCPHONE_MC} :fabric:runClientGameTest --no-daemon --no-parallel -q > "$ROOT/build-music-guest.log" 2>&1; echo $? > /tmp/mcphone-music/guest-exit) &
 GP=$!
 wait $H $GP
 grep -h "\[mcphone-music" build-music-host.log build-music-guest.log || true

@@ -15,7 +15,11 @@ import net.minecraft.client.gui.Hud;
 @Mixin(Hud.class)
 public abstract class GuiMixin {
     private static final String G = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;";
+    //#if MC>=26.4
+    //$$ private static final String D = ""; // 26.4 : plus de DeltaTracker dans le HUD
+    //#else
     private static final String D = "Lnet/minecraft/client/DeltaTracker;";
+    //#endif
 
     @Inject(method = {
             "extractCrosshair(" + G + D + ")V",
@@ -25,8 +29,7 @@ public abstract class GuiMixin {
             "extractContextualInfoBar(" + G + D + ")V",
             "extractContextualInfoBarBackground(" + G + D + ")V"
     }, at = @At("HEAD"), cancellable = true, require = 0)
-    private void mcphone$hideWithDelta(@SuppressWarnings("unused") net.minecraft.client.gui.GuiGraphicsExtractor graphics,
-                                       @SuppressWarnings("unused") net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo ci) {
+    private void mcphone$hideWithDelta(CallbackInfo ci) {
         if (PhoneState.hidesHud()) ci.cancel();
     }
 
@@ -34,8 +37,12 @@ public abstract class GuiMixin {
     //  le téléphone est maintenant placé au-dessus des barres, on ne masque plus que les éléments vanilla du bas.)
 
     @Inject(method = "extractRenderState(" + G + D + ")V", at = @At("TAIL"), require = 0)
+    //#if MC>=26.4
+    //$$ private void mcphone$notification(net.minecraft.client.gui.GuiGraphicsExtractor graphics, CallbackInfo ci) {
+    //#else
     private void mcphone$notification(net.minecraft.client.gui.GuiGraphicsExtractor graphics,
                                       @SuppressWarnings("unused") net.minecraft.client.DeltaTracker deltaTracker, CallbackInfo ci) {
+    //#endif
         fr.zeffut.mcphone.client.Selfie.renderHud(graphics);
         fr.zeffut.mcphone.client.PhoneOverlay.render(graphics);
         fr.zeffut.mcphone.client.PhoneHud.render(graphics);
@@ -50,7 +57,7 @@ public abstract class GuiMixin {
             "extractVehicleHealth(" + G + ")V",
             "extractSelectedItemName(" + G + ")V"
     }, at = @At("HEAD"), cancellable = true, require = 0)
-    private void mcphone$hide(@SuppressWarnings("unused") net.minecraft.client.gui.GuiGraphicsExtractor graphics, CallbackInfo ci) {
+    private void mcphone$hide(CallbackInfo ci) {
         if (PhoneState.hidesHud()) ci.cancel();
     }
 }

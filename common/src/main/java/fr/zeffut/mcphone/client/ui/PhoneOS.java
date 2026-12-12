@@ -7,7 +7,6 @@ import fr.zeffut.mcphone.client.PhoneState;
 import fr.zeffut.mcphone.client.apps.*;
 import fr.zeffut.mcphone.client.data.PhoneData;
 import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.texture.DynamicTexture;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
@@ -90,7 +89,7 @@ public final class PhoneOS {
     }
 
     private BufferedImage image;
-    private ScreenTexture texture;
+    private fr.zeffut.mcphone.compat.GpuTex texture;
     private long lastRender;
     private final long start = System.nanoTime();
     private double lastTime;
@@ -270,7 +269,11 @@ public final class PhoneOS {
     public void clearNotices() { banners.clear(); toast = null; fr.zeffut.mcphone.client.net.Online.get().error(null); }
 
     public static void playSound(SoundEvent sound, float pitch, float volume) {
+        //#if MC>=26.4
+        //$$ Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(net.minecraft.core.Holder.direct(sound), pitch, volume));
+        //#else
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
+        //#endif
     }
 
     public void click() {
@@ -559,8 +562,7 @@ public final class PhoneOS {
     public Identifier texture() {
         if (texture == null) {
             image = new BufferedImage(Ui.W * SCALE, Ui.H * SCALE, BufferedImage.TYPE_INT_ARGB);
-            texture = new ScreenTexture(Ui.W * SCALE, Ui.H * SCALE);
-            Minecraft.getInstance().getTextureManager().register(TEXTURE_ID, texture);
+            texture = new fr.zeffut.mcphone.compat.GpuTex(TEXTURE_ID, Ui.W * SCALE, Ui.H * SCALE);
             renderNow();
         }
         return TEXTURE_ID;
@@ -733,7 +735,7 @@ public final class PhoneOS {
         }
         // Les images dessinées sous l'écran (vidéo, viseur) sont découpées selon les coins arrondis par
         // PhoneRenderer.roundedStrips : les coins restent transparents, comme sur l'accueil.
-        texture.upload(image);
+        texture.uploadArgb(((DataBufferInt) image.getRaster().getDataBuffer()).getData(), false);
         holes = nextHoles;
     }
 
@@ -1122,29 +1124,6 @@ public final class PhoneOS {
         for (double[] r : ripples) {
             double k = (t - r[2]) / 0.35;
             Ui.circle(g, new Color(255, 255, 255, (int) (90 * (1 - k))), r[0], r[1], 6 + 22 * k);
-        }
-    }
-
-    // ---- Texture --------------------------------------------------------------------------------
-
-    /** Texture dynamique de l'écran : filtrage linéaire, bords non répétés. */
-    static final class ScreenTexture extends DynamicTexture {
-        ScreenTexture(int w, int h) {
-            super(() -> "mcphone:phone_screen", w, h, true);
-            this.sampler = com.mojang.blaze3d.systems.RenderSystem.getSamplerCache()
-                    .getClampToEdge(com.mojang.renderpearl.api.textures.FilterMode.LINEAR);
-        }
-
-        void upload(BufferedImage img) {
-            NativeImage px = getPixels();
-            int[] src = ((DataBufferInt) img.getRaster().getDataBuffer()).getData();
-            long ptr = px.getPointer();
-            for (int i = 0; i < src.length; i++) {
-                int p = src[i];
-                // ARGB -> ABGR (octets R, G, B, A en mémoire)
-                MemoryUtil.memPutInt(ptr + i * 4L, (p & 0xFF00FF00) | ((p >> 16) & 0xFF) | ((p & 0xFF) << 16));
-            }
-            upload();
         }
     }
 }

@@ -5,6 +5,9 @@ plugins {
 
 base { archivesName = "${mod_id}-neoforge" }
 
+apply from: rootProject.file('gradle/preprocess.gradle')
+def ppMain = mcPreprocessTask('preprocessMain', '../common/src/main/java', 'main')
+
 repositories {
     // Artefacts NeoForge uniquement depuis le dépôt NeoForged (évite les 429 de Maven Central).
     exclusiveContent {
@@ -17,7 +20,7 @@ java.toolchain.languageVersion = JavaLanguageVersion.of(25)
 
 sourceSets {
     main {
-        java.srcDir '../common/src/main/java'
+        java.srcDir ppMain
         resources.srcDir '../common/src/main/resources'
     }
 }

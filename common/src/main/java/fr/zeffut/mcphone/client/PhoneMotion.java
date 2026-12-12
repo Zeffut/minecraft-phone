@@ -52,8 +52,8 @@ public final class PhoneMotion {
         // vitesse angulaire (°/s) -> décalage cible, borné
         float yawSpeed = dYaw / dt;
         float pitchSpeed = dPitch / dt;
-        swayYaw.update(Mth.clamp(yawSpeed * 0.035f, -14f, 14f), dt);
-        swayPitch.update(Mth.clamp(pitchSpeed * 0.03f, -10f, 10f), dt);
+        swayYaw.update(Math.clamp(yawSpeed * 0.035f, -14f, 14f), dt);
+        swayPitch.update(Math.clamp(pitchSpeed * 0.03f, -10f, 10f), dt);
 
         // --- Saut / chute / atterrissage -------------------------------------------------
         double y = player.getY(partialTick);
@@ -65,11 +65,11 @@ public final class PhoneMotion {
         if (!onGround) {
             airVelocity = vy;
             // En montée le téléphone traîne vers le bas, en chute il flotte vers le haut.
-            bounce.update(Mth.clamp(-vy * 0.006f, -0.045f, 0.06f), dt);
+            bounce.update(Math.clamp(-vy * 0.006f, -0.045f, 0.06f), dt);
         } else {
             if (!wasOnGround) {
                 // Atterrissage : impulsion vers le bas proportionnelle à la vitesse de chute.
-                float impact = Mth.clamp(-airVelocity, 0f, 30f);
+                float impact = Math.clamp(-airVelocity, 0f, 30f);
                 bounce.impulse(-0.12f - impact * 0.045f);
             }
             bounce.update(0f, dt);
@@ -89,7 +89,7 @@ public final class PhoneMotion {
         float walkYaw = Mth.cos(phase) * bob * 4f;
 
         // --- Respiration à l'arrêt ------------------------------------------------------
-        float idle = 1f - Mth.clamp(bob * 12f, 0f, 1f);
+        float idle = 1f - Math.clamp(bob * 12f, 0f, 1f);
         float breathY = Mth.sin(time * 1.6f) * 0.0035f * idle;
         float breathRoll = Mth.sin(time * 0.8f) * 0.6f * idle;
 

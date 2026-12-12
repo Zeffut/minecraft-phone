@@ -13,7 +13,7 @@ rm -rf "$OUT" "$SYNC"; mkdir -p "$OUT" "$SYNC"
 
 
 if [ -z "$DUO_SKIP_BUILD" ]; then
-  ./gradlew :fabric:compileGametestJava --no-daemon -q > "$OUT/build.log" 2>&1 || { tail -30 "$OUT/build.log"; exit 1; }
+  ./gradlew ${MCPHONE_MC:+-Pmc=$MCPHONE_MC} :fabric:compileGametestJava --no-daemon -q > "$OUT/build.log" 2>&1 || { tail -30 "$OUT/build.log"; exit 1; }
 fi
 # Deuxième copie du projet : chaque client a son propre dossier de jeu (et Gradle ses verrous).
 # Deux copies du projet : chaque client a son propre dossier de jeu (et Gradle ses verrous) ; on peut continuer à coder pendant le test.
@@ -27,11 +27,11 @@ export MCPHONE_DUO_PHASES=${DUO_PHASES:-12345} MCPHONE_ONLY=duo MCPHONE_DIRECT_L
 for d in "$A" "$B"; do rm -rf "$d/fabric/build/run/clientGameTest/screenshots"; done
 
 ( cd "$A" && MCPHONE_DUO=caller MCPHONE_NAME=Caller MCPHONE_FAKE_MIC=440 MCPHONE_RX_WAV="$OUT/caller-entend-{n}.wav" \
-  xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew :fabric:runClientGameTest --no-daemon --no-parallel -q > "$OUT/caller.out" 2>&1 ) &
+  xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew ${MCPHONE_MC:+-Pmc=$MCPHONE_MC} :fabric:runClientGameTest --no-daemon --no-parallel -q > "$OUT/caller.out" 2>&1 ) &
 PA=$!
 sleep 20
 ( cd "$B" && MCPHONE_DUO=callee MCPHONE_NAME=Callee MCPHONE_FAKE_MIC=660 MCPHONE_RX_WAV="$OUT/callee-entend-{n}.wav" \
-  xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew :fabric:runClientGameTest --no-daemon --no-parallel -q > "$OUT/callee.out" 2>&1 ) &
+  xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew ${MCPHONE_MC:+-Pmc=$MCPHONE_MC} :fabric:runClientGameTest --no-daemon --no-parallel -q > "$OUT/callee.out" 2>&1 ) &
 PB=$!
 RA=0; RB=0
 wait $PA || RA=$?

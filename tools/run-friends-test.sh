@@ -22,7 +22,7 @@ allprojects {
   }
 }
 G
-DUMP_DIR="$OUT" ./gradlew -q -I "$OUT/dump.gradle" :fabric:runClientGameTest > "$OUT/gradle.log" 2>&1 || { tail -30 "$OUT/gradle.log"; exit 1; }
+DUMP_DIR="$OUT" ./gradlew ${MCPHONE_MC:+-Pmc=$MCPHONE_MC} -q -I "$OUT/dump.gradle" :fabric:runClientGameTest > "$OUT/gradle.log" 2>&1 || { tail -30 "$OUT/gradle.log"; exit 1; }
 
 # 2) Relais local.
 (cd backend && npx wrangler dev --var ALLOW_OFFLINE:1 --port 8788 --ip 127.0.0.1 --persist-to /tmp/relay-friends > "$OUT/relay.log" 2>&1 &)

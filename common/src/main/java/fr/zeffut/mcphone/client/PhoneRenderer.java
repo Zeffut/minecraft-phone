@@ -341,7 +341,11 @@ public final class PhoneRenderer {
         poseStack.scale(ARM_SCALE, ARM_SCALE, ARM_SCALE);
         // Le bout de la main (modèle « large ») est à (-6, 12, 0) px du centre du modèle.
         poseStack.translate(6f / 16f, -12f / 16f, 0f);
+        //#if MC>=26.4
+        //$$ renderer.submitRightHand(poseStack, collector, light, skin, player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
+        //#else
         renderer.renderRightHand(poseStack, collector, light, skin, player.isModelPartShown(PlayerModelPart.RIGHT_SLEEVE));
+        //#endif
         poseStack.popPose();
     }
 }

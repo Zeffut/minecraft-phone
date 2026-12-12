@@ -3,7 +3,6 @@ package fr.zeffut.mcphone.client;
 import com.mojang.renderpearl.api.buffers.GpuBuffer;
 import com.mojang.renderpearl.api.buffers.GpuBufferSlice;
 import com.mojang.blaze3d.pipeline.RenderTarget;
-import com.mojang.renderpearl.api.commands.CommandEncoder;
 import com.mojang.blaze3d.systems.RenderSystem;
 import com.mojang.renderpearl.api.textures.GpuTexture;
 import fr.zeffut.mcphone.PhoneMod;
@@ -150,7 +149,7 @@ public final class FrameGrabber {
             String fmt = depth.getFormat().name();
             int px = depth.getFormat().blockSize();
             GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "mcphone depth", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, (long) w * h * px);
-            RenderSystem.getDevice().createCommandEncoder().copyTextureToBuffer(depth, buffer, 0L, () -> {
+            fr.zeffut.mcphone.compat.Gpu.copyTextureToBuffer(depth, buffer, () -> {
                 try (GpuBufferSlice.MappedView view = buffer.map(true, false)) {
                     ByteBuffer data = view.data().order(java.nio.ByteOrder.nativeOrder());
                     float[] out = new float[w * h];
@@ -176,7 +175,7 @@ public final class FrameGrabber {
                     buffer.close();
                 }
                 done.run();
-            }, 0, 0, 0, w, h);
+            }, 0, 0, w, h);
         } catch (Throwable t) {
             depthFailed = true;
             PhoneMod.LOG.warn("Profondeur indisponible pour le mode Portrait", t);
@@ -275,8 +274,7 @@ public final class FrameGrabber {
         if (tex == null || w <= 0 || h <= 0) { cb.accept(null); return; }
         int px = tex.getFormat().blockSize();
         GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "mcphone capture", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, (long) w * h * px);
-        CommandEncoder enc = RenderSystem.getDevice().createCommandEncoder();
-        enc.copyTextureToBuffer(tex, buffer, 0L, () -> {
+        fr.zeffut.mcphone.compat.Gpu.copyTextureToBuffer(tex, buffer, () -> {
             BufferedImage out = null;
             try (GpuBufferSlice.MappedView view = buffer.map(true, false)) {
                 ByteBuffer data = view.data();
@@ -299,6 +297,6 @@ public final class FrameGrabber {
                 buffer.close();
             }
             cb.accept(out);
-        }, 0, x, y, w, h);
+        }, x, y, w, h);
     }
 }

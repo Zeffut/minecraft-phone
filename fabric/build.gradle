@@ -4,9 +4,13 @@ plugins {
 
 base { archivesName = "${mod_id}-fabric" }
 
+apply from: rootProject.file('gradle/preprocess.gradle')
+def ppMain = mcPreprocessTask('preprocessMain', '../common/src/main/java', 'main')
+def ppGametest = mcPreprocessTask('preprocessGametest', 'src/gametest/java', 'gametest')
+
 sourceSets {
     main {
-        java.srcDir '../common/src/main/java'
+        java.srcDir ppMain
         resources.srcDir '../common/src/main/resources'
     }
     // API Mod Menu (stubs de compilation seulement, jamais inclus dans le jar).
@@ -47,7 +51,7 @@ dependencies {
 
 processResources {
     def props = [version: project.version, mod_id: mod_id, mod_name: mod_name, mod_description: mod_description,
-                 mod_license: mod_license, fabric_loader_version: fabric_loader_version, minecraft_version_range: minecraft_version_range]
+                 mod_license: mod_license, fabric_loader_version: fabric_loader_version, minecraft_version_range: fabricMcRange]
     inputs.properties props
     filesMatching('fabric.mod.json') { expand props }
 }
@@ -66,6 +70,9 @@ fabricApi {
         eula = true
     }
 }
+sourceSets.gametest.java.srcDirs = [ppGametest]
+// Tests headless : à partir de 26.4 le jeu ignore les cartes graphiques logicielles (lavapipe) sans cette option.
+loom.runs.configureEach { vmArg '-Drenderpearl.vulkan.allowcpudevice=true' }
 
 // Test Musique à plusieurs clients : pseudo de joueur différent pour chaque client (MCPHONE_MC_NAME).
 if (System.getenv('MCPHONE_MC_NAME')) {
