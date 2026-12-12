@@ -630,5 +630,16 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "Eine Gruppe hat höchstens %s Personen",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Du kannst nur deine Freunde hinzufügen: %s",
   "mcphone.t.Message trop long": "Nachricht zu lang",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: Anrufe können nicht zusammengeführt werden"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: Anrufe können nicht zusammengeführt werden",
+  "mcphone.t.Écouté": "Angehört",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Sprachnachrichten: Dein Freund muss die Mod aktualisieren",
+  "mcphone.t.Micro occupé par l'appel": "Mikro wird vom Anruf benutzt",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Mikro gedrückt halten zum Aufnehmen",
+  "mcphone.t.2 minutes maximum": "Maximal 2 Minuten",
+  "mcphone.t.Glisser pour annuler": "Zum Abbrechen wischen",
+  "mcphone.t.Message vocal introuvable": "Sprachnachricht nicht gefunden",
+  "mcphone.t.Écouter": "Anhören",
+  "mcphone.t.Réception du message vocal…": "Sprachnachricht wird empfangen…",
+  "mcphone.t.Message audio": "Audionachricht",
+  "mcphone.t.un message audio": "eine Audionachricht"
 }

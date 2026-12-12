@@ -630,3 +630,14 @@ Un groupe compte %s personnes au plus|グループは最大 %s 人までです
 Tu ne peux ajouter que tes amis : %s|追加できるのは友達だけです：%s
 Message trop long|メッセージが長すぎます
 %s : impossible de fusionner les appels|%s：通話を統合できません
+Écouté|再生済み
+Messages vocaux : ton ami doit mettre à jour le mod|ボイスメッセージ：友達がMODを更新する必要があります
+Micro occupé par l'appel|マイクは通話で使用中
+Maintiens le micro pour enregistrer|マイクを長押しして録音
+2 minutes maximum|最大2分
+Glisser pour annuler|スライドでキャンセル
+Message vocal introuvable|ボイスメッセージが見つかりません
+Écouter|再生
+Réception du message vocal…|ボイスメッセージを受信中…
+Message audio|オーディオメッセージ
+un message audio|オーディオメッセージ

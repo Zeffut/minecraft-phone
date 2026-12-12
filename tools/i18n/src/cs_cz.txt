@@ -642,3 +642,14 @@ Un groupe compte %s personnes au plus|Skupina může mít nejvýše %s lidí
 Tu ne peux ajouter que tes amis : %s|Přidat můžeš jen přátele: %s
 Message trop long|Zpráva je příliš dlouhá
 %s : impossible de fusionner les appels|%s: hovory nelze sloučit
+Écouté|Poslechnuto
+Messages vocaux : ton ami doit mettre à jour le mod|Hlasové zprávy: tvůj přítel musí aktualizovat mod
+Micro occupé par l'appel|Mikrofon používá hovor
+Maintiens le micro pour enregistrer|Podrž mikrofon pro nahrávání
+2 minutes maximum|Maximálně 2 minuty
+Glisser pour annuler|Přejeď pro zrušení
+Message vocal introuvable|Hlasová zpráva nenalezena
+Écouter|Přehrát
+Réception du message vocal…|Přijímání hlasové zprávy…
+Message audio|Zvuková zpráva
+un message audio|zvukovou zprávu

@@ -630,5 +630,16 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "A group can have at most %s people",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "You can only add your friends: %s",
   "mcphone.t.Message trop long": "Message too long",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: can't merge the calls"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: can't merge the calls",
+  "mcphone.t.Écouté": "Played",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Voice messages: your friend needs to update the mod",
+  "mcphone.t.Micro occupé par l'appel": "Mic in use by the call",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Hold the mic to record",
+  "mcphone.t.2 minutes maximum": "2 minutes max",
+  "mcphone.t.Glisser pour annuler": "Slide to cancel",
+  "mcphone.t.Message vocal introuvable": "Voice message not found",
+  "mcphone.t.Écouter": "Play",
+  "mcphone.t.Réception du message vocal…": "Receiving voice message…",
+  "mcphone.t.Message audio": "Audio Message",
+  "mcphone.t.un message audio": "an audio message"
 }

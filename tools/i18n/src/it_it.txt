@@ -630,3 +630,14 @@ Un groupe compte %s personnes au plus|Un gruppo ha al massimo %s persone
 Tu ne peux ajouter que tes amis : %s|Puoi aggiungere solo i tuoi amici: %s
 Message trop long|Messaggio troppo lungo
 %s : impossible de fusionner les appels|%s: impossibile unire le chiamate
+Écouté|Ascoltato
+Messages vocaux : ton ami doit mettre à jour le mod|Messaggi vocali: il tuo amico deve aggiornare la mod
+Micro occupé par l'appel|Microfono occupato dalla chiamata
+Maintiens le micro pour enregistrer|Tieni premuto il microfono per registrare
+2 minutes maximum|Massimo 2 minuti
+Glisser pour annuler|Scorri per annullare
+Message vocal introuvable|Messaggio vocale non trovato
+Écouter|Ascolta
+Réception du message vocal…|Ricezione del messaggio vocale…
+Message audio|Messaggio audio
+un message audio|un messaggio audio

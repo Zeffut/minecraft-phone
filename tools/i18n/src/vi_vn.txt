@@ -630,3 +630,14 @@ Un groupe compte %s personnes au plus|Một nhóm có tối đa %s người
 Tu ne peux ajouter que tes amis : %s|Bạn chỉ có thể thêm bạn bè: %s
 Message trop long|Tin nhắn quá dài
 %s : impossible de fusionner les appels|%s: không thể gộp cuộc gọi
+Écouté|Đã nghe
+Messages vocaux : ton ami doit mettre à jour le mod|Tin nhắn thoại: bạn của bạn cần cập nhật mod
+Micro occupé par l'appel|Micro đang dùng cho cuộc gọi
+Maintiens le micro pour enregistrer|Giữ micro để ghi âm
+2 minutes maximum|Tối đa 2 phút
+Glisser pour annuler|Trượt để hủy
+Message vocal introuvable|Không tìm thấy tin nhắn thoại
+Écouter|Nghe
+Réception du message vocal…|Đang nhận tin nhắn thoại…
+Message audio|Tin nhắn âm thanh
+un message audio|một tin nhắn âm thanh

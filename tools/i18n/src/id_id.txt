@@ -630,3 +630,14 @@ Un groupe compte %s personnes au plus|Satu grup maksimal %s orang
 Tu ne peux ajouter que tes amis : %s|Kamu hanya bisa menambahkan temanmu: %s
 Message trop long|Pesan terlalu panjang
 %s : impossible de fusionner les appels|%s: panggilan tidak bisa digabung
+Écouté|Diputar
+Messages vocaux : ton ami doit mettre à jour le mod|Pesan suara: temanmu perlu memperbarui mod
+Micro occupé par l'appel|Mikrofon dipakai panggilan
+Maintiens le micro pour enregistrer|Tahan mikrofon untuk merekam
+2 minutes maximum|Maksimal 2 menit
+Glisser pour annuler|Geser untuk batal
+Message vocal introuvable|Pesan suara tidak ditemukan
+Écouter|Putar
+Réception du message vocal…|Menerima pesan suara…
+Message audio|Pesan audio
+un message audio|pesan audio

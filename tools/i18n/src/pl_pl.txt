@@ -654,3 +654,14 @@ Un groupe compte %s personnes au plus|Grupa może liczyć najwyżej %s osób
 Tu ne peux ajouter que tes amis : %s|Możesz dodać tylko znajomych: %s
 Message trop long|Wiadomość za długa
 %s : impossible de fusionner les appels|%s: nie można scalić połączeń
+Écouté|Odsłuchano
+Messages vocaux : ton ami doit mettre à jour le mod|Wiadomości głosowe: twój znajomy musi zaktualizować moda
+Micro occupé par l'appel|Mikrofon zajęty przez połączenie
+Maintiens le micro pour enregistrer|Przytrzymaj mikrofon, aby nagrać
+2 minutes maximum|Maksymalnie 2 minuty
+Glisser pour annuler|Przesuń, aby anulować
+Message vocal introuvable|Nie znaleziono wiadomości głosowej
+Écouter|Odtwórz
+Réception du message vocal…|Odbieranie wiadomości głosowej…
+Message audio|Wiadomość audio
+un message audio|wiadomość audio

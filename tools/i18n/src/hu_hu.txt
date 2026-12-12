@@ -630,3 +630,14 @@ Un groupe compte %s personnes au plus|Egy csoportban legfeljebb %s személy lehe
 Tu ne peux ajouter que tes amis : %s|Csak a barátaidat adhatod hozzá: %s
 Message trop long|Túl hosszú üzenet
 %s : impossible de fusionner les appels|%s: a hívások nem egyesíthetők
+Écouté|Meghallgatva
+Messages vocaux : ton ami doit mettre à jour le mod|Hangüzenetek: a barátodnak frissítenie kell a modot
+Micro occupé par l'appel|A mikrofont a hívás használja
+Maintiens le micro pour enregistrer|Tartsd lenyomva a mikrofont a felvételhez
+2 minutes maximum|Legfeljebb 2 perc
+Glisser pour annuler|Csúsztasd a megszakításhoz
+Message vocal introuvable|Hangüzenet nem található
+Écouter|Lejátszás
+Réception du message vocal…|Hangüzenet fogadása…
+Message audio|Hangüzenet
+un message audio|egy hangüzenet

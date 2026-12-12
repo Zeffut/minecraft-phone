@@ -630,5 +630,16 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "Một nhóm có tối đa %s người",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Bạn chỉ có thể thêm bạn bè: %s",
   "mcphone.t.Message trop long": "Tin nhắn quá dài",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: không thể gộp cuộc gọi"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: không thể gộp cuộc gọi",
+  "mcphone.t.Écouté": "Đã nghe",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Tin nhắn thoại: bạn của bạn cần cập nhật mod",
+  "mcphone.t.Micro occupé par l'appel": "Micro đang dùng cho cuộc gọi",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Giữ micro để ghi âm",
+  "mcphone.t.2 minutes maximum": "Tối đa 2 phút",
+  "mcphone.t.Glisser pour annuler": "Trượt để hủy",
+  "mcphone.t.Message vocal introuvable": "Không tìm thấy tin nhắn thoại",
+  "mcphone.t.Écouter": "Nghe",
+  "mcphone.t.Réception du message vocal…": "Đang nhận tin nhắn thoại…",
+  "mcphone.t.Message audio": "Tin nhắn âm thanh",
+  "mcphone.t.un message audio": "một tin nhắn âm thanh"
 }

@@ -630,3 +630,14 @@ Un groupe compte %s personnes au plus|그룹은 최대 %s명까지입니다
 Tu ne peux ajouter que tes amis : %s|친구만 추가할 수 있습니다: %s
 Message trop long|메시지가 너무 깁니다
 %s : impossible de fusionner les appels|%s: 통화를 병합할 수 없습니다
+Écouté|재생됨
+Messages vocaux : ton ami doit mettre à jour le mod|음성 메시지: 친구가 모드를 업데이트해야 해요
+Micro occupé par l'appel|통화 중이라 마이크 사용 중
+Maintiens le micro pour enregistrer|마이크를 길게 눌러 녹음
+2 minutes maximum|최대 2분
+Glisser pour annuler|밀어서 취소
+Message vocal introuvable|음성 메시지를 찾을 수 없음
+Écouter|재생
+Réception du message vocal…|음성 메시지 받는 중…
+Message audio|오디오 메시지
+un message audio|오디오 메시지

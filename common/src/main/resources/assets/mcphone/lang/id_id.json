@@ -630,5 +630,16 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "Satu grup maksimal %s orang",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Kamu hanya bisa menambahkan temanmu: %s",
   "mcphone.t.Message trop long": "Pesan terlalu panjang",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: panggilan tidak bisa digabung"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: panggilan tidak bisa digabung",
+  "mcphone.t.Écouté": "Diputar",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Pesan suara: temanmu perlu memperbarui mod",
+  "mcphone.t.Micro occupé par l'appel": "Mikrofon dipakai panggilan",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Tahan mikrofon untuk merekam",
+  "mcphone.t.2 minutes maximum": "Maksimal 2 menit",
+  "mcphone.t.Glisser pour annuler": "Geser untuk batal",
+  "mcphone.t.Message vocal introuvable": "Pesan suara tidak ditemukan",
+  "mcphone.t.Écouter": "Putar",
+  "mcphone.t.Réception du message vocal…": "Menerima pesan suara…",
+  "mcphone.t.Message audio": "Pesan audio",
+  "mcphone.t.un message audio": "pesan audio"
 }

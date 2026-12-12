@@ -642,5 +642,16 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "Skupina může mít nejvýše %s lidí",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Přidat můžeš jen přátele: %s",
   "mcphone.t.Message trop long": "Zpráva je příliš dlouhá",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: hovory nelze sloučit"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: hovory nelze sloučit",
+  "mcphone.t.Écouté": "Poslechnuto",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Hlasové zprávy: tvůj přítel musí aktualizovat mod",
+  "mcphone.t.Micro occupé par l'appel": "Mikrofon používá hovor",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Podrž mikrofon pro nahrávání",
+  "mcphone.t.2 minutes maximum": "Maximálně 2 minuty",
+  "mcphone.t.Glisser pour annuler": "Přejeď pro zrušení",
+  "mcphone.t.Message vocal introuvable": "Hlasová zpráva nenalezena",
+  "mcphone.t.Écouter": "Přehrát",
+  "mcphone.t.Réception du message vocal…": "Přijímání hlasové zprávy…",
+  "mcphone.t.Message audio": "Zvuková zpráva",
+  "mcphone.t.un message audio": "zvukovou zprávu"
 }

@@ -630,5 +630,16 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "En grupp kan ha högst %s personer",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Du kan bara lägga till dina vänner: %s",
   "mcphone.t.Message trop long": "Meddelandet är för långt",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: kan inte slå ihop samtalen"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: kan inte slå ihop samtalen",
+  "mcphone.t.Écouté": "Uppspelat",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Röstmeddelanden: din vän måste uppdatera modden",
+  "mcphone.t.Micro occupé par l'appel": "Mikrofonen används av samtalet",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Håll in mikrofonen för att spela in",
+  "mcphone.t.2 minutes maximum": "Max 2 minuter",
+  "mcphone.t.Glisser pour annuler": "Dra för att avbryta",
+  "mcphone.t.Message vocal introuvable": "Röstmeddelandet hittades inte",
+  "mcphone.t.Écouter": "Spela",
+  "mcphone.t.Réception du message vocal…": "Tar emot röstmeddelande…",
+  "mcphone.t.Message audio": "Ljudmeddelande",
+  "mcphone.t.un message audio": "ett ljudmeddelande"
 }

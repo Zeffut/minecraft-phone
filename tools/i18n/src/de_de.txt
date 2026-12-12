@@ -630,3 +630,14 @@ Un groupe compte %s personnes au plus|Eine Gruppe hat höchstens %s Personen
 Tu ne peux ajouter que tes amis : %s|Du kannst nur deine Freunde hinzufügen: %s
 Message trop long|Nachricht zu lang
 %s : impossible de fusionner les appels|%s: Anrufe können nicht zusammengeführt werden
+Écouté|Angehört
+Messages vocaux : ton ami doit mettre à jour le mod|Sprachnachrichten: Dein Freund muss die Mod aktualisieren
+Micro occupé par l'appel|Mikro wird vom Anruf benutzt
+Maintiens le micro pour enregistrer|Mikro gedrückt halten zum Aufnehmen
+2 minutes maximum|Maximal 2 Minuten
+Glisser pour annuler|Zum Abbrechen wischen
+Message vocal introuvable|Sprachnachricht nicht gefunden
+Écouter|Anhören
+Réception du message vocal…|Sprachnachricht wird empfangen…
+Message audio|Audionachricht
+un message audio|eine Audionachricht

@@ -652,3 +652,14 @@ Un groupe compte %s personnes au plus|В группе может быть не �
 Tu ne peux ajouter que tes amis : %s|Можно добавлять только друзей: %s
 Message trop long|Сообщение слишком длинное
 %s : impossible de fusionner les appels|%s: невозможно объединить звонки
+Écouté|Прослушано
+Messages vocaux : ton ami doit mettre à jour le mod|Голосовые: другу нужно обновить мод
+Micro occupé par l'appel|Микрофон занят звонком
+Maintiens le micro pour enregistrer|Удерживайте микрофон для записи
+2 minutes maximum|Не более 2 минут
+Glisser pour annuler|Смахните для отмены
+Message vocal introuvable|Голосовое сообщение не найдено
+Écouter|Слушать
+Réception du message vocal…|Получение голосового…
+Message audio|Аудиосообщение
+un message audio|аудиосообщение

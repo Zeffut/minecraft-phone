@@ -630,5 +630,16 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "Een groep heeft maximaal %s personen",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Je kunt alleen je vrienden toevoegen: %s",
   "mcphone.t.Message trop long": "Bericht te lang",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: gesprekken samenvoegen niet mogelijk"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: gesprekken samenvoegen niet mogelijk",
+  "mcphone.t.Écouté": "Beluisterd",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Spraakberichten: je vriend moet de mod bijwerken",
+  "mcphone.t.Micro occupé par l'appel": "Microfoon in gebruik door het gesprek",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Houd de microfoon vast om op te nemen",
+  "mcphone.t.2 minutes maximum": "Maximaal 2 minuten",
+  "mcphone.t.Glisser pour annuler": "Veeg om te annuleren",
+  "mcphone.t.Message vocal introuvable": "Spraakbericht niet gevonden",
+  "mcphone.t.Écouter": "Afspelen",
+  "mcphone.t.Réception du message vocal…": "Spraakbericht ontvangen…",
+  "mcphone.t.Message audio": "Audiobericht",
+  "mcphone.t.un message audio": "een audiobericht"
 }

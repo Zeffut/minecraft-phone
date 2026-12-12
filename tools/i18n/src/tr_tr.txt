@@ -630,3 +630,14 @@ Un groupe compte %s personnes au plus|Bir grupta en fazla %s kişi olabilir
 Tu ne peux ajouter que tes amis : %s|Yalnızca arkadaşlarını ekleyebilirsin: %s
 Message trop long|Mesaj çok uzun
 %s : impossible de fusionner les appels|%s: aramalar birleştirilemiyor
+Écouté|Dinlendi
+Messages vocaux : ton ami doit mettre à jour le mod|Sesli mesajlar: arkadaşının modu güncellemesi gerekiyor
+Micro occupé par l'appel|Mikrofon arama tarafından kullanılıyor
+Maintiens le micro pour enregistrer|Kaydetmek için mikrofona basılı tut
+2 minutes maximum|En fazla 2 dakika
+Glisser pour annuler|İptal için kaydır
+Message vocal introuvable|Sesli mesaj bulunamadı
+Écouter|Dinle
+Réception du message vocal…|Sesli mesaj alınıyor…
+Message audio|Sesli mesaj
+un message audio|bir sesli mesaj

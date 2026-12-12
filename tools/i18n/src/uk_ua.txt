@@ -652,3 +652,14 @@ Un groupe compte %s personnes au plus|У групі може бути щонай
 Tu ne peux ajouter que tes amis : %s|Можна додавати лише друзів: %s
 Message trop long|Повідомлення задовге
 %s : impossible de fusionner les appels|%s: неможливо об'єднати дзвінки
+Écouté|Прослухано
+Messages vocaux : ton ami doit mettre à jour le mod|Голосові: другові треба оновити мод
+Micro occupé par l'appel|Мікрофон зайнятий дзвінком
+Maintiens le micro pour enregistrer|Утримуйте мікрофон для запису
+2 minutes maximum|Не більше 2 хвилин
+Glisser pour annuler|Проведіть для скасування
+Message vocal introuvable|Голосове повідомлення не знайдено
+Écouter|Слухати
+Réception du message vocal…|Отримання голосового…
+Message audio|Аудіоповідомлення
+un message audio|аудіоповідомлення

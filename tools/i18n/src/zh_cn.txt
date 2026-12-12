@@ -630,3 +630,14 @@ Un groupe compte %s personnes au plus|一个群组最多 %s 人
 Tu ne peux ajouter que tes amis : %s|你只能添加好友：%s
 Message trop long|信息过长
 %s : impossible de fusionner les appels|%s：无法合并通话
+Écouté|已播放
+Messages vocaux : ton ami doit mettre à jour le mod|语音消息：你的好友需要更新模组
+Micro occupé par l'appel|麦克风正被通话占用
+Maintiens le micro pour enregistrer|按住麦克风录音
+2 minutes maximum|最长 2 分钟
+Glisser pour annuler|滑动取消
+Message vocal introuvable|找不到语音消息
+Écouter|播放
+Réception du message vocal…|正在接收语音消息…
+Message audio|音频信息
+un message audio|一条音频信息

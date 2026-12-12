@@ -72,7 +72,8 @@ public final class PhoneOS {
     private double lastTime;
 
     // ---- Pointeur et gestes ------------------------------------------------------------------------
-    private enum Gesture { NONE, PENDING, SCROLL, HOME_BAR, BACK, NOTIF, CONTROL, PANEL_CLOSE, PAGES, SWITCHER_PAN, CARD, SLIDER, ICON_DRAG, APP_DRAG }
+    private enum Gesture { NONE, PENDING, SCROLL, HOME_BAR, BACK, NOTIF, CONTROL, PANEL_CLOSE, PAGES, SWITCHER_PAN, CARD, SLIDER, ICON_DRAG, APP_DRAG, PRESS }
+    private Ctx.Press pressed;
 
     private Gesture gesture = Gesture.NONE;
     private double downX, downY, lastX, lastY, downT, lastMoveT, velX, velY;
@@ -312,6 +313,7 @@ public final class PhoneOS {
                 case SLIDER -> ControlCenter.setSlider(slider, y);
                 case ICON_DRAG -> { dragIconX = x; dragIconY = y; reorderTo(x, y); }
                 case APP_DRAG -> { if (current != null) current.drag(tx, ty); }
+                case PRESS -> { if (pressed != null) pressed.move(x, y); }
                 default -> { }
             }
         }
@@ -355,6 +357,10 @@ public final class PhoneOS {
         if (ctrlTarget > 0 && ctrlAnim > 0.9) {
             int s = ControlCenter.sliderAt(x, y);
             if (s != 0) { slider = s; gesture = Gesture.SLIDER; ControlCenter.setSlider(s, y); return; }
+        }
+        if (current != null && appAnim > 0.6 && menuApp == null && notifTarget == 0 && ctrlTarget == 0 && switcherTarget == 0 && !callShown) {
+            Ctx.Press p = ctx.findPress(x, y);
+            if (p != null) { gesture = Gesture.PRESS; pressed = p; p.down(x, y); return; }
         }
         if (jiggle && current == null && notifTarget == 0 && ctrlTarget == 0 && page == 1) {
             String id = iconAt(x, y);
@@ -401,6 +407,7 @@ public final class PhoneOS {
             }
             case SLIDER -> ControlCenter.sliderReleased(slider);
             case APP_DRAG -> { if (current != null) current.dragEnd(velX, velY); }
+            case PRESS -> { Ctx.Press p = pressed; pressed = null; if (p != null) p.up(x, y, false); }
             case ICON_DRAG -> {
                 if (Math.hypot(x - downX, y - downY) < 6) setJiggle(true); // simple clic : rien
                 dragIcon = null;

@@ -630,5 +630,16 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "グループは最大 %s 人までです",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "追加できるのは友達だけです：%s",
   "mcphone.t.Message trop long": "メッセージが長すぎます",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s：通話を統合できません"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s：通話を統合できません",
+  "mcphone.t.Écouté": "再生済み",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "ボイスメッセージ：友達がMODを更新する必要があります",
+  "mcphone.t.Micro occupé par l'appel": "マイクは通話で使用中",
+  "mcphone.t.Maintiens le micro pour enregistrer": "マイクを長押しして録音",
+  "mcphone.t.2 minutes maximum": "最大2分",
+  "mcphone.t.Glisser pour annuler": "スライドでキャンセル",
+  "mcphone.t.Message vocal introuvable": "ボイスメッセージが見つかりません",
+  "mcphone.t.Écouter": "再生",
+  "mcphone.t.Réception du message vocal…": "ボイスメッセージを受信中…",
+  "mcphone.t.Message audio": "オーディオメッセージ",
+  "mcphone.t.un message audio": "オーディオメッセージ"
 }

@@ -630,3 +630,14 @@ Un groupe compte %s personnes au plus|En grupp kan ha högst %s personer
 Tu ne peux ajouter que tes amis : %s|Du kan bara lägga till dina vänner: %s
 Message trop long|Meddelandet är för långt
 %s : impossible de fusionner les appels|%s: kan inte slå ihop samtalen
+Écouté|Uppspelat
+Messages vocaux : ton ami doit mettre à jour le mod|Röstmeddelanden: din vän måste uppdatera modden
+Micro occupé par l'appel|Mikrofonen används av samtalet
+Maintiens le micro pour enregistrer|Håll in mikrofonen för att spela in
+2 minutes maximum|Max 2 minuter
+Glisser pour annuler|Dra för att avbryta
+Message vocal introuvable|Röstmeddelandet hittades inte
+Écouter|Spela
+Réception du message vocal…|Tar emot röstmeddelande…
+Message audio|Ljudmeddelande
+un message audio|ett ljudmeddelande
