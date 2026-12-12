@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * Galerie façon Photos d'iOS : grille, ouverture plein écran avec zoom depuis la vignette, balayage entre les
- * photos, glisser vers le bas pour fermer, favoris, partage (Messages, Blocstagram, fond d'écran), suppression.
+ * photos, glisser vers le bas pour fermer, favoris, partage (Messages, fond d'écran), suppression.
  */
 public final class GalleryApp extends App {
     private static final String[] TABS = {"Bibliothèque", "Favoris", "Captures"};
@@ -385,11 +385,6 @@ public final class GalleryApp extends App {
             BufferedImage im = full != null ? full : Photos.thumb(viewing);
             closeSheet();
             if (im != null) PhoneOS.get().<MessagesApp>app("messages").sharePhoto(im);
-        });
-        appTarget(g, ctx, "social", "Blocstagram", ax + 66, ay, open, () -> {
-            File f = viewing;
-            closeSheet();
-            PhoneOS.get().<SocialApp>app("social").share(f);
         });
         // Actions
         double ry = y + 160;

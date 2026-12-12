@@ -601,7 +601,6 @@ public final class Online {
                 Post p = post(m.getAsJsonObject("post"));
                 posts.removeIf(x -> x.id == p.id);
                 posts.add(0, p);
-                if (!m.get("mine").getAsBoolean() && PhoneOS.get().current() != PhoneOS.get().app("social")) PhoneOS.get().badge("social", 1);
             }
             case "feed" -> {
                 if (!m.has("before") || m.get("before").isJsonNull()) posts.clear();

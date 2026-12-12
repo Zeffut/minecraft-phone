@@ -36,6 +36,7 @@ public class PhoneOnlineTest implements FabricClientGameTest {
 
     @Override
     public void runTest(ClientGameTestContext ctx) {
+        if (System.getenv("MCPHONE_DUO") != null) return;
         if (System.getenv("MCPHONE_ONLY") != null && !System.getenv("MCPHONE_ONLY").contains("online")) return;
         if (System.getenv("MCPHONE_MUSIC_ROLE") != null) return; // test Musique à plusieurs clients
         if (System.getenv("MCPHONE_RELAY") == null) return;
@@ -66,10 +67,6 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             open(ctx, "bank");
             ctx.waitTicks(10);
             shot(ctx, "03-banque");
-
-            open(ctx, "social");
-            ctx.waitTicks(30);
-            shot(ctx, "04-social");
 
             open(ctx, "messages");
             shot(ctx, "05-liste-messages");

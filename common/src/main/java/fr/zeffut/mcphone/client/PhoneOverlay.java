@@ -63,7 +63,8 @@ public final class PhoneOverlay {
     private enum Kind { NONE, CALL, VIDEO, ITEM }
 
     private static Kind kind() {
-        if (PhoneState.isOpen() || !PhoneData.get().settings.overlay) return Kind.NONE;
+        // En selfie pendant un FaceTime, l'écran du téléphone n'est plus visible : l'île montre les autres.
+        if (PhoneState.isOpen() && !Selfie.inCall() || !PhoneData.get().settings.overlay) return Kind.NONE;
         Calls c = Calls.get();
         if (c.state() != Calls.State.NONE) {
             if (c.state() == Calls.State.ACTIVE && c.video() && c.remoteFrame() != null && c.peerCameraOn()) return Kind.VIDEO;
