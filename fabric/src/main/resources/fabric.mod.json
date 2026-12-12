@@ -9,12 +9,14 @@
   "icon": "assets/mcphone/icon.png",
   "environment": "client",
   "entrypoints": {
-    "client": ["fr.zeffut.mcphone.fabric.PhoneFabricClient"]
+    "preLaunch": ["fr.zeffut.mcphone.fabric.PhonePreLaunch"],
+    "client": ["fr.zeffut.mcphone.fabric.PhoneFabricClient"],
+    "modmenu": ["fr.zeffut.mcphone.fabric.PhoneModMenu"]
   },
   "mixins": ["mcphone.mixins.json"],
   "depends": {
     "fabricloader": ">=${fabric_loader_version}",
-    "minecraft": ">=26.1 <26.2",
+    "minecraft": ">=26.3 <26.4",
     "java": ">=25",
     "fabric-api": "*"
   }

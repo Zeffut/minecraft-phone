@@ -30,7 +30,7 @@ public final class PhoneRenderer {
     private static final RenderType BODY = RenderTypes.entityCutout(TEXTURE);
 
     // ---- Dimensions du téléphone (unités de vue ≈ blocs) ------------------------------------
-    static final float HEIGHT = 0.40f;
+    public static final float HEIGHT = 0.40f;
     static final float WIDTH = HEIGHT * (480f / 992f);
     static final float DEPTH = 0.018f;
     static final float RADIUS = WIDTH * 0.17f;
@@ -43,7 +43,7 @@ public final class PhoneRenderer {
     private static final float SIDE_U = 1008, SIDE_V = 8;
 
     // ---- Pose en main (position finale) -------------------------------------------------------
-    static float POS_X = 0.27f, POS_Y = -0.11f, POS_Z = -0.52f;
+    static float POS_X = 0.27f, POS_Y = -0.035f, POS_Z = -0.52f; // assez haut pour rester au-dessus des barres du HUD (armure, faim) même avec des mods de HUD
     static float ROT_X = -4f, ROT_Y = -12f, ROT_Z = -6f;
     /** Pose « regarder de près » : au centre, plus près, bien face à la caméra. */
     static float FOCUS_X = 0.0f, FOCUS_Y = -0.015f, FOCUS_Z = -0.36f;
@@ -62,6 +62,18 @@ public final class PhoneRenderer {
 
     private static float[] outline;
 
+    // ---- Écran (zone de l'atlas couverte par l'affichage dynamique) -----------------------------
+    private static final float SCREEN_U0 = 14, SCREEN_V0 = 14, SCREEN_U1 = 466, SCREEN_V1 = 978;
+    private static final float SCREEN_LIFT = 0.0006f;
+
+    /** Rectangle de l'écran dans le repère local du téléphone : x0, y0 (haut gauche), x1, y1 (bas droite). */
+    static float[] screenRect() {
+        return new float[]{(SCREEN_U0 / FRONT_U1 - 0.5f) * WIDTH, (0.5f - SCREEN_V0 / FRONT_V1) * HEIGHT,
+                (SCREEN_U1 / FRONT_U1 - 0.5f) * WIDTH, (0.5f - SCREEN_V1 / FRONT_V1) * HEIGHT};
+    }
+
+    static float screenZ() { return DEPTH / 2f + SCREEN_LIFT * 2f; }
+
     private PhoneRenderer() {}
 
     /** Rendu complet du téléphone et du bras pour l'image courante. */
@@ -75,17 +87,23 @@ public final class PhoneRenderer {
         // Petit arc pendant la transition : le téléphone remonte légèrement en venant au centre.
         float arc = (float) Math.sin(f * Math.PI) * 0.03f;
 
+        fr.zeffut.mcphone.client.data.PhoneData.Settings cfg = fr.zeffut.mcphone.client.data.PhoneData.get().settings;
         poseStack.pushPose();
         // Pose tenue <-> pose « de près », + mouvement physique, interpolée depuis la position cachée.
         poseStack.translate(
-                lerp(POS_X, FOCUS_X, f) + hidden * HIDDEN_DX + PhoneMotion.xOffset * m,
-                lerp(POS_Y, FOCUS_Y, f) + arc + hidden * HIDDEN_DY + PhoneMotion.yOffset * m,
+                lerp(POS_X + cfg.handX, FOCUS_X, f) + hidden * HIDDEN_DX + PhoneMotion.xOffset * m,
+                lerp(POS_Y + cfg.handY, FOCUS_Y, f) + arc + hidden * HIDDEN_DY + PhoneMotion.yOffset * m,
                 lerp(POS_Z, FOCUS_Z, f) + PhoneMotion.zOffset * m);
-        poseStack.mulPose(Axis.YP.rotationDegrees(lerp(ROT_Y, FOCUS_ROT_Y, f) + PhoneMotion.yawOffset * m));
-        poseStack.mulPose(Axis.XP.rotationDegrees(lerp(ROT_X, FOCUS_ROT_X, f) + hidden * HIDDEN_ROT_X + PhoneMotion.pitchOffset * m));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(lerp(ROT_Z, FOCUS_ROT_Z, f) + hidden * HIDDEN_ROT_Z + PhoneMotion.rollOffset * m));
+        poseStack.rotateDegrees(Axis.YP, lerp(ROT_Y, FOCUS_ROT_Y, f) + PhoneMotion.yawOffset * m);
+        poseStack.rotateDegrees(Axis.XP, lerp(ROT_X, FOCUS_ROT_X, f) + hidden * HIDDEN_ROT_X + PhoneMotion.pitchOffset * m);
+        poseStack.rotateDegrees(Axis.ZP, lerp(ROT_Z, FOCUS_ROT_Z, f) + hidden * HIDDEN_ROT_Z + PhoneMotion.rollOffset * m);
+        // Réglages Mod Menu : taille et position en main (la vue « de près » reste au centre).
+        float scale = lerp(cfg.handScale, 1f, f);
+        if (scale != 1f) poseStack.scale(scale, scale, scale);
 
         submitPhone(poseStack, collector, light);
+        submitScreen(poseStack, collector);
+        PhoneProjection.capture(new org.joml.Matrix4f(poseStack.last().pose()));
         if (!player.isInvisible()) {
             submitArm(poseStack, collector, player, light);
         }
@@ -150,6 +168,84 @@ public final class PhoneRenderer {
         });
     }
 
+    /** Fond d'écran affiché sur le téléphone des autres joueurs (leur écran reste privé). */
+    private static final Identifier OTHERS_SCREEN = PhoneMod.id("textures/phone/ui/wallpapers/0.png");
+
+    /**
+     * Téléphone tenu par un joueur vu en troisième personne (repère : main du joueur, écran vers +Z).
+     * {@code own} : notre propre téléphone (vue F5), qui montre le vrai écran.
+     */
+    public static void submitHeld(PoseStack poseStack, SubmitNodeCollector collector, int light, boolean own) {
+        submitPhone(poseStack, collector, light);
+        Identifier tex;
+        if (own) {
+            fr.zeffut.mcphone.client.ui.PhoneOS os = fr.zeffut.mcphone.client.ui.PhoneOS.get();
+            os.frame();
+            tex = os.texture();
+            submitHoles(poseStack, collector, os.holes);
+        } else {
+            tex = OTHERS_SCREEN;
+        }
+        submitScreen(poseStack, collector, tex);
+    }
+
+    private static void submitScreen(PoseStack poseStack, SubmitNodeCollector collector) {
+        fr.zeffut.mcphone.client.ui.PhoneOS os = fr.zeffut.mcphone.client.ui.PhoneOS.get();
+        os.frame();
+        submitHoles(poseStack, collector, os.holes);
+        submitScreen(poseStack, collector, os.texture());
+    }
+
+    /** Images affichées par la carte graphique (viseur en direct, vidéos FaceTime), sous l'écran percé à cet endroit. */
+    private static void submitHoles(PoseStack poseStack, SubmitNodeCollector collector, java.util.List<fr.zeffut.mcphone.client.ui.PhoneOS.Hole> holes) {
+        if (holes == null || holes.isEmpty()) return;
+        final float[] r = screenRect();
+        final float z = DEPTH / 2f + SCREEN_LIFT; // entre la façade du téléphone et l'écran (sinon scintillement)
+        final float sx = (r[2] - r[0]) / fr.zeffut.mcphone.client.ui.Ui.W, sy = (r[3] - r[1]) / fr.zeffut.mcphone.client.ui.Ui.H;
+        final int full = LightCoordsUtil.FULL_BRIGHT;
+        for (fr.zeffut.mcphone.client.ui.PhoneOS.Hole h : holes) {
+            double[] lr = h.rect();
+            if (h.texture().equals(LiveView.ID) && !LiveView.ready()) continue;
+            final float x0 = r[0] + (float) lr[0] * sx, x1 = r[0] + (float) (lr[0] + lr[2]) * sx;
+            final float y0 = r[1] + (float) lr[1] * sy, y1 = r[1] + (float) (lr[1] + lr[3]) * sy;
+            // Image du jeu : première ligne en bas (convention OpenGL), d'où v inversé.
+            final float u0 = (float) lr[4], u1 = (float) lr[6];
+            final float v0 = h.flipV() ? 1f - (float) lr[5] : (float) lr[5], v1 = h.flipV() ? 1f - (float) lr[7] : (float) lr[7];
+            if (h.flipV()) {
+                // Viseur : rendu opaque (avant les couches translucides) ; l'écran percé se superpose par-dessus.
+                collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(h.texture()), (pose, buf) -> {
+                    vertex(buf, pose, x0, y0, z, u0, v0, full, 0, 0, 1);
+                    vertex(buf, pose, x0, y1, z, u0, v1, full, 0, 0, 1);
+                    vertex(buf, pose, x1, y1, z, u1, v1, full, 0, 0, 1);
+                    vertex(buf, pose, x1, y0, z, u1, v0, full, 0, 0, 1);
+                });
+            } else {
+                // Vidéo reçue : rendu « texte » comme l'écran (pas d'ombrage, vraies couleurs), dessiné avant lui.
+                collector.submitCustomGeometry(poseStack, RenderTypes.text(h.texture()), (pose, buf) -> {
+                    buf.addVertex(pose, x0, y0, z).setColor(-1).setUv(u0, v0).setLight(full);
+                    buf.addVertex(pose, x0, y1, z).setColor(-1).setUv(u0, v1).setLight(full);
+                    buf.addVertex(pose, x1, y1, z).setColor(-1).setUv(u1, v1).setLight(full);
+                    buf.addVertex(pose, x1, y0, z).setColor(-1).setUv(u1, v0).setLight(full);
+                });
+            }
+        }
+    }
+
+    private static void submitScreen(PoseStack poseStack, SubmitNodeCollector collector, Identifier tex) {
+        // Rendu « texte » : pas d'ombrage, l'écran garde ses vraies couleurs (il éclaire, il n'est pas éclairé).
+        // Ordre 1 : après les vidéos (ordre 0) qu'il recouvre en partie (dégradés, boutons).
+        RenderType type = RenderTypes.text(tex);
+        final float[] r = screenRect();
+        final float z = screenZ();
+        final int full = LightCoordsUtil.FULL_BRIGHT;
+        collector.order(1).submitCustomGeometry(poseStack, type, (pose, buf) -> {
+            buf.addVertex(pose, r[0], r[1], z).setColor(-1).setUv(0, 0).setLight(full);
+            buf.addVertex(pose, r[0], r[3], z).setColor(-1).setUv(0, 1).setLight(full);
+            buf.addVertex(pose, r[2], r[3], z).setColor(-1).setUv(1, 1).setLight(full);
+            buf.addVertex(pose, r[2], r[1], z).setColor(-1).setUv(1, 0).setLight(full);
+        });
+    }
+
     private static void vFront(VertexConsumer buf, PoseStack.Pose pose, float x, float y, float z, int light) {
         float u = lerp(FRONT_U0, FRONT_U1, x / WIDTH + 0.5f) / ATLAS;
         float v = lerp(FRONT_V0, FRONT_V1, 0.5f - y / HEIGHT) / ATLAS;
@@ -179,7 +275,8 @@ public final class PhoneRenderer {
 
     private static void submitArm(PoseStack poseStack, SubmitNodeCollector collector, AbstractClientPlayer player, int light) {
         Minecraft mc = Minecraft.getInstance();
-        AvatarRenderer<AbstractClientPlayer> renderer = mc.getEntityRenderDispatcher().getPlayerRenderer(player);
+        @SuppressWarnings("unchecked")
+        AvatarRenderer<AbstractClientPlayer> renderer = (AvatarRenderer<AbstractClientPlayer>) mc.getEntityRenderDispatcher().getRenderer(player);
         Identifier skin = player.getSkin().body().texturePath();
 
         poseStack.pushPose();
@@ -189,8 +286,8 @@ public final class PhoneRenderer {
         // la direction main -> épaule inversée.
         Vector3f shoulderToHand = new Vector3f(ARM_DIR).normalize().negate();
         Quaternionf q = new Quaternionf().rotationTo(0f, 1f, 0f, shoulderToHand.x, shoulderToHand.y, shoulderToHand.z);
-        poseStack.mulPose(q);
-        poseStack.mulPose(Axis.YP.rotationDegrees(ARM_ROLL));
+        poseStack.rotate(q);
+        poseStack.rotateDegrees(Axis.YP, ARM_ROLL);
         poseStack.scale(ARM_SCALE, ARM_SCALE, ARM_SCALE);
         // Le bout de la main (modèle « large ») est à (-6, 12, 0) px du centre du modèle.
         poseStack.translate(6f / 16f, -12f / 16f, 0f);

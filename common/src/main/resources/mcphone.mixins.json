@@ -4,9 +4,18 @@
   "package": "fr.zeffut.mcphone.mixin",
   "compatibilityLevel": "JAVA_25",
   "client": [
+    "GameRendererAccessor",
     "GuiMixin",
-    "ItemInHandRendererMixin",
-    "MinecraftMixin"
+    "FirstPersonHandsMixin",
+    "MinecraftMixin",
+    "AvatarRenderStateMixin",
+    "AvatarRendererMixin",
+    "HumanoidModelMixin",
+    "LivingEntityRendererInvoker",
+    "MouseHandlerMixin",
+    "GameRendererMixin",
+    "CameraMixin",
+    "HudInvoker"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -10,6 +10,12 @@ public final class PhoneMod {
 
     private PhoneMod() {}
 
+    private static String version = "dev";
+
+    public static void setVersion(String v) { version = v; }
+
+    public static String version() { return version; }
+
     public static Identifier id(String path) {
         return Identifier.fromNamespaceAndPath(MOD_ID, path);
     }

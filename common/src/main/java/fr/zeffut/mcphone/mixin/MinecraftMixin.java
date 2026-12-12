@@ -13,6 +13,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 public abstract class MinecraftMixin {
     @Inject(method = "startAttack", at = @At("HEAD"), cancellable = true)
     private void mcphone$noAttack(CallbackInfoReturnable<Boolean> cir) {
+        if (fr.zeffut.mcphone.client.Selfie.active()) fr.zeffut.mcphone.client.Selfie.shoot();
         if (PhoneState.isOpen()) cir.setReturnValue(false);
     }
 
@@ -23,6 +24,11 @@ public abstract class MinecraftMixin {
 
     @Inject(method = "startUseItem", at = @At("HEAD"), cancellable = true)
     private void mcphone$noUse(CallbackInfo ci) {
+        if (fr.zeffut.mcphone.client.Selfie.active()) {
+            fr.zeffut.mcphone.client.Selfie.stop();
+            ci.cancel();
+            return;
+        }
         if (PhoneState.isOpen()) {
             fr.zeffut.mcphone.client.PhoneKeys.onUsePressedWithPhone();
             ci.cancel();

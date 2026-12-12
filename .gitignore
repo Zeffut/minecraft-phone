@@ -7,3 +7,7 @@ run/
 *.iml
 out/
 build-visual.log
+build-bot.log
+build-relay.log
+build-bot2.log
+build-music-*.log

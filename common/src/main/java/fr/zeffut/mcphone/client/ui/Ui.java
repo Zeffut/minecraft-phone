@@ -1,0 +1,278 @@
+package fr.zeffut.mcphone.client.ui;
+
+import fr.zeffut.mcphone.PhoneMod;
+import fr.zeffut.mcphone.client.data.PhoneData;
+import net.minecraft.client.Minecraft;
+
+import javax.imageio.ImageIO;
+import java.awt.*;
+import java.awt.geom.RoundRectangle2D;
+import java.awt.image.BufferedImage;
+import java.io.InputStream;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * Boîte à outils de dessin de l'écran du téléphone (Java2D, DA « Verre »).
+ * Toutes les coordonnées sont en points logiques : l'écran fait {@link #W} x {@link #H}.
+ */
+public final class Ui {
+    public static final int W = 280, H = 597;
+
+    // Couleurs fixes de la DA.
+    public static final Color ACCENT = new Color(0x0A84FF);
+    public static final Color GREEN = new Color(0x34C759);
+    public static final Color RED = new Color(0xFF3B30);
+    public static final Color ORANGE = new Color(0xFF9F0A);
+    public static final Color YELLOW = new Color(0xFFD60A);
+    public static final Color PURPLE = new Color(0x5E5CE6);
+    public static final Color PINK = new Color(0xFF375F);
+    public static final Color WHITE = Color.WHITE;
+    public static final Color BLACK = Color.BLACK;
+
+    private static final Map<String, Font> FONTS = new HashMap<>();
+    private static final Map<String, BufferedImage> IMAGES = new HashMap<>();
+    private static final Map<String, BufferedImage> TINTED = new HashMap<>();
+    private static Font base400, base600, base700;
+
+    private Ui() {}
+
+    // ---- Thème clair / sombre -------------------------------------------------------------------
+
+    public static boolean dark() { return PhoneData.get().settings.dark; }
+    /** Fond des apps. */
+    public static Color bg() { return dark() ? new Color(0x000000) : new Color(0xF2F2F7); }
+    /** Fond des cartes / cellules. */
+    public static Color card() { return dark() ? new Color(0x1C1C1E) : Color.WHITE; }
+    public static Color card2() { return dark() ? new Color(0x2C2C2E) : new Color(0xE5E5EA); }
+    public static Color text() { return dark() ? Color.WHITE : new Color(0x1C1C1E); }
+    public static Color text2() { return dark() ? new Color(0x98989F) : new Color(0x6C6C70); }
+    public static Color separator() { return dark() ? new Color(0x38383A) : new Color(0xD8D8DC); }
+
+    // ---- Polices --------------------------------------------------------------------------------
+
+    /** Police Inter : poids 400, 600 ou 700. */
+    public static Font font(int weight, float size) {
+        String key = weight + ":" + size;
+        Font f = FONTS.get(key);
+        if (f == null) {
+            loadFonts();
+            Font b = weight >= 700 ? base700 : weight >= 600 ? base600 : base400;
+            f = b.deriveFont(size);
+            FONTS.put(key, f);
+        }
+        return f;
+    }
+
+    private static void loadFonts() {
+        if (base400 != null) return;
+        base400 = loadFont("inter_400.ttf");
+        base600 = loadFont("inter_600.ttf");
+        base700 = loadFont("inter_700.ttf");
+    }
+
+    private static Font loadFont(String name) {
+        try (InputStream in = open("fonts/" + name)) {
+            return Font.createFont(Font.TRUETYPE_FONT, in);
+        } catch (Exception e) {
+            PhoneMod.LOG.warn("Police {} introuvable, police système utilisée", name, e);
+            return new Font(Font.SANS_SERIF, Font.PLAIN, 12);
+        }
+    }
+
+    // ---- Images ---------------------------------------------------------------------------------
+
+    static InputStream open(String path) throws Exception {
+        return Minecraft.getInstance().getResourceManager().open(PhoneMod.id(path));
+    }
+
+    public static BufferedImage image(String path) {
+        return IMAGES.computeIfAbsent(path, p -> {
+            try (InputStream in = open("textures/phone/ui/" + p + ".png")) {
+                BufferedImage img = ImageIO.read(in);
+                BufferedImage argb = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_INT_ARGB);
+                argb.getGraphics().drawImage(img, 0, 0, null);
+                return argb;
+            } catch (Exception e) {
+                PhoneMod.LOG.warn("Image {} introuvable", p);
+                return new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+            }
+        });
+    }
+
+    public static BufferedImage icon(String app) { return image("icons/" + app); }
+
+    /** Pictogramme blanc recoloré. */
+    public static BufferedImage glyph(String name, Color color) {
+        String key = name + ":" + color.getRGB();
+        return TINTED.computeIfAbsent(key, k -> {
+            BufferedImage src = image("glyphs/" + name);
+            BufferedImage out = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
+            int rgb = color.getRGB() & 0xFFFFFF;
+            for (int y = 0; y < src.getHeight(); y++)
+                for (int x = 0; x < src.getWidth(); x++) {
+                    int a = (src.getRGB(x, y) >>> 24) * color.getAlpha() / 255;
+                    out.setRGB(x, y, (a << 24) | rgb);
+                }
+            return out;
+        });
+    }
+
+    // ---- Dessin ---------------------------------------------------------------------------------
+
+    public static void fill(Graphics2D g, Color c, double x, double y, double w, double h, double r) {
+        g.setColor(c);
+        if (r <= 0) g.fill(new Rectangle.Double(x, y, w, h));
+        else g.fill(new RoundRectangle2D.Double(x, y, w, h, r * 2, r * 2));
+    }
+
+    public static void stroke(Graphics2D g, Color c, double x, double y, double w, double h, double r, float width) {
+        g.setColor(c);
+        Stroke old = g.getStroke();
+        g.setStroke(new BasicStroke(width));
+        g.draw(new RoundRectangle2D.Double(x, y, w, h, r * 2, r * 2));
+        g.setStroke(old);
+    }
+
+    public static void circle(Graphics2D g, Color c, double cx, double cy, double r) {
+        g.setColor(c);
+        g.fill(new java.awt.geom.Ellipse2D.Double(cx - r, cy - r, r * 2, r * 2));
+    }
+
+    public static void line(Graphics2D g, Color c, double x0, double y0, double x1, double y1, float width) {
+        g.setColor(c);
+        Stroke old = g.getStroke();
+        g.setStroke(new BasicStroke(width, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.draw(new java.awt.geom.Line2D.Double(x0, y0, x1, y1));
+        g.setStroke(old);
+    }
+
+    public static void glyph(Graphics2D g, String name, Color c, double x, double y, double size) {
+        drawImage(g, glyph(name, c), x, y, size, size);
+    }
+
+    public static void drawImage(Graphics2D g, Image img, double x, double y, double w, double h) {
+        java.awt.geom.AffineTransform old = g.getTransform();
+        g.translate(x, y);
+        g.scale(w / img.getWidth(null), h / img.getHeight(null));
+        g.drawImage(img, 0, 0, null);
+        g.setTransform(old);
+    }
+
+    /** Dessine une image en remplissant le rectangle (recadrage centré), avec coins arrondis. */
+    public static void drawCover(Graphics2D g, Image img, double x, double y, double w, double h, double r) {
+        int iw = img.getWidth(null), ih = img.getHeight(null);
+        if (iw <= 0 || ih <= 0) return;
+        double s = Math.max(w / iw, h / ih);
+        double dw = iw * s, dh = ih * s;
+        Shape oldClip = g.getClip();
+        if (r > 0) g.clip(new RoundRectangle2D.Double(x, y, w, h, r * 2, r * 2));
+        else g.clip(new Rectangle.Double(x, y, w, h));
+        drawImage(g, img, x + (w - dw) / 2, y + (h - dh) / 2, dw, dh);
+        g.setClip(oldClip);
+    }
+
+    public enum Align { LEFT, CENTER, RIGHT }
+
+    /** Texte sur une ligne ; y = ligne de base. Retourne la largeur. */
+    public static float text(Graphics2D g, String s, double x, double y, Font f, Color c, Align align) {
+        if (s == null) s = "";
+        g.setFont(f);
+        g.setColor(c);
+        float w = (float) g.getFontMetrics().getStringBounds(s, g).getWidth();
+        double dx = align == Align.CENTER ? -w / 2 : align == Align.RIGHT ? -w : 0;
+        g.drawString(s, (float) (x + dx), (float) y);
+        return w;
+    }
+
+    public static float text(Graphics2D g, String s, double x, double y, Font f, Color c) {
+        return text(g, s, x, y, f, c, Align.LEFT);
+    }
+
+    public static float width(Graphics2D g, String s, Font f) {
+        return (float) g.getFontMetrics(f).getStringBounds(s, g).getWidth();
+    }
+
+    /** Coupe le texte avec « … » s'il dépasse maxW. */
+    public static String ellipsize(Graphics2D g, String s, Font f, double maxW) {
+        if (s == null) return "";
+        FontMetrics fm = g.getFontMetrics(f);
+        if (fm.stringWidth(s) <= maxW) return s;
+        String e = "…";
+        int n = s.length();
+        while (n > 0 && fm.stringWidth(s.substring(0, n) + e) > maxW) n--;
+        return s.substring(0, n) + e;
+    }
+
+    /** Découpe un texte en lignes de largeur maxW (respecte les retours à la ligne). */
+    public static java.util.List<String> wrap(Graphics2D g, String s, Font f, double maxW) {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        FontMetrics fm = g.getFontMetrics(f);
+        for (String para : (s == null ? "" : s).split("\n", -1)) {
+            if (para.isEmpty()) { out.add(""); continue; }
+            StringBuilder line = new StringBuilder();
+            for (String word : para.split("(?<= )")) {
+                if (fm.stringWidth(line + word) <= maxW) { line.append(word); continue; }
+                if (!line.isEmpty()) { out.add(line.toString()); line.setLength(0); }
+                // mot trop long : coupe caractère par caractère
+                while (fm.stringWidth(word) > maxW) {
+                    int n = word.length();
+                    while (n > 1 && fm.stringWidth(word.substring(0, n)) > maxW) n--;
+                    out.add(word.substring(0, n));
+                    word = word.substring(n);
+                }
+                line.append(word);
+            }
+            out.add(line.toString());
+        }
+        return out;
+    }
+
+    public static Color alpha(Color c, double a) {
+        return new Color(c.getRed(), c.getGreen(), c.getBlue(), (int) Math.max(0, Math.min(255, a * 255)));
+    }
+
+    public static Color mix(Color a, Color b, double t) {
+        return new Color((int) (a.getRed() + (b.getRed() - a.getRed()) * t), (int) (a.getGreen() + (b.getGreen() - a.getGreen()) * t),
+                (int) (a.getBlue() + (b.getBlue() - a.getBlue()) * t));
+    }
+
+    /** Couleur stable dérivée d'un texte (avatars). */
+    public static Color colorFor(String s) {
+        Color[] palette = {new Color(0x0A84FF), new Color(0x30D158), new Color(0xFF9F0A), new Color(0xFF375F),
+                new Color(0x5E5CE6), new Color(0x64D2FF), new Color(0xBF5AF2), new Color(0xFF453A)};
+        return palette[Math.floorMod(s == null ? 0 : s.hashCode(), palette.length)];
+    }
+
+    /** Pastille ronde avec initiale. */
+    /** Avatar d'un numéro : tête du skin du joueur si on la connaît, sinon initiale. */
+    public static void avatarOf(Graphics2D g, String number, double cx, double cy, double r) {
+        fr.zeffut.mcphone.client.net.Online on = fr.zeffut.mcphone.client.net.Online.get();
+        avatar(g, on.displayName(number), on.uuidOf(number), cx, cy, r);
+    }
+
+    public static void avatar(Graphics2D g, String name, String uuid, double cx, double cy, double r) {
+        java.awt.image.BufferedImage face = fr.zeffut.mcphone.client.net.SkinHeads.face(uuid);
+        if (face == null) { avatar(g, name, cx, cy, r); return; }
+        Shape oldClip = g.getClip();
+        Object oldInterp = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+        circle(g, new Color(0, 0, 0, 40), cx, cy, r);
+        g.clip(new java.awt.geom.Ellipse2D.Double(cx - r, cy - r, r * 2, r * 2));
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_NEAREST_NEIGHBOR);
+        // Le visage remplit le cercle (les coins du carré sont rognés).
+        double s = r * 2 * 1.08;
+        java.awt.geom.AffineTransform at = new java.awt.geom.AffineTransform();
+        at.translate(cx - s / 2, cy - s / 2);
+        at.scale(s / face.getWidth(), s / face.getHeight());
+        g.drawImage(face, at, null);
+        g.setClip(oldClip);
+        if (oldInterp != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, oldInterp);
+    }
+
+    public static void avatar(Graphics2D g, String name, double cx, double cy, double r) {
+        circle(g, colorFor(name), cx, cy, r);
+        String ini = name == null || name.isEmpty() ? "?" : name.substring(0, 1).toUpperCase();
+        Font f = font(600, (float) (r * 0.95));
+        text(g, ini, cx, cy + r * 0.34, f, Color.WHITE, Align.CENTER);
+    }
+}

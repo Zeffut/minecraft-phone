@@ -1,0 +1,49 @@
+# Déploie le relais en ligne (backend/) sur Cloudflare Workers.
+# Secret du dépôt requis : CLOUDFLARE_API_TOKEN (modèle « Edit Cloudflare Workers »). L'account_id est dans backend/wrangler.toml.
+name: Déployer le relais
+
+on:
+  push:
+    branches: [main, "claude/project-thread-urzgfc"]
+    paths: ["backend/**", ".github/workflows/deploy-relay.yml"]
+  workflow_dispatch:
+
+concurrency: deploy-relay
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Vérifier la présence des secrets
+        env:
+          TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          if [ -z "$TOKEN" ]; then echo "::warning::Secret CLOUDFLARE_API_TOKEN absent : déploiement ignoré"; echo "SKIP=1" >> $GITHUB_ENV; fi
+      - name: Déployer
+        if: env.SKIP != '1'
+        working-directory: backend
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+        run: |
+          set -o pipefail
+          # Clés publiques Mojang (certificats de profil) : injoignables depuis Cloudflare, on les embarque au déploiement.
+          curl -fsS https://api.minecraftservices.com/publickeys -o src/mojang-keys.json
+          node -e 'const k=require("./src/mojang-keys.json");if(!(k.playerCertificateKeys||[]).length)process.exit(1);console.log("Clés Mojang :",k.playerCertificateKeys.length)'
+          npm ci || npm install
+          npx wrangler deploy 2>&1 | tee deploy.log
+      - name: Tester le relais
+        if: env.SKIP != '1'
+        working-directory: backend
+        run: |
+          URL=$(grep -oE 'https://[a-z0-9.-]+\.workers\.dev' deploy.log | head -1)
+          echo "Relais : $URL"
+          # Un nouveau sous-domaine workers.dev peut mettre une minute ou deux à répondre
+          for i in $(seq 1 24); do
+            if curl -fsS "$URL/"; then curl -sS "$URL/diag"; exit 0; fi
+            sleep 10
+          done
+          exit 1

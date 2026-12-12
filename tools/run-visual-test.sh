@@ -4,7 +4,7 @@ set -e
 cd "$(dirname "$0")/.."
 export LIBGL_ALWAYS_SOFTWARE=1
 rm -rf fabric/build/run/clientGameTest/screenshots
-xvfb-run -a -s "-screen 0 1280x720x24" ./gradlew :fabric:runClientGameTest --no-daemon --no-parallel -q > build-visual.log 2>&1 || { tail -40 build-visual.log; exit 1; }
+xvfb-run -a -s "-screen 0 1280x720x24 +extension GLX" ./gradlew :fabric:runClientGameTest --no-daemon --no-parallel -q > build-visual.log 2>&1 || { tail -40 build-visual.log; exit 1; }
 python3 - <<'PY'
 from PIL import Image
 import glob
