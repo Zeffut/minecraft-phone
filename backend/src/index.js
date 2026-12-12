@@ -81,11 +81,31 @@ export default {
 
 const START_BALANCE = 500;
 const GRACE_MS = 20_000; // délai de reconnexion pendant un appel
+const MAX_AMOUNT = 1_000_000;
 const DAILY_BONUS = 100;
 const MAX_SMS = 1000;
 const MAX_POST = 500;
 const MAX_IMAGE = 200_000; // base64
 const FRAME_AUDIO = 1, FRAME_VIDEO = 2;
+// Messages enrichis (0.13) : photos, réactions, lu, en train d'écrire, groupes.
+const FEATURES = ["media", "react", "read", "typing", "group"];
+const MAX_MEDIA = 400_000; // base64 (~300 Ko de JPEG)
+const MEDIA_DAYS = 30, MEDIA_KEEP = 1500;
+const MEDIA_FALLBACK = "[Photo]"; // texte vu par les anciennes versions du mod
+const REACTIONS = ["heart", "like", "dislike", "haha", "emph", "question"];
+const MAX_GROUP = 10;
+
+// Confidentialité. Niveaux : all (tout le monde), fof (amis d'amis), friends (amis), nobody (personne).
+// Joueurs qui n'ont jamais réglé (anciennes versions du mod) : tout reste ouvert comme avant.
+const PRIVACY_LEGACY = Object.freeze({ sms: "all", calls: "all", video: "all", adds: "all", money: "all", online: "all",
+  number: "all", phone: "all", reads: true, findName: true, findNumber: true, nearby: true });
+// Nouvelles versions : anti-spam par défaut (les inconnus passent par une demande d'ami).
+const PRIVACY_DEFAULTS = Object.freeze({ sms: "friends", calls: "friends", video: "friends", adds: "all", money: "friends", online: "friends",
+  number: "all", phone: "all", reads: true, findName: true, findNumber: true, nearby: true });
+const LEVELS = ["all", "fof", "friends", "nobody"];
+const PRIVACY_CHOICES = { sms: ["all", "fof", "friends"], calls: LEVELS, video: LEVELS, adds: ["all", "fof", "nobody"],
+  money: LEVELS, online: LEVELS, number: ["all", "friends"], phone: ["all", "friends", "nobody"],
+  reads: "bool", findName: "bool", findNumber: "bool", nearby: "bool" };
 
 export class Hub extends DurableObject {
   constructor(ctx, env) {
@@ -113,8 +133,27 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS voicemails (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, src TEXT NOT NULL,
         ts INTEGER NOT NULL, secs INTEGER NOT NULL, data TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS voicemails_owner ON voicemails(owner);
+      -- Liens entre joueurs (ligne orientée a -> b) : friend (dans les deux sens), req (a demande b en ami),
+      -- declined (b a refusé la demande de a, ts = date du refus), block (a bloque b).
+      CREATE TABLE IF NOT EXISTS links (a TEXT NOT NULL, b TEXT NOT NULL, kind TEXT NOT NULL, note TEXT, ts INTEGER NOT NULL, PRIMARY KEY (a, b));
+      CREATE INDEX IF NOT EXISTS links_b ON links(b);
+      CREATE TABLE IF NOT EXISTS privacy (uuid TEXT PRIMARY KEY, data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
+      -- Ajouts 0.13 (Messages façon iMessage). Tables séparées : le format des tables existantes ne change pas.
+      CREATE TABLE IF NOT EXISTS media (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, ts INTEGER NOT NULL,
+        kind TEXT NOT NULL, w INTEGER NOT NULL, h INTEGER NOT NULL, data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS msg_extra (id INTEGER PRIMARY KEY, media INTEGER, grp TEXT, gid INTEGER);
+      CREATE TABLE IF NOT EXISTS reactions (msg INTEGER NOT NULL, uuid TEXT NOT NULL, emoji TEXT NOT NULL, ts INTEGER NOT NULL,
+        PRIMARY KEY (msg, uuid));
+      CREATE TABLE IF NOT EXISTS msg_reads (reader TEXT NOT NULL, peer TEXT NOT NULL, upto INTEGER NOT NULL, ts INTEGER NOT NULL,
+        PRIMARY KEY (reader, peer));
+      CREATE TABLE IF NOT EXISTS chat_groups (id TEXT PRIMARY KEY, name TEXT NOT NULL, owner TEXT NOT NULL, ts INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS chat_members (grp TEXT NOT NULL, uuid TEXT NOT NULL, PRIMARY KEY (grp, uuid));
+      CREATE INDEX IF NOT EXISTS chat_members_uuid ON chat_members(uuid);
       CREATE TABLE IF NOT EXISTS grace (uuid TEXT PRIMARY KEY, until INTEGER NOT NULL);
     `);
+    this.migrateFriends();
+    this.migrateLedger();
     // Battement de cœur des clients : « ping » → « pong » sans réveiller l'objet (gratuit).
     try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong")); } catch (_) {}
     // Sockets authentifiés par uuid (reconstruit après hibernation).
@@ -150,7 +189,301 @@ export class Hub extends DurableObject {
 
   byNumber(number) { return this.sql.exec("SELECT * FROM users WHERE number = ?", normNumber(number)).toArray()[0]; }
 
-  pub(u) { return u ? { uuid: u.uuid, name: u.name, number: u.number, online: this.online.has(u.uuid) } : null; }
+  /**
+   * Fiche publique d'un joueur vue par `viewer` (facultatif) : le statut en ligne suit ses réglages ;
+   * avec `discover` (recherche, joueurs autour, demandes), son numéro est masqué s'il le réserve à ses amis.
+   */
+  pub(u, viewer, discover) {
+    if (!u) return null;
+    let online = this.online.has(u.uuid);
+    let number = u.number;
+    if (viewer && viewer !== u.uuid) {
+      const p = this.priv(u.uuid);
+      if (online && !this.allowed(u.uuid, viewer, p.online)) online = false;
+      if (discover && !this.allowed(u.uuid, viewer, p.number)) number = "";
+    }
+    return { uuid: u.uuid, name: u.name, number, online };
+  }
+
+  // ---- Amis, blocage et confidentialité --------------------------------------------------------
+
+  link(a, b) { const r = this.sql.exec("SELECT kind, note, ts FROM links WHERE a = ? AND b = ?", a, b).toArray()[0]; return r || null; }
+  kind(a, b) { const r = this.link(a, b); return r ? r.kind : null; }
+  isFriend(a, b) { return this.kind(a, b) === "friend"; }
+  /** L'un des deux a bloqué l'autre. */
+  blocked(a, b) { return this.kind(a, b) === "block" || this.kind(b, a) === "block"; }
+  mutualFriend(a, b) {
+    return this.sql.exec(`SELECT 1 FROM links x JOIN links y ON y.a = x.b AND y.b = ? AND y.kind = 'friend'
+      WHERE x.a = ? AND x.kind = 'friend' LIMIT 1`, b, a).toArray().length > 0;
+  }
+
+  priv(uuid) {
+    const r = this.sql.exec("SELECT data FROM privacy WHERE uuid = ?", uuid).toArray()[0];
+    if (!r) return PRIVACY_LEGACY;
+    try { return { ...PRIVACY_DEFAULTS, ...JSON.parse(r.data) }; } catch (_) { return PRIVACY_DEFAULTS; }
+  }
+
+  /** `owner` autorise-t-il `other` pour ce niveau (all / fof / friends / nobody) ? Jamais en cas de blocage. */
+  allowed(owner, other, level) {
+    if (owner === other) return true;
+    if (this.blocked(owner, other)) return false;
+    if (level === "all") return true;
+    if (level === "nobody") return false;
+    if (this.isFriend(owner, other)) return true;
+    return level === "fof" && this.mutualFriend(owner, other);
+  }
+
+  /** Journal de la banque : type d'opération, clé d'idempotence et soldes après l'opération (colonnes ajoutées en v2). */
+  migrateLedger() {
+    const cols = new Set(this.sql.exec("PRAGMA table_info(txs)").toArray().map(c => c.name));
+    if (!cols.has("kind")) this.sql.exec("ALTER TABLE txs ADD COLUMN kind TEXT");
+    if (!cols.has("ref")) this.sql.exec("ALTER TABLE txs ADD COLUMN ref TEXT");
+    if (!cols.has("src_bal")) this.sql.exec("ALTER TABLE txs ADD COLUMN src_bal INTEGER");
+    if (!cols.has("dst_bal")) this.sql.exec("ALTER TABLE txs ADD COLUMN dst_bal INTEGER");
+    this.sql.exec("CREATE UNIQUE INDEX IF NOT EXISTS txs_ref ON txs(src, ref) WHERE ref IS NOT NULL AND src IS NOT NULL");
+    this.sql.exec("CREATE UNIQUE INDEX IF NOT EXISTS txs_mint_ref ON txs(dst, ref) WHERE ref IS NOT NULL AND src IS NULL");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS txs_src ON txs(src, ts)");
+    this.sql.exec("CREATE INDEX IF NOT EXISTS txs_dst ON txs(dst, ts)");
+  }
+
+  /**
+   * Seule porte d'entrée pour bouger de l'argent. Tout se fait dans une transaction SQLite du Durable Object
+   * (un seul fil d'exécution : pas de concurrence possible entre deux virements) :
+   *  - `src` null = création monétaire (bonus, bienvenue, plus tard remboursements du shop) ;
+   *  - débit conditionnel (jamais de solde négatif), montants entiers bornés ;
+   *  - `ref` = clé d'idempotence : rejouer la même opération ne débite qu'une fois et renvoie la même ligne ;
+   *  - journal append-only avec les soldes après l'opération, vérifiable par audit().
+   * Renvoie { tx, dup } ou { err }.
+   */
+  transfer({ src, dst, amount, memo, kind, ref }) {
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > MAX_AMOUNT) return { err: "Montant invalide" };
+    if (src && src === dst) return { err: "Impossible de se payer soi-même" };
+    memo = cleanMemo(memo) || "Virement";
+    ref = typeof ref === "string" && /^[A-Za-z0-9:_-]{8,64}$/.test(ref) ? ref : null;
+    return this.ctx.storage.transactionSync(() => {
+      if (ref) {
+        const prev = src ? this.sql.exec("SELECT * FROM txs WHERE src = ? AND ref = ?", src, ref).toArray()[0]
+                         : this.sql.exec("SELECT * FROM txs WHERE src IS NULL AND dst = ? AND ref = ?", dst, ref).toArray()[0];
+        if (prev) return prev.dst === dst && prev.amount === amount ? { tx: prev, dup: true } : { err: "Opération déjà utilisée" };
+      }
+      if (!this.user(dst)) return { err: "Destinataire introuvable" };
+      if (src) {
+        const r = this.sql.exec("UPDATE users SET balance = balance - ? WHERE uuid = ? AND balance >= ?", amount, src, amount);
+        if (r.rowsWritten !== 1) return { err: "Solde insuffisant" };
+      }
+      this.sql.exec("UPDATE users SET balance = balance + ? WHERE uuid = ?", amount, dst);
+      const srcBal = src ? this.user(src).balance : null, dstBal = this.user(dst).balance;
+      if ((srcBal !== null && srcBal < 0) || dstBal > Number.MAX_SAFE_INTEGER / 2) throw new Error("solde incohérent");
+      const tx = this.sql.exec(`INSERT INTO txs (src, dst, amount, memo, ts, kind, ref, src_bal, dst_bal) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?) RETURNING *`,
+        src || null, dst, amount, memo, Date.now(), kind || (src ? "pay" : "mint"), ref, srcBal, dstBal).one();
+      return { tx, dup: false };
+    });
+  }
+
+  /** Vérifie qu'un compte est cohérent : solde = entrées − sorties du journal. */
+  audit(uuid) {
+    const u = this.user(uuid);
+    const r = this.sql.exec(`SELECT COALESCE(SUM(CASE WHEN dst = ? THEN amount ELSE 0 END), 0) -
+      COALESCE(SUM(CASE WHEN src = ? THEN amount ELSE 0 END), 0) AS net FROM txs WHERE src = ? OR dst = ?`, uuid, uuid, uuid, uuid).one();
+    return { ok: !!u && r.net === u.balance, balance: u ? u.balance : 0, ledger: r.net };
+  }
+
+  /** Une seule fois : les contacts réciproques deviennent amis, les contacts à sens unique des demandes. */
+  migrateFriends() {
+    if (this.sql.exec("SELECT 1 FROM meta WHERE k = 'friends_v1'").toArray().length) return;
+    const now = Date.now();
+    const pairs = this.sql.exec(`SELECT c.owner AS a, u.uuid AS b FROM contacts c JOIN users u ON u.number = c.number WHERE u.uuid != c.owner`).toArray();
+    const set = new Set(pairs.map(p => p.a + ">" + p.b));
+    for (const p of pairs) {
+      const kind = set.has(p.b + ">" + p.a) ? "friend" : "req";
+      this.sql.exec("INSERT OR IGNORE INTO links (a, b, kind, note, ts) VALUES (?, ?, ?, NULL, ?)", p.a, p.b, kind, now);
+    }
+    this.sql.exec("INSERT INTO meta (k, v) VALUES ('friends_v1', ?)", String(now));
+  }
+
+  /** Cible d'une action d'ami : par uuid (numéro parfois masqué) ou par numéro. */
+  target(m) {
+    const id = String(m.uuid || "").replace(/-/g, "").toLowerCase();
+    if (/^[0-9a-f]{32}$/.test(id)) return this.user(id);
+    return m.number || m.to ? this.byNumber(m.number || m.to) : null;
+  }
+
+  sendSocial(uuid) {
+    if (!this.online.has(uuid)) return;
+    const rows = this.sql.exec("SELECT * FROM links WHERE a = ? OR b = ? ORDER BY ts DESC", uuid, uuid).toArray();
+    const nicks = new Map(this.sql.exec("SELECT number, name FROM contacts WHERE owner = ?", uuid).toArray().map(c => [c.number, c.name]));
+    const friends = [], incoming = [], outgoing = [], blocked = [];
+    for (const r of rows) {
+      if (r.a === uuid) {
+        const u = this.user(r.b);
+        if (!u) continue;
+        if (r.kind === "friend") friends.push({ ...this.pub(u, uuid), nick: nicks.get(u.number) || null, since: r.ts });
+        else if (r.kind === "req") outgoing.push({ ...this.pub(u, uuid, true), ts: r.ts });
+        else if (r.kind === "block") blocked.push({ ...this.pub(u, uuid, true), ts: r.ts });
+      } else if (r.kind === "req") {
+        const u = this.user(r.a);
+        if (u) incoming.push({ ...this.pub(u, uuid, true), note: r.note || null, ts: r.ts });
+      }
+    }
+    friends.sort((x, y) => (x.nick || x.name).localeCompare(y.nick || y.name, "fr", { sensitivity: "base" }));
+    this.sendTo(uuid, { t: "social", friends, incoming, outgoing, blocked });
+  }
+
+  sendPrivacy(ws, uuid) {
+    const set = this.sql.exec("SELECT 1 FROM privacy WHERE uuid = ?", uuid).toArray().length > 0;
+    this.send(ws, { t: "privacy", privacy: this.priv(uuid), set });
+  }
+
+  /** Après un changement de lien : listes à jour des deux côtés (+ ancienne liste de contacts). */
+  socialChanged(...uuids) {
+    for (const u of uuids) {
+      this.sendSocial(u);
+      const ws = this.online.get(u);
+      if (ws) this.sendContacts(ws, u);
+    }
+  }
+
+  ensureContact(owner, u) {
+    this.sql.exec("INSERT OR IGNORE INTO contacts (owner, number, name) VALUES (?, ?, ?)", owner, u.number, u.name);
+  }
+
+  /** Demande d'ami de `uuid` à `to`. Renvoie null si c'est fait (ou devenu ami), sinon la raison du refus. */
+  ask(uuid, to, note) {
+    if (!to) return "Joueur introuvable";
+    if (to.uuid === uuid) return "C'est toi !";
+    const mine = this.kind(uuid, to.uuid);
+    if (mine === "friend") return null;
+    if (mine === "block") return "Débloque d'abord ce joueur";
+    if (this.kind(to.uuid, uuid) === "block") return "Impossible d'envoyer une demande à ce joueur";
+    if (this.kind(to.uuid, uuid) === "req") { this.befriend(to.uuid, uuid); return null; }
+    if (mine === "req") return null;
+    const p = this.priv(to.uuid);
+    if (p.adds === "nobody") return to.name + " n'accepte pas de demandes d'ami";
+    if (p.adds === "fof" && !this.mutualFriend(uuid, to.uuid)) return to.name + " n'accepte que les amis de ses amis";
+    const prev = this.link(uuid, to.uuid);
+    if (prev && prev.kind === "declined" && Date.now() - prev.ts < 24 * 3600_000) return "Tu pourras renvoyer une demande à " + to.name + " demain";
+    const pending = this.sql.exec("SELECT COUNT(*) AS n FROM links WHERE a = ? AND kind = 'req'", uuid).one().n;
+    if (pending >= 30) return "Trop de demandes en attente : annule-en quelques-unes";
+    const ts = Date.now();
+    note = note ? String(note).slice(0, MAX_SMS).trim() || null : null;
+    this.sql.exec("INSERT OR REPLACE INTO links (a, b, kind, note, ts) VALUES (?, ?, 'req', ?, ?)", uuid, to.uuid, note, ts);
+    this.ensureContact(uuid, to);
+    this.sendTo(to.uuid, { t: "friend_event", kind: "request", peer: this.pub(this.user(uuid), to.uuid, true), note });
+    this.socialChanged(uuid, to.uuid);
+    return null;
+  }
+
+  /** `from` avait demandé `to` en ami : ils deviennent amis (le message joint à la demande est remis). */
+  befriend(from, to) {
+    const req = this.link(from, to);
+    const ts = Date.now();
+    this.sql.exec("INSERT OR REPLACE INTO links (a, b, kind, note, ts) VALUES (?, ?, 'friend', NULL, ?)", from, to, ts);
+    this.sql.exec("INSERT OR REPLACE INTO links (a, b, kind, note, ts) VALUES (?, ?, 'friend', NULL, ?)", to, from, ts);
+    const uf = this.user(from), ut = this.user(to);
+    this.ensureContact(from, ut);
+    this.ensureContact(to, uf);
+    if (req && req.note) {
+      const id = this.sql.exec("INSERT INTO messages (src, dst, body, ts) VALUES (?, ?, ?, ?) RETURNING id", from, to, req.note, req.ts).one().id;
+      const msg = { id, src: uf.number, dst: ut.number, body: req.note, ts: req.ts };
+      this.sendTo(from, { t: "sms", msg, peer: this.pub(ut, from) });
+      this.sendTo(to, { t: "sms", msg, peer: this.pub(uf, to), quiet: true });
+    }
+    this.sendTo(from, { t: "friend_event", kind: "accepted", peer: this.pub(ut, from) });
+    this.socialChanged(from, to);
+  }
+
+  unfriend(a, b) {
+    this.sql.exec("DELETE FROM links WHERE ((a = ? AND b = ?) OR (a = ? AND b = ?)) AND kind != 'block'", a, b, b, a);
+    const ua = this.user(a), ub = this.user(b);
+    if (ub) this.sql.exec("DELETE FROM contacts WHERE owner = ? AND number = ?", a, ub.number);
+    if (ua) this.sql.exec("DELETE FROM contacts WHERE owner = ? AND number = ?", b, ua.number);
+  }
+
+  on_friend_req(ws, uuid, m) {
+    const to = this.target(m);
+    const err = this.ask(uuid, to, m.note);
+    if (err) return this.send(ws, { t: "error", msg: err, ref: "friend" });
+    this.send(ws, { t: "friend_sent", peer: this.pub(to, uuid, true), friend: this.isFriend(uuid, to.uuid) });
+  }
+
+  on_sync_social(ws, uuid) { this.sendSocial(uuid); }
+
+  on_friend_accept(ws, uuid, m) {
+    const from = this.target(m);
+    if (from && this.kind(from.uuid, uuid) === "req") this.befriend(from.uuid, uuid);
+    else this.sendSocial(uuid);
+  }
+
+  on_friend_decline(ws, uuid, m) {
+    const from = this.target(m);
+    if (from && this.kind(from.uuid, uuid) === "req") {
+      this.sql.exec("UPDATE links SET kind = 'declined', note = NULL, ts = ? WHERE a = ? AND b = ?", Date.now(), from.uuid, uuid);
+      this.sql.exec("DELETE FROM contacts WHERE owner = ? AND number = ?", from.uuid, this.user(uuid).number);
+    }
+    this.sendSocial(uuid);
+  }
+
+  on_friend_cancel(ws, uuid, m) {
+    const to = this.target(m);
+    if (to && this.kind(uuid, to.uuid) === "req") {
+      this.sql.exec("DELETE FROM links WHERE a = ? AND b = ?", uuid, to.uuid);
+      this.sql.exec("DELETE FROM contacts WHERE owner = ? AND number = ?", uuid, to.number);
+      this.socialChanged(uuid, to.uuid);
+    } else this.sendSocial(uuid);
+  }
+
+  on_friend_del(ws, uuid, m) {
+    const to = this.target(m);
+    if (to) { this.unfriend(uuid, to.uuid); this.socialChanged(uuid, to.uuid); }
+  }
+
+  on_nick(ws, uuid, m) {
+    const to = this.target(m);
+    const name = String(m.name || "").trim().slice(0, 32);
+    if (!to || !this.isFriend(uuid, to.uuid)) return;
+    if (name) this.sql.exec("INSERT INTO contacts (owner, number, name) VALUES (?, ?, ?) ON CONFLICT(owner, number) DO UPDATE SET name = excluded.name", uuid, to.number, name);
+    else this.sql.exec("UPDATE contacts SET name = ? WHERE owner = ? AND number = ?", to.name, uuid, to.number);
+    this.socialChanged(uuid);
+  }
+
+  on_block(ws, uuid, m) {
+    const to = this.target(m);
+    if (!to || to.uuid === uuid) return;
+    this.unfriend(uuid, to.uuid);
+    this.sql.exec("DELETE FROM links WHERE a = ? AND b = ?", to.uuid, uuid);
+    this.sql.exec("INSERT OR REPLACE INTO links (a, b, kind, note, ts) VALUES (?, ?, 'block', NULL, ?)", uuid, to.uuid, Date.now());
+    // Un appel qui sonne entre les deux s'arrête.
+    for (const r of this.roomsOf(to.uuid)) {
+      if (r.state === "ringing" && r.inviter === uuid) this.leave(r.room, to.uuid, "Appel terminé");
+    }
+    for (const r of this.roomsOf(uuid)) {
+      if (r.state === "ringing" && r.inviter === to.uuid) this.leave(r.room, uuid, "Appel refusé", "decline");
+    }
+    this.socialChanged(uuid, to.uuid);
+  }
+
+  on_unblock(ws, uuid, m) {
+    const to = this.target(m);
+    if (to && this.kind(uuid, to.uuid) === "block") this.sql.exec("DELETE FROM links WHERE a = ? AND b = ?", uuid, to.uuid);
+    this.sendSocial(uuid);
+  }
+
+  on_privacy_set(ws, uuid, m) {
+    const cur = this.sql.exec("SELECT data FROM privacy WHERE uuid = ?", uuid).toArray()[0];
+    let data = {};
+    try { data = cur ? JSON.parse(cur.data) : {}; } catch (_) {}
+    const p = m.privacy && typeof m.privacy === "object" ? m.privacy : {};
+    for (const [k, allowedValues] of Object.entries(PRIVACY_CHOICES)) {
+      if (!(k in p)) continue;
+      const v = p[k];
+      if (allowedValues === "bool" ? typeof v === "boolean" : allowedValues.includes(v)) data[k] = v;
+    }
+    this.sql.exec("INSERT INTO privacy (uuid, data) VALUES (?, ?) ON CONFLICT(uuid) DO UPDATE SET data = excluded.data", uuid, JSON.stringify(data));
+    this.sendPrivacy(ws, uuid);
+    // La visibilité du téléphone en main a peut-être changé : on rediffuse.
+    const att = ws.deserializeAttachment() || {};
+    if (att.server && att.phone) this.castPhone(att.server, uuid, true);
+  }
 
   newNumber() {
     for (;;) {
@@ -246,9 +579,9 @@ export class Hub extends DurableObject {
     const now = Date.now();
     let u = this.user(uuid);
     if (!u) {
-      this.sql.exec("INSERT INTO users (uuid, name, number, balance, daily, created, seen) VALUES (?, ?, ?, ?, 0, ?, ?)",
-        uuid, name, this.newNumber(), START_BALANCE, now, now);
-      this.sql.exec("INSERT INTO txs (src, dst, amount, memo, ts) VALUES (NULL, ?, ?, ?, ?)", uuid, START_BALANCE, "Bienvenue à la MineBanque", now);
+      this.sql.exec("INSERT INTO users (uuid, name, number, balance, daily, created, seen) VALUES (?, ?, ?, 0, 0, ?, ?)",
+        uuid, name, this.newNumber(), now, now);
+      this.transfer({ src: null, dst: uuid, amount: START_BALANCE, memo: "Bienvenue à la MineBanque", kind: "welcome", ref: "welcome:" + uuid.slice(0, 20) });
     } else if (u.name !== name) {
       this.sql.exec("UPDATE users SET name = ? WHERE uuid = ?", name, uuid);
     }
@@ -260,7 +593,7 @@ export class Hub extends DurableObject {
     }
     ws.serializeAttachment({ uuid, name, resume: m.resume === true });
     this.online.set(uuid, ws);
-    this.send(ws, { t: "auth_ok", me: this.me(uuid), verified });
+    this.send(ws, { t: "auth_ok", me: this.me(uuid), verified, features: FEATURES });
     this.on_sync(ws, uuid);
     // Reconnexion : l'appel en cours reprend (état renvoyé à tous ses participants).
     this.sql.exec("DELETE FROM grace WHERE uuid = ?", uuid);
@@ -286,6 +619,16 @@ export class Hub extends DurableObject {
     }
   }
 
+  /** Téléphone sorti / rangé : seuls ceux que ses réglages autorisent le voient (les autres le voient rangé). */
+  castPhone(server, uuid, on) {
+    const lvl = this.priv(uuid).phone;
+    for (const [u, w] of this.online) {
+      if (u === uuid) continue;
+      const a = w.deserializeAttachment() || {};
+      if (a.server === server) this.send(w, { t: "phone", uuid, on: on && this.allowed(uuid, u, lvl) });
+    }
+  }
+
   on_presence(ws, uuid, m) {
     const att = ws.deserializeAttachment() || {};
     const server = typeof m.server === "string" && /^[0-9a-f]{16,64}$/.test(m.server) ? m.server : null;
@@ -301,25 +644,30 @@ export class Hub extends DurableObject {
       for (const [u, w] of this.online) {
         if (u === uuid) continue;
         const a = w.deserializeAttachment() || {};
-        if (a.server === server && a.phone) list.push(u);
+        if (a.server === server && a.phone && this.allowed(u, uuid, this.priv(u).phone)) list.push(u);
       }
       this.send(ws, { t: "phones", uuids: list });
     }
-    if (server !== prevServer ? phone : phone !== prevPhone) this.castServer(server, uuid, { t: "phone", uuid, on: phone });
+    if (server !== prevServer ? phone : phone !== prevPhone) this.castPhone(server, uuid, phone);
   }
 
   // ---- Synchronisation ----------------------------------------------------------------------
 
   on_sync(ws, uuid) {
     const messages = this.sql.exec(
-      `SELECT m.id, m.body, m.ts, s.number AS src, d.number AS dst FROM messages m
-       JOIN users s ON s.uuid = m.src JOIN users d ON d.uuid = m.dst
-       WHERE m.src = ? OR m.dst = ? ORDER BY m.id DESC LIMIT 400`, uuid, uuid).toArray().reverse();
+      `SELECT m.id, m.body, m.ts, s.number AS src, d.number AS dst, x.media, x.grp, x.gid FROM messages m
+       JOIN users s ON s.uuid = m.src JOIN users d ON d.uuid = m.dst LEFT JOIN msg_extra x ON x.id = m.id
+       WHERE m.src = ? OR m.dst = ? ORDER BY m.id DESC LIMIT 400`, uuid, uuid).toArray().reverse().map(cleanMsg);
     const contacts = this.sql.exec("SELECT number, name FROM contacts WHERE owner = ? ORDER BY name COLLATE NOCASE", uuid).toArray();
-    const numbers = new Set([...messages.flatMap(m => [m.src, m.dst]), ...contacts.map(c => c.number)]);
-    const people = [...numbers].map(n => this.pub(this.byNumber(n))).filter(Boolean);
-    this.send(ws, { t: "state", me: this.me(uuid), messages, contacts, people, posts: this.feed(uuid), txs: this.txs(uuid) });
+    const groups = this.groupsOf(uuid);
+    const numbers = new Set([...messages.flatMap(m => [m.src, m.dst]), ...contacts.map(c => c.number), ...groups.flatMap(g => g.members)]);
+    const people = [...numbers].map(n => this.pub(this.byNumber(n), uuid)).filter(Boolean);
+    // Champs ajoutés en 0.13 (reactions, reads, groups) : ignorés par les anciennes versions.
+    this.send(ws, { t: "state", me: this.me(uuid), messages, contacts, people, posts: this.feed(uuid), txs: this.txs(uuid),
+      reactions: this.reactionsFor(messages), reads: this.readsFor(uuid), groups });
     this.sendVoicemails(ws, uuid);
+    this.sendSocial(uuid);
+    this.sendPrivacy(ws, uuid);
   }
 
   feed(uuid, before) {
@@ -327,14 +675,16 @@ export class Hub extends DurableObject {
       `SELECT p.id, p.text, p.ts, p.image IS NOT NULL AS hasImage, u.name, u.number,
          (SELECT COUNT(*) FROM likes l WHERE l.post = p.id) AS likes,
          (SELECT COUNT(*) FROM likes l WHERE l.post = p.id AND l.uuid = ?) AS liked
-       FROM posts p JOIN users u ON u.uuid = p.author WHERE p.id < ? ORDER BY p.id DESC LIMIT 30`,
-      uuid, before || Number.MAX_SAFE_INTEGER).toArray();
+       FROM posts p JOIN users u ON u.uuid = p.author WHERE p.id < ?
+         AND NOT EXISTS (SELECT 1 FROM links k WHERE k.kind = 'block' AND ((k.a = ? AND k.b = p.author) OR (k.a = p.author AND k.b = ?)))
+       ORDER BY p.id DESC LIMIT 30`,
+      uuid, before || Number.MAX_SAFE_INTEGER, uuid, uuid).toArray();
     return rows.map(r => ({ ...r, hasImage: !!r.hasImage, liked: !!r.liked }));
   }
 
   txs(uuid) {
     return this.sql.exec(
-      `SELECT t.id, t.amount, t.memo, t.ts, s.name AS srcName, s.number AS srcNumber, d.name AS dstName, d.number AS dstNumber,
+      `SELECT t.id, t.amount, t.memo, t.ts, t.kind, s.name AS srcName, s.number AS srcNumber, d.name AS dstName, d.number AS dstNumber,
          CASE WHEN t.dst = ? THEN 1 ELSE 0 END AS incoming
        FROM txs t LEFT JOIN users s ON s.uuid = t.src JOIN users d ON d.uuid = t.dst
        WHERE t.src = ? OR t.dst = ? ORDER BY t.id DESC LIMIT 50`, uuid, uuid, uuid).toArray()
@@ -344,16 +694,205 @@ export class Hub extends DurableObject {
   // ---- SMS et contacts ----------------------------------------------------------------------
 
   on_sms(ws, uuid, m) {
-    const body = String(m.body || "").slice(0, MAX_SMS).trim();
+    // 0.13 : « media » (JPEG en base64) facultatif. Le texte stocké reste lisible par les anciennes versions.
+    const media = this.saveMedia(ws, uuid, m);
+    if (media === false) return;
+    const body = media ? MEDIA_FALLBACK : String(m.body || "").slice(0, MAX_SMS).trim();
     const to = this.byNumber(m.to);
     if (!body) return;
     if (!to) return this.send(ws, { t: "error", msg: "Ce numéro n'existe pas", ref: "sms" });
     const me = this.user(uuid);
+    if (to.uuid !== uuid && this.blocked(uuid, to.uuid)) return this.send(ws, { t: "error", msg: "Message non distribué", ref: "sms" });
+    // Anti-spam : un inconnu (selon les réglages du destinataire) passe par une demande d'ami avec son message,
+    // sauf s'il répond à quelqu'un qui lui a écrit le premier.
+    if (to.uuid !== uuid && !this.allowed(to.uuid, uuid, this.priv(to.uuid).sms)
+        && !this.sql.exec("SELECT 1 FROM messages WHERE src = ? AND dst = ? LIMIT 1", to.uuid, uuid).toArray().length) {
+      const err = this.ask(uuid, to, body);
+      const msg = err ? to.name + " n'accepte que les messages de ses amis. " + err
+        : this.isFriend(uuid, to.uuid) ? null
+        : to.name + " n'accepte que les messages de ses amis : ton message part avec une demande d'ami.";
+      if (msg) return this.send(ws, { t: "error", msg, ref: "sms", held: !err, peer: this.pub(to, uuid, true), local: m.local });
+    }
     const ts = Date.now();
     const id = this.sql.exec("INSERT INTO messages (src, dst, body, ts) VALUES (?, ?, ?, ?) RETURNING id", uuid, to.uuid, body, ts).one().id;
     const msg = { id, src: me.number, dst: to.number, body, ts };
-    this.send(ws, { t: "sms", msg, peer: this.pub(to), local: m.local });
-    if (to.uuid !== uuid) this.sendTo(to.uuid, { t: "sms", msg, peer: this.pub(me) });
+    if (media) {
+      this.sql.exec("INSERT INTO msg_extra (id, media) VALUES (?, ?)", id, media);
+      msg.media = media;
+    }
+    this.send(ws, { t: "sms", msg, peer: this.pub(to, uuid), local: m.local });
+    if (to.uuid !== uuid) this.sendTo(to.uuid, { t: "sms", msg, peer: this.pub(me, to.uuid) });
+  }
+
+  // ---- Messages enrichis (0.13) -------------------------------------------------------------
+  // Nouveaux types seulement : les anciennes versions du mod ne les envoient jamais et ignorent ceux qu'elles reçoivent.
+
+  /** Enregistre la photo jointe à un message. null = pas de photo, false = refusée (erreur envoyée). */
+  saveMedia(ws, uuid, m) {
+    if (m.media == null) return null;
+    const data = typeof m.media === "string" ? m.media : "";
+    if (data.length < 100 || data.length > MAX_MEDIA || !/^[A-Za-z0-9+/=]+$/.test(data)) {
+      this.send(ws, { t: "error", msg: "Photo trop lourde", ref: "sms" });
+      return false;
+    }
+    const w = Math.max(1, Math.min(4096, Math.floor(Number(m.mw) || 1))), h = Math.max(1, Math.min(4096, Math.floor(Number(m.mh) || 1)));
+    const ts = Date.now();
+    const id = this.sql.exec("INSERT INTO media (owner, ts, kind, w, h, data) VALUES (?, ?, 'jpg', ?, ?, ?) RETURNING id",
+      uuid, ts, w, h, data).one().id;
+    // Purge : 30 jours et 1500 photos au plus.
+    this.sql.exec("DELETE FROM media WHERE ts < ? OR id <= ?", ts - MEDIA_DAYS * 86400_000, id - MEDIA_KEEP);
+    return id;
+  }
+
+  on_media_get(ws, uuid, m) {
+    const id = Number(m.id) || 0;
+    // Seuls l'expéditeur et les destinataires d'un message qui contient la photo peuvent la lire.
+    const ok = this.sql.exec(`SELECT 1 FROM msg_extra x JOIN messages mm ON mm.id = x.id
+      WHERE x.media = ? AND (mm.src = ? OR mm.dst = ?) LIMIT 1`, id, uuid, uuid).toArray().length > 0;
+    const r = ok ? this.sql.exec("SELECT id, w, h, data FROM media WHERE id = ?", id).toArray()[0] : null;
+    this.send(ws, r ? { t: "media", id, w: r.w, h: r.h, data: r.data } : { t: "media", id, data: null });
+  }
+
+  groupsOf(uuid) {
+    return this.sql.exec("SELECT g.* FROM chat_groups g JOIN chat_members c ON c.grp = g.id WHERE c.uuid = ?", uuid).toArray()
+      .map(g => this.groupInfo(g));
+  }
+
+  groupInfo(g) {
+    const members = this.sql.exec("SELECT u.number FROM chat_members c JOIN users u ON u.uuid = c.uuid WHERE c.grp = ?", g.id)
+      .toArray().map(r => r.number);
+    return { id: g.id, name: g.name, members };
+  }
+
+  memberUuids(grp) { return this.sql.exec("SELECT uuid FROM chat_members WHERE grp = ?", grp).toArray().map(r => r.uuid); }
+
+  castGroup(grp, obj) { for (const u of this.memberUuids(grp)) this.sendTo(u, obj); }
+
+  sendGroup(grp, extra) {
+    const g = this.sql.exec("SELECT * FROM chat_groups WHERE id = ?", grp).toArray()[0];
+    if (!g) return;
+    const info = this.groupInfo(g);
+    const people = info.members.map(n => this.pub(this.byNumber(n))).filter(Boolean);
+    for (const u of this.memberUuids(grp)) this.sendTo(u, { t: "group", group: info, people, ...extra });
+  }
+
+  on_group_new(ws, uuid, m) {
+    const nums = Array.isArray(m.members) ? m.members.slice(0, MAX_GROUP) : [];
+    const all = [...new Map(nums.map(n => this.byNumber(n)).filter(u => u && u.uuid !== uuid).map(u => [u.uuid, u])).values()];
+    // Anti-spam : on ne met dans un groupe que des joueurs qui acceptent nos messages.
+    const users = all.filter(u => this.allowed(u.uuid, uuid, this.priv(u.uuid).sms));
+    const refused = all.filter(u => !users.includes(u));
+    if (users.length < 1) return this.send(ws, { t: "error", msg: refused.length ? refused.map(u => u.name).join(", ") + " n'accepte que les messages de ses amis" : "Ajoute au moins un destinataire", ref: "group" });
+    if (refused.length) this.send(ws, { t: "error", msg: "Pas ajouté (messages réservés aux amis) : " + refused.map(u => u.name).join(", "), ref: "group" });
+    const id = randomHex(8);
+    const name = String(m.name || "").trim().slice(0, 32);
+    this.sql.exec("INSERT INTO chat_groups (id, name, owner, ts) VALUES (?, ?, ?, ?)", id, name, uuid, Date.now());
+    for (const u of [this.user(uuid), ...users]) this.sql.exec("INSERT OR IGNORE INTO chat_members (grp, uuid) VALUES (?, ?)", id, u.uuid);
+    this.sendGroup(id, {});
+    this.send(ws, { t: "group_made", id, ref: m.ref || null });
+  }
+
+  on_group_set(ws, uuid, m) {
+    const grp = String(m.id || "");
+    if (!this.memberUuids(grp).includes(uuid)) return;
+    this.sql.exec("UPDATE chat_groups SET name = ? WHERE id = ?", String(m.name || "").trim().slice(0, 32), grp);
+    this.sendGroup(grp, { by: this.user(uuid).number });
+  }
+
+  on_group_leave(ws, uuid, m) {
+    const grp = String(m.id || "");
+    if (!this.memberUuids(grp).includes(uuid)) return;
+    this.sql.exec("DELETE FROM chat_members WHERE grp = ? AND uuid = ?", grp, uuid);
+    this.send(ws, { t: "group_left", id: grp });
+    if (this.memberUuids(grp).length === 0) this.sql.exec("DELETE FROM chat_groups WHERE id = ?", grp);
+    else this.sendGroup(grp, {});
+  }
+
+  /** Message de groupe : une ligne par destinataire (les anciennes versions le voient comme un SMS de l'expéditeur). */
+  on_gsms(ws, uuid, m) {
+    const grp = String(m.grp || "");
+    const members = this.memberUuids(grp);
+    if (!members.includes(uuid)) return this.send(ws, { t: "error", msg: "Tu ne fais plus partie de ce groupe", ref: "sms" });
+    const media = this.saveMedia(ws, uuid, m);
+    if (media === false) return;
+    const body = media ? MEDIA_FALLBACK : String(m.body || "").slice(0, MAX_SMS).trim();
+    if (!body) return;
+    const me = this.user(uuid);
+    const ts = Date.now();
+    let gid = 0, first = null;
+    for (const u of members) {
+      if (u === uuid || this.blocked(uuid, u)) continue;
+      const id = this.sql.exec("INSERT INTO messages (src, dst, body, ts) VALUES (?, ?, ?, ?) RETURNING id", uuid, u, body, ts).one().id;
+      if (!gid) gid = id;
+      this.sql.exec("INSERT INTO msg_extra (id, media, grp, gid) VALUES (?, ?, ?, ?)", id, media, grp, gid);
+      const to = this.user(u);
+      const msg = { id, src: me.number, dst: to.number, body, ts, grp, gid };
+      if (media) msg.media = media;
+      if (!first) first = msg;
+      this.sendTo(u, { t: "sms", msg, peer: this.pub(me, u) });
+    }
+    if (first) this.send(ws, { t: "sms", msg: first, local: m.local });
+  }
+
+  /** Destinataires concernés par un message (2 personnes, ou tout le groupe). */
+  partiesOf(id) {
+    const row = this.sql.exec("SELECT m.src, m.dst, x.grp FROM messages m LEFT JOIN msg_extra x ON x.id = m.id WHERE m.id = ?", id).toArray()[0];
+    if (!row) return null;
+    return row.grp ? this.memberUuids(row.grp).concat(row.src) : [row.src, row.dst];
+  }
+
+  on_react(ws, uuid, m) {
+    const id = Number(m.id) || 0;
+    const parties = this.partiesOf(id);
+    if (!parties || !parties.includes(uuid)) return;
+    const emoji = REACTIONS.includes(m.emoji) ? m.emoji : "";
+    if (emoji) this.sql.exec("INSERT INTO reactions (msg, uuid, emoji, ts) VALUES (?, ?, ?, ?) ON CONFLICT(msg, uuid) DO UPDATE SET emoji = excluded.emoji, ts = excluded.ts",
+      id, uuid, emoji, Date.now());
+    else this.sql.exec("DELETE FROM reactions WHERE msg = ? AND uuid = ?", id, uuid);
+    const number = this.user(uuid).number;
+    for (const u of new Set(parties)) this.sendTo(u, { t: "react", id, number, emoji });
+  }
+
+  reactionsFor(messages) {
+    const ids = [...new Set(messages.map(m => m.gid || m.id))];
+    const out = [];
+    for (let i = 0; i < ids.length; i += 90) {
+      const chunk = ids.slice(i, i + 90);
+      out.push(...this.sql.exec(`SELECT r.msg AS id, u.number, r.emoji FROM reactions r JOIN users u ON u.uuid = r.uuid
+        WHERE r.msg IN (${chunk.map(() => "?").join(",")})`, ...chunk).toArray());
+    }
+    return out;
+  }
+
+  /** Jusqu'où mes correspondants ont lu mes messages. */
+  readsFor(uuid) {
+    // Seulement ceux qui partagent leurs accusés de lecture (réglage de confidentialité « reads »).
+    return this.sql.exec(`SELECT u.uuid, u.number AS by, r.upto AS upTo, r.ts FROM msg_reads r JOIN users u ON u.uuid = r.reader
+      WHERE r.peer = ?`, uuid).toArray().filter(r => this.priv(r.uuid).reads !== false && !this.blocked(uuid, r.uuid))
+      .map(({ uuid: _, ...r }) => r);
+  }
+
+  on_read(ws, uuid, m) {
+    const peer = this.byNumber(m.peer);
+    const upTo = Math.floor(Number(m.upTo) || 0);
+    if (!peer || peer.uuid === uuid || upTo <= 0) return;
+    const ts = Date.now();
+    this.sql.exec(`INSERT INTO msg_reads (reader, peer, upto, ts) VALUES (?, ?, ?, ?)
+      ON CONFLICT(reader, peer) DO UPDATE SET upto = MAX(upto, excluded.upto), ts = excluded.ts`, uuid, peer.uuid, upTo, ts);
+    if (this.priv(uuid).reads !== false && !this.blocked(uuid, peer.uuid)) this.sendTo(peer.uuid, { t: "read", by: this.user(uuid).number, upTo, ts });
+  }
+
+  on_typing(ws, uuid, m) {
+    const number = this.user(uuid).number, on = !!m.on;
+    if (m.grp) {
+      const grp = String(m.grp);
+      const members = this.memberUuids(grp);
+      if (!members.includes(uuid)) return;
+      for (const u of members) if (u !== uuid) this.sendTo(u, { t: "typing", from: number, grp, on });
+      return;
+    }
+    const to = this.byNumber(m.to);
+    if (to && to.uuid !== uuid && !this.blocked(uuid, to.uuid)) this.sendTo(to.uuid, { t: "typing", from: number, on });
   }
 
   on_contact_set(ws, uuid, m) {
@@ -362,17 +901,25 @@ export class Hub extends DurableObject {
     if (!number || !name) return;
     this.sql.exec("INSERT INTO contacts (owner, number, name) VALUES (?, ?, ?) ON CONFLICT(owner, number) DO UPDATE SET name = excluded.name",
       uuid, number, name);
+    // Anciennes versions : ajouter un contact = demander en ami (en silence si c'est refusé).
+    const to = this.byNumber(number);
+    if (to && to.uuid !== uuid && !this.isFriend(uuid, to.uuid)) this.ask(uuid, to, null);
     this.sendContacts(ws, uuid);
+    this.sendSocial(uuid);
   }
 
   on_contact_del(ws, uuid, m) {
-    this.sql.exec("DELETE FROM contacts WHERE owner = ? AND number = ?", uuid, normNumber(m.number));
+    const number = normNumber(m.number);
+    this.sql.exec("DELETE FROM contacts WHERE owner = ? AND number = ?", uuid, number);
+    const to = this.byNumber(number);
+    if (to && to.uuid !== uuid && this.kind(uuid, to.uuid) !== "block") { this.unfriend(uuid, to.uuid); this.socialChanged(to.uuid); }
     this.sendContacts(ws, uuid);
+    this.sendSocial(uuid);
   }
 
   sendContacts(ws, uuid) {
     const contacts = this.sql.exec("SELECT number, name FROM contacts WHERE owner = ? ORDER BY name COLLATE NOCASE", uuid).toArray();
-    const people = contacts.map(c => this.pub(this.byNumber(c.number))).filter(Boolean);
+    const people = contacts.map(c => this.pub(this.byNumber(c.number), uuid)).filter(Boolean);
     this.send(ws, { t: "contacts", contacts, people });
   }
 
@@ -380,7 +927,19 @@ export class Hub extends DurableObject {
     let u = null;
     if (m.number) u = this.byNumber(m.number);
     else if (m.name) u = this.sql.exec("SELECT * FROM users WHERE name = ? COLLATE NOCASE", String(m.name)).toArray()[0];
-    this.send(ws, { t: "lookup", query: m.number || m.name, person: this.pub(u) });
+    if (u && !this.findable(u.uuid, uuid, m.number ? "number" : "name")) u = null;
+    this.send(ws, { t: "lookup", query: m.number || m.name, person: this.pub(u, uuid, true) });
+  }
+
+  /** `u` peut-il être trouvé par `viewer` (par pseudo, numéro ou « autour de moi ») ? Ses amis le trouvent toujours. */
+  findable(u, viewer, how) {
+    if (u === viewer) return true;
+    if (this.blocked(u, viewer)) return false;
+    if (this.isFriend(u, viewer)) return true;
+    const p = this.priv(u);
+    if (how === "number") return p.findNumber && p.number === "all";
+    if (how === "nearby") return p.nearby;
+    return p.findName;
   }
 
   // Recherche de joueurs par pseudo (début du nom) ou numéro, pour l'ajout rapide de contacts.
@@ -388,13 +947,15 @@ export class Hub extends DurableObject {
     const q = String(m.q || "").trim().slice(0, 16);
     let rows = [];
     if (/^[0-9 ]{2,}$/.test(q)) {
-      rows = this.sql.exec("SELECT * FROM users WHERE number LIKE ? AND uuid != ? LIMIT 8", normNumber(q) + "%", uuid).toArray();
+      rows = this.sql.exec("SELECT * FROM users WHERE number LIKE ? AND uuid != ? LIMIT 16", normNumber(q) + "%", uuid).toArray();
     } else if (/^[A-Za-z0-9_]{2,16}$/.test(q)) {
-      rows = this.sql.exec("SELECT * FROM users WHERE name LIKE ? ESCAPE '\\' AND uuid != ? ORDER BY length(name) LIMIT 8",
+      rows = this.sql.exec("SELECT * FROM users WHERE name LIKE ? ESCAPE '\\' AND uuid != ? ORDER BY length(name) LIMIT 16",
         q.replace(/_/g, "\\_") + "%", uuid).toArray();
     }
-    rows.sort((a, b) => (this.online.has(b.uuid) ? 1 : 0) - (this.online.has(a.uuid) ? 1 : 0));
-    this.send(ws, { t: "search", q, people: rows.map(u => this.pub(u)) });
+    const how = /^[0-9 ]{2,}$/.test(q) ? "number" : "name";
+    const people = rows.filter(u => this.findable(u.uuid, uuid, how)).map(u => this.pub(u, uuid, true));
+    people.sort((a, b) => (b.online ? 1 : 0) - (a.online ? 1 : 0));
+    this.send(ws, { t: "search", q, people });
   }
 
   // Joueurs connectés au même serveur Minecraft (avec le mod), pour les ajouter d'un geste.
@@ -405,7 +966,7 @@ export class Hub extends DurableObject {
       for (const [u, w] of this.online) {
         if (u === uuid) continue;
         const a = w.deserializeAttachment() || {};
-        if (a.server === att.server) { const p = this.pub(this.user(u)); if (p) people.push(p); }
+        if (a.server === att.server && this.findable(u, uuid, "nearby")) { const p = this.pub(this.user(u), uuid, true); if (p) people.push(p); }
       }
     }
     this.send(ws, { t: "nearby", people: people.slice(0, 50) });
@@ -413,14 +974,17 @@ export class Hub extends DurableObject {
 
   // « AirDrop » : envoie sa fiche à un joueur, qui peut l'ajouter en un geste.
   on_share(ws, uuid, m) {
-    const to = this.byNumber(m.to);
-    if (!to || to.uuid === uuid || !this.online.has(to.uuid)) return this.send(ws, { t: "error", msg: "Ce joueur n'est pas connecté" });
+    const to = this.target(m);
+    if (!to || to.uuid === uuid || !this.online.has(to.uuid) || this.blocked(uuid, to.uuid)) return this.send(ws, { t: "error", msg: "Ce joueur n'est pas connecté" });
     const now = Date.now(), att = ws.deserializeAttachment() || {};
     if (att.lastShare && now - att.lastShare < 1500) return;
     att.lastShare = now;
     ws.serializeAttachment(att);
-    this.sendTo(to.uuid, { t: "share", peer: this.pub(this.user(uuid)) });
-    this.send(ws, { t: "shared", peer: this.pub(to) });
+    // Partager sa fiche = proposer d'être amis : l'autre n'a plus qu'à accepter.
+    if (!this.isFriend(uuid, to.uuid)) this.ask(uuid, to, null);
+    // L'autre voit le numéro de celui qui lui envoie sa fiche (c'est le but).
+    this.sendTo(to.uuid, { t: "share", peer: this.pub(this.user(uuid), to.uuid) });
+    this.send(ws, { t: "shared", peer: this.pub(to, uuid, true) });
   }
 
   // ---- Réseau social ------------------------------------------------------------------------
@@ -435,7 +999,7 @@ export class Hub extends DurableObject {
     this.sql.exec("DELETE FROM posts WHERE id <= ?", id - 1000);
     const u = this.user(uuid);
     const post = { id, text, ts, hasImage: !!image, name: u.name, number: u.number, likes: 0, liked: false };
-    for (const [other, sock] of this.online) this.send(sock, { t: "post", post, mine: other === uuid });
+    for (const [other, sock] of this.online) if (other === uuid || !this.blocked(uuid, other)) this.send(sock, { t: "post", post, mine: other === uuid });
   }
 
   on_feed(ws, uuid, m) { this.send(ws, { t: "feed", posts: this.feed(uuid, m.before), before: m.before || null }); }
@@ -466,34 +1030,44 @@ export class Hub extends DurableObject {
   // ---- Banque -------------------------------------------------------------------------------
 
   on_pay(ws, uuid, m) {
-    const amount = Math.floor(Number(m.amount));
-    const memo = String(m.memo || "Virement").slice(0, 60);
-    const to = this.byNumber(m.to);
-    if (!to) return this.send(ws, { t: "error", msg: "Ce numéro n'existe pas", ref: "pay" });
-    if (to.uuid === uuid) return this.send(ws, { t: "error", msg: "Impossible de se payer soi-même", ref: "pay" });
-    if (!(amount > 0 && amount <= 1_000_000)) return this.send(ws, { t: "error", msg: "Montant invalide", ref: "pay" });
-    const ok = this.ctx.storage.transactionSync(() => {
-      const me = this.user(uuid);
-      if (me.balance < amount) return false;
-      this.sql.exec("UPDATE users SET balance = balance - ? WHERE uuid = ?", amount, uuid);
-      this.sql.exec("UPDATE users SET balance = balance + ? WHERE uuid = ?", amount, to.uuid);
-      this.sql.exec("INSERT INTO txs (src, dst, amount, memo, ts) VALUES (?, ?, ?, ?, ?)", uuid, to.uuid, amount, memo, Date.now());
-      return true;
-    });
-    if (!ok) return this.send(ws, { t: "error", msg: "Solde insuffisant", ref: "pay" });
-    this.send(ws, { t: "bank", me: this.me(uuid), txs: this.txs(uuid), sent: { amount, to: this.pub(to) } });
+    const ref = typeof m.ref === "string" ? m.ref : null;
+    const fail = (msg) => this.send(ws, { t: "error", msg, ref: "pay", op: ref });
+    const amount = typeof m.amount === "number" ? m.amount : NaN;
+    const to = this.target(m);
+    if (!to) return fail("Ce numéro n'existe pas");
+    if (to.uuid === uuid) return fail("Impossible de se payer soi-même");
+    if (!Number.isSafeInteger(amount) || amount <= 0 || amount > MAX_AMOUNT) return fail("Montant invalide");
+    if (this.blocked(uuid, to.uuid)) return fail("Virement impossible vers ce joueur");
+    if (!this.allowed(to.uuid, uuid, this.priv(to.uuid).money)) return fail(to.name + " n'accepte que les virements de ses amis");
+    // Limites anti-abus (ignorées pour un rejeu idempotent) : 12 virements par minute, 200 par jour.
+    const dupe = ref && this.sql.exec("SELECT 1 FROM txs WHERE src = ? AND ref = ?", uuid, ref).toArray().length;
+    if (!dupe) {
+      const now = Date.now();
+      const perMin = this.sql.exec("SELECT COUNT(*) AS n FROM txs WHERE src = ? AND ts > ?", uuid, now - 60_000).one().n;
+      const perDay = this.sql.exec("SELECT COUNT(*) AS n FROM txs WHERE src = ? AND ts > ?", uuid, now - 86400_000).one().n;
+      if (perMin >= 12) return fail("Doucement ! Trop de virements d'un coup, réessaie dans une minute");
+      if (perDay >= 200) return fail("Limite de 200 virements par jour atteinte");
+    }
+    const r = this.transfer({ src: uuid, dst: to.uuid, amount, memo: m.memo, kind: "pay", ref });
+    if (r.err) return fail(r.err);
+    const memo = r.tx.memo;
+    this.send(ws, { t: "bank", me: this.me(uuid), txs: this.txs(uuid), sent: { amount, memo, to: this.pub(to, uuid), op: ref, id: r.tx.id, dup: r.dup } });
+    if (r.dup) return;
     const from = this.user(uuid);
-    this.sendTo(to.uuid, { t: "bank", me: this.me(to.uuid), txs: this.txs(to.uuid), received: { amount, memo, from: this.pub(from) } });
+    this.sendTo(to.uuid, { t: "bank", me: this.me(to.uuid), txs: this.txs(to.uuid), received: { amount, memo, from: this.pub(from, to.uuid), id: r.tx.id } });
   }
 
   on_daily(ws, uuid) {
-    const u = this.user(uuid);
     const now = Date.now();
-    if (now - u.daily < 20 * 3600 * 1000) return this.send(ws, { t: "error", msg: "Bonus déjà récupéré aujourd'hui", ref: "daily" });
-    this.sql.exec("UPDATE users SET balance = balance + ?, daily = ? WHERE uuid = ?", DAILY_BONUS, now, uuid);
-    this.sql.exec("INSERT INTO txs (src, dst, amount, memo, ts) VALUES (NULL, ?, ?, ?, ?)", uuid, DAILY_BONUS, "Bonus quotidien", now);
+    // Réservation atomique du bonus : un double clic ou deux PC en même temps n'en donnent qu'un.
+    const day = Math.floor(now / 3600_000);
+    const ok = this.sql.exec("UPDATE users SET daily = ? WHERE uuid = ? AND daily < ?", now, uuid, now - 20 * 3600 * 1000).rowsWritten === 1;
+    if (!ok) return this.send(ws, { t: "error", msg: "Bonus déjà récupéré aujourd'hui", ref: "daily" });
+    this.transfer({ src: null, dst: uuid, amount: DAILY_BONUS, memo: "Bonus quotidien", kind: "daily", ref: "daily:" + day });
     this.send(ws, { t: "bank", me: this.me(uuid), txs: this.txs(uuid) });
   }
+
+  on_bank_audit(ws, uuid) { this.send(ws, { t: "bank_audit", ...this.audit(uuid) }); }
 
   on_bank(ws, uuid) { this.send(ws, { t: "bank", me: this.me(uuid), txs: this.txs(uuid) }); }
 
@@ -579,6 +1153,18 @@ export class Hub extends DurableObject {
     return null;
   }
 
+  /** Raison si `to` n'accepte pas d'appel de `uuid` (blocage, réglages de confidentialité), sinon null. */
+  callRefusal(uuid, to, video) {
+    if (this.blocked(uuid, to.uuid)) return to.name + " n'est pas disponible";
+    const p = this.priv(to.uuid);
+    if (this.allowed(to.uuid, uuid, video ? p.video : p.calls)) return null;
+    const lvl = video ? p.video : p.calls;
+    const what = video ? "les FaceTime" : "les appels";
+    return lvl === "nobody" ? to.name + " n'accepte pas " + what
+      : lvl === "fof" ? to.name + " n'accepte que " + what + " des amis de ses amis"
+      : to.name + " n'accepte que " + what + " de ses amis";
+  }
+
   missedText(to, why) {
     return why === "offline" ? to.name + " n'est pas connecté" : to.name + " est déjà en ligne";
   }
@@ -587,6 +1173,8 @@ export class Hub extends DurableObject {
     const to = this.byNumber(m.to);
     if (!to) return this.send(ws, { t: "call_end", reason: "Numéro inconnu" });
     if (to.uuid === uuid) return this.send(ws, { t: "call_end", reason: "Tu ne peux pas t'appeler toi-même" });
+    const refused = this.callRefusal(uuid, to, !!m.video);
+    if (refused) return this.send(ws, { t: "call_end", reason: refused });
     const why = this.ringable(to);
     if (why) return this.send(ws, { t: "call_end", reason: this.missedText(to, why), vm: to.number });
     // Un nouvel appel met l'appel en cours en attente (on libère l'éventuel appel déjà en attente).
@@ -608,6 +1196,8 @@ export class Hub extends DurableObject {
     if (!act || !to || to.uuid === uuid) return;
     if (this.memberOf(act.room, to.uuid)) return;
     if (this.membersOf(act.room).length >= 6) return this.send(ws, { t: "error", msg: "6 participants au maximum" });
+    const refused = this.callRefusal(uuid, to, !!this.room(act.room).video);
+    if (refused) return this.send(ws, { t: "error", msg: refused });
     const why = this.ringable(to);
     if (why) return this.send(ws, { t: "error", msg: this.missedText(to, why) });
     this.addMember(act.room, to.uuid, "ringing", uuid);
@@ -712,7 +1302,7 @@ export class Hub extends DurableObject {
   sendVoicemails(ws, uuid) {
     this.sql.exec("DELETE FROM voicemails WHERE ts < ?", Date.now() - 14 * 86400_000);
     const list = this.sql.exec("SELECT id, src, ts, secs FROM voicemails WHERE owner = ? ORDER BY id DESC", uuid).toArray()
-      .map(v => ({ id: v.id, ts: v.ts, secs: v.secs, peer: this.pub(this.user(v.src)) })).filter(v => v.peer);
+      .map(v => ({ id: v.id, ts: v.ts, secs: v.secs, peer: this.pub(this.user(v.src), uuid) })).filter(v => v.peer);
     this.send(ws, { t: "voicemails", list });
   }
 
@@ -721,6 +1311,7 @@ export class Hub extends DurableObject {
     const data = typeof m.data === "string" ? m.data : "";
     const secs = Math.max(1, Math.min(30, Math.round(Number(m.secs) || 0)));
     if (!to || to.uuid === uuid || data.length < 100 || data.length > 700_000 || !/^[A-Za-z0-9+/=]+$/.test(data)) return;
+    if (this.callRefusal(uuid, to, false)) return this.send(ws, { t: "error", msg: "Message vocal non distribué", ref: "voicemail" });
     const ts = Date.now();
     const id = this.sql.exec("INSERT INTO voicemails (owner, src, ts, secs, data) VALUES (?, ?, ?, ?, ?) RETURNING id",
       to.uuid, uuid, ts, secs, data).one().id;
@@ -744,10 +1335,23 @@ export class Hub extends DurableObject {
   on_ping(ws) { this.send(ws, { t: "pong" }); }
 }
 
+/** Retire les champs 0.13 vides d'un message (format identique à l'ancien pour un SMS simple). */
+function cleanMsg(m) {
+  const o = { id: m.id, body: m.body, ts: m.ts, src: m.src, dst: m.dst };
+  if (m.media) o.media = m.media;
+  if (m.grp) { o.grp = m.grp; o.gid = m.gid; }
+  return o;
+}
+
 function randomHex(bytes) {
   const a = new Uint8Array(bytes);
   crypto.getRandomValues(a);
   return [...a].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+
+/** Motif de virement : texte simple, sans caractères de contrôle, 60 caractères au plus. */
+function cleanMemo(s) {
+  return String(s || "").replace(/[\u0000-\u001f\u007f\u2028\u2029]/g, " ").replace(/\s+/g, " ").trim().slice(0, 60);
 }
 
 function normNumber(n) {

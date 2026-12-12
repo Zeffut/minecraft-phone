@@ -112,6 +112,20 @@ public final class Photos {
         });
     }
 
+    /** Enregistre un fichier déjà encodé (photo reçue par message) dans la galerie, sauf s'il y est déjà. */
+    public static void saveBytes(byte[] data, String name) {
+        try {
+            File dir = phoneDir();
+            dir.mkdirs();
+            File f = new File(dir, name);
+            if (f.exists()) return;
+            java.nio.file.Files.write(f.toPath(), data);
+            invalidate();
+        } catch (Exception e) {
+            PhoneMod.LOG.warn("Photo reçue non enregistrée", e);
+        }
+    }
+
     public static boolean delete(File f) {
         boolean ok = f.delete();
         invalidate();

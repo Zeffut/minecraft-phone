@@ -1,16 +1,50 @@
 package fr.zeffut.mcphone.client.apps;
 
 import fr.zeffut.mcphone.client.data.PhoneData;
+import fr.zeffut.mcphone.client.net.Online;
+import fr.zeffut.mcphone.client.net.PhoneNet;
 import fr.zeffut.mcphone.client.ui.*;
 
 import java.awt.*;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-/** Réglages : apparence, fond d'écran, heure, sons, à propos. */
+/** Réglages : apparence, fond d'écran, heure, sons, confidentialité, à propos. */
 public final class SettingsApp extends App {
-    private enum Page { MAIN, WALLPAPER, ABOUT }
+    private enum Page { MAIN, WALLPAPER, ABOUT, PRIVACY, CHOICE, BLOCKED }
     private Page page = Page.MAIN;
+
+    /** Un réglage à choix multiple : clé côté relais, libellé, valeurs possibles et leurs noms, explication. */
+    private record Choice(String key, String label, String def, String[] values, String[] names, String help) {
+        String name(String v) {
+            for (int i = 0; i < values.length; i++) if (values[i].equals(v)) return names[i];
+            return v;
+        }
+    }
+
+    private static final String[] L4 = {"all", "fof", "friends", "nobody"};
+    private static final String[] N4 = {"Tout le monde", "Amis d'amis", "Mes amis", "Personne"};
+    private static final Choice SMS = new Choice("sms", "Messages", "friends", new String[]{"all", "fof", "friends"},
+            new String[]{"Tout le monde", "Amis d'amis", "Mes amis"},
+            "Les autres ne peuvent pas t'écrire directement : leur premier message arrive avec une demande d'ami, que tu acceptes ou non. Tu peux toujours répondre à quelqu'un qui t'a écrit.");
+    private static final Choice CALLS = new Choice("calls", "Appels", "friends", L4, N4,
+            "Qui peut te faire sonner. Les autres entendent que tu n'acceptes pas leurs appels.");
+    private static final Choice VIDEO = new Choice("video", "FaceTime", "friends", L4, N4,
+            "Qui peut t'appeler en vidéo.");
+    private static final Choice MONEY = new Choice("money", "Virements", "friends", L4, N4,
+            "Qui peut t'envoyer des émeraudes à la MineBanque.");
+    private static final Choice ADDS = new Choice("adds", "Demandes d'ami", "all", new String[]{"all", "fof", "nobody"},
+            new String[]{"Tout le monde", "Amis d'amis", "Personne"},
+            "Qui peut t'envoyer une demande d'ami. Avec « Personne », c'est toi qui fais les demandes.");
+    private static final Choice ONLINE = new Choice("online", "Statut en ligne", "friends", L4, N4,
+            "Qui voit le point vert quand tu es connecté.");
+    private static final Choice NUMBER = new Choice("number", "Mon numéro", "all", new String[]{"all", "friends"},
+            new String[]{"Tout le monde", "Mes amis"},
+            "Avec « Mes amis », ton numéro est masqué dans les recherches, les demandes et la liste des joueurs du serveur, et on ne peut plus te trouver en le tapant. Les gens que tu appelles ou à qui tu écris le voient toujours.");
+    private static final Choice PHONE = new Choice("phone", "Téléphone en main", "all", new String[]{"all", "friends", "nobody"},
+            new String[]{"Tout le monde", "Mes amis", "Personne"},
+            "Qui, sur ton serveur, voit le téléphone dans ta main quand tu le sors.");
+    private Choice choice;
 
     public SettingsApp() { super("settings", "Réglages"); }
 
@@ -18,6 +52,7 @@ public final class SettingsApp extends App {
 
     @Override
     public boolean back() {
+        if (page == Page.CHOICE || page == Page.BLOCKED) { page = Page.PRIVACY; scroll.reset(); return true; }
         if (page != Page.MAIN) { page = Page.MAIN; scroll.reset(); return true; }
         return false;
     }
@@ -29,6 +64,9 @@ public final class SettingsApp extends App {
             case MAIN -> renderMain(g, ctx);
             case WALLPAPER -> renderWallpaper(g, ctx);
             case ABOUT -> renderAbout(g, ctx);
+            case PRIVACY -> renderPrivacy(g, ctx);
+            case CHOICE -> renderChoice(g, ctx);
+            case BLOCKED -> renderBlocked(g, ctx);
         }
     }
 
@@ -99,6 +137,9 @@ public final class SettingsApp extends App {
         toggleRow(g, ctx, "bell", Ui.RED, "Notifications", () -> s.notifications, v -> s.notifications = v, false);
         toggleRow(g, ctx, "speaker", Ui.PINK, "Sons des touches", () -> s.clickSounds, v -> s.clickSounds = v, true);
 
+        section(g, null, 1);
+        linkRow(g, ctx, "lock", new Color(0x0A84FF), "Confidentialité", null, () -> { page = Page.PRIVACY; scroll.reset(); }, true);
+
         section(g, "Musique", 1);
         iconBox(g, "speaker", Ui.ORANGE, rowY);
         double bx = 58, bw = Ui.W - 92, by = rowY + 20;
@@ -114,6 +155,132 @@ public final class SettingsApp extends App {
 
         section(g, null, 1);
         linkRow(g, ctx, "info", new Color(0x8E8E93), "À propos", null, () -> { page = Page.ABOUT; scroll.reset(); }, true);
+        double contentH = rowY + 40;
+        g.translate(0, scroll.offset());
+        g.setClip(clip);
+        scroll.setMax(contentH, Ui.H);
+    }
+
+    // ---- Confidentialité ------------------------------------------------------------------------
+
+    private void choiceRow(Graphics2D g, Ctx ctx, String glyph, Color c, Choice ch, boolean last) {
+        String v = Online.get().priv(ch.key, ch.def);
+        linkRow(g, ctx, glyph, c, ch.label, shortName(v), () -> { choice = ch; page = Page.CHOICE; scroll.reset(); }, last);
+    }
+
+    /** Valeur courte affichée à droite d'une ligne (la page de choix donne le libellé complet). */
+    private static String shortName(String v) {
+        return switch (v) {
+            case "all" -> "Tous";
+            case "fof" -> "Amis d'amis";
+            case "friends" -> "Amis";
+            case "nobody" -> "Personne";
+            default -> v;
+        };
+    }
+
+    private void privToggle(Graphics2D g, Ctx ctx, String glyph, Color c, String label, String key, boolean def, boolean last) {
+        toggleRow(g, ctx, glyph, c, label, () -> Online.get().privOn(key, def), v -> Online.get().setPrivacy(key, v), last);
+    }
+
+    private double note(Graphics2D g, String text) {
+        for (String l : Ui.wrap(g, text, Ui.font(400, 11), Ui.W - 56)) {
+            Ui.text(g, l, 28, rowY + 14, Ui.font(400, 11), Ui.text2());
+            rowY += 14;
+        }
+        rowY += 4;
+        return rowY;
+    }
+
+    private void renderPrivacy(Graphics2D g, Ctx ctx) {
+        PhoneData.Settings s = PhoneData.get().settings;
+        Online on = Online.get();
+        Shape clip = g.getClip();
+        g.clip(new Rectangle.Double(0, 40, Ui.W, Ui.H - 40));
+        g.translate(0, -scroll.offset());
+        rowY = header(g, ctx, "Confidentialité", "Réglages", () -> { page = Page.MAIN; scroll.reset(); }) - 10;
+        if (!PhoneNet.online() || !on.privacyLoaded) {
+            note(g, "Connecte-toi au réseau du téléphone pour régler qui peut te joindre. Tes choix sont gardés en ligne et te suivent sur tous tes PC.");
+        } else {
+            section(g, "Qui peut me joindre", 4);
+            choiceRow(g, ctx, "comment", Ui.GREEN, SMS, false);
+            choiceRow(g, ctx, "call", Ui.GREEN, CALLS, false);
+            choiceRow(g, ctx, "video", Ui.GREEN, VIDEO, false);
+            choiceRow(g, ctx, "money", new Color(0x30A14E), MONEY, true);
+            note(g, "Anti-spam : par défaut, seuls tes amis t'appellent et t'écrivent directement.");
+
+            section(g, "Amis", 4);
+            choiceRow(g, ctx, "user", Ui.ACCENT, ADDS, false);
+            privToggle(g, ctx, "search", Ui.ACCENT, "Trouvable par pseudo", "findName", true, false);
+            privToggle(g, ctx, "search", Ui.ACCENT, "Trouvable par numéro", "findNumber", true, false);
+            privToggle(g, ctx, "globe", Ui.ACCENT, "Visible à proximité", "nearby", true, true);
+            note(g, "« Visible à proximité » : tu apparais dans la liste des joueurs à ajouter quand vous jouez sur le même serveur. Tes amis te trouvent toujours.");
+
+            section(g, "Ce que les autres voient", 4);
+            choiceRow(g, ctx, "info", Ui.PURPLE, NUMBER, false);
+            choiceRow(g, ctx, "clock", Ui.PURPLE, ONLINE, false);
+            toggleRow(g, ctx, "check", Ui.PURPLE, "Accusés de lecture", () -> s.readReceipts,
+                    v -> { s.readReceipts = v; on.setPrivacy("reads", v); }, false);
+            choiceRow(g, ctx, "phone", Ui.PURPLE, PHONE, true);
+            note(g, "Accusés de lecture désactivés : tes correspondants ne savent pas quand tu as lu leurs messages.");
+
+            section(g, "Appels", 2);
+            toggleRow(g, ctx, "bolt", Ui.ORANGE, "Appels directs (HD)", () -> s.directCalls, v -> s.directCalls = v, false);
+            toggleRow(g, ctx, "moon", new Color(0x5E5CE6), "Ne pas déranger", () -> s.dnd, v -> s.dnd = v, true);
+            note(g, "Appels directs : avec tes amis, l'appel passe d'ordinateur à ordinateur (meilleure qualité) ; ton ami peut alors voir ton adresse IP. Désactive-le pour tout faire passer par le relais.");
+
+            section(g, null, 1);
+            linkRow(g, ctx, "block", Ui.RED, "Joueurs bloqués", on.blocked.isEmpty() ? "Aucun" : String.valueOf(on.blocked.size()),
+                    () -> { page = Page.BLOCKED; scroll.reset(); }, true);
+        }
+        double contentH = rowY + 40;
+        g.translate(0, scroll.offset());
+        g.setClip(clip);
+        scroll.setMax(contentH, Ui.H);
+    }
+
+    private void renderChoice(Graphics2D g, Ctx ctx) {
+        Choice ch = choice;
+        if (ch == null) { page = Page.PRIVACY; return; }
+        rowY = header(g, ctx, ch.label, "Confidentialité", () -> { page = Page.PRIVACY; scroll.reset(); }) - 10;
+        String cur = Online.get().priv(ch.key, ch.def);
+        section(g, null, ch.values.length);
+        for (int i = 0; i < ch.values.length; i++) {
+            final String v = ch.values[i];
+            Ui.text(g, ch.names[i], 26, rowY + 27, Ui.font(400, 14), Ui.text());
+            if (v.equals(cur)) Ui.glyph(g, "check", Ui.ACCENT, Ui.W - 44, rowY + 13, 18);
+            ctx.button(12, rowY, Ui.W - 24, 44, () -> {
+                Online.get().setPrivacy(ch.key, v);
+                if (ch == PHONE) { PhoneData.get().settings.showToOthers = !v.equals("nobody"); PhoneData.save(); }
+                PhoneOS.get().click();
+            });
+            if (i < ch.values.length - 1) Ui.fill(g, Ui.separator(), 26, rowY + 43.5, Ui.W - 38, 0.7, 0);
+            rowY += 44;
+        }
+        rowY += 4;
+        note(g, ch.help);
+    }
+
+    private void renderBlocked(Graphics2D g, Ctx ctx) {
+        Online on = Online.get();
+        Shape clip = g.getClip();
+        g.clip(new Rectangle.Double(0, 40, Ui.W, Ui.H - 40));
+        g.translate(0, -scroll.offset());
+        rowY = header(g, ctx, "Bloqués", "Confidentialité", () -> { page = Page.PRIVACY; scroll.reset(); }) - 10;
+        if (on.blocked.isEmpty()) {
+            rowY += 10;
+            note(g, "Personne. Pour bloquer un joueur, ouvre sa fiche dans Contacts. Un joueur bloqué ne peut plus t'écrire, t'appeler, te payer ni te trouver, et n'en est pas prévenu.");
+        } else {
+            section(g, null, on.blocked.size());
+            for (int i = 0; i < on.blocked.size(); i++) {
+                Online.Person p = on.blocked.get(i).person();
+                Ui.avatar(g, p.name(), p.uuid(), 38, rowY + 22, 14);
+                Ui.text(g, Ui.ellipsize(g, p.name(), Ui.font(400, 14), 120), 60, rowY + 27, Ui.font(400, 14), Ui.text());
+                pill(g, ctx, "Débloquer", Ui.W - 108, rowY + 8, 84, 28, Ui.card2(), Ui.ACCENT, () -> Online.friendAction("unblock", p.uuid()));
+                separator(g, i == on.blocked.size() - 1);
+                rowY += 44;
+            }
+        }
         double contentH = rowY + 40;
         g.translate(0, scroll.offset());
         g.setClip(clip);

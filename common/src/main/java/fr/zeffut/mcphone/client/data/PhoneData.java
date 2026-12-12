@@ -29,6 +29,10 @@ public final class PhoneData {
     public List<CallLog> calls = new ArrayList<>();
     /** Contacts favoris (numéros), affichés en haut de Contacts. */
     public List<String> favorites = new ArrayList<>();
+    /** Photos favorites (noms de fichiers). */
+    public List<String> favoritePhotos = new ArrayList<>();
+    /** Conversations supprimées : clé -> dernier id masqué (elles réapparaissent avec un nouveau message). */
+    public Map<String, Long> hiddenThreads = new HashMap<>();
 
     public static final class CallLog {
         public String number;
@@ -65,6 +69,8 @@ public final class PhoneData {
         public boolean autoUpdate = true;
         /** Ne pas déranger : appels refusés automatiquement (sauf favoris), notifications silencieuses. */
         public boolean dnd = false;
+        /** Messages : prévenir l'expéditeur quand on a lu ses messages. */
+        public boolean readReceipts = true;
         /** Île sur l'écran de jeu (appel, FaceTime, musique…) quand le téléphone est rangé, et sa position. */
         public boolean overlay = true;
         /** Migrations des touches par défaut déjà faites. */
@@ -123,6 +129,9 @@ public final class PhoneData {
         if (instance.waypoints == null) instance.waypoints = new HashMap<>();
         if (instance.readUpTo == null) instance.readUpTo = new HashMap<>();
         if (instance.calls == null) instance.calls = new ArrayList<>();
+        if (instance.favorites == null) instance.favorites = new ArrayList<>();
+        if (instance.favoritePhotos == null) instance.favoritePhotos = new ArrayList<>();
+        if (instance.hiddenThreads == null) instance.hiddenThreads = new HashMap<>();
     }
 
     /** Marque les données comme modifiées ; elles sont écrites peu après (voir {@link #tick()}). */
