@@ -1081,7 +1081,34 @@ public final class MessagesApp extends App {
         // Rectangle en coordonnées écran (la conversation est décalée de 104 - défilement)
         menuRect = new Rectangle2D.Double(it.x, it.y + 104 - scroll.offset(), it.w, it.h);
         menuT0 = now();
+        menuBackdrop = null;
+        needBackdrop = true;
         PhoneOS.get().focus = null;
+    }
+
+    private BufferedImage menuBackdrop;
+    private boolean needBackdrop;
+
+    /** Fond flouté du menu : la conversation dessinée hors écran, réduite puis agrandie (flou peu coûteux). */
+    private void makeBackdrop(Ctx ctx) {
+        needBackdrop = false;
+        BufferedImage full = new BufferedImage(Ui.W, Ui.H, BufferedImage.TYPE_INT_RGB);
+        Graphics2D g2 = full.createGraphics();
+        g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g2.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        Online.Msg keep = menuMsg;
+        menuMsg = null; // la bulle choisie apparaît aussi floutée derrière
+        try { drawScreen(g2, ctx, screen, thread, scroll.offset(), 0, true); } finally { menuMsg = keep; g2.dispose(); }
+        BufferedImage small = full;
+        for (int k : new int[]{4, 10}) {
+            BufferedImage n = new BufferedImage(Math.max(1, Ui.W / k), Math.max(1, Ui.H / k), BufferedImage.TYPE_INT_RGB);
+            Graphics2D gs = n.createGraphics();
+            gs.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+            gs.drawImage(small, 0, 0, n.getWidth(), n.getHeight(), null);
+            gs.dispose();
+            small = n;
+        }
+        menuBackdrop = small;
     }
 
     private void closeMenu() {
@@ -1099,8 +1126,18 @@ public final class MessagesApp extends App {
         if (m == null || menuRect == null) return;
         Online on = Online.get();
         double e = open ? Anim.easeOut((t - menuT0) / 0.22) : 1 - Anim.easeOut((t - menuCloseT0) / 0.22);
-        // Fond flouté (voile)
-        Ui.fill(g, Ui.dark() ? new Color(0, 0, 0, (int) (170 * e)) : new Color(242, 242, 247, (int) (215 * e)), 0, 0, Ui.W, Ui.H, 0);
+        // Fond flouté (verre dépoli)
+        if (needBackdrop) makeBackdrop(ctx);
+        if (menuBackdrop != null) {
+            Composite oc = g.getComposite();
+            g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Anim.clamp01(e)));
+            Object oi = g.getRenderingHint(RenderingHints.KEY_INTERPOLATION);
+            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BICUBIC);
+            Ui.drawImage(g, menuBackdrop, 0, 0, Ui.W, Ui.H);
+            if (oi != null) g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, oi);
+            g.setComposite(oc);
+        }
+        Ui.fill(g, Ui.dark() ? new Color(0, 0, 0, (int) (120 * e)) : new Color(246, 246, 250, (int) (150 * e)), 0, 0, Ui.W, Ui.H, 0);
         if (open) ctx.button(0, 0, Ui.W, Ui.H, this::closeMenu);
         boolean mine = on.mine(m);
         // La bulle remonte un peu si elle est trop bas / trop haut pour le menu.
