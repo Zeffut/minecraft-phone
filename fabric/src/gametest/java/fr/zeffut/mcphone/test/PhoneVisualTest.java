@@ -85,9 +85,9 @@ public class PhoneVisualTest implements FabricClientGameTest {
             ctx.waitTicks(20);
             shot(ctx, "02-accueil");
 
-            // Vrai clic souris sur l'icône Notes (grille : 2e ligne, 3e colonne).
+            // Vrai clic souris sur l'icône Notes (grille : 2e ligne, 2e colonne depuis le retrait de Blocstagram).
             double cw = 252 / 4.0;
-            tap(ctx, 14 + cw * 2 + cw / 2, 142 + 86 + 26);
+            tap(ctx, 14 + cw * 1 + cw / 2, 142 + 86 + 26);
             shot(ctx, "03-notes-vide");
             if (!"notes".equals(ctx.computeOnClient(mc -> PhoneOS.get().current() == null ? "" : PhoneOS.get().current().id)))
                 throw new AssertionError("Le clic sur l'icône Notes n'a pas ouvert l'app");
@@ -165,7 +165,7 @@ public class PhoneVisualTest implements FabricClientGameTest {
             ctx.waitTicks(10);
             expect(ctx, "page1/home", "Glisser depuis le bord gauche");
             double ncw = 252 / 4.0;
-            cursor(ctx, 14 + ncw * 2 + ncw / 2, 142 + 86 + 26);   // appui long sur Notes
+            cursor(ctx, 14 + ncw * 1 + ncw / 2, 142 + 86 + 26);   // appui long sur Notes
             ctx.waitTick();
             ctx.getInput().holdMouse(InputConstants.MOUSE_BUTTON_LEFT);
             ctx.waitTicks(20);
