@@ -38,6 +38,7 @@ public class PhoneOnlineTest implements FabricClientGameTest {
     public void runTest(ClientGameTestContext ctx) {
         if (System.getenv("MCPHONE_DUO") != null) return;
         if (System.getenv("MCPHONE_ONLY") != null && !System.getenv("MCPHONE_ONLY").contains("online")) return;
+        if (System.getenv("MCPHONE_MUSIC_ROLE") != null) return; // test Musique à plusieurs clients
         if (System.getenv("MCPHONE_RELAY") == null) return;
         try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
             ctx.waitTicks(100);
