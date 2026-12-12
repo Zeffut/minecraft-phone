@@ -1,5 +1,9 @@
 package fr.zeffut.mcphone.client.net;
 
+import static fr.zeffut.mcphone.client.ui.I18n.N_;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
+import static fr.zeffut.mcphone.client.ui.I18n.trn;
+
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -94,7 +98,7 @@ public final class PhoneNet {
         if (socket != ws) return;
         PhoneMod.LOG.info("Relais : connexion morte, reconnexion");
         ws.abort();
-        closed("Connexion perdue");
+        closed(N_("Connexion perdue"));
     }
 
     /** Pendant un appel, on se reconnecte tout de suite (l'appel est gardé quelques secondes par le relais). */
@@ -160,17 +164,17 @@ public final class PhoneNet {
 
                     @Override
                     public CompletionStage<?> onClose(WebSocket ws, int code, String reason) {
-                        closed(code == 4000 ? "Connecté sur un autre ordinateur" : "Connexion fermée");
+                        closed(code == 4000 ? N_("Connecté sur un autre ordinateur") : N_("Connexion fermée"));
                         return null;
                     }
 
                     @Override
                     public void onError(WebSocket ws, Throwable e) {
-                        closed("Relais injoignable");
+                        closed(N_("Relais injoignable"));
                     }
                 })
                 .exceptionally(e -> {
-                    closed("Relais injoignable");
+                    closed(N_("Relais injoignable"));
                     return null;
                 });
     }

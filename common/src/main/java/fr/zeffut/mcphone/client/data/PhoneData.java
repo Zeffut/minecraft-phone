@@ -85,6 +85,8 @@ public final class PhoneData {
         public int photoQuality = 1;
         /** Suppression auto des anciens médias et messages : 0 = jamais, 30 = 30 jours, 365 = 1 an. */
         public int keepDays = 0;
+        /** Langue du téléphone : « auto » = langue du jeu, sinon code Minecraft (en_us, fr_fr…). */
+        public String language = "auto";
         /** Télécharger tout seul les photos reçues (sinon « Toucher pour télécharger »). */
         public boolean autoDownload = true;
     }
@@ -98,7 +100,7 @@ public final class PhoneData {
             String t = text.strip();
             int nl = t.indexOf('\n');
             if (nl >= 0) t = t.substring(0, nl);
-            return t.isEmpty() ? "Nouvelle note" : t;
+            return t.isEmpty() ? fr.zeffut.mcphone.client.ui.I18n.tr("Nouvelle note") : t;
         }
     }
 

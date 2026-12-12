@@ -1,4 +1,5 @@
 package fr.zeffut.mcphone.client;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
 
 import fr.zeffut.mcphone.client.data.Photos;
 import fr.zeffut.mcphone.client.ui.PhoneOS;
@@ -100,18 +101,18 @@ public final class Selfie {
         // Déclencheur.
         int cx = sw / 2, cy = sh - 34;
         if (call) {
-            String h = "FaceTime · caméra avant   ·   Clic droit : retour à l'appel";
+            String h = tr("FaceTime · caméra avant   ·   Clic droit : retour à l'appel");
             g.text(mc.font, h, cx - mc.font.width(h) / 2, 22, 0xFFFFFFFF, true);
-            g.text(mc.font, "● EN DIRECT", fx + 8, 8, 0xFF30D158, true);
+            g.text(mc.font, tr("● EN DIRECT"), fx + 8, 8, 0xFF30D158, true);
             return;
         }
         g.fill(cx - 15, cy - 15, cx + 15, cy + 15, 0xCCFFFFFF);
         g.fill(cx - 12, cy - 12, cx + 12, cy + 12, 0xFF1C1C1E);
         g.fill(cx - 10, cy - 10, cx + 10, cy + 10, 0xFFFFFFFF);
-        String help = "Clic gauche : photo   ·   Molette : distance   ·   Clic droit : retour";
+        String help = tr("Clic gauche : photo   ·   Molette : distance   ·   Clic droit : retour");
         g.text(mc.font, help, cx - mc.font.width(help) / 2, 22, 0xFFFFFFFF, true);
-        g.text(mc.font, "SELFIE", fx + 8, 8, 0xFFFFD60A, true);
-        String dist = String.format(java.util.Locale.FRANCE, "%.1f m", CameraLens.selfieDistance());
+        g.text(mc.font, tr("SELFIE"), fx + 8, 8, 0xFFFFD60A, true);
+        String dist = String.format(fr.zeffut.mcphone.client.ui.I18n.locale(), "%.1f m", CameraLens.selfieDistance());
         g.text(mc.font, dist, fx + fw - 8 - mc.font.width(dist), 8, 0xFFFFFFFF, true);
         long since = System.currentTimeMillis() - flashAt;
         if (since < 250) {

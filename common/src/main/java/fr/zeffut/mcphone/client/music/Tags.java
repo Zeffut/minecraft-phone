@@ -45,7 +45,7 @@ public final class Tags {
                 t.title = base.substring(dash + 3).trim();
             } else t.title = base;
         }
-        if (blank(t.artist)) t.artist = "Mes sons";
+        if (blank(t.artist)) t.artist = fr.zeffut.mcphone.client.ui.I18n.tr("Mes sons");
         if (t.cover == null) t.cover = sidecarCover(file.getParent());
         return t;
     }

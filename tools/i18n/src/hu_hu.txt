@@ -1,0 +1,615 @@
+key.category.mcphone.phone|Telefon
+key.mcphone.toggle|Telefon elővétele / elrakása
+key.mcphone.focus|Telefon közelről
+0|%d BARÁTKÉRELEM
+1|%d BARÁTKÉRELEM
+2|%d SZEMÉLY
+3|%d blokk
+4|%d blokk
+5|%d fájl
+6|%d fájl
+7|%d üzenet
+8|%d üzenet
+9|%d perc %d mp
+10|%d jegyzet
+11|%d jegyzet
+12|%d új üzenet
+13|%d új üzenet
+14|%d ember hallgatja együtt
+15|%d ember hallgatja
+16|%d személy
+17|%d ember hallgatja együtt
+18|%d ember hallgatja
+19|%d fotó
+20|%d fotó
+21|%d szám
+22|%d szám hozzáadva a zenéidhez
+23|%d szám
+24|%d szám hozzáadva a zenéidhez
+25|%d dal
+26|%d dal
+27|%s: csoportos hívásban mindenkinek barátnak kell lennie
+28|%s: vedd elő a telefonod (%s)
+29|%s: egy csoportban mindenkinek barátnak kell lennie mindenkivel
+30|%s befejezte a közös zenehallgatást
+31|%s el kell fogadja, hogy barátok legyetek.
+32|%s elküldve neki: %s
+33|%s letiltva
+34|%s már hívásban van
+35|%s és még %d ember
+36|%s és %s
+37|%s felszabadítva
+38|%s nem fogad barátkérelmeket
+39|%s most nem fogad FaceTime-ot
+40|%s most nem fogad hívásokat
+41|%s nincs online
+42|%s nem elérhető
+43|%s most nem játszik le semmit
+44|%s most nem fogad üzeneteket
+45|%s most nem fogad utalásokat
+46|%s felhasználva
+47|%s „%s”
+48|%s veled hallgatja
+49|%s ír…
+50|+ még %d
+51|+%d sm tőle: %s
+52|1 év
+53|1 fotó kijelölve
+54|Legfeljebb 12 személy
+55|30 nap
+56|Legfeljebb 6 résztvevő
+57|Imádta:
+58|Kedvelte:
+59|Nevetett ezen:
+60|Reagált erre:
+61|Kiemelte:
+62|BARÁTOK
+63|Elfogadás
+64|Olvasási visszaigazolás
+65|Olvasási visszaigazolás kikapcsolva: akikkel beszélsz, nem tudják, mikor olvastad el az üzenetüket.
+66|Be · kedvencek engedélyezve
+67|Imádom
+68|Online relé címe (üres = hivatalos relé)
+69|Adj hozzá legalább egy címzettet
+70|Adj hozzá névjegyeket a videohíváshoz.
+71|Adj hozzá névjegyeket a meghíváshoz.
+72|Add hozzá a saját számaidat
+73|Címzett hozzáadása
+74|Hozzáadás
+75|Hozzáadás a névjegyekhez
+76|Hozzáadás a kedvencekhez
+77|Barát hozzáadása
+78|Szám hozzáadása
+79|Hozzáadás a híváshoz
+80|Hozzáadva a kedvencekhez
+81|Barátok
+82|Barátok barátai
+83|Csak barátok
+84|Szög
+85|Mégse
+86|Hívás
+87|Megjelenés
+88|Bejövő hívás
+89|Nem fogadott hívás
+90|Hívás elutasítva
+91|Hívás vége
+92|Hívások
+93|Közvetlen hívások (HD)
+94|Közvetlen hívások (jobb minőség)
+95|Közvetlen hívások: a barátoddal folytatott hívások közvetlenül számítógépről számítógépre mennek (jobb minőség); a barátod így láthatja az IP-címedet. Kapcsold ki, ha mindent a relén keresztül szeretnél.
+96|Peer-to-peer hívások és FaceTime a névjegyeiddel: sokkal jobb kép és hang, kisebb késés.
+97|Hívás…
+98|Tarts nyomva egy üzenetet a törléshez.
+99|Leállítás
+100|Tipp: a Galériában nyiss meg egy fotót, és koppints a „Háttérkép” gombra, hogy itt használd.
+101|Tartás
+102|Tartás és fogadás
+103|Indításkor letölti a mod legújabb verzióját (GitHub), és telepíti, amikor bezárod a játékot.
+104|Nincs
+105|Nincsenek friss hívások.
+106|Nincs más névjegy.
+107|Nincsenek névjegyek
+108|Nincsenek kedvencek
+109|Nem található játékos. Legalább egyszer meg kell nyitnia a telefonját.
+110|Nincsenek üzenetek
+111|Nincs találat
+112|Nincsenek friss appok
+113|Nincsenek beszélgetések
+114|Nincs lejátszás
+115|Nincsenek jegyzetek
+116|Nincsenek értesítések
+117|Nincsenek tranzakciók.
+118|Nincsenek fotók
+119|Még nincsenek fotók
+120|Ma %s
+121|Hajnal
+122|Másik dimenzió
+123|Másik szám
+124|Vele: %s
+125|Veled
+126|„Barátaim” beállítással a számod rejtve marad a keresésekben, kérelmekben és a szerver játékoslistájában, és senki sem talál meg a beírásával.
+127|Bank
+128|Alacsony
+129|Váltás
+130|Könyvtár
+131|Appkönyvtár
+132|Üdv a MineBankban
+133|%s letiltása
+134|Letiltva
+135|Bónusz holnap
+136|Mai bónusz
+137|A mai bónuszt már felvetted
+138|Napi bónusz
+139|Kar
+140|A házigazda választja a zenét
+141|Ez te vagy!
+142|NÉGYZET
+143|ÉG
+144|NÉVJEGYEK
+145|Gyorsítótár
+146|Gyorsítótár törölve
+147|Számológép
+148|Számolás…
+149|Kamera
+150|Hátsó kamera
+151|Előlapi kamera
+152|Kamera kikapcsolva
+153|Pokoli hőség
+154|Képernyőképek
+155|Ez a játékos nincs online
+156|Ez a szám nem létezik
+157|Amit mások látnak
+158|Ez az app a telefon online frissítésével érkezik (üzenetek, hívások, FaceTime…).
+159|Ez a közös hallgatás véget ért
+160|Betöltés…
+161|Nyitott chat: kattints és húzz közvetlenül a telefonon, akkor is, ha kicsi.
+162|Keresés a YouTube-on
+163|Válassz összeget
+164|Ég
+165|Tiszta ég
+166|Billentyűzet
+167|Bal klikk: fotó   ·   Görgő: távolság   ·   Jobb klikk: vissza
+168|Minecraft-fiók
+169|Minecraft-fiók nincs ellenőrizve (%s)
+170|Adatvédelem
+171|Csatlakozz a telefonhálózathoz, hogy eldöntsd, ki érhet el. A választásaid online tárolódnak, és minden gépeden veled vannak.
+172|Máshol bejelentkezve
+173|Másik számítógépen bejelentkezve
+174|Csatlakozás a PC-hez…
+175|Csatlakozás a telefonhálózathoz.
+176|Kapcsolat lezárva
+177|Kapcsolat megszakadt
+178|Csatlakozás…
+179|Üzenetek és médiák megőrzése
+180|Névjegyek
+181|A Windows zenevezérlése nem érhető el (PowerShell).
+182|A Windows zenevezérlése nem érhető el.
+183|Csoportos beszélgetés (%d személy)
+184|Másolás
+185|Másolva
+186|Létrehozás…
+187|ELKÜLDÖTT KÉRELMEK
+188|Barátkérelem elküldve
+189|Kérelem elküldve
+190|Barátkérelmek
+191|Fogyó sarló
+192|Utolsó negyed
+193|Címzett nem található
+194|Albumok
+195|Távolság
+196|Kézbesítve
+197|Kettős hívás
+198|Lassíts! Túl sok utalás egyszerre, próbáld újra egy perc múlva
+199|Előbb oldd fel a játékos tiltását
+200|Tiltás feloldása
+201|Lecsatlakozva
+202|Ki
+203|Ki: az óra a játékbeli időt követi.
+204|Sivatag
+205|MMMM d., EEEE
+206|MÉLYSÉGHATÁS
+207|KÜLDÉS EGY BARÁTNAK
+208|Törlés
+209|Takarékos
+210|Tartásban
+211|Elfogadásra vár
+212|Várakozás a házigazdára
+213|Várakozás a képre…
+214|Most szól
+215|Online
+216|Szüneteltetve
+217|Egyjátékos mód, senki sincs a közelben. Keress barátot felhasználónév alapján fent.
+218|Együtt hallgatod vele: %s
+219|Együtt
+220|Napos
+221|Bejövő
+222|Enter: %s hozzáadása
+223|Küldés…
+224|Küldés
+225|%s küldése
+226|Küldés neki…
+227|Elküldve!
+228|Elküldve
+229|Hiba
+230|Relé hiba: %s
+231|Szabad hely ezen a gépen: %s.
+232|Próbálj másik nevet.
+233|Kelet
+234|KEDVENCEK
+235|Vízmérték
+236|FaceTime
+237|Bejövő FaceTime
+238|FaceTime-videó
+239|FaceTime · előlapi kamera   ·   Jobb klikk: vissza a híváshoz
+240|FaceTime…
+241|Kedvencek
+242|Bezárás
+243|Névjegykártya elküldve
+244|Olvashatatlan MP3-fájl
+245|Üres MP3-fájl
+246|Olvashatatlan OGG-fájl (hiba: %s)
+247|A fájl túl nagy a megosztáshoz
+248|Befejezés és fogadás
+249|Vaku
+250|Vaku be
+251|Vaku ki
+252|Háttérkép
+253|Háttérkép módosítva
+254|Formátum
+255|Nem támogatott hangformátum
+256|Támogatott formátumok: MP3, OGG, WAV
+257|Egyesítés
+258|GPS
+259|Galéria
+260|Növekvő hold
+261|Fogyó hold
+262|Húzd az MP3 / OGG fájlokat a játék ablakára (nagyított telefon), vagy tedd őket a mappába.
+263|Rács
+264|Csoport
+265|Csoport (%d)
+266|Csoport átnevezve
+267|Általános
+268|HA
+269|Fent
+270|Hangszóró
+271|Magas
+272|Játékidő %s
+273|Játékidő: %s · %d. nap
+274|Valós idő
+275|Tegnap
+276|Tegnap %s
+277|Offline
+278|Offline: nem lehet hívni
+279|Itt
+280|Ennek a játékosnak nem küldhető kérelem
+281|Nem olvasható a PC zenéje.
+282|Saját magadnak nem fizethetsz
+283|Ismeretlen
+284|Nem elérhető
+285|Infó
+286|Telepítsd a „playerctl”-t a PC zenéjének vezérléséhez.
+287|Hívd meg a barátaidat: ugyanazt a zenét hallják, mint te, ugyanabban a pillanatban, bárhol is vannak.
+288|Meghívás
+289|Meghívva
+290|JÁTÉKOS, AKIRE NÉZEL
+291|JPEG 1600 px: kb. 250 KB fotónként.
+292|JPEG 2560 px: kb. 700 KB fotónként.
+293|Játékos
+294|Játékos: %s
+295|Játékos nem található
+296|Letiltott játékosok
+297|A pénz azonnal elmegy. A relé minden utalást ellenőriz: nincs dupla küldés, akkor sem, ha megszakad a kapcsolat.
+298|A házigazda
+299|HOLD
+300|Indítsd el a Spotifyt, Deezert, YouTube-ot vagy bármilyen lejátszót: innen vezérelheted.
+301|Játssz le egy számot vagy a PC zenéjét
+302|Közös hallgatás indítása
+303|Nyelv
+304|A játék nyelve
+305|Minden játékos száma megtalálható a Névjegyek appjában. Barátkérelmet kap: ha elfogadja, írhattok és hívhatjátok egymást.
+306|Az online relé nem érhető el.
+307|A relé még nem támogatja a csoportokat
+308|A relé még nem támogatja a reakciókat
+309|A relé még nem fogad fotókat
+310|A hang a PC-den marad. Csoportos hallgatásnál a barátaid látják, mit hallgatsz.
+311|Médialejátszó
+312|Lejátszás
+313|Az ugyanazon a szerveren lévő, modot használó játékosok látják a telefont a kezedben.
+314|A régebbi üzenetek és kapott fotók automatikusan törlődnek erről a telefonról.
+315|A kapott fotóknál „Koppints a letöltéshez” látszik.
+316|A kapott fotók automatikusan letöltődnek.
+317|Elérted a napi 200 utalás korlátját
+318|Messze
+319|Olvasva
+320|Olvasva: %s
+321|Most
+322|Nem fogadott
+323|Maximális
+324|Tagok
+325|Barátaim
+326|Saját számaim
+327|Üzenet
+328|Az üzenet nem lett kézbesítve
+329|Hangüzenet
+330|Hangüzenet elküldve
+331|Hangüzenet nem lett kézbesítve
+332|Hangposta
+333|Üzenetek
+334|Mikrofon
+335|Mikrofon némítva
+336|MineBank
+337|MinePhone
+338|Minecraft Phone, készítette: Zeffut. Inter betűtípus (SIL Open Font License).
+339|Automatikus frissítések
+340|Sötét mód
+341|Kezdőképernyő szerkesztése
+342|Modell
+343|Én
+344|Saját számom
+345|Világ
+346|Érvénytelen összeg
+347|Következő szám
+348|Némítva (Voice Chat)
+349|Zene
+350|Kapott médiák
+351|Időjárás
+352|Nem tetszett neki:
+353|CSOPORT NEVE
+354|Böngésző
+355|Ne zavarjanak
+356|Hó
+357|Nether · nincs térerő
+358|Név
+359|Csoport neve
+360|Pont neve
+361|Név és 10 jegyű szám szükséges
+362|Nem
+363|Olvasatlan
+364|Észak
+365|Északkelet
+366|Északnyugat
+367|Jegyzet törölve
+368|Jegyzetek
+369|Értesítések
+370|Új névjegy
+371|Új üzenet
+372|Új hangüzenet (%d mp)
+373|Újhold
+374|Új jegyzet
+375|Automatikus újrapróbálkozás.
+376|Éjszaka
+377|Tiszta éjszaka
+378|Szám (06…)
+379|Ismeretlen szám
+380|10 jegyű szám kell
+381|10 jegyű szám szükséges
+382|The Void, felhőtlen
+383|OK
+384|TRANZAKCIÓK
+385|Óceán
+386|A tranzakció már fel lett használva
+387|Zivatar
+388|Nyugat
+389|Igen
+390|Kamera megnyitása…
+391|Megnyitás
+392|PANO
+393|FOTÓ
+394|FOTÓK
+395|Veszteségmentes PNG teljes felbontásban: több MB fotónként.
+396|PORTRÉ
+397|ÓRÁNKÉNTI ELŐREJELZÉS
+398|Túl rövid panoráma
+399|Megosztás
+400|Névjegykártyám megosztása
+401|Nincs hálózati kapcsolat
+402|Nincs eső
+403|Nincs válasz
+404|A relé nem válaszol. Próbáld újra: nem vonunk le kétszer.
+405|Nincs hálózat
+406|Még nincsenek barátok
+407|Szünet
+408|Senki
+409|Itt senki másnak nincs meg a mod.
+410|Ezen a szerveren még senki másnak nincs meg a mod.
+411|Még senki sem hallgatja
+412|Senki. Egy játékos letiltásához nyisd meg a névjegykártyáját a Névjegyekben. A letiltott játékos többé nem írhat, hívhat, fizethet neked és nem találhat meg, és nem kap értesítést.
+413|Fotó
+414|A fotó lejárt
+415|Fotó törölve
+416|Túl nagy fotó
+417|Fotók
+418|Síkság
+419|Telihold
+420|Eső
+421|Esős
+422|Vízszintes pozíció
+423|Ismeretlen pozíció
+424|Függőleges pozíció
+425|Mire? (nem kötelező)
+426|A biztonságod érdekében csak a barátaid írhatnak, hívhatnak vagy fizethetnek neked. Add hozzá őket a Névjegyekben.
+427|Növekvő sarló
+428|Első negyed
+429|Fotózz a Kamera appal vagy az F2 billentyűvel.
+430|Fotózz a Kamera appal.
+431|Közel
+432|Érvénytelen felhasználónév
+433|Felhasználónév vagy szám
+434|Ha nem veszed fel, a barátaid hangüzenetet hagyhatnak.
+435|Ki érhet el
+436|Ki küldhet neked barátkérelmet. „Senki” beállítással te küldöd a kérelmeket.
+437|Ki látja a zöld pöttyöt, amikor online vagy. Idegenek soha.
+438|Ki látja a szervereden a telefont a kezedben, amikor előveszed.
+439|A választáshoz lépj ki a csoportos hallgatásból
+440|Kilépés
+441|Kilépés a beszélgetésből
+442|PONTOK
+443|Letevés
+444|Sziget középre
+445|Számaid keresése…
+446|Keresés
+447|Keresés…
+448|Újracsatlakozás a hálózathoz…
+449|Elutasítás
+450|Csatlakozás
+451|Relé
+452|Relé nem érhető el
+453|Visszaállítja a fenti beállításokat alapértelmezettre (az adataid megmaradnak).
+454|Folytatás
+455|Pont
+456|%d. pont
+457|Önkioldó
+458|Önkioldó: %d mp
+459|Önkioldó ki
+460|Barát eltávolítása
+461|Eltávolítás a kedvencekből
+462|Eltávolítva a kedvencekből
+463|Vissza
+464|A PC-n nem szól semmi
+465|LEGUTÓBBIAK
+466|TALÁLATOK
+467|Reagálás
+468|Legutóbbiak
+469|A szám fogadása sikertelen
+470|Szám fogadása… %d %%
+471|Újra
+472|Beállítások
+473|Visszaállítás
+474|Elgondolkodott ezen:
+475|SZELFI
+476|EGYENLEG
+477|JAVASLATOK
+478|EZEN A SZERVEREN
+479|Írj be egy számot
+480|Csak a barátaid videohívhatnak. A „Senki” a FaceTime-hívásaikat is elutasítja.
+481|Csak a barátaid hívhatnak. A „Senki” a hívásaikat is elutasítja.
+482|Csak a barátaid küldhetnek smaragdot. A „Senki” minden utalást elutasít.
+483|Csak a barátaid írhatnak neked, ez a szabály. A „Senki” a barátaid üzeneteit is letiltja.
+484|Egyenleg: %s
+485|Nincs elég egyenleg
+486|Nincs elég egyenleg (%s)
+487|Szám megosztva a csoporttal
+488|Billentyűhangok
+489|Kimenő
+490|Online állapot
+491|Tárhely
+492|Dél
+493|Délkelet
+494|Délnyugat
+495|A Minecraftban választott nyelvet követi
+496|Törlés
+497|Fotó törlése
+498|Névjegy törlése
+499|A PC-n
+500|A házigazda PC-jén · %s
+501|A PC-n · %s
+502|A PC-n · %s (csak cím)
+503|Biztonság: senki sem érhet el, ha nem vagytok kölcsönösen barátok (elfogadott kérelem). Itt tovább szigoríthatsz.
+504|A névjegykártyád elküldve neki: %s.
+505|Érintés a chatben
+506|Méret a kézben
+507|Írj be egy 10 jegyű számot
+508|A névjegyed látja az IP-címedet. Ha a közvetlen kapcsolat nem sikerül, a hívás a relén megy át.
+509|Koppints a lenti ceruzára az első jegyzeted megírásához.
+510|Koppints a ceruzára, hogy írj egy játékosnak. A számod: %s
+511|Koppints a szívre egy fotó alatt, hogy ide kerüljön.
+512|Koppints egy játékosra: megkapja a névjegykártyádat, és egy koppintással a barátod lesz.
+513|Koppints a „+ Itt” gombra a pozíciód mentéséhez.
+514|Koppints a „+” gombra, hogy meghívd a játékost, akire nézel, a szervereden lévőket vagy bárkit felhasználónévvel.
+515|Koppints újra a megerősítéshez
+516|Koppints a letöltéshez
+517|Vezérlők…
+518|Koppints az exponálógombra:
+519|Örökre
+520|Mind
+521|Mindenki
+522|Túl sok függő kérelem: vonj vissza néhányat
+523|Megtalálható szám alapján
+524|Megtalálható felhasználónév alapján
+525|Kiléptél a csoportból
+526|Közvetítesz
+527|Már nem vagy tagja ennek a csoportnak
+528|Csak a barátaidat hívhatod. Előbb küldj barátkérelmet neki: %s.
+529|Csak a barátaidnak küldhetsz pénzt
+530|Csak a barátaidnak küldhetsz smaragdot. Add hozzá őket a Névjegyekben.
+531|Csak barátokat hívhatsz meg (a tiédet és a házigazdáét)
+532|Csak a barátaidat adhatod hozzá egy csoporthoz: %s
+533|Saját magadat nem hívhatod
+534|Holnap újra küldhetsz kérelmet neki: %s
+535|Fotók letöltése
+536|Telefon
+537|Telefon a kézben
+538|Telefon elrakva: a folyamatban lévő hívás, FaceTime vagy zene a képernyőn marad. Nyitott chattel húzással áthelyezheted.
+539|Telefon — beállítások
+540|Skinfejek, bélyegképek és már megnézett üzenetfotók: szükség esetén újra letöltődnek.
+541|Érvénytelen UUID
+542|A letiltott játékos többé nem írhat, hívhat, fizethet neked és nem találhat meg. Nem kap értesítést.
+543|Fordítási hibát láttál? Jelezd a GitHubon (Zeffut/minecraft-phone).
+544|Beállítás háttérképként
+545|Fotó használata
+546|Verzió
+547|Gyorsítótár törlése
+548|Utalás
+549|Ennek a játékosnak nem küldhető utalás
+550|Utalás érkezett
+551|Utalások
+552|Mások számára látható
+553|Látható a közelben
+554|Fotó megtekintése
+555|Zene hangereje
+556|elfogadta a kérelmedet. Mostantól barátok vagytok!
+557|hívás
+558|hívás
+559|névjegy
+560|MMM d.
+561|yyyy. MMMM d.
+562|MM.dd. HH:mm
+563|yyyy.MM.dd.
+564|törlés
+565|függőben
+566|függőben…
+567|online
+568|húzz ide fájlokat a hozzáadáshoz
+569|offline
+570|%d órája
+571|%d perce
+572|meghívva…
+573|a házigazda
+574|a kamera magától bekapcsol.
+575|üzenet
+576|mikrofon némítva
+577|olvasatlan
+578|olvasatlan
+579|rejtett szám
+580|fizetés
+581|üzenetben érkezett
+582|elküldte a névjegykártyáját
+583|elküldte a névjegykártyáját. Nyisd meg a Névjegyeket a hozzáadáshoz.
+584|elküldte a névjegykártyáját. Nyisd meg a Névjegyeket az elfogadáshoz.
+585|meghív közös zenehallgatásra
+586|meghív közös hallgatásra
+587|telefon
+588|egy fotó
+589|a barátod szeretne lenni
+590|„Látható a közelben”: megjelensz a hozzáadható játékosok listájában, ha ugyanazon a szerveren játszotok. A barátaid mindig megtalálnak.
+591|Neki: %s
+592|Információ
+593|Villámlás várható
+594|Közös hallgatás vége
+595|Hallgassátok együtt
+596|Hallgatás a Spotifyon
+597|Fülhallgató
+598|Írd meg a jegyzeted…
+599|Sziget a képernyőn
+600|hallgatja
+601|„%s” szól nála
+602|ír…
+603|sm
+604|● ÉLŐ
+Micro introuvable|Mikrofon nem található
+Micro indisponible|Mikrofon nem elérhető
+Lecture impossible : %s|Nem lejátszható: %s
+%.0f Ko|%.0f KB
+%d o|%d B
+%.1f Mo|%.1f MB
+%.2f Go|%.2f GB

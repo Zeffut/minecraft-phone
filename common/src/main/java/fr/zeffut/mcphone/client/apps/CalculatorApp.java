@@ -1,4 +1,6 @@
 package fr.zeffut.mcphone.client.apps;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
+import static fr.zeffut.mcphone.client.ui.I18n.N_;
 
 import fr.zeffut.mcphone.client.ui.App;
 import fr.zeffut.mcphone.client.ui.Ctx;
@@ -17,7 +19,7 @@ public final class CalculatorApp extends App {
     private String entry = "0";
     private boolean fresh = true;
 
-    public CalculatorApp() { super("calculator", "Calculette"); }
+    public CalculatorApp() { super("calculator", N_("Calculette")); }
 
     @Override public Color background() { return Color.BLACK; }
     @Override public boolean lightStatusBar() { return true; }
@@ -78,7 +80,7 @@ public final class CalculatorApp extends App {
             };
             entry = fmt(acc);
         } catch (ArithmeticException e) {
-            entry = "Erreur"; acc = null; op = null; entry = "0";
+            entry = tr("Erreur"); acc = null; op = null; entry = "0";
         }
     }
 

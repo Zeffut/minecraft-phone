@@ -1,4 +1,7 @@
 package fr.zeffut.mcphone.client.apps;
+import static fr.zeffut.mcphone.client.ui.I18n.trn;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
+import static fr.zeffut.mcphone.client.ui.I18n.N_;
 
 import com.google.gson.JsonObject;
 import fr.zeffut.mcphone.client.music.*;
@@ -33,7 +36,7 @@ public final class MusicApp extends App {
     private List<Track> queue = List.of();
 
     public MusicApp() {
-        super("music", "Musique");
+        super("music", N_("Musique"));
         Player.get().onEnd = this::trackEnded;
         fr.zeffut.mcphone.client.PhoneOverlay.addSource(this::overlay);
     }
@@ -91,7 +94,7 @@ public final class MusicApp extends App {
         switch (src()) {
             case PLAYER -> Player.get().toggle();
             case PC -> { MusicSource.chosen = MusicSource.PC; PcMedia.get().toggle(); }
-            case REMOTE -> PhoneOS.get().toast("C'est l'hôte qui choisit la musique");
+            case REMOTE -> PhoneOS.get().toast(tr("C'est l'hôte qui choisit la musique"));
             case NONE -> {
                 List<Track> l = !Library.get().mine().isEmpty() ? Library.get().mine() : Library.get().discs();
                 if (!l.isEmpty()) play(l, 0);
@@ -103,13 +106,13 @@ public final class MusicApp extends App {
         switch (src()) {
             case PLAYER -> skip(d);
             case PC -> { if (d > 0) PcMedia.get().next(); else PcMedia.get().prev(); }
-            case REMOTE -> PhoneOS.get().toast("C'est l'hôte qui choisit la musique");
+            case REMOTE -> PhoneOS.get().toast(tr("C'est l'hôte qui choisit la musique"));
             case NONE -> toggle();
         }
     }
 
     private void play(List<Track> list, int i) {
-        if (Party.get().isListener()) { PhoneOS.get().toast("Quitte l'écoute en groupe pour choisir"); return; }
+        if (Party.get().isListener()) { PhoneOS.get().toast(tr("Quitte l'écoute en groupe pour choisir")); return; }
         if (list.isEmpty()) return;
         queue = list;
         Track t = list.get(Math.floorMod(i, list.size()));
@@ -164,9 +167,9 @@ public final class MusicApp extends App {
     @Override
     public List<Shortcut> shortcuts() {
         return List.of(
-                new Shortcut(isPlaying() ? "Pause" : "Lecture", isPlaying() ? "pause" : "play", this::toggle),
-                new Shortcut("Morceau suivant", "next", () -> next(1)),
-                new Shortcut("Écouter ensemble", "people", () -> { PhoneOS.get().open("music"); tab = Tab.PARTY; }));
+                new Shortcut(isPlaying() ? tr("Pause") : tr("Lecture"), isPlaying() ? "pause" : "play", this::toggle),
+                new Shortcut(tr("Morceau suivant"), "next", () -> next(1)),
+                new Shortcut(tr("Écouter ensemble"), "people", () -> { PhoneOS.get().open("music"); tab = Tab.PARTY; }));
     }
 
     @Override
@@ -187,8 +190,8 @@ public final class MusicApp extends App {
         int n = Library.get().importFiles(paths);
         if (n > 0) {
             tab = Tab.LIBRARY;
-            PhoneOS.get().toast(n == 1 ? "1 son ajouté à ta musique" : n + " sons ajoutés à ta musique");
-        } else PhoneOS.get().toast("Formats acceptés : MP3, OGG, WAV");
+            PhoneOS.get().toast(trn(n, "%d son ajouté à ta musique", "%d sons ajoutés à ta musique"));
+        } else PhoneOS.get().toast(tr("Formats acceptés : MP3, OGG, WAV"));
     }
 
     // ---- Rendu ----------------------------------------------------------------------------------
@@ -203,7 +206,7 @@ public final class MusicApp extends App {
         double bottom = s != Src.NONE ? 74 : 0;
         g.clip(new Rectangle.Double(0, 40, Ui.W, Ui.H - 40 - bottom));
         g.translate(0, -scroll.offset());
-        double y = header(g, ctx, "Musique", null, null);
+        double y = header(g, ctx, tr("Musique"), null, null);
         y = tabs(g, ctx, y);
         double end = switch (tab) {
             case LIBRARY -> library(g, ctx, y);
@@ -218,7 +221,7 @@ public final class MusicApp extends App {
     }
 
     private double tabs(Graphics2D g, Ctx ctx, double y) {
-        String[] names = {"Bibliothèque", "Sur le PC", "Ensemble"};
+        String[] names = {tr("Bibliothèque"), tr("Sur le PC"), tr("Ensemble")};
         double x = 16, w = Ui.W - 32, h = 30, cw = w / 3;
         Ui.fill(g, Ui.card2(), x, y, w, h, 9);
         int sel = tab.ordinal();
@@ -243,30 +246,30 @@ public final class MusicApp extends App {
         List<Track> mine = lib.mine(), discs = lib.discs();
         Track cur = Player.get().track();
         // Mes sons
-        Ui.text(g, "Mes sons", 16, y + 14, Ui.font(700, 18), Ui.text());
+        Ui.text(g, tr("Mes sons"), 16, y + 14, Ui.font(700, 18), Ui.text());
         Ui.glyph(g, "folder", Ui.RED, Ui.W - 40, y - 2, 22);
         ctx.button(Ui.W - 50, y - 8, 44, 34, lib::openFolder);
         y += 24;
         if (mine.isEmpty()) {
             Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 118, 14);
             Ui.glyph(g, "music", Ui.RED, Ui.W / 2.0 - 14, y + 12, 28);
-            Ui.text(g, lib.scanning() ? "Recherche de tes sons…" : "Ajoute tes propres sons", Ui.W / 2.0, y + 58, Ui.font(600, 14), Ui.text(), Ui.Align.CENTER);
+            Ui.text(g, lib.scanning() ? tr("Recherche de tes sons…") : tr("Ajoute tes propres sons"), Ui.W / 2.0, y + 58, Ui.font(600, 14), Ui.text(), Ui.Align.CENTER);
             double yy = y + 76;
-            for (String l : Ui.wrap(g, "Glisse des MP3 / OGG sur la fenêtre du jeu (téléphone en grand), ou mets-les dans le dossier.", Ui.font(400, 12), Ui.W - 60)) {
+            for (String l : Ui.wrap(g, tr("Glisse des MP3 / OGG sur la fenêtre du jeu (téléphone en grand), ou mets-les dans le dossier."), Ui.font(400, 12), Ui.W - 60)) {
                 Ui.text(g, l, Ui.W / 2.0, yy, Ui.font(400, 12), Ui.text2(), Ui.Align.CENTER);
                 yy += 15;
             }
             ctx.button(12, y, Ui.W - 24, 118, lib::openFolder);
             y += 130;
         } else {
-            Ui.text(g, mine.size() + (mine.size() == 1 ? " son · " : " sons · ") + "glisse des fichiers pour en ajouter", 16, y + 4, Ui.font(400, 11), Ui.text2());
+            Ui.text(g, trn(mine.size(), "%d son", "%d sons") + " · " + tr("glisse des fichiers pour en ajouter"), 16, y + 4, Ui.font(400, 11), Ui.text2());
             y += 12;
             y = trackList(g, ctx, y, mine, cur);
         }
         // Disques
         y += 10;
-        Ui.text(g, "Disques", 16, y + 14, Ui.font(700, 18), Ui.text());
-        Ui.text(g, discs.size() + " titres", Ui.W - 16, y + 14, Ui.font(400, 12), Ui.text2(), Ui.Align.RIGHT);
+        Ui.text(g, tr("Disques"), 16, y + 14, Ui.font(700, 18), Ui.text());
+        Ui.text(g, trn(discs.size(), "%d titre", "%d titres"), Ui.W - 16, y + 14, Ui.font(400, 12), Ui.text2(), Ui.Align.RIGHT);
         y += 24;
         return trackList(g, ctx, y, discs, cur);
     }
@@ -301,9 +304,9 @@ public final class MusicApp extends App {
         Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, cardH, 18);
         if (s == null) {
             Ui.glyph(g, "laptop", Ui.text2(), Ui.W / 2.0 - 24, y + 60, 48);
-            String title = pm.problem() != null ? "Indisponible" : !pm.ready() ? "Connexion au PC…" : "Rien ne joue sur ton PC";
-            String sub = pm.problem() != null ? pm.problem()
-                    : "Lance Spotify, Deezer, YouTube ou n'importe quel lecteur : tu pourras le piloter d'ici.";
+            String title = pm.problem() != null ? tr("Indisponible") : !pm.ready() ? tr("Connexion au PC…") : tr("Rien ne joue sur ton PC");
+            String sub = pm.problem() != null ? tr(pm.problem())
+                    : tr("Lance Spotify, Deezer, YouTube ou n'importe quel lecteur : tu pourras le piloter d'ici.");
             Ui.text(g, title, Ui.W / 2.0, y + 150, Ui.font(600, 16), Ui.text(), Ui.Align.CENTER);
             double yy = y + 172;
             for (String l : Ui.wrap(g, sub, Ui.font(400, 13), Ui.W - 70)) {
@@ -337,7 +340,7 @@ public final class MusicApp extends App {
         Ui.glyph(g, "next", s.canNext() ? fg : Ui.text2(), Ui.W / 2.0 + 52, ty - 13, 26);
         ctx.button(Ui.W / 2.0 + 44, ty - 22, 46, 44, () -> { MusicSource.chosen = MusicSource.PC; pm.next(); });
         y += cardH + 10;
-        Ui.text(g, "Le son reste sur ton PC. En écoute en groupe, tes amis voient ce que tu écoutes.", 16, y + 10, Ui.font(400, 11), Ui.text2());
+        Ui.text(g, tr("Le son reste sur ton PC. En écoute en groupe, tes amis voient ce que tu écoutes."), 16, y + 10, Ui.font(400, 11), Ui.text2());
         return y + 20;
     }
 
@@ -351,10 +354,10 @@ public final class MusicApp extends App {
             Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 92, 14);
             Ui.avatar(g, inv.from().name(), inv.from().uuid(), 38, y + 30, 16);
             Ui.text(g, Ui.ellipsize(g, inv.from().name(), Ui.font(600, 14), 190), 62, y + 26, Ui.font(600, 14), Ui.text());
-            String sub = inv.title() == null || inv.title().isEmpty() ? "t'invite à écouter ensemble" : "écoute « " + inv.title() + " »";
+            String sub = inv.title() == null || inv.title().isEmpty() ? tr("t'invite à écouter ensemble") : tr("écoute « %s »", inv.title());
             Ui.text(g, Ui.ellipsize(g, sub, Ui.font(400, 12), 190), 62, y + 43, Ui.font(400, 12), Ui.text2());
-            pill(g, ctx, "Rejoindre", 24, y + 56, 120, 28, Ui.RED, Color.WHITE, () -> p.join(inv));
-            pill(g, ctx, "Refuser", 152, y + 56, 104, 28, Ui.card2(), Ui.text(), () -> p.decline(inv));
+            pill(g, ctx, tr("Rejoindre"), 24, y + 56, 120, 28, Ui.RED, Color.WHITE, () -> p.join(inv));
+            pill(g, ctx, tr("Refuser"), 152, y + 56, 104, 28, Ui.card2(), Ui.text(), () -> p.decline(inv));
             y += 102;
         }
         if (!p.active()) {
@@ -364,35 +367,35 @@ public final class MusicApp extends App {
             g.fill(new RoundRectangle2D.Double(12, y, Ui.W - 24, 110, 36, 36));
             g.fillRect(12, (int) (y + 90), Ui.W - 24, 20);
             Ui.glyph(g, "people", Color.WHITE, Ui.W / 2.0 - 26, y + 26, 52);
-            Ui.text(g, "Écouter ensemble", Ui.W / 2.0, y + 134, Ui.font(700, 18), Ui.text(), Ui.Align.CENTER);
+            Ui.text(g, tr("Écouter ensemble"), Ui.W / 2.0, y + 134, Ui.font(700, 18), Ui.text(), Ui.Align.CENTER);
             double yy = y + 154;
-            for (String l : Ui.wrap(g, "Invite tes amis : ils entendent la même musique que toi, au même moment, où qu'ils soient.", Ui.font(400, 12), Ui.W - 64)) {
+            for (String l : Ui.wrap(g, tr("Invite tes amis : ils entendent la même musique que toi, au même moment, où qu'ils soient."), Ui.font(400, 12), Ui.W - 64)) {
                 Ui.text(g, l, Ui.W / 2.0, yy, Ui.font(400, 12), Ui.text2(), Ui.Align.CENTER);
                 yy += 15;
             }
-            pill(g, ctx, p.creating() ? "Création…" : "Lancer une écoute", 40, y + h - 48, Ui.W - 80, 34, Ui.RED, Color.WHITE, p::create);
+            pill(g, ctx, p.creating() ? tr("Création…") : tr("Lancer une écoute"), 40, y + h - 48, Ui.W - 80, 34, Ui.RED, Color.WHITE, p::create);
             return y + h;
         }
         if (p.isListener()) return listenerCard(g, ctx, y, p);
         // Hôte
-        Ui.text(g, "Tu diffuses", 16, y + 14, Ui.font(700, 18), Ui.text());
-        pill(g, ctx, "Arrêter", Ui.W - 92, y, 76, 24, Ui.alpha(Ui.RED, 0.15), Ui.RED, p::leave);
+        Ui.text(g, tr("Tu diffuses"), 16, y + 14, Ui.font(700, 18), Ui.text());
+        pill(g, ctx, tr("Arrêter"), Ui.W - 92, y, 76, 24, Ui.alpha(Ui.RED, 0.15), Ui.RED, p::leave);
         y += 26;
         Src s = src();
         Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 62, 14);
         if (s == Src.NONE) {
-            Ui.text(g, "Lance un son ou ta musique du PC", 24, y + 36, Ui.font(400, 13), Ui.text2());
+            Ui.text(g, tr("Lance un son ou ta musique du PC"), 24, y + 36, Ui.font(400, 13), Ui.text2());
         } else {
             drawSourceCover(g, s, 22, y + 9, 44);
             Ui.text(g, Ui.ellipsize(g, nowPlaying(), Ui.font(600, 14), 170), 76, y + 28, Ui.font(600, 14), Ui.text());
-            String sub = s == Src.PC ? "Sur le PC · " + PcMedia.get().state().appName() + " (titre seulement)" : "Son partagé avec le groupe";
+            String sub = s == Src.PC ? tr("Sur le PC · %s (titre seulement)", PcMedia.get().state().appName()) : tr("Son partagé avec le groupe");
             Ui.text(g, Ui.ellipsize(g, sub, Ui.font(400, 11), 175), 76, y + 45, Ui.font(400, 11), Ui.text2());
             if (isPlaying()) bars(g, ctx, Ui.W - 40, y + 22, Ui.RED);
             ctx.button(12, y, Ui.W - 24, 62, () -> nowPlayingView = true);
         }
         y += 74;
         // Participants
-        Ui.text(g, p.listeners() == 0 ? "Personne n'écoute encore" : p.listeners() + (p.listeners() == 1 ? " personne écoute" : " personnes écoutent"),
+        Ui.text(g, p.listeners() == 0 ? tr("Personne n'écoute encore") : trn(p.listeners(), "%d personne écoute", "%d personnes écoutent"),
                 16, y + 12, Ui.font(600, 13), Ui.text2());
         y += 20;
         for (Party.Member m : p.members()) {
@@ -401,18 +404,18 @@ public final class MusicApp extends App {
             Ui.avatar(g, m.name(), m.uuid(), 34, y + 22, 14);
             Ui.text(g, m.name(), 56, y + 27, Ui.font(600, 14), Ui.text());
             boolean in = m.state().equals("in");
-            Ui.text(g, in ? "écoute" : "invité…", Ui.W - 24, y + 27, Ui.font(400, 12), in ? Ui.GREEN : Ui.text2(), Ui.Align.RIGHT);
+            Ui.text(g, in ? tr("écoute") : tr("invité…"), Ui.W - 24, y + 27, Ui.font(400, 12), in ? Ui.GREEN : Ui.text2(), Ui.Align.RIGHT);
             y += 50;
         }
         // Inviter
         y += 6;
-        Ui.text(g, "Inviter", 16, y + 14, Ui.font(700, 18), Ui.text());
+        Ui.text(g, tr("Inviter"), 16, y + 14, Ui.font(700, 18), Ui.text());
         y += 24;
         Online on = Online.get();
         List<Online.Contact> cs = new ArrayList<>(on.contacts);
         cs.sort((a, b) -> Boolean.compare(on.isOnline(b.number()), on.isOnline(a.number())));
         if (cs.isEmpty()) {
-            Ui.text(g, "Ajoute des contacts pour les inviter.", 16, y + 12, Ui.font(400, 13), Ui.text2());
+            Ui.text(g, tr("Ajoute des contacts pour les inviter."), 16, y + 12, Ui.font(400, 13), Ui.text2());
             return y + 24;
         }
         for (Online.Contact c : cs) {
@@ -422,9 +425,9 @@ public final class MusicApp extends App {
             for (Party.Member m : p.members()) if (m.number().equals(c.number())) mem = m;
             Ui.avatar(g, c.name(), uuid, 34, y + 22, 14);
             Ui.text(g, Ui.ellipsize(g, c.name(), Ui.font(600, 14), 140), 56, y + 21, Ui.font(600, 14), Ui.text());
-            Ui.text(g, online ? "En ligne" : "Hors ligne", 56, y + 36, Ui.font(400, 11), online ? Ui.GREEN : Ui.text2());
-            if (mem != null) Ui.text(g, mem.state().equals("in") ? "Avec toi" : "Invité", Ui.W - 24, y + 27, Ui.font(600, 12), Ui.text2(), Ui.Align.RIGHT);
-            else if (online) pill(g, ctx, "Inviter", Ui.W - 94, y + 9, 74, 26, Ui.RED, Color.WHITE, () -> p.invite(c.number()));
+            Ui.text(g, online ? tr("En ligne") : tr("Hors ligne"), 56, y + 36, Ui.font(400, 11), online ? Ui.GREEN : Ui.text2());
+            if (mem != null) Ui.text(g, mem.state().equals("in") ? tr("Avec toi") : tr("Invité"), Ui.W - 24, y + 27, Ui.font(600, 12), Ui.text2(), Ui.Align.RIGHT);
+            else if (online) pill(g, ctx, tr("Inviter"), Ui.W - 94, y + 9, 74, 26, Ui.RED, Color.WHITE, () -> p.invite(c.number()));
             y += 46;
         }
         return y;
@@ -432,14 +435,14 @@ public final class MusicApp extends App {
 
     private double listenerCard(Graphics2D g, Ctx ctx, double y, Party p) {
         Party.Member host = p.host();
-        String hostName = host == null ? "l'hôte" : host.name();
-        Ui.text(g, "Avec " + hostName, 16, y + 14, Ui.font(700, 18), Ui.text());
-        pill(g, ctx, "Quitter", Ui.W - 92, y, 76, 24, Ui.alpha(Ui.RED, 0.15), Ui.RED, p::leave);
+        String hostName = host == null ? tr("l'hôte") : host.name();
+        Ui.text(g, tr("Avec %s", hostName), 16, y + 14, Ui.font(700, 18), Ui.text());
+        pill(g, ctx, tr("Quitter"), Ui.W - 92, y, 76, 24, Ui.alpha(Ui.RED, 0.15), Ui.RED, p::leave);
         y += 26;
         JsonObject r = p.remote();
         Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 74, 14);
         if (r == null || p.remoteKind().equals("none")) {
-            Ui.text(g, hostName + " ne joue rien pour l'instant", 24, y + 42, Ui.font(400, 13), Ui.text2());
+            Ui.text(g, tr("%s ne joue rien pour l'instant", hostName), 24, y + 42, Ui.font(400, 13), Ui.text2());
         } else {
             drawSourceCover(g, Src.REMOTE, 22, y + 11, 52);
             Ui.text(g, Ui.ellipsize(g, Party.str(r, "title"), Ui.font(600, 14), 165), 84, y + 30, Ui.font(600, 14), Ui.text());
@@ -451,12 +454,12 @@ public final class MusicApp extends App {
         y += 86;
         if (p.remoteKind().equals("pc") && r != null) {
             String q = Party.str(r, "title") + " " + Party.str(r, "artist");
-            pill(g, ctx, "Écouter sur Spotify", 24, y, Ui.W - 48, 32, new Color(0x1DB954), Color.WHITE, () -> openUrl("https://open.spotify.com/search/" + enc(q)));
+            pill(g, ctx, tr("Écouter sur Spotify"), 24, y, Ui.W - 48, 32, new Color(0x1DB954), Color.WHITE, () -> openUrl("https://open.spotify.com/search/" + enc(q)));
             y += 40;
-            pill(g, ctx, "Chercher sur YouTube", 24, y, Ui.W - 48, 32, Ui.card2(), Ui.text(), () -> openUrl("https://www.youtube.com/results?search_query=" + enc(q)));
+            pill(g, ctx, tr("Chercher sur YouTube"), 24, y, Ui.W - 48, 32, Ui.card2(), Ui.text(), () -> openUrl("https://www.youtube.com/results?search_query=" + enc(q)));
             y += 44;
         }
-        Ui.text(g, "Réagir", 16, y + 14, Ui.font(700, 18), Ui.text());
+        Ui.text(g, tr("Réagir"), 16, y + 14, Ui.font(700, 18), Ui.text());
         y += 24;
         String[] glyphs = {"heart", "star", "music", "fire"};
         double bw = (Ui.W - 24 - 3 * 8) / 4.0;
@@ -468,17 +471,17 @@ public final class MusicApp extends App {
             ctx.button(x, y, bw, 48, () -> p.react(gl));
         }
         y += 60;
-        Ui.text(g, p.members().stream().filter(m -> m.state().equals("in")).count() + " personnes dans l'écoute", 16, y + 10, Ui.font(400, 12), Ui.text2());
+        Ui.text(g, trn(p.members().stream().filter(m -> m.state().equals("in")).count(), "%d personne dans l'écoute", "%d personnes dans l'écoute"), 16, y + 10, Ui.font(400, 12), Ui.text2());
         return y + 20;
     }
 
     private String remoteStatus(Party p) {
         String kind = p.remoteKind();
-        if (kind.equals("pc")) return "Sur le PC de l'hôte · " + Party.str(p.remote(), "app");
-        if (p.downloadError() != null) return p.downloadError();
+        if (kind.equals("pc")) return tr("Sur le PC de l'hôte · %s", Party.str(p.remote(), "app"));
+        if (p.downloadError() != null) return tr(p.downloadError());
         double d = p.download();
-        if (d >= 0) return "Réception du son… " + (int) (d * 100) + " %";
-        if (Player.get().loading()) return "Chargement…";
+        if (d >= 0) return tr("Réception du son… %d %%", (int) (d * 100));
+        if (Player.get().loading()) return tr("Chargement…");
         return null;
     }
 
@@ -497,22 +500,22 @@ public final class MusicApp extends App {
             case PLAYER -> {
                 Player p = Player.get();
                 Track t = p.track();
-                String badge = Party.get().isHost() ? "En écoute avec " + Party.get().listeners() : p.error();
+                String badge = Party.get().isHost() ? tr("En écoute avec %s", Party.get().listeners()) : tr(p.error());
                 yield new Info(t.title, t.artist, p.position(), p.duration(), p.playing(), true, true, badge);
             }
             case PC -> {
                 PcMedia.State st = PcMedia.get().state();
-                yield new Info(st.title(), st.artist(), st.position(), st.dur(), st.playing(), true, st.canSeek(), "Sur le PC · " + st.appName());
+                yield new Info(st.title(), st.artist(), st.position(), st.dur(), st.playing(), true, st.canSeek(), tr("Sur le PC · %s", st.appName()));
             }
             case REMOTE -> {
                 Party p = Party.get();
                 JsonObject r = p.remote();
                 Party.Member h = p.host();
-                if (r == null) yield new Info("En attente de l'hôte", h == null ? "" : h.name(), 0, 0, false, false, false, null);
+                if (r == null) yield new Info(tr("En attente de l'hôte"), h == null ? "" : h.name(), 0, 0, false, false, false, null);
                 String st = remoteStatus(p);
                 double pos = p.remoteKind().equals("pc") ? p.remotePosition() : Player.get().track() != null ? Player.get().position() : p.remotePosition();
                 yield new Info(Party.str(r, "title"), Party.str(r, "artist"), pos, r.has("dur") ? r.get("dur").getAsDouble() : 0,
-                        r.get("playing").getAsBoolean(), false, false, st != null ? st : "Avec " + (h == null ? "l'hôte" : h.name()));
+                        r.get("playing").getAsBoolean(), false, false, st != null ? st : tr("Avec %s", h == null ? tr("l'hôte") : h.name()));
             }
             case NONE -> new Info("", "", 0, 0, false, false, false, null);
         };

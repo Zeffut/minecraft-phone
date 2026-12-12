@@ -1,0 +1,615 @@
+key.category.mcphone.phone|Điện thoại
+key.mcphone.toggle|Lấy ra / cất điện thoại
+key.mcphone.focus|Xem điện thoại gần hơn
+0|%d LỜI MỜI KẾT BẠN
+1|%d LỜI MỜI KẾT BẠN
+2|%d NGƯỜI
+3|%d khối
+4|%d khối
+5|%d tệp
+6|%d tệp
+7|%d tin nhắn
+8|%d tin nhắn
+9|%d phút %d giây
+10|%d ghi chú
+11|%d ghi chú
+12|%d tin nhắn mới
+13|%d tin nhắn mới
+14|%d người đang nghe cùng
+15|%d người đang nghe
+16|%d người
+17|%d người đang nghe cùng
+18|%d người đang nghe
+19|%d ảnh
+20|%d ảnh
+21|%d bài
+22|Đã thêm %d bài vào nhạc của bạn
+23|%d bài
+24|Đã thêm %d bài vào nhạc của bạn
+25|%d bài hát
+26|%d bài hát
+27|%s: trong cuộc gọi nhóm, mọi người phải là bạn bè
+28|%s: lấy điện thoại ra (%s)
+29|%s: trong nhóm, mọi người phải là bạn bè của nhau
+30|%s đã dừng phiên nghe chung
+31|%s cần chấp nhận để hai bạn trở thành bạn bè.
+32|Đã gửi %s cho %s
+33|%s đã bị chặn
+34|%s đang trong cuộc gọi khác
+35|%s và %d người khác
+36|%s và %s
+37|Đã giải phóng %s
+38|%s không nhận lời mời kết bạn
+39|%s hiện không nhận FaceTime
+40|%s hiện không nhận cuộc gọi
+41|%s không trực tuyến
+42|%s không khả dụng
+43|%s hiện không phát gì
+44|%s hiện không nhận tin nhắn
+45|%s hiện không nhận chuyển khoản
+46|Đã dùng %s
+47|%s “%s”
+48|%s đang nghe cùng bạn
+49|%s đang nhập…
+50|+ %d nữa
+51|+%d ngọc từ %s
+52|1 năm
+53|Đã chọn 1 ảnh
+54|Tối đa 12 người
+55|30 ngày
+56|Tối đa 6 người tham gia
+57|Đã yêu thích
+58|Đã thích
+59|Đã cười
+60|Đã bày tỏ cảm xúc với
+61|Đã nhấn mạnh
+62|BẠN BÈ
+63|Chấp nhận
+64|Thông báo đã đọc
+65|Tắt thông báo đã đọc: người trò chuyện với bạn sẽ không biết khi nào bạn đã đọc tin nhắn.
+66|Bật · cho phép mục ưa thích
+67|Yêu thích
+68|Địa chỉ relay trực tuyến (để trống = relay chính thức)
+69|Thêm ít nhất một người nhận
+70|Thêm liên hệ để gọi video cho họ.
+71|Thêm liên hệ để mời họ.
+72|Thêm bài hát của riêng bạn
+73|Thêm người nhận
+74|Thêm
+75|Thêm vào danh bạ
+76|Thêm vào mục ưa thích
+77|Thêm bạn
+78|Thêm số
+79|Thêm vào cuộc gọi
+80|Đã thêm vào mục ưa thích
+81|Bạn bè
+82|Bạn của bạn bè
+83|Chỉ bạn bè
+84|Góc
+85|Hủy
+86|Gọi
+87|Giao diện
+88|Cuộc gọi đến
+89|Cuộc gọi nhỡ
+90|Cuộc gọi bị từ chối
+91|Cuộc gọi đã kết thúc
+92|Cuộc gọi
+93|Cuộc gọi trực tiếp (HD)
+94|Cuộc gọi trực tiếp (chất lượng tốt hơn)
+95|Cuộc gọi trực tiếp: cuộc gọi với bạn bè đi thẳng từ máy tính đến máy tính (chất lượng tốt hơn); khi đó bạn của bạn có thể thấy địa chỉ IP của bạn. Tắt để mọi thứ đi qua relay.
+96|Gọi và FaceTime ngang hàng với liên hệ: hình ảnh và âm thanh tốt hơn nhiều, ít độ trễ hơn.
+97|Đang gọi…
+98|Nhấn giữ một tin nhắn để xóa.
+99|Dừng
+100|Mẹo: trong Thư viện ảnh, mở một ảnh và chạm “Hình nền” để dùng nó ở đây.
+101|Giữ máy
+102|Giữ máy và nghe
+103|Khi khởi động, tải phiên bản mới nhất của mod (GitHub) và cài khi bạn đóng trò chơi.
+104|Không
+105|Không có cuộc gọi gần đây.
+106|Không có liên hệ nào khác.
+107|Không có liên hệ
+108|Không có mục ưa thích
+109|Không tìm thấy người chơi. Họ cần mở điện thoại ít nhất một lần.
+110|Không có tin nhắn
+111|Không có kết quả
+112|Không có ứng dụng gần đây
+113|Không có cuộc trò chuyện
+114|Không phát gì
+115|Không có ghi chú
+116|Không có thông báo
+117|Không có giao dịch.
+118|Không có ảnh
+119|Chưa có ảnh
+120|Hôm nay %s
+121|Bình minh
+122|Chiều không gian khác
+123|Số khác
+124|Với %s
+125|Với bạn
+126|Với “Bạn bè của tôi”, số của bạn được ẩn trong tìm kiếm, lời mời và danh sách người chơi của máy chủ, và không ai tìm được bạn bằng cách nhập số.
+127|Ngân hàng
+128|Thấp
+129|Chuyển
+130|Thư viện
+131|Thư viện ứng dụng
+132|Chào mừng đến MineBank
+133|Chặn %s
+134|Đã chặn
+135|Thưởng ngày mai
+136|Thưởng hôm nay
+137|Hôm nay đã nhận thưởng rồi
+138|Thưởng hằng ngày
+139|Cánh tay
+140|Chủ phòng chọn nhạc
+141|Đó là bạn!
+142|VUÔNG
+143|BẦU TRỜI
+144|DANH BẠ
+145|Bộ nhớ đệm
+146|Đã xóa bộ nhớ đệm
+147|Máy tính
+148|Đang tính…
+149|Camera
+150|Camera sau
+151|Camera trước
+152|Đã tắt camera
+153|Nóng như địa ngục
+154|Ảnh chụp màn hình
+155|Người chơi này không trực tuyến
+156|Số này không tồn tại
+157|Người khác thấy gì
+158|Ứng dụng này sẽ có trong bản cập nhật trực tuyến của điện thoại (tin nhắn, cuộc gọi, FaceTime…).
+159|Phiên nghe chung này đã kết thúc
+160|Đang tải…
+161|Khi mở chat: nhấp và kéo trực tiếp trên điện thoại, kể cả khi nó nhỏ.
+162|Tìm trên YouTube
+163|Chọn số tiền
+164|Bầu trời
+165|Trời quang
+166|Bàn phím số
+167|Chuột trái: chụp   ·   Cuộn: khoảng cách   ·   Chuột phải: quay lại
+168|Tài khoản Minecraft
+169|Tài khoản Minecraft chưa được xác minh (%s)
+170|Quyền riêng tư
+171|Kết nối mạng điện thoại để chọn ai có thể liên lạc với bạn. Lựa chọn được lưu trực tuyến và theo bạn trên mọi máy tính.
+172|Đã đăng nhập ở nơi khác
+173|Đã đăng nhập trên máy tính khác
+174|Đang kết nối với PC…
+175|Đang kết nối mạng điện thoại.
+176|Đã đóng kết nối
+177|Mất kết nối
+178|Đang kết nối…
+179|Giữ tin nhắn và tệp phương tiện
+180|Danh bạ
+181|Không thể điều khiển nhạc Windows (PowerShell).
+182|Không thể điều khiển nhạc Windows.
+183|Trò chuyện nhóm (%d người)
+184|Sao chép
+185|Đã sao chép
+186|Đang tạo…
+187|LỜI MỜI ĐÃ GỬI
+188|Đã gửi lời mời kết bạn
+189|Đã gửi lời mời
+190|Lời mời kết bạn
+191|Trăng khuyết cuối tháng
+192|Hạ huyền
+193|Không tìm thấy người nhận
+194|Đĩa nhạc
+195|Khoảng cách
+196|Đã gửi tới
+197|Cuộc gọi chờ
+198|Chậm lại! Quá nhiều chuyển khoản cùng lúc, thử lại sau một phút
+199|Hãy bỏ chặn người chơi này trước
+200|Bỏ chặn
+201|Đã ngắt kết nối
+202|Tắt
+203|Tắt: đồng hồ theo giờ trong trò chơi.
+204|Sa mạc
+205|EEEE, d MMMM
+206|HIỆU ỨNG CHIỀU SÂU
+207|GỬI CHO MỘT NGƯỜI BẠN
+208|Xóa
+209|Tiết kiệm
+210|Đang giữ máy
+211|Chờ chấp nhận
+212|Đang chờ chủ phòng
+213|Đang chờ hình ảnh…
+214|Đang phát
+215|Trực tuyến
+216|Đã tạm dừng
+217|Chơi một mình, không có ai xung quanh. Tìm bạn bằng tên người dùng ở trên.
+218|Đang nghe cùng %s
+219|Cùng nhau
+220|Nắng
+221|Đến
+222|Enter để thêm %s
+223|Đang gửi…
+224|Gửi
+225|Gửi %s
+226|Gửi cho…
+227|Đã gửi!
+228|Đã gửi
+229|Lỗi
+230|Lỗi relay: %s
+231|Dung lượng trống trên máy tính này: %s.
+232|Hãy thử tên khác.
+233|Đông
+234|ƯA THÍCH
+235|Thước thủy
+236|FaceTime
+237|FaceTime đến
+238|Video FaceTime
+239|FaceTime · camera trước   ·   Chuột phải: quay lại cuộc gọi
+240|FaceTime…
+241|Ưa thích
+242|Đóng
+243|Đã gửi danh thiếp
+244|Tệp MP3 không đọc được
+245|Tệp MP3 trống
+246|Tệp OGG không đọc được (lỗi %s)
+247|Tệp quá lớn để chia sẻ
+248|Kết thúc và nghe
+249|Đèn flash
+250|Bật flash
+251|Tắt flash
+252|Hình nền
+253|Đã đổi hình nền
+254|Định dạng
+255|Định dạng âm thanh không được hỗ trợ
+256|Định dạng hỗ trợ: MP3, OGG, WAV
+257|Hợp nhất
+258|GPS
+259|Thư viện ảnh
+260|Trăng khuyết đầu tháng
+261|Trăng khuyết cuối tháng
+262|Thả tệp MP3 / OGG vào cửa sổ trò chơi (điện thoại phóng to), hoặc đặt chúng vào thư mục.
+263|Lưới
+264|Nhóm
+265|Nhóm (%d)
+266|Đã đổi tên nhóm
+267|Chung
+268|HA
+269|Trên
+270|Loa ngoài
+271|Cao
+272|Giờ trong game %s
+273|Giờ trong game: %s · Ngày %d
+274|Giờ thực
+275|Hôm qua
+276|Hôm qua %s
+277|Ngoại tuyến
+278|Ngoại tuyến: không thể gọi
+279|Đây
+280|Không thể gửi lời mời cho người chơi này
+281|Không đọc được nhạc của PC.
+282|Bạn không thể tự trả tiền cho mình
+283|Không rõ
+284|Không khả dụng
+285|Thông tin
+286|Cài “playerctl” để điều khiển nhạc của PC.
+287|Mời bạn bè: họ nghe cùng bản nhạc với bạn, cùng lúc, dù họ ở đâu.
+288|Mời
+289|Đã mời
+290|NGƯỜI CHƠI BẠN ĐANG NHÌN
+291|JPEG 1600 px: khoảng 250 KB mỗi ảnh.
+292|JPEG 2560 px: khoảng 700 KB mỗi ảnh.
+293|Người chơi
+294|Người chơi %s
+295|Không tìm thấy người chơi
+296|Người chơi đã chặn
+297|Tiền được gửi ngay. Relay kiểm tra mọi chuyển khoản: không bao giờ gửi hai lần, kể cả khi mất kết nối.
+298|Chủ phòng
+299|MẶT TRĂNG
+300|Mở Spotify, Deezer, YouTube hoặc trình phát bất kỳ: bạn có thể điều khiển nó từ đây.
+301|Phát một bài hoặc nhạc của PC
+302|Bắt đầu nghe chung
+303|Ngôn ngữ
+304|Ngôn ngữ trò chơi
+305|Số của mỗi người chơi hiển thị trong ứng dụng Danh bạ của họ. Họ sẽ nhận lời mời kết bạn: khi họ chấp nhận, hai bạn có thể nhắn tin và gọi cho nhau.
+306|Không thể kết nối relay trực tuyến.
+307|Relay chưa hỗ trợ nhóm
+308|Relay chưa hỗ trợ bày tỏ cảm xúc
+309|Relay chưa nhận ảnh
+310|Âm thanh vẫn ở trên PC của bạn. Trong phiên nhóm, bạn bè thấy bạn đang nghe gì.
+311|Trình phát đa phương tiện
+312|Phát
+313|Người chơi trên cùng máy chủ có mod sẽ thấy điện thoại trên tay bạn.
+314|Tin nhắn cũ và ảnh đã nhận sẽ tự động bị xóa khỏi điện thoại này.
+315|Ảnh đã nhận hiển thị “Chạm để tải về”.
+316|Ảnh đã nhận được tải về tự động.
+317|Đã đạt giới hạn 200 chuyển khoản mỗi ngày
+318|Xa
+319|Đã đọc
+320|Đã đọc lúc %s
+321|Bây giờ
+322|Nhỡ
+323|Tối đa
+324|Thành viên
+325|Bạn bè của tôi
+326|Bài hát của tôi
+327|Nhắn tin
+328|Tin nhắn chưa được gửi
+329|Tin nhắn thoại
+330|Đã gửi tin nhắn thoại
+331|Tin nhắn thoại chưa được gửi
+332|Hộp thư thoại
+333|Tin nhắn
+334|Micro
+335|Đã tắt micro
+336|MineBank
+337|MinePhone
+338|Minecraft Phone của Zeffut. Phông chữ Inter (SIL Open Font License).
+339|Cập nhật tự động
+340|Chế độ tối
+341|Sửa màn hình chính
+342|Kiểu
+343|Tôi
+344|Số của tôi
+345|Thế giới
+346|Số tiền không hợp lệ
+347|Bài tiếp theo
+348|Đã tắt tiếng (Voice Chat)
+349|Âm nhạc
+350|Tệp đã nhận
+351|Thời tiết
+352|Không thích
+353|TÊN NHÓM
+354|Trình duyệt
+355|Không làm phiền
+356|Tuyết
+357|Nether · không có sóng
+358|Tên
+359|Tên nhóm
+360|Tên điểm
+361|Cần tên và số gồm 10 chữ số
+362|Không
+363|Chưa đọc
+364|Bắc
+365|Đông Bắc
+366|Tây Bắc
+367|Đã xóa ghi chú
+368|Ghi chú
+369|Thông báo
+370|Liên hệ mới
+371|Tin nhắn mới
+372|Tin nhắn thoại mới (%d giây)
+373|Trăng non
+374|Ghi chú mới
+375|Tự động thử lại.
+376|Đêm
+377|Đêm quang
+378|Số (06…)
+379|Số không xác định
+380|Cần số gồm 10 chữ số
+381|Bắt buộc số gồm 10 chữ số
+382|The Void, không mây
+383|OK
+384|GIAO DỊCH
+385|Đại dương
+386|Giao dịch đã được dùng
+387|Giông bão
+388|Tây
+389|Có
+390|Đang mở camera…
+391|Mở
+392|TOÀN CẢNH
+393|ẢNH
+394|ẢNH
+395|PNG không nén mất dữ liệu ở độ phân giải đầy đủ: vài MB mỗi ảnh.
+396|CHÂN DUNG
+397|DỰ BÁO THEO GIỜ
+398|Ảnh toàn cảnh quá ngắn
+399|Chia sẻ
+400|Chia sẻ danh thiếp
+401|Không có kết nối mạng
+402|Không mưa
+403|Không trả lời
+404|Relay không phản hồi. Hãy thử lại: bạn sẽ không bị trừ tiền hai lần.
+405|Không có mạng
+406|Chưa có bạn bè
+407|Tạm dừng
+408|Không ai
+409|Ở đây không có ai khác có mod.
+410|Trên máy chủ này chưa có ai khác có mod.
+411|Chưa có ai nghe
+412|Không ai. Để chặn người chơi, mở danh thiếp của họ trong Danh bạ. Người bị chặn không thể nhắn tin, gọi, trả tiền hay tìm bạn, và không nhận được thông báo.
+413|Ảnh
+414|Ảnh đã hết hạn
+415|Đã xóa ảnh
+416|Ảnh quá lớn
+417|Ảnh
+418|Đồng bằng
+419|Trăng tròn
+420|Mưa
+421|Có mưa
+422|Vị trí ngang
+423|Vị trí không xác định
+424|Vị trí dọc
+425|Để làm gì? (không bắt buộc)
+426|Vì an toàn, chỉ bạn bè mới có thể nhắn tin, gọi hoặc trả tiền cho bạn. Thêm họ trong Danh bạ.
+427|Trăng lưỡi liềm đầu tháng
+428|Thượng huyền
+429|Chụp ảnh bằng ứng dụng Camera hoặc phím F2.
+430|Chụp ảnh bằng ứng dụng Camera.
+431|Gần
+432|Tên người dùng không hợp lệ
+433|Tên người dùng hoặc số
+434|Khi bạn không nghe máy, bạn bè có thể để lại tin nhắn thoại.
+435|Ai có thể liên lạc với tôi
+436|Ai có thể gửi lời mời kết bạn cho bạn. Với “Không ai”, chỉ bạn gửi lời mời.
+437|Ai thấy chấm xanh khi bạn trực tuyến. Không bao giờ là người lạ.
+438|Ai trên máy chủ của bạn thấy điện thoại trên tay bạn khi bạn lấy ra.
+439|Rời phiên nhóm để chọn
+440|Rời
+441|Rời cuộc trò chuyện
+442|ĐIỂM ĐÁNH DẤU
+443|Cúp máy
+444|Căn giữa đảo
+445|Đang tìm bài hát của bạn…
+446|Tìm kiếm
+447|Đang tìm…
+448|Đang kết nối lại mạng…
+449|Từ chối
+450|Tham gia
+451|Relay
+452|Không kết nối được relay
+453|Đặt lại các cài đặt ở trên về mặc định (dữ liệu của bạn được giữ lại).
+454|Tiếp tục
+455|Điểm
+456|Điểm %d
+457|Hẹn giờ
+458|Hẹn giờ: %d giây
+459|Tắt hẹn giờ
+460|Hủy kết bạn
+461|Xóa khỏi ưa thích
+462|Đã xóa khỏi ưa thích
+463|Quay lại
+464|PC của bạn không phát gì
+465|GẦN ĐÂY
+466|KẾT QUẢ
+467|Bày tỏ cảm xúc
+468|Gần đây
+469|Không nhận được bài hát
+470|Đang nhận bài hát… %d %%
+471|Thử lại
+472|Cài đặt
+473|Đặt lại
+474|Đã thắc mắc về
+475|SELFIE
+476|SỐ DƯ
+477|GỢI Ý
+478|TRÊN MÁY CHỦ NÀY
+479|Nhập số
+480|Chỉ bạn bè mới có thể gọi video cho bạn. “Không ai” cũng từ chối FaceTime của họ.
+481|Chỉ bạn bè mới có thể gọi cho bạn. “Không ai” cũng từ chối cuộc gọi của họ.
+482|Chỉ bạn bè mới có thể gửi ngọc lục bảo cho bạn. “Không ai” từ chối mọi chuyển khoản.
+483|Chỉ bạn bè mới có thể nhắn tin cho bạn, đó là quy tắc. “Không ai” chặn cả tin nhắn của bạn bè.
+484|Số dư: %s
+485|Số dư không đủ
+486|Số dư không đủ (%s)
+487|Đã chia sẻ bài với nhóm
+488|Tiếng bàn phím
+489|Đi
+490|Trạng thái trực tuyến
+491|Bộ nhớ
+492|Nam
+493|Đông Nam
+494|Tây Nam
+495|Theo ngôn ngữ đã chọn trong Minecraft
+496|Xóa
+497|Xóa ảnh
+498|Xóa liên hệ
+499|Trên PC
+500|Trên PC của chủ phòng · %s
+501|Trên PC · %s
+502|Trên PC · %s (chỉ tiêu đề)
+503|Bảo mật: không ai có thể liên lạc với bạn nếu hai bên chưa là bạn bè (lời mời đã được chấp nhận). Bạn có thể giới hạn thêm ở đây.
+504|Đã gửi danh thiếp của bạn cho %s.
+505|Chạm khi mở chat
+506|Kích thước trên tay
+507|Nhập số gồm 10 chữ số
+508|Liên hệ của bạn thấy địa chỉ IP của bạn. Nếu kết nối trực tiếp thất bại, cuộc gọi sẽ đi qua relay.
+509|Chạm vào bút chì ở dưới để viết ghi chú đầu tiên.
+510|Chạm vào bút chì để nhắn tin cho người chơi. Số của bạn: %s
+511|Chạm vào trái tim dưới ảnh để thêm vào đây.
+512|Chạm vào người chơi: họ nhận danh thiếp của bạn và trở thành bạn bè chỉ với một chạm.
+513|Chạm “+ Đây” để lưu vị trí của bạn.
+514|Chạm “+” để mời người chơi bạn đang nhìn, người trên máy chủ, hoặc bất kỳ ai theo tên người dùng.
+515|Chạm lần nữa để xác nhận
+516|Chạm để tải về
+517|Điều khiển…
+518|Chạm nút chụp:
+519|Mãi mãi
+520|Tất cả
+521|Mọi người
+522|Quá nhiều lời mời đang chờ: hãy hủy bớt
+523|Tìm được qua số
+524|Tìm được qua tên người dùng
+525|Bạn đã rời nhóm
+526|Bạn đang phát sóng
+527|Bạn không còn trong nhóm này
+528|Bạn chỉ có thể gọi bạn bè. Hãy gửi lời mời kết bạn cho %s trước.
+529|Bạn chỉ có thể gửi tiền cho bạn bè
+530|Bạn chỉ có thể gửi ngọc lục bảo cho bạn bè. Thêm họ trong Danh bạ.
+531|Bạn chỉ có thể mời bạn bè (của bạn và của chủ phòng)
+532|Bạn chỉ có thể thêm bạn bè vào nhóm: %s
+533|Bạn không thể tự gọi cho mình
+534|Bạn có thể gửi lại lời mời cho %s vào ngày mai
+535|Tải ảnh về
+536|Điện thoại
+537|Điện thoại trên tay
+538|Đã cất điện thoại: cuộc gọi, FaceTime hoặc nhạc đang chạy vẫn hiển thị trên màn hình. Khi mở chat, hãy kéo để di chuyển.
+539|Điện thoại — cài đặt
+540|Đầu skin, hình thu nhỏ và ảnh tin nhắn đã xem: sẽ được tải lại khi cần.
+541|UUID không hợp lệ
+542|Người bị chặn không thể nhắn tin, gọi, trả tiền hay tìm bạn. Họ không nhận được thông báo.
+543|Thấy lỗi dịch? Hãy báo trên GitHub (Zeffut/minecraft-phone).
+544|Dùng làm hình nền
+545|Dùng ảnh
+546|Phiên bản
+547|Xóa bộ nhớ đệm
+548|Chuyển khoản
+549|Không thể chuyển khoản cho người chơi này
+550|Đã nhận chuyển khoản
+551|Chuyển khoản
+552|Hiển thị với người khác
+553|Hiển thị ở gần
+554|Xem ảnh
+555|Âm lượng nhạc
+556|đã chấp nhận lời mời của bạn. Giờ hai bạn là bạn bè!
+557|cuộc gọi
+558|gọi
+559|liên hệ
+560|d MMM
+561|d MMMM, yyyy
+562|dd/MM HH:mm
+563|dd/MM/yyyy
+564|xóa
+565|đang chờ
+566|đang chờ…
+567|trực tuyến
+568|thả tệp vào đây để thêm
+569|ngoại tuyến
+570|%d giờ trước
+571|%d phút trước
+572|đã mời…
+573|chủ phòng
+574|camera sẽ tự bật.
+575|nhắn tin
+576|đã tắt micro
+577|chưa đọc
+578|chưa đọc
+579|số ẩn
+580|trả tiền
+581|nhận trong tin nhắn
+582|gửi cho bạn danh thiếp
+583|gửi cho bạn danh thiếp. Mở Danh bạ để thêm.
+584|gửi cho bạn danh thiếp. Mở Danh bạ để chấp nhận.
+585|mời bạn cùng nghe nhạc
+586|mời bạn cùng nghe
+587|điện thoại
+588|một ảnh
+589|muốn kết bạn với bạn
+590|“Hiển thị ở gần”: bạn xuất hiện trong danh sách người chơi có thể thêm khi chơi cùng máy chủ. Bạn bè luôn có thể tìm thấy bạn.
+591|Gửi %s
+592|Giới thiệu
+593|Dự báo có sét
+594|Đã kết thúc nghe chung
+595|Nghe cùng nhau
+596|Nghe trên Spotify
+597|Loa trong
+598|Viết ghi chú…
+599|Đảo trên màn hình
+600|đang nghe
+601|đang nghe “%s”
+602|đang nhập…
+603|ngọc
+604|● TRỰC TIẾP
+Micro introuvable|Không tìm thấy micro
+Micro indisponible|Micro không khả dụng
+Lecture impossible : %s|Không thể phát: %s
+%.0f Ko|%.0f KB
+%d o|%d B
+%.1f Mo|%.1f MB
+%.2f Go|%.2f GB

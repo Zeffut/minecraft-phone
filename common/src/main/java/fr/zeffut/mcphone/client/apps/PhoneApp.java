@@ -1,4 +1,5 @@
 package fr.zeffut.mcphone.client.apps;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
 
 import fr.zeffut.mcphone.client.data.PhoneData;
 import fr.zeffut.mcphone.client.net.Calls;
@@ -42,17 +43,17 @@ public final class PhoneApp extends App {
         Ui.fill(g, Ui.alpha(Ui.card(), 0.96), 0, tabY, Ui.W, Ui.H - tabY, 0);
         Ui.fill(g, Ui.separator(), 0, tabY, Ui.W, 0.7, 0);
         if (!videoApp) {
-            tab(g, ctx, "clock", "Récents", Ui.W / 6.0, tabY, !keypad && !voicemail, () -> { keypad = false; voicemail = false; });
-            tab(g, ctx, "call", "Clavier", Ui.W / 2.0, tabY, keypad && !voicemail, () -> { keypad = true; voicemail = false; });
-            tab(g, ctx, "mic", "Messagerie", Ui.W * 5 / 6.0, tabY, voicemail, () -> voicemail = true);
+            tab(g, ctx, "clock", tr("Récents"), Ui.W / 6.0, tabY, !keypad && !voicemail, () -> { keypad = false; voicemail = false; });
+            tab(g, ctx, "call", tr("Clavier"), Ui.W / 2.0, tabY, keypad && !voicemail, () -> { keypad = true; voicemail = false; });
+            tab(g, ctx, "mic", tr("Messagerie"), Ui.W * 5 / 6.0, tabY, voicemail, () -> voicemail = true);
             int n = Calls.get().voicemails.size();
             if (n > 0) {
                 Ui.circle(g, Ui.RED, Ui.W * 5 / 6.0 + 13, tabY + 9, 8);
                 Ui.text(g, String.valueOf(n), Ui.W * 5 / 6.0 + 13, tabY + 13, Ui.font(600, 10), Color.WHITE, Ui.Align.CENTER);
             }
         } else {
-            tab(g, ctx, "video", "FaceTime", Ui.W / 4.0, tabY, true, null);
-            tab(g, ctx, "user", "Contacts", Ui.W * 3 / 4.0, tabY, false, () -> PhoneOS.get().open("contacts"));
+            tab(g, ctx, "video", tr("FaceTime"), Ui.W / 4.0, tabY, true, null);
+            tab(g, ctx, "user", tr("Contacts"), Ui.W * 3 / 4.0, tabY, false, () -> PhoneOS.get().open("contacts"));
         }
     }
 
@@ -68,11 +69,11 @@ public final class PhoneApp extends App {
         Shape clip = g.getClip();
         g.clip(new Rectangle.Double(0, 40, Ui.W, bottom - 40));
         g.translate(0, -scroll.offset());
-        double y = header(g, ctx, "Messagerie", null, null);
+        double y = header(g, ctx, tr("Messagerie"), null, null);
         Calls calls = Calls.get();
         List<Calls.Voicemail> list = calls.voicemails;
-        if (list.isEmpty()) empty(g, "Aucun message", "Quand tu ne réponds pas, tes amis peuvent te laisser un message vocal.", y + 110);
-        SimpleDateFormat df = new SimpleDateFormat("dd/MM HH:mm");
+        if (list.isEmpty()) empty(g, tr("Aucun message"), tr("Quand tu ne réponds pas, tes amis peuvent te laisser un message vocal."), y + 110);
+        SimpleDateFormat df = new SimpleDateFormat(tr("dd/MM HH:mm"));
         Online on = Online.get();
         for (Calls.Voicemail v : List.copyOf(list)) {
             String name = on.displayName(v.peer().number());
@@ -92,7 +93,7 @@ public final class PhoneApp extends App {
             Ui.fill(g, Ui.separator(), 60, y + 57.5, Ui.W - 60, 0.7, 0);
             y += 58;
         }
-        if (!list.isEmpty()) Ui.text(g, "Appui long sur un message pour le supprimer.", Ui.W / 2.0, y + 22, Ui.font(400, 11), Ui.text2(), Ui.Align.CENTER);
+        if (!list.isEmpty()) Ui.text(g, tr("Appui long sur un message pour le supprimer."), Ui.W / 2.0, y + 22, Ui.font(400, 11), Ui.text2(), Ui.Align.CENTER);
         g.translate(0, scroll.offset());
         g.setClip(clip);
         scroll.setMax(y + 60, bottom);
@@ -107,7 +108,7 @@ public final class PhoneApp extends App {
             String n = Online.get().displayName(dial);
             if (!n.equals(Online.format(dial))) Ui.text(g, n, Ui.W / 2.0, 142, Ui.font(400, 13), Ui.ACCENT, Ui.Align.CENTER);
             else {
-                Ui.text(g, "Ajouter le numéro", Ui.W / 2.0, 142, Ui.font(400, 13), Ui.ACCENT, Ui.Align.CENTER);
+                Ui.text(g, tr("Ajouter le numéro"), Ui.W / 2.0, 142, Ui.font(400, 13), Ui.ACCENT, Ui.Align.CENTER);
                 ctx.button(60, 128, 160, 22, () -> PhoneOS.get().<ContactsApp>app("contacts").add(dial));
             }
         }
@@ -125,7 +126,7 @@ public final class PhoneApp extends App {
         double cy = y0 + 4 * (size + gapY) + size / 2 - 4;
         roundButton(g, ctx, "call", Ui.W / 2.0, cy, size / 2, Ui.GREEN, Color.WHITE, () -> { if (dial.length() == 10) Calls.get().call(dial, false); });
         if (!dial.isEmpty()) {
-            Ui.text(g, "effacer", Ui.W / 2.0 + 88, cy + 5, Ui.font(400, 13), Ui.text2(), Ui.Align.CENTER);
+            Ui.text(g, tr("effacer"), Ui.W / 2.0 + 88, cy + 5, Ui.font(400, 13), Ui.text2(), Ui.Align.CENTER);
             ctx.button(Ui.W / 2.0 + 56, cy - 20, 64, 40, () -> dial = dial.substring(0, dial.length() - 1));
         }
     }
@@ -134,28 +135,28 @@ public final class PhoneApp extends App {
         Shape clip = g.getClip();
         g.clip(new Rectangle.Double(0, 40, Ui.W, bottom - 40));
         g.translate(0, -scroll.offset());
-        double y = header(g, ctx, videoApp ? "FaceTime" : "Récents", null, null);
+        double y = header(g, ctx, videoApp ? tr("FaceTime") : tr("Récents"), null, null);
         if (videoApp) {
             // Contacts en ligne, pour lancer un FaceTime en un clic.
             Online on = Online.get();
             if (!requireOnline(g, ctx, y)) { g.translate(0, scroll.offset()); g.setClip(clip); return; }
-            Ui.text(g, "CONTACTS", 18, y + 8, Ui.font(400, 11), Ui.text2());
+            Ui.text(g, tr("CONTACTS"), 18, y + 8, Ui.font(400, 11), Ui.text2());
             y += 16;
-            if (on.contacts.isEmpty()) { Ui.text(g, "Ajoute des contacts pour les appeler en vidéo.", 18, y + 20, Ui.font(400, 12), Ui.text2()); y += 40; }
+            if (on.contacts.isEmpty()) { Ui.text(g, tr("Ajoute des contacts pour les appeler en vidéo."), 18, y + 20, Ui.font(400, 12), Ui.text2()); y += 40; }
             for (Online.Contact c : on.contacts) {
                 Ui.avatar(g, c.name(), on.uuidOf(c.number()), 34, y + 22, 15);
                 Ui.text(g, c.name(), 58, y + 20, Ui.font(600, 14), Ui.text());
-                Ui.text(g, on.isOnline(c.number()) ? "en ligne" : "hors ligne", 58, y + 35, Ui.font(400, 11), on.isOnline(c.number()) ? Ui.GREEN : Ui.text2());
+                Ui.text(g, on.isOnline(c.number()) ? tr("en ligne") : tr("hors ligne"), 58, y + 35, Ui.font(400, 11), on.isOnline(c.number()) ? Ui.GREEN : Ui.text2());
                 Ui.glyph(g, "video", Ui.GREEN, Ui.W - 42, y + 11, 24);
                 ctx.button(0, y, Ui.W, 44, () -> Calls.get().call(c.number(), true));
                 y += 46;
             }
             y += 10;
-            Ui.text(g, "RÉCENTS", 18, y + 8, Ui.font(400, 11), Ui.text2());
+            Ui.text(g, tr("RÉCENTS"), 18, y + 8, Ui.font(400, 11), Ui.text2());
             y += 16;
         }
         List<PhoneData.CallLog> calls = PhoneData.get().calls;
-        SimpleDateFormat df = new SimpleDateFormat("dd/MM HH:mm");
+        SimpleDateFormat df = new SimpleDateFormat(tr("dd/MM HH:mm"));
         int shown = 0;
         for (PhoneData.CallLog c : calls) {
             if (videoApp && !c.video) continue;
@@ -163,7 +164,7 @@ public final class PhoneApp extends App {
             String name = Online.get().displayName(c.number);
             Ui.glyph(g, c.video ? "video" : "call", Ui.text2(), 14, y + 14, 16);
             Ui.text(g, Ui.ellipsize(g, name, Ui.font(600, 14), 150), 40, y + 21, Ui.font(600, 14), c.missed ? Ui.RED : Ui.text());
-            String sub = (c.group > 0 ? "Groupe (" + (c.group + 1) + ") · " : "") + (c.outgoing ? "Sortant" : c.missed ? "Manqué" : "Entrant") + (c.seconds > 0 ? " · " + c.seconds / 60 + " min " + c.seconds % 60 + " s" : "");
+            String sub = (c.group > 0 ? tr("Groupe (%d)", c.group + 1) + " · " : "") + (c.outgoing ? tr("Sortant") : c.missed ? tr("Manqué") : tr("Entrant")) + (c.seconds > 0 ? " · " + tr("%d min %d s", c.seconds / 60, c.seconds % 60) : "");
             Ui.text(g, sub, 40, y + 37, Ui.font(400, 11), Ui.text2());
             Ui.text(g, df.format(new Date(c.ts)), Ui.W - 16, y + 21, Ui.font(400, 11), Ui.text2(), Ui.Align.RIGHT);
             Ui.fill(g, Ui.separator(), 40, y + 47.5, Ui.W - 40, 0.7, 0);
@@ -177,7 +178,7 @@ public final class PhoneApp extends App {
             }
             y += 48;
         }
-        if (shown == 0) Ui.text(g, "Aucun appel récent.", 18, y + 20, Ui.font(400, 13), Ui.text2());
+        if (shown == 0) Ui.text(g, tr("Aucun appel récent."), 18, y + 20, Ui.font(400, 13), Ui.text2());
         g.translate(0, scroll.offset());
         g.setClip(clip);
         scroll.setMax(y + 40, bottom);

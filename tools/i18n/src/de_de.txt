@@ -1,0 +1,615 @@
+key.category.mcphone.phone|Handy
+key.mcphone.toggle|Handy herausholen / wegstecken
+key.mcphone.focus|Handy aus der Nähe ansehen
+0|%d FREUNDSCHAFTSANFRAGE
+1|%d FREUNDSCHAFTSANFRAGEN
+2|%d PERSONEN
+3|%d Block
+4|%d Blöcke
+5|%d Datei
+6|%d Dateien
+7|%d Nachricht
+8|%d Nachrichten
+9|%d Min. %d s
+10|%d Notiz
+11|%d Notizen
+12|%d neue Nachricht
+13|%d neue Nachrichten
+14|%d Person hört mit
+15|%d Person hört zu
+16|%d Personen
+17|%d Personen hören mit
+18|%d Personen hören zu
+19|%d Foto
+20|%d Fotos
+21|%d Song
+22|%d Song zu deiner Musik hinzugefügt
+23|%d Songs
+24|%d Songs zu deiner Musik hinzugefügt
+25|%d Titel
+26|%d Titel
+27|%s: In einem Gruppenanruf müssen alle befreundet sein
+28|%s: Hol dein Handy raus (%s)
+29|%s: In einer Gruppe müssen alle miteinander befreundet sein
+30|%s hat das gemeinsame Hören beendet
+31|%s muss sie annehmen, damit ihr Freunde seid.
+32|%s an %s gesendet
+33|%s ist blockiert
+34|%s telefoniert bereits
+35|%s und %d weitere
+36|%s und %s
+37|%s freigegeben
+38|%s nimmt keine Freundschaftsanfragen an
+39|%s nimmt gerade keine FaceTime-Anrufe an
+40|%s nimmt gerade keine Anrufe an
+41|%s ist nicht online
+42|%s ist nicht erreichbar
+43|%s spielt gerade nichts ab
+44|%s empfängt gerade keine Nachrichten
+45|%s empfängt gerade keine Überweisungen
+46|%s belegt
+47|%s „%s“
+48|%s hört mit dir
+49|%s schreibt…
+50|+ %d weitere
+51|+%d Sm. von %s
+52|1 Jahr
+53|1 Foto ausgewählt
+54|Höchstens 12 Personen
+55|30 Tage
+56|Höchstens 6 Teilnehmer
+57|Hat geliebt
+58|Hat gemocht
+59|Hat gelacht über
+60|Hat reagiert auf
+61|Hat hervorgehoben
+62|FREUNDE
+63|Annehmen
+64|Lesebestätigungen
+65|Lesebestätigungen aus: Deine Kontakte wissen nicht, wann du ihre Nachrichten gelesen hast.
+66|An · Favoriten erlaubt
+67|Geliebt
+68|Adresse des Online-Relays (leer = offizielles Relay)
+69|Füge mindestens einen Empfänger hinzu
+70|Füge Kontakte hinzu, um sie per Video anzurufen.
+71|Füge Kontakte hinzu, um sie einzuladen.
+72|Füge eigene Songs hinzu
+73|Empfänger hinzufügen
+74|Hinzufügen
+75|Zu Kontakten hinzufügen
+76|Zu Favoriten hinzufügen
+77|Als Freund hinzufügen
+78|Nummer hinzufügen
+79|Zum Anruf hinzufügen
+80|Zu Favoriten hinzugefügt
+81|Freunde
+82|Freunde von Freunden
+83|Nur Freunde
+84|Winkel
+85|Abbrechen
+86|Kamera
+87|Darstellung
+88|Eingehender Anruf
+89|Verpasster Anruf
+90|Anruf abgelehnt
+91|Anruf beendet
+92|Anrufe
+93|Direktanrufe (HD)
+94|Direktanrufe (bessere Qualität)
+95|Direktanrufe: Der Anruf mit einem Freund geht direkt von Computer zu Computer (bessere Qualität); dein Freund kann dabei deine IP-Adresse sehen. Schalte es aus, um alles über das Relay laufen zu lassen.
+96|Peer-to-Peer-Anrufe und FaceTime mit deinen Kontakten: viel besseres Bild und besserer Ton, weniger Verzögerung.
+97|Anruf…
+98|Halte eine Nachricht gedrückt, um sie zu löschen.
+99|Stopp
+100|Tipp: Öffne in der Galerie ein Foto und tippe auf „Hintergrund“, um es hier zu verwenden.
+101|Halten
+102|Halten + annehmen
+103|Lädt beim Start die neueste Version des Mods (GitHub) herunter und installiert sie, wenn du das Spiel schließt.
+104|Keine
+105|Keine letzten Anrufe.
+106|Keine weiteren Kontakte.
+107|Keine Kontakte
+108|Keine Favoriten
+109|Kein Spieler gefunden. Er muss sein Handy mindestens einmal geöffnet haben.
+110|Keine Nachrichten
+111|Keine Ergebnisse
+112|Keine zuletzt benutzten Apps
+113|Keine Unterhaltungen
+114|Keine Wiedergabe
+115|Keine Notizen
+116|Keine Mitteilungen
+117|Keine Umsätze.
+118|Keine Fotos
+119|Noch keine Fotos
+120|Heute %s
+121|Polarlicht
+122|Andere Dimension
+123|Andere Nummer
+124|Mit %s
+125|Mit dir
+126|Mit „Meine Freunde“ wird deine Nummer in Suchen, Anfragen und der Spielerliste des Servers ausgeblendet, und niemand kann dich durch Eintippen finden.
+127|Bank
+128|Unten
+129|Wechseln
+130|Mediathek
+131|App-Mediathek
+132|Willkommen bei der MineBank
+133|%s blockieren
+134|Blockiert
+135|Bonus morgen
+136|Tagesbonus
+137|Bonus heute schon abgeholt
+138|Tagesbonus
+139|Arm
+140|Der Gastgeber wählt die Musik
+141|Das bist du!
+142|QUADRAT
+143|HIMMEL
+144|KONTAKTE
+145|Cache
+146|Cache geleert
+147|Rechner
+148|Berechnung…
+149|Kamera
+150|Rückkamera
+151|Frontkamera
+152|Kamera aus
+153|Höllische Hitze
+154|Screenshots
+155|Dieser Spieler ist nicht online
+156|Diese Nummer existiert nicht
+157|Was andere sehen
+158|Diese App kommt mit dem Online-Update des Handys (SMS, Anrufe, FaceTime…).
+159|Dieses gemeinsame Hören ist beendet
+160|Laden…
+161|Chat offen: Klicke und ziehe direkt auf dem Handy, auch wenn es klein ist.
+162|Auf YouTube suchen
+163|Wähle einen Betrag
+164|Himmel
+165|Klarer Himmel
+166|Tastenfeld
+167|Linksklick: Foto   ·   Mausrad: Abstand   ·   Rechtsklick: zurück
+168|Minecraft-Konto
+169|Minecraft-Konto nicht bestätigt (%s)
+170|Datenschutz
+171|Verbinde dich mit dem Handynetz, um festzulegen, wer dich erreichen kann. Deine Einstellungen werden online gespeichert und folgen dir auf all deine PCs.
+172|Woanders angemeldet
+173|Auf einem anderen Computer angemeldet
+174|Verbindung zum PC…
+175|Verbindung mit dem Handynetz.
+176|Verbindung geschlossen
+177|Verbindung verloren
+178|Verbinden…
+179|Nachrichten und Medien behalten
+180|Kontakte
+181|Windows-Musiksteuerung nicht verfügbar (PowerShell).
+182|Windows-Musiksteuerung nicht verfügbar.
+183|Gruppenunterhaltung (%d Personen)
+184|Kopieren
+185|Kopiert
+186|Erstellen…
+187|GESENDETE ANFRAGEN
+188|Freundschaftsanfrage gesendet
+189|Anfrage gesendet
+190|Freundschaftsanfragen
+191|Abnehmende Sichel
+192|Letztes Viertel
+193|Empfänger nicht gefunden
+194|Schallplatten
+195|Abstand
+196|Zugestellt
+197|Anklopfen
+198|Langsam! Zu viele Überweisungen auf einmal, versuch es in einer Minute erneut
+199|Entsperre diesen Spieler zuerst
+200|Entsperren
+201|Getrennt
+202|Aus
+203|Aus: Die Uhr folgt der Spielzeit.
+204|Wüste
+205|EEEE, d. MMMM
+206|TIEFENEFFEKT
+207|AN EINEN FREUND SENDEN
+208|Löschen
+209|Effizient
+210|Gehalten
+211|Wartet auf Annahme
+212|Warten auf den Gastgeber
+213|Warten auf das Bild…
+214|Wird abgespielt
+215|Online
+216|Pausiert
+217|Einzelspieler, niemand in der Nähe. Suche oben einen Freund über seinen Namen.
+218|Hört mit %s
+219|Gemeinsam
+220|Sonnig
+221|Eingehend
+222|Enter zum Hinzufügen von %s
+223|Senden…
+224|Senden
+225|%s senden
+226|Senden an…
+227|Gesendet!
+228|Gesendet
+229|Fehler
+230|Relay-Fehler: %s
+231|Freier Speicher auf dem Computer: %s.
+232|Versuch einen anderen Namen.
+233|Osten
+234|FAVORITEN
+235|Gerade
+236|FaceTime
+237|Eingehender FaceTime-Anruf
+238|FaceTime Video
+239|FaceTime · Frontkamera   ·   Rechtsklick: zurück zum Anruf
+240|FaceTime…
+241|Favoriten
+242|Schließen
+243|Visitenkarte gesendet
+244|MP3-Datei unlesbar
+245|MP3-Datei leer
+246|OGG-Datei unlesbar (Fehler %s)
+247|Datei zu groß zum Teilen
+248|Beenden + annehmen
+249|Blitz
+250|Blitz an
+251|Blitz aus
+252|Hintergrund
+253|Hintergrund geändert
+254|Format
+255|Audioformat nicht unterstützt
+256|Unterstützte Formate: MP3, OGG, WAV
+257|Zusammenführen
+258|GPS
+259|Galerie
+260|Zunehmender Mond
+261|Abnehmender Mond
+262|Ziehe MP3 / OGG auf das Spielfenster (Handy vergrößert) oder lege sie in den Ordner.
+263|Raster
+264|Gruppe
+265|Gruppe (%d)
+266|Gruppe umbenannt
+267|Allgemein
+268|HA
+269|Oben
+270|Lautsprecher
+271|Hoch
+272|Spielzeit %s
+273|Spielzeit: %s · Tag %d
+274|Echte Uhrzeit
+275|Gestern
+276|Gestern %s
+277|Offline
+278|Offline: Anrufen nicht möglich
+279|Hier
+280|Anfrage an diesen Spieler nicht möglich
+281|Musik des PCs kann nicht gelesen werden.
+282|Du kannst dich nicht selbst bezahlen
+283|Unbekannt
+284|Nicht verfügbar
+285|Infos
+286|Installiere „playerctl“, um die Musik des PCs zu steuern.
+287|Lade deine Freunde ein: Sie hören dieselbe Musik wie du, im selben Moment, wo auch immer sie sind.
+288|Einladen
+289|Eingeladen
+290|SPIELER, DEN DU ANSIEHST
+291|JPEG 1600 px: etwa 250 KB pro Foto.
+292|JPEG 2560 px: etwa 700 KB pro Foto.
+293|Spieler
+294|Spieler %s
+295|Spieler nicht gefunden
+296|Blockierte Spieler
+297|Das Geld geht sofort raus. Das Relay prüft jede Überweisung: keine doppelte Zahlung, auch bei Verbindungsabbruch.
+298|Der Gastgeber
+299|MOND
+300|Starte Spotify, Deezer, YouTube oder einen anderen Player: Du kannst ihn von hier aus steuern.
+301|Spiel einen Song oder die Musik deines PCs ab
+302|Gemeinsames Hören starten
+303|Sprache
+304|Spielsprache
+305|Die Nummer jedes Spielers steht in seiner Kontakte-App. Er erhält eine Freundschaftsanfrage: Ihr könnt euch schreiben und anrufen, sobald er sie annimmt.
+306|Das Online-Relay ist nicht erreichbar.
+307|Das Relay unterstützt noch keine Gruppen
+308|Das Relay unterstützt noch keine Reaktionen
+309|Das Relay nimmt noch keine Fotos an
+310|Der Ton bleibt auf deinem PC. Beim gemeinsamen Hören sehen deine Freunde, was du hörst.
+311|Mediaplayer
+312|Wiedergabe
+313|Spieler auf demselben Server, die den Mod haben, sehen das Handy in deiner Hand.
+314|Ältere Nachrichten und empfangene Fotos werden automatisch von diesem Handy gelöscht.
+315|Empfangene Fotos zeigen „Zum Laden tippen“.
+316|Empfangene Fotos werden automatisch geladen.
+317|Limit von 200 Überweisungen pro Tag erreicht
+318|Weit
+319|Gelesen
+320|Gelesen um %s
+321|Jetzt
+322|Verpasst
+323|Maximal
+324|Mitglieder
+325|Meine Freunde
+326|Meine Songs
+327|Nachricht
+328|Nachricht nicht zugestellt
+329|Sprachnachricht
+330|Sprachnachricht gesendet
+331|Sprachnachricht nicht zugestellt
+332|Mailbox
+333|Nachrichten
+334|Mikro
+335|Mikro aus
+336|MineBank
+337|MinePhone
+338|Minecraft Phone von Zeffut. Schrift Inter (SIL Open Font License).
+339|Automatische Updates
+340|Dunkelmodus
+341|Home-Bildschirm bearbeiten
+342|Modell
+343|Ich
+344|Meine Nummer
+345|Welt
+346|Ungültiger Betrag
+347|Nächster Titel
+348|Stumm (Voice Chat)
+349|Musik
+350|Empfangene Medien
+351|Wetter
+352|Hat nicht gemocht
+353|GRUPPENNAME
+354|Browser
+355|Nicht stören
+356|Schnee
+357|Nether · kein Netz
+358|Name
+359|Gruppenname
+360|Name der Markierung
+361|Name und 10-stellige Nummer erforderlich
+362|Nein
+363|Ungelesen
+364|Norden
+365|Nordosten
+366|Nordwesten
+367|Notiz gelöscht
+368|Notizen
+369|Mitteilungen
+370|Neuer Kontakt
+371|Neue Nachricht
+372|Neue Sprachnachricht (%d s)
+373|Neumond
+374|Neue Notiz
+375|Automatischer neuer Versuch.
+376|Nacht
+377|Klare Nacht
+378|Nummer (06…)
+379|Unbekannte Nummer
+380|10-stellige Nummer erwartet
+381|10-stellige Nummer erforderlich
+382|Die Leere, wolkenlos
+383|OK
+384|UMSÄTZE
+385|Ozean
+386|Vorgang bereits verwendet
+387|Gewitter
+388|Westen
+389|Ja
+390|Kamera wird geöffnet…
+391|Öffnen
+392|PANO
+393|FOTO
+394|FOTOS
+395|Verlustfreies PNG in voller Auflösung: mehrere MB pro Foto.
+396|PORTRÄT
+397|STÜNDLICHE VORHERSAGE
+398|Panorama zu kurz
+399|Teilen
+400|Meine Karte teilen
+401|Keine Netzwerkverbindung
+402|Kein Regen
+403|Keine Antwort
+404|Keine Antwort vom Relay. Versuch es erneut: Du wirst nicht doppelt belastet.
+405|Kein Netz
+406|Noch keine Freunde
+407|Pause
+408|Niemand
+409|Sonst niemand mit dem Mod hier.
+410|Noch niemand sonst mit dem Mod auf diesem Server.
+411|Noch hört niemand zu
+412|Niemand. Um einen Spieler zu blockieren, öffne seine Karte in Kontakte. Ein blockierter Spieler kann dir nicht mehr schreiben, dich anrufen, bezahlen oder finden und wird nicht benachrichtigt.
+413|Foto
+414|Foto abgelaufen
+415|Foto gelöscht
+416|Foto zu groß
+417|Fotos
+418|Ebene
+419|Vollmond
+420|Regen
+421|Es regnet
+422|Horizontale Position
+423|Position unbekannt
+424|Vertikale Position
+425|Wofür? (optional)
+426|Zu deiner Sicherheit können dir nur deine Freunde schreiben, dich anrufen oder bezahlen. Füge sie in Kontakte hinzu.
+427|Zunehmende Sichel
+428|Erstes Viertel
+429|Mach Fotos mit der Kamera-App oder der Taste F2.
+430|Mach Fotos mit der Kamera-App.
+431|Nah
+432|Ungültiger Name
+433|Name oder Nummer
+434|Wenn du nicht rangehst, können dir deine Freunde eine Sprachnachricht hinterlassen.
+435|Wer mich erreichen kann
+436|Wer dir eine Freundschaftsanfrage senden kann. Mit „Niemand“ sendest nur du Anfragen.
+437|Wer den grünen Punkt sieht, wenn du online bist. Niemals Fremde.
+438|Wer auf deinem Server das Handy in deiner Hand sieht, wenn du es herausholst.
+439|Verlasse das gemeinsame Hören, um selbst zu wählen
+440|Verlassen
+441|Unterhaltung verlassen
+442|MARKIERUNGEN
+443|Auflegen
+444|Insel zentrieren
+445|Suche nach deinen Songs…
+446|Suchen
+447|Suche…
+448|Neu verbinden…
+449|Ablehnen
+450|Beitreten
+451|Relay
+452|Relay nicht erreichbar
+453|Setzt die obigen Einstellungen zurück (deine Daten bleiben erhalten).
+454|Fortsetzen
+455|Markierung
+456|Markierung %d
+457|Timer
+458|Timer: %d s
+459|Timer aus
+460|Aus Freunden entfernen
+461|Aus Favoriten entfernen
+462|Aus Favoriten entfernt
+463|Zurück
+464|Auf deinem PC läuft nichts
+465|ZULETZT
+466|ERGEBNISSE
+467|Reagieren
+468|Anrufliste
+469|Song konnte nicht empfangen werden
+470|Song wird empfangen… %d %%
+471|Erneut versuchen
+472|Einstellungen
+473|Zurücksetzen
+474|Hat hinterfragt
+475|SELFIE
+476|KONTOSTAND
+477|VORSCHLÄGE
+478|AUF DIESEM SERVER
+479|Nummer eingeben
+480|Nur deine Freunde können dich per Video anrufen. „Niemand“ lehnt auch ihre FaceTime-Anrufe ab.
+481|Nur deine Freunde können dich anrufen. „Niemand“ lehnt auch ihre Anrufe ab.
+482|Nur deine Freunde können dir Smaragde senden. „Niemand“ lehnt alle Überweisungen ab.
+483|Nur deine Freunde können dir schreiben, das ist die Regel. „Niemand“ blockiert auch die Nachrichten deiner Freunde.
+484|Kontostand: %s
+485|Kontostand zu niedrig
+486|Kontostand zu niedrig (%s)
+487|Mit der Gruppe geteilter Song
+488|Tastentöne
+489|Ausgehend
+490|Online-Status
+491|Speicher
+492|Süden
+493|Südosten
+494|Südwesten
+495|Folgt der in Minecraft gewählten Sprache
+496|Löschen
+497|Foto löschen
+498|Kontakt löschen
+499|Auf dem PC
+500|Auf dem PC des Gastgebers · %s
+501|Auf dem PC · %s
+502|Auf dem PC · %s (nur Titel)
+503|Sicherheit: Niemand kann dich erreichen, ohne auf beiden Seiten dein Freund zu sein (Anfrage angenommen). Hier kannst du noch weiter einschränken.
+504|Deine Karte wurde an %s gesendet.
+505|Touch im Chat
+506|Größe in der Hand
+507|Gib eine 10-stellige Nummer ein
+508|Dein Kontakt sieht deine IP-Adresse. Wenn die Direktverbindung fehlschlägt, läuft der Anruf über das Relay.
+509|Tippe unten auf den Stift, um deine erste Notiz zu schreiben.
+510|Tippe auf den Stift, um einem Spieler zu schreiben. Deine Nummer: %s
+511|Tippe auf das Herz unter einem Foto, um es hier hinzuzufügen.
+512|Tippe auf einen Spieler: Er erhält deine Karte und wird mit einem Tipp dein Freund.
+513|Tippe auf „+ Hier“, um deine Position zu speichern.
+514|Tippe auf „+“, um den Spieler, den du ansiehst, die auf deinem Server oder irgendjemanden über seinen Namen einzuladen.
+515|Zum Bestätigen erneut tippen
+516|Zum Laden tippen
+517|Steuerung…
+518|Tippe auf den Auslöser:
+519|Immer
+520|Alle
+521|Alle
+522|Zu viele offene Anfragen: Brich ein paar ab
+523|Über Nummer auffindbar
+524|Über Namen auffindbar
+525|Du hast die Gruppe verlassen
+526|Du sendest
+527|Du bist nicht mehr in dieser Gruppe
+528|Du kannst nur deine Freunde anrufen. Sende %s zuerst eine Freundschaftsanfrage.
+529|Du kannst nur deinen Freunden Geld senden
+530|Du kannst nur deinen Freunden Smaragde senden. Füge sie in Kontakte hinzu.
+531|Du kannst nur Freunde einladen (deine und die des Gastgebers)
+532|Du kannst nur deine Freunde zu einer Gruppe hinzufügen: %s
+533|Du kannst dich nicht selbst anrufen
+534|Du kannst %s morgen wieder eine Anfrage senden
+535|Fotos laden
+536|Telefon
+537|Handy in der Hand
+538|Handy weggesteckt: Laufende Anrufe, FaceTime oder Musik bleiben sichtbar. Bei offenem Chat kannst du sie verschieben.
+539|Handy — Einstellungen
+540|Skin-Köpfe, Vorschaubilder und bereits gesehene Nachrichtenfotos: Sie werden bei Bedarf neu geladen.
+541|Ungültige UUID
+542|Ein blockierter Spieler kann dir nicht mehr schreiben, dich anrufen, bezahlen oder finden. Er wird nicht benachrichtigt.
+543|Ein Übersetzungsfehler? Melde ihn auf GitHub (Zeffut/minecraft-phone).
+544|Als Hintergrund verwenden
+545|Foto verwenden
+546|Version
+547|Cache leeren
+548|Überweisung
+549|Überweisung an diesen Spieler nicht möglich
+550|Überweisung erhalten
+551|Überweisungen
+552|Für andere sichtbar
+553|In der Nähe sichtbar
+554|Foto ansehen
+555|Musiklautstärke
+556|hat deine Anfrage angenommen. Ihr seid jetzt Freunde!
+557|Anruf
+558|anrufen
+559|Kontakt
+560|d. MMM
+561|d. MMMM yyyy
+562|dd.MM. HH:mm
+563|dd.MM.yyyy
+564|löschen
+565|ausstehend
+566|ausstehend…
+567|online
+568|zieh Dateien hierher, um welche hinzuzufügen
+569|offline
+570|vor %d Std.
+571|vor %d Min.
+572|eingeladen…
+573|der Gastgeber
+574|die Kamera dreht sich von selbst.
+575|Nachricht
+576|Mikro aus
+577|ungelesen
+578|ungelesen
+579|unterdrückte Nummer
+580|zahlen
+581|per Nachricht erhalten
+582|sendet dir seine Karte
+583|sendet dir seine Kontaktkarte. Öffne Kontakte, um sie hinzuzufügen.
+584|sendet dir seine Karte. Öffne Kontakte, um anzunehmen.
+585|lädt dich ein, gemeinsam Musik zu hören
+586|lädt dich zum gemeinsamen Hören ein
+587|Handy
+588|ein Foto
+589|möchte dein Freund sein
+590|„In der Nähe sichtbar“: Du erscheinst in der Liste der Spieler zum Hinzufügen, wenn ihr auf demselben Server spielt. Deine Freunde finden dich immer.
+591|An %s
+592|Über
+593|Blitze erwartet
+594|Gemeinsames Hören beendet
+595|Gemeinsam hören
+596|Auf Spotify hören
+597|Hörer
+598|Schreib deine Notiz…
+599|Insel auf dem Bildschirm
+600|hört zu
+601|hört „%s“
+602|schreibt…
+603|Sm.
+604|● LIVE
+Micro introuvable|Mikrofon nicht gefunden
+Micro indisponible|Mikrofon nicht verfügbar
+Lecture impossible : %s|Wiedergabe nicht möglich: %s
+%.0f Ko|%.0f KB
+%d o|%d B
+%.1f Mo|%.1f MB
+%.2f Go|%.2f GB

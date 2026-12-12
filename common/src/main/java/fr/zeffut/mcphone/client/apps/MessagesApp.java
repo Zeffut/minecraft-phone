@@ -1,4 +1,6 @@
 package fr.zeffut.mcphone.client.apps;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
+import static fr.zeffut.mcphone.client.ui.I18n.N_;
 
 import fr.zeffut.mcphone.client.data.PhoneData;
 import fr.zeffut.mcphone.client.data.Photos;
@@ -92,7 +94,7 @@ public final class MessagesApp extends App {
     private final List<Item> items = new ArrayList<>();
 
     public MessagesApp() {
-        super("messages", "Messages");
+        super("messages", N_("Messages"));
         input.placeholder = "iMessage";
         input.maxLength = 1000;
         input.onSubmit = s -> send();
@@ -102,11 +104,11 @@ public final class MessagesApp extends App {
         to.placeholder = "";
         to.maxLength = 24;
         to.onSubmit = s -> addRecipientFromText();
-        search.placeholder = "Rechercher";
+        search.placeholder = N_("Rechercher");
         search.maxLength = 30;
-        groupName.placeholder = "Nom du groupe";
+        groupName.placeholder = N_("Nom du groupe");
         groupName.maxLength = 32;
-        groupName.onSubmit = s -> { Online.get().renameGroup(thread, s.strip()); PhoneOS.get().focus = null; PhoneOS.get().toast("Groupe renommé"); };
+        groupName.onSubmit = s -> { Online.get().renameGroup(thread, s.strip()); PhoneOS.get().focus = null; PhoneOS.get().toast(tr("Groupe renommé")); };
     }
 
     @Override public Color background() { return Ui.dark() ? Color.BLACK : Color.WHITE; }
@@ -123,7 +125,7 @@ public final class MessagesApp extends App {
 
     @Override
     public java.util.List<Shortcut> shortcuts() {
-        return java.util.List.of(new Shortcut("Nouveau message", "edit", () -> { PhoneOS.get().open(id); newMessage(); }));
+        return java.util.List.of(new Shortcut(tr("Nouveau message"), "edit", () -> { PhoneOS.get().open(id); newMessage(); }));
     }
 
     // ---- Navigation ---------------------------------------------------------------------------------
@@ -182,7 +184,7 @@ public final class MessagesApp extends App {
 
     private void openThread(String key, boolean animate) {
         if (key == null) return;
-        if (!Online.isGroupKey(key) && key.length() != 10) { Online.get().error("Numéro à 10 chiffres attendu"); return; }
+        if (!Online.isGroupKey(key) && key.length() != 10) { Online.get().error(tr("Numéro à 10 chiffres attendu")); return; }
         if (animate) go(Screen.THREAD, key, 1);
         else { screen = Screen.THREAD; thread = key; navT0 = -10; scroll.reset(); }
         known.clear();
@@ -287,7 +289,7 @@ public final class MessagesApp extends App {
 
     private void sendFromCompose(String body) {
         addRecipientFromText();
-        if (recipients.isEmpty()) { Online.get().error("Ajoute un destinataire"); return; }
+        if (recipients.isEmpty()) { Online.get().error(tr("Ajoute un destinataire")); return; }
         BufferedImage photo = attach;
         attach = null;
         input.set("");
@@ -324,7 +326,7 @@ public final class MessagesApp extends App {
             for (Online.Contact c : Online.get().contacts) {
                 if (c.name().toLowerCase().startsWith(to.text.strip().toLowerCase())) { addRecipient(c.number()); return; }
             }
-            if (digits.length() > 0 && digits.length() != 10) Online.get().error("Numéro à 10 chiffres attendu");
+            if (digits.length() > 0 && digits.length() != 10) Online.get().error(tr("Numéro à 10 chiffres attendu"));
         }
     }
 
@@ -404,7 +406,7 @@ public final class MessagesApp extends App {
         double y = 44;
         Ui.glyph(g, "edit", Ui.ACCENT, Ui.W - 38, y + 2, 22);
         ctx.button(Ui.W - 50, y - 6, 48, 38, this::newMessage);
-        Ui.text(g, "Messages", 16, y + 58, Ui.font(700, 28), Ui.text());
+        Ui.text(g, tr("Messages"), 16, y + 58, Ui.fit(g, tr("Messages"), 700, 28, 18, 170), Ui.text());
         y += 72;
         // Recherche
         Ui.fill(g, Ui.dark() ? new Color(0x1C1C1E) : new Color(0xEEEEF0), 12, y, Ui.W - 24, 32, 10);
@@ -418,8 +420,8 @@ public final class MessagesApp extends App {
         List<String> convs = new ArrayList<>(on.conversations());
         if (!q.isEmpty()) convs.removeIf(k -> !on.title(k).toLowerCase().contains(q) && on.thread(k).stream().noneMatch(m -> m.body().toLowerCase().contains(q)));
         if (convs.isEmpty()) {
-            empty(g, q.isEmpty() ? "Aucune conversation" : "Aucun résultat",
-                    q.isEmpty() ? "Touche le crayon pour écrire à un joueur. Ton numéro : " + Online.format(on.me.number()) : "Essaie un autre nom.", y + 100);
+            empty(g, q.isEmpty() ? tr("Aucune conversation") : tr("Aucun résultat"),
+                    q.isEmpty() ? tr("Touche le crayon pour écrire à un joueur. Ton numéro : %s", Online.format(on.me.number())) : tr("Essaie un autre nom."), y + 100);
         }
         double t = ctx.time;
         rowY.clear();
@@ -448,7 +450,7 @@ public final class MessagesApp extends App {
             if (a > 0) {
                 Ui.fill(g, Ui.alpha(Ui.dark() ? new Color(0x121214) : new Color(0xF8F8FA), 0.94 * a), 0, 0, Ui.W, 74, 0);
                 Ui.fill(g, Ui.alpha(Ui.separator(), a), 0, 73.5, Ui.W, 0.6, 0);
-                Ui.text(g, "Messages", Ui.W / 2.0, 62, Ui.font(600, 15), Ui.alpha(Ui.text(), a), Ui.Align.CENTER);
+                Ui.text(g, tr("Messages"), Ui.W / 2.0, 62, Ui.font(600, 15), Ui.alpha(Ui.text(), a), Ui.Align.CENTER);
                 Ui.glyph(g, "edit", Ui.alpha(Ui.ACCENT, a), Ui.W - 38, 46, 22);
                 ctx.button(Ui.W - 50, 40, 48, 34, this::newMessage);
             }
@@ -464,14 +466,14 @@ public final class MessagesApp extends App {
             double cx = Ui.W - Math.min(w, 80) / 2 - Math.max(0, w - 80);
             if (w > 200) cx = Ui.W - w + 40;
             Ui.glyph(g, "trash", Color.WHITE, cx - 10, y + rowH / 2 - 16, 20);
-            Ui.text(g, "Supprimer", cx, y + rowH / 2 + 18, Ui.font(600, 10.5f), Color.WHITE, Ui.Align.CENTER);
+            Ui.text(g, tr("Supprimer"), cx, y + rowH / 2 + 18, Ui.font(600, 10.5f), Color.WHITE, Ui.Align.CENTER);
             ctx.button(Ui.W - w, y, w, rowH, () -> deleteRow(k));
         } else if (sx > 0.5) {
             boolean unread = on.unread(k) > 0;
             Ui.fill(g, Ui.ACCENT, 0, y, sx, rowH, 0);
             double cx = Math.min(sx, 80) / 2;
             Ui.glyph(g, "comment", Color.WHITE, cx - 10, y + rowH / 2 - 16, 20);
-            Ui.text(g, unread ? "Lu" : "Non lu", cx, y + rowH / 2 + 18, Ui.font(600, 10.5f), Color.WHITE, Ui.Align.CENTER);
+            Ui.text(g, unread ? tr("Lu") : tr("Non lu"), cx, y + rowH / 2 + 18, Ui.font(600, 10.5f), Color.WHITE, Ui.Align.CENTER);
         }
         java.awt.geom.AffineTransform old = g.getTransform();
         g.translate(sx, 0);
@@ -491,10 +493,10 @@ public final class MessagesApp extends App {
         List<String> typers = on.typers(k);
         if (!typers.isEmpty()) {
             drawDots(g, 80, y + 45, t, Ui.text2(), 3.2);
-            Ui.text(g, Online.isGroupKey(k) ? on.displayName(typers.get(0)) + " écrit…" : "écrit…", 104, y + 49, Ui.font(400, 12.5f), Ui.text2());
+            Ui.text(g, Online.isGroupKey(k) ? tr("%s écrit…", on.displayName(typers.get(0))) : tr("écrit…"), 104, y + 49, Ui.font(400, 12.5f), Ui.text2());
         } else if (last != null) {
             String prefix = Online.isGroupKey(k) && !on.mine(last) ? on.displayName(last.src()) + " : " : "";
-            String body = last.media() != 0 ? "Photo" : last.body();
+            String body = last.media() != 0 ? tr("Photo") : last.body();
             Map<String, String> r = on.reactionsOf(last);
             List<String> lines = Ui.wrap(g, prefix + body, Ui.font(400, 12.5f), Ui.W - 76 - 20);
             Color c = unread > 0 ? Ui.text() : Ui.text2();
@@ -717,9 +719,9 @@ public final class MessagesApp extends App {
             Ui.fill(g, Ui.alpha(Ui.dark() ? new Color(0x161618) : new Color(0xF6F6F8), 0.94), 0, top, Ui.W, 30, 0);
             Ui.fill(g, Ui.separator(), 0, top + 29.4, Ui.W, 0.6, 0);
             boolean friends = on.friendsSupported();
-            Ui.text(g, friends ? "Ajouter en ami" : "Ajouter aux contacts", Ui.W / 2.0, top + 19, Ui.font(600, 12), Ui.ACCENT, Ui.Align.CENTER);
+            Ui.text(g, friends ? tr("Ajouter en ami") : tr("Ajouter aux contacts"), Ui.W / 2.0, top + 19, Ui.font(600, 12), Ui.ACCENT, Ui.Align.CENTER);
             ctx.button(0, top, Ui.W, 30, () -> {
-                if (friends && on.askFriend(key)) PhoneOS.get().toast("Demande d'ami envoyée");
+                if (friends && on.askFriend(key)) PhoneOS.get().toast(tr("Demande d'ami envoyée"));
                 else PhoneOS.get().<ContactsApp>app("contacts").add(key);
             });
         }
@@ -783,13 +785,13 @@ public final class MessagesApp extends App {
     }
 
     private String receiptFor(Online on, String key, Online.Msg m) {
-        if (on.isHeld(m)) return "En attente d'acceptation";
-        if (m.pending()) return "Envoi…";
+        if (on.isHeld(m)) return tr("En attente d'acceptation");
+        if (m.pending()) return tr("Envoi…");
         if (!Online.isGroupKey(key)) {
             long[] r = on.reads.get(key);
-            if (r != null && r[0] >= m.id()) return "Lu à " + new SimpleDateFormat("HH:mm").format(new Date(r[1]));
+            if (r != null && r[0] >= m.id()) return tr("Lu à %s", new SimpleDateFormat("HH:mm").format(new Date(r[1])));
         }
-        return "Distribué";
+        return tr("Distribué");
     }
 
     private void drawItem(Graphics2D g, Ctx ctx, Online on, Item it, double t, boolean group, boolean live) {
@@ -843,7 +845,7 @@ public final class MessagesApp extends App {
                 Ui.fill(g, grayBubble(), it.x, it.y, it.w, it.h, 17);
                 if (Media.missing(m.media())) {
                     Ui.glyph(g, "image", Ui.text2(), it.x + it.w / 2 - 12, it.y + it.h / 2 - 20, 24);
-                    Ui.text(g, "Photo expirée", it.x + it.w / 2, it.y + it.h / 2 + 18, Ui.font(400, 11), Ui.text2(), Ui.Align.CENTER);
+                    Ui.text(g, tr("Photo expirée"), it.x + it.w / 2, it.y + it.h / 2 + 18, Ui.font(400, 11), Ui.text2(), Ui.Align.CENTER);
                 } else if (Media.needsTap(m.media())) {
                     // Téléchargement manuel (Réglages > Stockage) : pastille de téléchargement façon iOS.
                     double cx = it.x + it.w / 2, cy = it.y + it.h / 2 - 8;
@@ -851,7 +853,7 @@ public final class MessagesApp extends App {
                     Ui.line(g, Ui.ACCENT, cx, cy - 8, cx, cy + 6, 2.4f);
                     Ui.line(g, Ui.ACCENT, cx - 6, cy, cx, cy + 6, 2.4f);
                     Ui.line(g, Ui.ACCENT, cx + 6, cy, cx, cy + 6, 2.4f);
-                    Ui.text(g, "Toucher pour télécharger", cx, it.y + it.h / 2 + 26, Ui.font(400, 10.5f), Ui.text2(), Ui.Align.CENTER);
+                    Ui.text(g, tr("Toucher pour télécharger"), cx, it.y + it.h / 2 + 26, Ui.font(400, 10.5f), Ui.text2(), Ui.Align.CENTER);
                 } else spinner(g, it.x + it.w / 2, it.y + it.h / 2, t);
             }
             if (m.pending() && !on.isHeld(m)) {
@@ -944,8 +946,8 @@ public final class MessagesApp extends App {
             case "dislike" -> Ui.glyph(g, "thumbdown", c, x, y + s * 0.08, s);
             case "haha" -> {
                 Font f = Ui.font(700, (float) (s * 0.42));
-                Ui.text(g, "HA", x + s / 2, y + s * 0.47, f, c, Ui.Align.CENTER);
-                Ui.text(g, "HA", x + s / 2, y + s * 0.92, f, c, Ui.Align.CENTER);
+                Ui.text(g, tr("HA"), x + s / 2, y + s * 0.47, f, c, Ui.Align.CENTER);
+                Ui.text(g, tr("HA"), x + s / 2, y + s * 0.92, f, c, Ui.Align.CENTER);
             }
             case "emph" -> Ui.text(g, "!!", x + s / 2, y + s * 0.85, Ui.font(700, (float) (s * 0.9)), c, Ui.Align.CENTER);
             case "question" -> Ui.text(g, "?", x + s / 2, y + s * 0.88, Ui.font(700, (float) (s * 0.95)), c, Ui.Align.CENTER);
@@ -1014,7 +1016,7 @@ public final class MessagesApp extends App {
             Ui.glyph(g, "close", Color.WHITE, fx + 8 + tw - 11, fy + 9, 10);
             ctx.button(fx + tw - 10, fy + 2, 28, 26, () -> attach = null);
         }
-        input.placeholder = screen == Screen.COMPOSE ? "Message" : "iMessage";
+        input.placeholder = screen == Screen.COMPOSE ? tr("Message") : "iMessage";
         input.draw(g, ctx, fx + 13, fy + fh - 25, fw - 50, 18, Ui.font(400, 14), Ui.text());
         boolean canSend = !input.text.isBlank() || attach != null;
         if (canSend != sendShown) { sendShown = canSend; sendButtonT0 = t; }
@@ -1057,7 +1059,7 @@ public final class MessagesApp extends App {
         // Appareil photo
         Ui.fill(g, Ui.card(), 12, y0 + 20, Ui.W / 2.0 - 18, 50, 12);
         Ui.glyph(g, "camera", Ui.ACCENT, 24, y0 + 33, 24);
-        Ui.text(g, "Appareil photo", 54, y0 + 50, Ui.font(600, 12.5f), Ui.text());
+        Ui.text(g, tr("Appareil photo"), 54, y0 + 50, Ui.font(600, 12.5f), Ui.text());
         ctx.button(12, y0 + 20, Ui.W / 2.0 - 18, 50, () -> {
             closePicker();
             CameraApp cam = PhoneOS.get().app("camera");
@@ -1066,7 +1068,7 @@ public final class MessagesApp extends App {
         });
         Ui.fill(g, Ui.card(), Ui.W / 2.0 + 6, y0 + 20, Ui.W / 2.0 - 18, 50, 12);
         Ui.glyph(g, "image", Ui.ORANGE, Ui.W / 2.0 + 18, y0 + 33, 24);
-        Ui.text(g, "Photos", Ui.W / 2.0 + 48, y0 + 50, Ui.font(600, 12.5f), Ui.text());
+        Ui.text(g, tr("Photos"), Ui.W / 2.0 + 48, y0 + 50, Ui.font(600, 12.5f), Ui.text());
         ctx.button(Ui.W / 2.0 + 6, y0 + 20, Ui.W / 2.0 - 18, 50, () -> { closePicker(); PhoneOS.get().open("gallery"); });
         // Photos récentes
         List<File> files = Photos.list(false);
@@ -1075,7 +1077,7 @@ public final class MessagesApp extends App {
         g.clip(new Rectangle.Double(0, gy, Ui.W, Ui.H - gy));
         double s = (Ui.W - 24 - 8) / 3.0;
         pickerScroll.setMax(Math.ceil(Math.min(30, files.size()) / 3.0) * (s + 4) + 20, Ui.H - gy);
-        if (files.isEmpty()) Ui.text(g, "Aucune photo pour l'instant", Ui.W / 2.0, gy + 60, Ui.font(400, 13), Ui.text2(), Ui.Align.CENTER);
+        if (files.isEmpty()) Ui.text(g, tr("Aucune photo pour l'instant"), Ui.W / 2.0, gy + 60, Ui.font(400, 13), Ui.text2(), Ui.Align.CENTER);
         for (int i = 0; i < Math.min(30, files.size()); i++) {
             double x = 12 + (i % 3) * (s + 4), yy = gy + (i / 3) * (s + 4) - pickerScroll.offset();
             if (yy > Ui.H) break;
@@ -1224,7 +1226,7 @@ public final class MessagesApp extends App {
         Ui.fill(g, new Color(0, 0, 0, 25), mx, my + 2, mw, mh, 12);
         Ui.fill(g, Ui.dark() ? new Color(0x2C2C2E) : Color.WHITE, mx, my, mw, mh, 12);
         if (m.media() != 0) {
-            Ui.text(g, "Voir la photo", mx + 14, my + 27, Ui.font(400, 14), Ui.text());
+            Ui.text(g, tr("Voir la photo"), mx + 14, my + 27, Ui.font(400, 14), Ui.text());
             Ui.glyph(g, "image", Ui.text(), mx + mw - 32, my + 12, 20);
             if (open) ctx.button(mx, my, mw, mh, () -> {
                 closeMenu();
@@ -1234,11 +1236,11 @@ public final class MessagesApp extends App {
                 viewT0 = now();
             });
         } else {
-            Ui.text(g, "Copier", mx + 14, my + 27, Ui.font(400, 14), Ui.text());
+            Ui.text(g, tr("Copier"), mx + 14, my + 27, Ui.font(400, 14), Ui.text());
             Ui.glyph(g, "copy", Ui.text(), mx + mw - 32, my + 12, 20);
             if (open) ctx.button(mx, my, mw, mh, () -> {
                 net.minecraft.client.Minecraft.getInstance().keyboardHandler.setClipboard(m.body());
-                PhoneOS.get().toast("Copié");
+                PhoneOS.get().toast(tr("Copié"));
                 closeMenu();
             });
         }
@@ -1276,9 +1278,9 @@ public final class MessagesApp extends App {
         double ui = Anim.clamp01((t - viewT0 - 0.15) / 0.2) * fade;
         if (ui > 0 && viewMsg != null) {
             Ui.fill(g, new Color(20, 20, 22, (int) (200 * ui)), 0, 0, Ui.W, 92, 0);
-            Ui.text(g, on.mine(viewMsg) ? "Moi" : on.displayName(viewMsg.src()), Ui.W / 2.0, 64, Ui.font(600, 13), Ui.alpha(Color.WHITE, ui), Ui.Align.CENTER);
+            Ui.text(g, on.mine(viewMsg) ? tr("Moi") : on.displayName(viewMsg.src()), Ui.W / 2.0, 64, Ui.font(600, 13), Ui.alpha(Color.WHITE, ui), Ui.Align.CENTER);
             Ui.text(g, sepTime(viewMsg.ts()), Ui.W / 2.0, 80, Ui.font(400, 10.5f), Ui.alpha(new Color(0xAEAEB2), ui), Ui.Align.CENTER);
-            Ui.text(g, "OK", 18, 72, Ui.font(600, 14), Ui.alpha(Ui.ACCENT, ui));
+            Ui.text(g, tr("OK"), 18, 72, Ui.font(600, 14), Ui.alpha(Ui.ACCENT, ui));
             ctx.button(0, 44, 70, 44, this::closeViewer);
             Ui.fill(g, new Color(20, 20, 22, (int) (200 * ui)), 0, Ui.H - 70, Ui.W, 70, 0);
             Ui.glyph(g, "share", Ui.alpha(Ui.ACCENT, ui), 24, Ui.H - 56, 22);
@@ -1288,7 +1290,7 @@ public final class MessagesApp extends App {
                 if (im != null) { newMessage(); setAttach(im); }
             });
             Ui.glyph(g, "heartline", Ui.alpha(Ui.ACCENT, ui), Ui.W / 2.0 - 11, Ui.H - 56, 22);
-            ctx.button(Ui.W / 2.0 - 25, Ui.H - 66, 50, 46, () -> { if (viewMsg != null) { on.react(viewMsg, "heart"); reactPop.put(viewMsg.canon(), now()); PhoneOS.get().toast("Adoré"); } });
+            ctx.button(Ui.W / 2.0 - 25, Ui.H - 66, 50, 46, () -> { if (viewMsg != null) { on.react(viewMsg, "heart"); reactPop.put(viewMsg.canon(), now()); PhoneOS.get().toast(tr("Adoré")); } });
             Ui.glyph(g, "image", Ui.alpha(Ui.ACCENT, ui), Ui.W - 46, Ui.H - 56, 22);
             ctx.button(Ui.W - 60, Ui.H - 66, 50, 46, () -> { closeViewer(); PhoneOS.get().open("gallery"); });
         }
@@ -1300,8 +1302,8 @@ public final class MessagesApp extends App {
     private void renderCompose(Graphics2D g, Ctx ctx, boolean live) {
         Online on = Online.get();
         Ui.fill(g, Ui.alpha(Ui.dark() ? new Color(0x161618) : new Color(0xF6F6F8), 0.96), 0, 0, Ui.W, 84, 0);
-        Ui.text(g, "Nouveau message", Ui.W / 2.0, 70, Ui.font(600, 15), Ui.text(), Ui.Align.CENTER);
-        Ui.text(g, "Annuler", Ui.W - 14, 70, Ui.font(400, 14), Ui.ACCENT, Ui.Align.RIGHT);
+        Ui.text(g, tr("Nouveau message"), Ui.W / 2.0, 70, Ui.font(600, 15), Ui.text(), Ui.Align.CENTER);
+        Ui.text(g, tr("Annuler"), Ui.W - 14, 70, Ui.font(400, 14), Ui.ACCENT, Ui.Align.RIGHT);
         ctx.button(Ui.W - 80, 46, 80, 38, this::back);
         double y = 84;
         // Champ « À : » avec pastilles des destinataires
@@ -1325,7 +1327,7 @@ public final class MessagesApp extends App {
         Ui.fill(g, Ui.separator(), 0, y - 0.6, Ui.W, 0.6, 0);
         if (recipients.size() > 1) {
             Ui.glyph(g, "people", Ui.text2(), 14, y + 8, 16);
-            Ui.text(g, "Conversation de groupe (" + (recipients.size() + 1) + " personnes)", 36, y + 21, Ui.font(400, 11.5f), Ui.text2());
+            Ui.text(g, tr("Conversation de groupe (%d personnes)", recipients.size() + 1), 36, y + 21, Ui.font(400, 11.5f), Ui.text2());
             y += 30;
         }
         // Suggestions : contacts et conversations récentes
@@ -1342,7 +1344,7 @@ public final class MessagesApp extends App {
             if (recipients.contains(n) || on.me != null && n.equals(on.me.number())) continue;
             String name = on.displayName(n);
             if (!q.isEmpty() && !name.toLowerCase().contains(q) && (qd.isEmpty() || !n.contains(qd))) continue;
-            if (shown == 0) { Ui.text(g, q.isEmpty() ? "SUGGESTIONS" : "CONTACTS", 14, y + 18, Ui.font(600, 10.5f), Ui.text2()); y += 24; }
+            if (shown == 0) { Ui.text(g, q.isEmpty() ? tr("SUGGESTIONS") : tr("CONTACTS"), 14, y + 18, Ui.font(600, 10.5f), Ui.text2()); y += 24; }
             Ui.avatarOf(g, n, 32, y + 22, 17);
             Ui.text(g, name, 58, y + 19, Ui.font(600, 13.5f), Ui.text());
             Ui.text(g, Online.format(n), 58, y + 35, Ui.font(400, 11), Ui.text2());
@@ -1352,7 +1354,7 @@ public final class MessagesApp extends App {
             if (++shown >= 8) break;
         }
         if (shown == 0 && !qd.isEmpty()) {
-            Ui.text(g, qd.length() == 10 ? "Entrée pour ajouter " + Online.format(qd) : "Tape un numéro à 10 chiffres", 14, y + 22, Ui.font(400, 12.5f), Ui.text2());
+            Ui.text(g, qd.length() == 10 ? tr("Entrée pour ajouter %s", Online.format(qd)) : tr("Tape un numéro à 10 chiffres"), 14, y + 22, Ui.font(400, 12.5f), Ui.text2());
         }
         g.setClip(clip);
         renderInputBar(g, ctx, ctx.time, live);
@@ -1376,13 +1378,13 @@ public final class MessagesApp extends App {
         if (!group) { Ui.text(g, Online.format(key), Ui.W / 2.0, y + 12, Ui.font(400, 12), Ui.text2(), Ui.Align.CENTER); y += 18; }
         y += 10;
         // Boutons d'action
-        String[][] acts = group ? new String[][]{{"people", "Membres"}} : new String[][]{{"call", "appeler"}, {"video", "FaceTime"}, {"user", "contact"}};
+        String[][] acts = group ? new String[][]{{"people", N_("Membres")}} : new String[][]{{"call", N_("appeler")}, {"video", N_("FaceTime")}, {"user", N_("contact")}};
         double bw = group ? 90 : (Ui.W - 24 - 16) / 3.0;
         double bx = group ? (Ui.W - bw) / 2 : 12;
         for (String[] a : acts) {
             Ui.fill(g, Ui.card(), bx, y, bw, 54, 12);
             Ui.glyph(g, a[0], Ui.ACCENT, bx + bw / 2 - 11, y + 8, 22);
-            Ui.text(g, a[1], bx + bw / 2, y + 44, Ui.font(400, 11), Ui.ACCENT, Ui.Align.CENTER);
+            Ui.text(g, tr(a[1]), bx + bw / 2, y + 44, Ui.font(400, 11), Ui.ACCENT, Ui.Align.CENTER);
             String act = a[1];
             ctx.button(bx, y, bw, 54, () -> {
                 switch (act) {
@@ -1396,14 +1398,14 @@ public final class MessagesApp extends App {
         }
         y += 68;
         if (group) {
-            Ui.text(g, "NOM DU GROUPE", 24, y + 10, Ui.font(400, 10.5f), Ui.text2());
+            Ui.text(g, tr("NOM DU GROUPE"), 24, y + 10, Ui.font(400, 10.5f), Ui.text2());
             y += 16;
             Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 40, 12);
             if (!groupName.focused() && groupName.text.isEmpty() && on.group(key) != null) groupName.set(on.group(key).name());
             groupName.draw(g, ctx, 26, y + 12, Ui.W - 110, 18, Ui.font(400, 14), Ui.text());
-            if (groupName.focused()) pill(g, ctx, "OK", Ui.W - 70, y + 7, 50, 26, Ui.ACCENT, Color.WHITE, () -> groupName.onSubmit.accept(groupName.text));
+            if (groupName.focused()) pill(g, ctx, tr("OK"), Ui.W - 70, y + 7, 50, 26, Ui.ACCENT, Color.WHITE, () -> groupName.onSubmit.accept(groupName.text));
             y += 52;
-            Ui.text(g, (on.others(key).size() + 1) + " PERSONNES", 24, y + 10, Ui.font(400, 10.5f), Ui.text2());
+            Ui.text(g, tr("%d PERSONNES", on.others(key).size() + 1), 24, y + 10, Ui.font(400, 10.5f), Ui.text2());
             y += 16;
             List<String> mem = new ArrayList<>(on.others(key));
             Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 44 * (mem.size() + 1), 12);
@@ -1416,15 +1418,15 @@ public final class MessagesApp extends App {
                 y += 44;
             }
             Ui.avatar(g, on.me.name(), on.me.uuid(), 34, y + 22, 15);
-            Ui.text(g, "Moi", 58, y + 26, Ui.font(400, 13.5f), Ui.text());
+            Ui.text(g, tr("Moi"), 58, y + 26, Ui.font(400, 13.5f), Ui.text());
             y += 56;
             Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 40, 12);
-            Ui.text(g, "Quitter la conversation", Ui.W / 2.0, y + 25, Ui.font(400, 14), Ui.RED, Ui.Align.CENTER);
-            ctx.button(12, y, Ui.W - 24, 40, () -> { on.leaveGroup(key); go(Screen.LIST, null, -1); PhoneOS.get().toast("Tu as quitté le groupe"); });
+            Ui.text(g, tr("Quitter la conversation"), Ui.W / 2.0, y + 25, Ui.font(400, 14), Ui.RED, Ui.Align.CENTER);
+            ctx.button(12, y, Ui.W - 24, 40, () -> { on.leaveGroup(key); go(Screen.LIST, null, -1); PhoneOS.get().toast(tr("Tu as quitté le groupe")); });
             y += 52;
         } else {
             Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 44, 12);
-            Ui.text(g, "Accusés de lecture", 26, y + 27, Ui.font(400, 13.5f), Ui.text());
+            Ui.text(g, tr("Accusés de lecture"), 26, y + 27, Ui.font(400, 13.5f), Ui.text());
             boolean on2 = PhoneData.get().settings.readReceipts;
             double sx = Ui.W - 68;
             Ui.fill(g, on2 ? Ui.GREEN : Ui.card2(), sx, y + 9, 44, 26, 13);
@@ -1436,7 +1438,7 @@ public final class MessagesApp extends App {
         List<Long> media = new ArrayList<>();
         for (Online.Msg m : on.thread(key)) if (m.media() > 0) media.add(0, m.media());
         if (!media.isEmpty()) {
-            Ui.text(g, "PHOTOS", 24, y + 10, Ui.font(400, 10.5f), Ui.text2());
+            Ui.text(g, tr("PHOTOS"), 24, y + 10, Ui.font(400, 10.5f), Ui.text2());
             y += 16;
             double s = (Ui.W - 24 - 8) / 3.0;
             for (int i = 0; i < Math.min(12, media.size()); i++) {
@@ -1453,23 +1455,23 @@ public final class MessagesApp extends App {
         // Barre du haut
         Ui.fill(g, Ui.alpha(Ui.bg(), 0.94), 0, 0, Ui.W, 44 + 30, 0);
         Ui.glyph(g, "back", Ui.ACCENT, 6, 50, 18);
-        Ui.text(g, "Retour", 24, 64, Ui.font(400, 14), Ui.ACCENT);
+        Ui.text(g, tr("Retour"), 24, 64, Ui.font(400, 14), Ui.ACCENT);
         ctx.button(0, 40, 90, 34, this::back);
-        Ui.text(g, "Infos", Ui.W / 2.0, 64, Ui.font(600, 15), Ui.text(), Ui.Align.CENTER);
+        Ui.text(g, tr("Infos"), Ui.W / 2.0, 64, Ui.font(600, 15), Ui.text(), Ui.Align.CENTER);
     }
 
     // ---- Dates --------------------------------------------------------------------------------------
 
-    private static final String[] DAYS = {"dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"};
+    private static String dayName(long ts) { return new SimpleDateFormat("EEEE", fr.zeffut.mcphone.client.ui.I18n.locale()).format(new Date(ts)); }
 
     private static String listTime(long ts) {
         Calendar now = Calendar.getInstance(), c = Calendar.getInstance();
         c.setTimeInMillis(ts);
         long days = daysBetween(c, now);
         if (days == 0) return new SimpleDateFormat("HH:mm").format(new Date(ts));
-        if (days == 1) return "Hier";
-        if (days < 7) return DAYS[c.get(Calendar.DAY_OF_WEEK) - 1];
-        return new SimpleDateFormat("dd/MM/yyyy").format(new Date(ts));
+        if (days == 1) return tr("Hier");
+        if (days < 7) return dayName(ts);
+        return new SimpleDateFormat(tr("dd/MM/yyyy"), fr.zeffut.mcphone.client.ui.I18n.locale()).format(new Date(ts));
     }
 
     /** « Aujourd'hui 14:32 », « Hier 09:10 », « lundi 18:05 », « 12 déc. 14:32 ». */
@@ -1478,10 +1480,10 @@ public final class MessagesApp extends App {
         c.setTimeInMillis(ts);
         long days = daysBetween(c, now);
         String h = new SimpleDateFormat("HH:mm").format(new Date(ts));
-        if (days == 0) return "Aujourd'hui " + h;
-        if (days == 1) return "Hier " + h;
-        if (days < 7) return DAYS[c.get(Calendar.DAY_OF_WEEK) - 1] + " " + h;
-        return new SimpleDateFormat("d MMM", Locale.FRENCH).format(new Date(ts)).replace(" ", " ") + " " + h;
+        if (days == 0) return tr("Aujourd'hui %s", h);
+        if (days == 1) return tr("Hier %s", h);
+        if (days < 7) return dayName(ts) + " " + h;
+        return new SimpleDateFormat(tr("d MMM"), fr.zeffut.mcphone.client.ui.I18n.locale()).format(new Date(ts)).replace(" ", " ") + " " + h;
     }
 
     private static long daysBetween(Calendar a, Calendar b) {

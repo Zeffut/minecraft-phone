@@ -1,5 +1,9 @@
 package fr.zeffut.mcphone.client.music;
 
+import static fr.zeffut.mcphone.client.ui.I18n.N_;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
+import static fr.zeffut.mcphone.client.ui.I18n.trn;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import fr.zeffut.mcphone.PhoneMod;
@@ -139,7 +143,7 @@ public final class Party {
     public void react(String glyph) {
         if (id == null) return;
         PhoneNet.send(Map.of("t", "party_react", "e", glyph));
-        addReaction(glyph, "Moi");
+        addReaction(glyph, tr("Moi"));
     }
 
     private void addReaction(String glyph, String name) {
@@ -198,7 +202,7 @@ public final class Party {
                 String reason = Party.str(m, "reason");
                 reset();
                 if (listener) Player.get().stop();
-                if (!reason.isEmpty()) PhoneOS.get().notify("music", "Écoute terminée", reason);
+                if (!reason.isEmpty()) PhoneOS.get().notify("music", tr("Écoute terminée"), fr.zeffut.mcphone.client.ui.I18n.trMsg(reason));
             }
             case "party_invite" -> {
                 Online o = Online.get();
@@ -207,12 +211,12 @@ public final class Party {
                 String pid = Party.str(m, "id");
                 invites.removeIf(i -> i.id.equals(pid));
                 invites.add(0, new Invite(pid, from, host, Party.str(m, "title"), System.currentTimeMillis()));
-                PhoneOS.get().notify("music", from.name(), "t'invite à écouter de la musique ensemble 🎧");
+                PhoneOS.get().notify("music", from.name(), tr("t'invite à écouter de la musique ensemble") + " 🎧");
             }
             case "party_uninvite" -> { String pid = Party.str(m, "id"); invites.removeIf(i -> i.id.equals(pid)); }
             case "party_joined" -> {
                 String name = Party.str(m, "name");
-                if (!name.isEmpty()) PhoneOS.get().toast(name + " écoute avec toi");
+                if (!name.isEmpty()) PhoneOS.get().toast(tr("%s écoute avec toi", name));
             }
             case "party_sync" -> {
                 if (!Party.str(m, "id").equals(id) || isHost()) return true;
@@ -410,7 +414,7 @@ public final class Party {
         }
         // On demande le fichier à l'hôte (une fois, puis à nouveau si rien n'arrive).
         long size = remote.has("size") ? remote.get("size").getAsLong() : 0;
-        if (size > MAX_SHARE) { dlError = "Fichier trop lourd pour être partagé"; return null; }
+        if (size > MAX_SHARE) { dlError = N_("Fichier trop lourd pour être partagé"); return null; }
         if (!rid.equals(dlSha) || System.currentTimeMillis() - dlAskedAt > 20000 && dlGot == 0) {
             dlSha = rid;
             dlExt = ext;
@@ -447,7 +451,7 @@ public final class Party {
                 Minecraft.getInstance().execute(() -> { if (sha.equals(dlSha)) { dlSha = null; dlParts = null; applyRemote(); } });
             } catch (Exception e) {
                 PhoneMod.LOG.warn("Réception du son impossible", e);
-                Minecraft.getInstance().execute(() -> { dlError = "Réception du son impossible"; dlSha = null; dlParts = null; });
+                Minecraft.getInstance().execute(() -> { dlError = N_("Réception du son impossible"); dlSha = null; dlParts = null; });
             }
         });
     }

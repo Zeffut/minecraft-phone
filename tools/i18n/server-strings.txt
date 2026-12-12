@@ -1,0 +1,57 @@
+# Messages envoyés par le relais (backend/src/index.js), traduits côté client par I18n.trMsg.
+# %s = partie variable (pseudo, liste). Garder ce fichier à jour quand le relais change ses textes.
+Montant invalide
+Impossible de se payer soi-même
+Opération déjà utilisée
+Destinataire introuvable
+Solde insuffisant
+Joueur introuvable
+C'est toi !
+Débloque d'abord ce joueur
+Impossible d'envoyer une demande à ce joueur
+%s n'accepte pas de demandes d'ami
+Tu pourras renvoyer une demande à %s demain
+Trop de demandes en attente : annule-en quelques-unes
+Erreur du relais : %s
+Pseudo invalide
+Compte Minecraft non vérifié (%s)
+UUID invalide
+Connecté ailleurs
+Ce numéro n'existe pas
+Photo trop lourde
+Message non distribué
+%s ne reçoit pas de messages en ce moment
+Tu ne peux mettre dans un groupe que tes amis : %s
+Ajoute au moins un destinataire
+%s : tout le monde doit être ami avec tout le monde dans un groupe
+Tu ne fais plus partie de ce groupe
+Ce joueur n'est pas connecté
+Virement impossible vers ce joueur
+Tu ne peux envoyer de l'argent qu'à tes amis
+%s ne reçoit pas de virements en ce moment
+Doucement ! Trop de virements d'un coup, réessaie dans une minute
+Limite de 200 virements par jour atteinte
+Bonus déjà récupéré aujourd'hui
+Bienvenue à la MineBanque
+Bonus quotidien
+Appel manqué
+Pas de réponse
+Appel terminé
+Appel refusé
+Déconnecté
+%s n'est pas disponible
+Tu ne peux appeler que tes amis. Envoie d'abord une demande d'ami à %s.
+%s n'accepte pas les appels en ce moment
+%s n'accepte pas les FaceTime en ce moment
+%s n'est pas connecté
+%s est déjà en ligne
+Numéro inconnu
+Tu ne peux pas t'appeler toi-même
+6 participants au maximum
+%s : dans un appel de groupe, tout le monde doit être ami
+Message vocal non distribué
+%s a arrêté l'écoute
+L'hôte
+Tu ne peux inviter que des amis (de toi et de l'hôte)
+12 personnes au maximum
+Cette écoute est terminée

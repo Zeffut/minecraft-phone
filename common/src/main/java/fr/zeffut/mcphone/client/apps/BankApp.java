@@ -1,4 +1,6 @@
 package fr.zeffut.mcphone.client.apps;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
+import static fr.zeffut.mcphone.client.ui.I18n.N_;
 
 import com.google.gson.JsonObject;
 import fr.zeffut.mcphone.client.data.PhoneData;
@@ -37,21 +39,21 @@ public final class BankApp extends App {
     private long shownSent;
 
     public BankApp() {
-        super("bank", "Banque");
-        to.placeholder = "Numéro (06…)";
+        super("bank", N_("Banque"));
+        to.placeholder = N_("Numéro (06…)");
         to.maxLength = 14;
         to.onSubmit = s -> pickNumber();
         amount.placeholder = "0";
         amount.maxLength = 7;
         amount.onSubmit = s -> memo.focus();
-        memo.placeholder = "Pour quoi ? (facultatif)";
+        memo.placeholder = N_("Pour quoi ? (facultatif)");
         memo.maxLength = 60;
         memo.onSubmit = s -> pay();
     }
 
     public static String money(long v) {
         String s = String.format("%,d", v).replace(',', ' ').replace(' ', ' ');
-        return s + " ém";
+        return s + " " + tr("ém");
     }
 
     /** Ouvre le virement vers ce numéro (depuis une fiche de contact). */
@@ -75,7 +77,7 @@ public final class BankApp extends App {
 
     private void pickNumber() {
         String n = to.text.replaceAll("[^0-9]", "");
-        if (n.length() != 10) { Online.get().error("Numéro à 10 chiffres requis"); return; }
+        if (n.length() != 10) { Online.get().error(tr("Numéro à 10 chiffres requis")); return; }
         Online.Person p = Online.get().people.get(n);
         choose(n, Online.get().displayName(n), p == null ? null : p.uuid());
     }
@@ -103,10 +105,10 @@ public final class BankApp extends App {
 
     private void pay() {
         long a = amountValue();
-        if (toNumber.length() != 10 || a <= 0) { Online.get().error("Choisis un montant"); return; }
-        if (a > Online.get().balance) { Online.get().error("Solde insuffisant"); return; }
+        if (toNumber.length() != 10 || a <= 0) { Online.get().error(tr("Choisis un montant")); return; }
+        if (a > Online.get().balance) { Online.get().error(tr("Solde insuffisant")); return; }
         if (pending()) return;
-        String memoText = memo.text.isBlank() ? "Virement" : memo.text.strip();
+        String memoText = memo.text.isBlank() ? N_("Virement") : memo.text.strip();
         // Même virement (même ami, même montant, même motif) = même clé : un nouvel essai après une coupure
         // ne peut pas débiter deux fois.
         String key = toNumber + "|" + a + "|" + memoText;
@@ -118,7 +120,7 @@ public final class BankApp extends App {
         msg.put("amount", a);
         msg.put("memo", memoText);
         msg.put("ref", opRef);
-        if (!PhoneNet.send(msg)) { Online.get().error("Pas de connexion au réseau"); return; }
+        if (!PhoneNet.send(msg)) { Online.get().error(tr("Pas de connexion au réseau")); return; }
         opSentAt = System.currentTimeMillis();
         PhoneOS.get().focus = null;
     }
@@ -132,7 +134,7 @@ public final class BankApp extends App {
         if (opRef != null && on.lastSent != null && on.lastSentAt != shownSent && opRef.equals(str(on.lastSent, "op"))) {
             shownSent = on.lastSentAt;
             JsonObject s = on.lastSent;
-            doneText = money(s.get("amount").getAsLong()) + " envoyés à " + toName;
+            doneText = tr("%s envoyés à %s", money(s.get("amount").getAsLong()), toName);
             doneAt = System.currentTimeMillis();
             opRef = null;
             opSentAt = 0;
@@ -144,7 +146,7 @@ public final class BankApp extends App {
         if (opSentAt > 0 && on.recentError() != null && on.lastErrorAt > opSentAt) opSentAt = 0;
         if (opSentAt > 0 && System.currentTimeMillis() - opSentAt >= 8000) {
             opSentAt = 0;
-            on.error("Pas de réponse du relais. Réessaie : tu ne seras pas débité deux fois.");
+            on.error(tr("Pas de réponse du relais. Réessaie : tu ne seras pas débité deux fois."));
         }
     }
 
@@ -170,28 +172,28 @@ public final class BankApp extends App {
         Shape clip = g.getClip();
         g.clip(new Rectangle.Double(0, 40, Ui.W, Ui.H - 40));
         g.translate(0, -scroll.offset());
-        double y = header(g, ctx, "MineBanque", null, null);
+        double y = header(g, ctx, tr("MineBanque"), null, null);
         if (!requireOnline(g, ctx, y)) { g.translate(0, scroll.offset()); g.setClip(clip); return; }
         Online on = Online.get();
         // Carte
         g.setPaint(new GradientPaint(12, (float) y, new Color(0x5E5CE6), Ui.W - 12, (float) y + 150, new Color(0x30D158)));
         g.fill(new java.awt.geom.RoundRectangle2D.Double(12, y, Ui.W - 24, 150, 36, 36));
         Ui.fill(g, new Color(255, 255, 255, 40), Ui.W - 120, y - 20, 140, 140, 70);
-        Ui.text(g, "SOLDE", 28, y + 30, Ui.font(600, 11), new Color(255, 255, 255, 200));
+        Ui.text(g, tr("SOLDE"), 28, y + 30, Ui.font(600, 11), new Color(255, 255, 255, 200));
         Ui.text(g, money(on.balance), 28, y + 70, Ui.font(700, 32), Color.WHITE);
         Ui.text(g, on.me.name(), 28, y + 128, Ui.font(600, 13), Color.WHITE);
         Ui.text(g, Online.format(on.me.number()), Ui.W - 28, y + 128, Ui.font(400, 12), new Color(255, 255, 255, 210), Ui.Align.RIGHT);
         y += 166;
         double w = (Ui.W - 34) / 2.0;
-        pill(g, ctx, "Envoyer", 12, y, w, 38, Ui.ACCENT, Color.WHITE, () -> { step = Step.PICK; manual = false; scroll.reset(); });
-        if (on.dailyReady) pill(g, ctx, "Bonus du jour", 22 + w, y, w, 38, Ui.GREEN, Color.WHITE, () -> PhoneNet.send(Map.of("t", "daily")));
-        else pill(g, ctx, "Bonus demain", 22 + w, y, w, 38, Ui.card2(), Ui.text2(), null);
+        pill(g, ctx, tr("Envoyer"), 12, y, w, 38, Ui.ACCENT, Color.WHITE, () -> { step = Step.PICK; manual = false; scroll.reset(); });
+        if (on.dailyReady) pill(g, ctx, tr("Bonus du jour"), 22 + w, y, w, 38, Ui.GREEN, Color.WHITE, () -> PhoneNet.send(Map.of("t", "daily")));
+        else pill(g, ctx, tr("Bonus demain"), 22 + w, y, w, 38, Ui.card2(), Ui.text2(), null);
         y += 50;
 
         // Amis : envoi en un geste
         List<Online.Person> friends = friends();
         if (!friends.isEmpty()) {
-            Ui.text(g, "ENVOYER À UN AMI", 20, y + 12, Ui.font(400, 11), Ui.text2());
+            Ui.text(g, tr("ENVOYER À UN AMI"), 20, y + 12, Ui.font(400, 11), Ui.text2());
             y += 20;
             int n = Math.min(4, friends.size());
             Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 80, 12);
@@ -207,19 +209,19 @@ public final class BankApp extends App {
             y += 92;
         }
 
-        Ui.text(g, "OPÉRATIONS", 20, y + 12, Ui.font(400, 11), Ui.text2());
+        Ui.text(g, tr("OPÉRATIONS"), 20, y + 12, Ui.font(400, 11), Ui.text2());
         y += 20;
-        if (on.txs.isEmpty()) Ui.text(g, "Aucune opération.", 20, y + 20, Ui.font(400, 13), Ui.text2());
+        if (on.txs.isEmpty()) Ui.text(g, tr("Aucune opération."), 20, y + 20, Ui.font(400, 13), Ui.text2());
         else Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, on.txs.size() * 50, 12);
-        SimpleDateFormat df = new SimpleDateFormat("dd/MM HH:mm");
+        SimpleDateFormat df = new SimpleDateFormat(tr("dd/MM HH:mm"));
         for (int i = 0; i < on.txs.size(); i++) {
             Online.Tx t = on.txs.get(i);
             double ry = y + i * 50;
-            String other = t.incoming() ? (t.srcNumber().isEmpty() ? "MineBanque" : on.displayName(t.srcNumber())) : on.displayName(t.dstNumber());
+            String other = t.incoming() ? (t.srcNumber().isEmpty() ? tr("MineBanque") : on.displayName(t.srcNumber())) : on.displayName(t.dstNumber());
             Ui.circle(g, t.incoming() ? new Color(0x30D158) : new Color(0x8E8E93), 34, ry + 25, 13);
             Ui.glyph(g, t.srcNumber().isEmpty() ? "star" : "money", Color.WHITE, 26, ry + 17, 16);
             Ui.text(g, Ui.ellipsize(g, other, Ui.font(600, 13), 130), 56, ry + 22, Ui.font(600, 13), Ui.text());
-            Ui.text(g, Ui.ellipsize(g, t.memo() + " · " + df.format(new Date(t.ts())), Ui.font(400, 11), 140), 56, ry + 38, Ui.font(400, 11), Ui.text2());
+            Ui.text(g, Ui.ellipsize(g, tr(t.memo()) + " · " + df.format(new Date(t.ts())), Ui.font(400, 11), 140), 56, ry + 38, Ui.font(400, 11), Ui.text2());
             Ui.text(g, (t.incoming() ? "+" : "−") + money(t.amount()), Ui.W - 24, ry + 30, Ui.font(600, 13), t.incoming() ? new Color(0x30A14E) : Ui.text(), Ui.Align.RIGHT);
             if (i < on.txs.size() - 1) Ui.fill(g, Ui.separator(), 56, ry + 49.5, Ui.W - 68, 0.7, 0);
         }
@@ -244,7 +246,7 @@ public final class BankApp extends App {
 
     private void renderPick(Graphics2D g, Ctx ctx) {
         Online on = Online.get();
-        double y = navBar(g, ctx, "Envoyer à…", "Banque", this::back);
+        double y = navBar(g, ctx, tr("Envoyer à…"), tr("Banque"), this::back);
         if (!requireOnline(g, ctx, y)) return;
         Shape clip = g.getClip();
         g.clip(new Rectangle.Double(0, y, Ui.W, Ui.H - y));
@@ -254,19 +256,19 @@ public final class BankApp extends App {
         Ui.fill(g, Ui.card(), 12, y + 4, Ui.W - 24, 44, 12);
         if (manual) {
             to.draw(g, ctx, 26, y + 17, Ui.W - 110, 20, Ui.font(400, 15), Ui.text());
-            pill(g, ctx, "OK", Ui.W - 70, y + 12, 50, 28, Ui.ACCENT, Color.WHITE, this::pickNumber);
+            pill(g, ctx, tr("OK"), Ui.W - 70, y + 12, 50, 28, Ui.ACCENT, Color.WHITE, this::pickNumber);
         } else {
             Ui.glyph(g, "edit", Ui.ACCENT, 24, y + 17, 18);
-            Ui.text(g, "Autre numéro", 50, y + 31, Ui.font(400, 14), Ui.ACCENT);
+            Ui.text(g, tr("Autre numéro"), 50, y + 31, Ui.font(400, 14), Ui.ACCENT);
             ctx.button(12, y + 4, Ui.W - 24, 44, () -> { manual = true; to.set(""); to.focus(); });
         }
         y += 60;
         }
         List<Online.Person> friends = friends();
-        Ui.text(g, "AMIS", 20, y + 8, Ui.font(400, 11), Ui.text2());
+        Ui.text(g, tr("AMIS"), 20, y + 8, Ui.font(400, 11), Ui.text2());
         y += 16;
         if (friends.isEmpty()) {
-            for (String l : Ui.wrap(g, "Tu ne peux envoyer des émeraudes qu'à tes amis. Ajoute-les dans Contacts.", Ui.font(400, 12), Ui.W - 40)) {
+            for (String l : Ui.wrap(g, tr("Tu ne peux envoyer des émeraudes qu'à tes amis. Ajoute-les dans Contacts."), Ui.font(400, 12), Ui.W - 40)) {
                 Ui.text(g, l, 20, y + 16, Ui.font(400, 12), Ui.text2());
                 y += 16;
             }
@@ -294,7 +296,7 @@ public final class BankApp extends App {
 
     private void renderAmount(Graphics2D g, Ctx ctx) {
         Online on = Online.get();
-        double y = navBar(g, ctx, "", "Retour", this::back);
+        double y = navBar(g, ctx, "", tr("Retour"), this::back);
         if (!requireOnline(g, ctx, y)) return;
         Ui.avatar(g, toName, toUuid, Ui.W / 2.0, y + 34, 30);
         Ui.text(g, Ui.ellipsize(g, toName, Ui.font(600, 16), Ui.W - 40), Ui.W / 2.0, y + 86, Ui.font(600, 16), Ui.text(), Ui.Align.CENTER);
@@ -308,7 +310,7 @@ public final class BankApp extends App {
         Color bc = tooMuch ? Ui.RED : a > 0 ? Ui.text() : Ui.text2();
         float bw = Ui.width(g, big, bf);
         Ui.text(g, big, Ui.W / 2.0 - 14, y + 52, bf, bc, Ui.Align.CENTER);
-        Ui.text(g, "ém", Ui.W / 2.0 - 14 + bw / 2 + 6, y + 52, Ui.font(600, 18), Ui.text2());
+        Ui.text(g, tr("ém"), Ui.W / 2.0 - 14 + bw / 2 + 6, y + 52, Ui.font(600, 18), Ui.text2());
         // Champ invisible qui reçoit la frappe (clic = focus)
         Composite c = g.getComposite();
         g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0f));
@@ -317,7 +319,7 @@ public final class BankApp extends App {
         if (PhoneOS.get().focus == amount && (System.currentTimeMillis() / 500) % 2 == 0) {
             Ui.fill(g, Ui.ACCENT, Ui.W / 2.0 - 14 + bw / 2 + 2, y + 16, 2, 42, 1);
         }
-        Ui.text(g, tooMuch ? "Solde insuffisant (" + money(on.balance) + ")" : "Solde : " + money(on.balance),
+        Ui.text(g, tooMuch ? tr("Solde insuffisant (%s)", money(on.balance)) : tr("Solde : %s", money(on.balance)),
                 Ui.W / 2.0, y + 78, Ui.font(400, 11), tooMuch ? Ui.RED : Ui.text2(), Ui.Align.CENTER);
         y += 92;
         // Montants rapides
@@ -326,7 +328,7 @@ public final class BankApp extends App {
         for (int i = 0; i < quick.length; i++) {
             final long q = quick[i];
             boolean sel = a == q;
-            pill(g, ctx, q + " ém", 12 + i * (qw + 6), y, qw, 30, sel ? Ui.ACCENT : Ui.card(), sel ? Color.WHITE : Ui.ACCENT,
+            pill(g, ctx, q + " " + tr("ém"), 12 + i * (qw + 6), y, qw, 30, sel ? Ui.ACCENT : Ui.card(), sel ? Color.WHITE : Ui.ACCENT,
                     () -> { amount.set(String.valueOf(q)); PhoneOS.get().focus = null; });
         }
         y += 42;
@@ -335,7 +337,7 @@ public final class BankApp extends App {
         y += 54;
         boolean busy = pending();
         boolean ok = a > 0 && !tooMuch && !busy;
-        String label = busy ? "Envoi…" : a > 0 ? "Envoyer " + money(a) : "Choisis un montant";
+        String label = busy ? tr("Envoi…") : a > 0 ? tr("Envoyer %s", money(a)) : tr("Choisis un montant");
         pill(g, ctx, label, 12, y, Ui.W - 24, 44, ok ? Ui.GREEN : Ui.card2(), ok ? Color.WHITE : Ui.text2(), ok ? this::pay : null);
         if (busy) {
             double t = (System.currentTimeMillis() % 1000) / 1000.0 * Math.PI * 2;
@@ -345,7 +347,7 @@ public final class BankApp extends App {
             }
         }
         y += 56;
-        for (String l : Ui.wrap(g, "L'argent part tout de suite. Le relais vérifie chaque virement : pas de double envoi, même en cas de coupure.", Ui.font(400, 11), Ui.W - 40)) {
+        for (String l : Ui.wrap(g, tr("L'argent part tout de suite. Le relais vérifie chaque virement : pas de double envoi, même en cas de coupure."), Ui.font(400, 11), Ui.W - 40)) {
             Ui.text(g, l, Ui.W / 2.0, y, Ui.font(400, 11), Ui.text2(), Ui.Align.CENTER);
             y += 14;
         }
@@ -383,7 +385,7 @@ public final class BankApp extends App {
             if (p > 0.4) chk.lineTo(cx - 6 + 28 * Math.min(1, (p - 0.4) / 0.6), cy + 15 - 30 * Math.min(1, (p - 0.4) / 0.6));
             g.draw(chk);
         }
-        Ui.text(g, "Envoyé !", cx, cy + 82, Ui.font(700, 22), Ui.alpha(Ui.text(), fade), Ui.Align.CENTER);
+        Ui.text(g, tr("Envoyé !"), cx, cy + 82, Ui.font(700, 22), Ui.alpha(Ui.text(), fade), Ui.Align.CENTER);
         for (String l : Ui.wrap(g, doneText, Ui.font(400, 13), Ui.W - 50)) {
             Ui.text(g, l, cx, cy + 106, Ui.font(400, 13), Ui.alpha(Ui.text2(), fade), Ui.Align.CENTER);
             cy += 17;

@@ -10,6 +10,7 @@ import java.awt.geom.RoundRectangle2D;
 import java.awt.image.BufferedImage;
 import java.io.InputStream;
 import java.util.HashMap;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -179,9 +180,11 @@ public final class Ui {
         if (s == null) s = "";
         g.setFont(f);
         g.setColor(c);
-        float w = (float) g.getFontMetrics().getStringBounds(s, g).getWidth();
+        java.text.AttributedString as = fallback(f, s);
+        float w = as == null ? (float) g.getFontMetrics().getStringBounds(s, g).getWidth() : advance(g, as);
         double dx = align == Align.CENTER ? -w / 2 : align == Align.RIGHT ? -w : 0;
-        g.drawString(s, (float) (x + dx), (float) y);
+        if (as == null) g.drawString(s, (float) (x + dx), (float) y);
+        else g.drawString(as.getIterator(), (float) (x + dx), (float) y);
         return w;
     }
 
@@ -190,34 +193,110 @@ public final class Ui {
     }
 
     public static float width(Graphics2D g, String s, Font f) {
-        return (float) g.getFontMetrics(f).getStringBounds(s, g).getWidth();
+        if (s == null || s.isEmpty()) return 0;
+        java.text.AttributedString as = fallback(f, s);
+        return as == null ? (float) g.getFontMetrics(f).getStringBounds(s, g).getWidth() : advance(g, as);
+    }
+
+    private static float advance(Graphics2D g, java.text.AttributedString as) {
+        return new java.awt.font.TextLayout(as.getIterator(), g.getFontRenderContext()).getAdvance();
+    }
+
+    // --- Police de secours (chinois, japonais, coréen, thaï… absents d'Inter) ---
+
+    private static final Map<String, Font> FALLBACK_FONTS = new HashMap<>();
+    private static java.util.Set<String> families;
+
+    /** null si Inter affiche tout le texte, sinon le texte avec une police système pour les caractères manquants. */
+    static java.text.AttributedString fallback(Font f, String s) {
+        if (s.isEmpty() || f.canDisplayUpTo(s) < 0) return null;
+        java.text.AttributedString as = new java.text.AttributedString(s);
+        as.addAttribute(java.awt.font.TextAttribute.FONT, f);
+        int i = 0, n = s.length();
+        while (i < n) {
+            int cp = s.codePointAt(i), len = Character.charCount(cp);
+            if (f.canDisplay(cp) || Character.isWhitespace(cp)) { i += len; continue; }
+            Font fb = fallbackFont(f, cp);
+            int j = i + len;
+            while (j < n) {
+                int c2 = s.codePointAt(j);
+                if (f.canDisplay(c2) && !Character.isWhitespace(c2) || !fb.canDisplay(c2)) break;
+                j += Character.charCount(c2);
+            }
+            as.addAttribute(java.awt.font.TextAttribute.FONT, fb, i, j);
+            i = j;
+        }
+        return as;
+    }
+
+    private static String[] fallbackFamilies() {
+        String[] zhSc = {"Microsoft YaHei UI", "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "WenQuanYi Micro Hei"};
+        String[] zhTc = {"Microsoft JhengHei UI", "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC", "Noto Sans TC", "Source Han Sans TC"};
+        String[] ja = {"Yu Gothic UI", "Meiryo UI", "Meiryo", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Noto Sans CJK JP", "Noto Sans JP"};
+        String[] ko = {"Malgun Gothic", "Apple SD Gothic Neo", "Noto Sans CJK KR", "Noto Sans KR", "NanumGothic"};
+        String[] other = {"Segoe UI", "Leelawadee UI", "Nirmala UI", "Arial Unicode MS", "Noto Sans", "DejaVu Sans"};
+        String c = I18n.code();
+        java.util.List<String> order = new java.util.ArrayList<>();
+        if (c.startsWith("ja")) order.addAll(java.util.List.of(ja));
+        else if (c.startsWith("ko")) order.addAll(java.util.List.of(ko));
+        else if (c.equals("zh_tw") || c.equals("zh_hk")) order.addAll(java.util.List.of(zhTc));
+        order.addAll(java.util.List.of(zhSc));
+        order.addAll(java.util.List.of(ja));
+        order.addAll(java.util.List.of(ko));
+        order.addAll(java.util.List.of(zhTc));
+        order.addAll(java.util.List.of(other));
+        return order.toArray(new String[0]);
+    }
+
+    private static synchronized Font fallbackFont(Font f, int cp) {
+        int style = f.getFontName().contains("SemiBold") || f.getFontName().contains("Bold") ? Font.BOLD : Font.PLAIN;
+        String lang = I18n.code();
+        if (families == null)
+            families = new java.util.HashSet<>(java.util.List.of(GraphicsEnvironment.getLocalGraphicsEnvironment().getAvailableFontFamilyNames(Locale.ROOT)));
+        for (String fam : fallbackFamilies()) {
+            if (!families.contains(fam)) continue;
+            Font base = FALLBACK_FONTS.computeIfAbsent(fam + "|" + style, k -> new Font(fam, style, 12));
+            if (base.canDisplay(cp)) return derive(base, f.getSize2D(), lang);
+        }
+        Font d = FALLBACK_FONTS.computeIfAbsent("Dialog|" + style, k -> new Font(Font.DIALOG, style, 12));
+        return derive(d, f.getSize2D(), lang);
+    }
+
+    private static Font derive(Font base, float size, String lang) {
+        return FALLBACK_FONTS.computeIfAbsent(base.getFamily() + "|" + base.getStyle() + "|" + size + "|" + lang, k -> base.deriveFont(size));
+    }
+
+    /** Police réduite (jusqu'à minSize) pour que le texte tienne dans maxW (titres longs dans certaines langues). */
+    public static Font fit(Graphics2D g, String s, int weight, float size, float minSize, double maxW) {
+        Font f = font(weight, size);
+        while (size > minSize && width(g, s, f) > maxW) f = font(weight, size -= 1f);
+        return f;
     }
 
     /** Coupe le texte avec « … » s'il dépasse maxW. */
     public static String ellipsize(Graphics2D g, String s, Font f, double maxW) {
         if (s == null) return "";
-        FontMetrics fm = g.getFontMetrics(f);
-        if (fm.stringWidth(s) <= maxW) return s;
+        if (width(g, s, f) <= maxW) return s;
         String e = "…";
         int n = s.length();
-        while (n > 0 && fm.stringWidth(s.substring(0, n) + e) > maxW) n--;
+        while (n > 0 && width(g, s.substring(0, n) + e, f) > maxW) n--;
+        if (n > 0 && Character.isHighSurrogate(s.charAt(n - 1))) n--;
         return s.substring(0, n) + e;
     }
 
     /** Découpe un texte en lignes de largeur maxW (respecte les retours à la ligne). */
     public static java.util.List<String> wrap(Graphics2D g, String s, Font f, double maxW) {
         java.util.List<String> out = new java.util.ArrayList<>();
-        FontMetrics fm = g.getFontMetrics(f);
         for (String para : (s == null ? "" : s).split("\n", -1)) {
             if (para.isEmpty()) { out.add(""); continue; }
             StringBuilder line = new StringBuilder();
             for (String word : para.split("(?<= )")) {
-                if (fm.stringWidth(line + word) <= maxW) { line.append(word); continue; }
+                if (width(g, line + word, f) <= maxW) { line.append(word); continue; }
                 if (!line.isEmpty()) { out.add(line.toString()); line.setLength(0); }
                 // mot trop long : coupe caractère par caractère
-                while (fm.stringWidth(word) > maxW) {
+                while (width(g, word, f) > maxW) {
                     int n = word.length();
-                    while (n > 1 && fm.stringWidth(word.substring(0, n)) > maxW) n--;
+                    while (n > 1 && width(g, word.substring(0, n), f) > maxW) n--;
                     out.add(word.substring(0, n));
                     word = word.substring(n);
                 }

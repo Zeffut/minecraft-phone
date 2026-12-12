@@ -1,0 +1,615 @@
+key.category.mcphone.phone|Telefon
+key.mcphone.toggle|Telefonu çıkar / kaldır
+key.mcphone.focus|Telefona yakından bak
+0|%d ARKADAŞLIK İSTEĞİ
+1|%d ARKADAŞLIK İSTEĞİ
+2|%d KİŞİ
+3|%d blok
+4|%d blok
+5|%d dosya
+6|%d dosya
+7|%d mesaj
+8|%d mesaj
+9|%d dk %d sn
+10|%d not
+11|%d not
+12|%d yeni mesaj
+13|%d yeni mesaj
+14|%d kişi birlikte dinliyor
+15|%d kişi dinliyor
+16|%d kişi
+17|%d kişi birlikte dinliyor
+18|%d kişi dinliyor
+19|%d fotoğraf
+20|%d fotoğraf
+21|%d şarkı
+22|Müziğine %d şarkı eklendi
+23|%d şarkı
+24|Müziğine %d şarkı eklendi
+25|%d parça
+26|%d parça
+27|%s: grup aramasında herkes arkadaş olmalı
+28|%s: telefonunu çıkar (%s)
+29|%s: bir grupta herkes birbiriyle arkadaş olmalı
+30|%s birlikte dinlemeyi bitirdi
+31|Arkadaş olmanız için %s kabul etmeli.
+32|%s, %s kişisine gönderildi
+33|%s engellendi
+34|%s zaten görüşmede
+35|%s ve %d kişi daha
+36|%s ve %s
+37|%s boşaltıldı
+38|%s arkadaşlık isteği kabul etmiyor
+39|%s şu anda FaceTime kabul etmiyor
+40|%s şu anda arama kabul etmiyor
+41|%s çevrimdışı
+42|%s ulaşılamıyor
+43|%s şu anda bir şey çalmıyor
+44|%s şu anda mesaj almıyor
+45|%s şu anda havale almıyor
+46|%s kullanılıyor
+47|%s “%s”
+48|%s seninle dinliyor
+49|%s yazıyor…
+50|+ %d tane daha
+51|%2$s kişisinden +%1$d zmr.
+52|1 yıl
+53|1 fotoğraf seçildi
+54|En fazla 12 kişi
+55|30 gün
+56|En fazla 6 katılımcı
+57|Bayıldı
+58|Beğendi
+59|Güldü
+60|Tepki verdi
+61|Vurguladı
+62|ARKADAŞLAR
+63|Kabul et
+64|Okundu bilgisi
+65|Okundu bilgisi kapalı: konuştuğun kişiler mesajlarını ne zaman okuduğunu bilmez.
+66|Açık · favorilere izin var
+67|Bayıldım
+68|Çevrimiçi aktarıcı adresi (boş = resmi aktarıcı)
+69|En az bir alıcı ekle
+70|Görüntülü aramak için kişi ekle.
+71|Davet etmek için kişi ekle.
+72|Kendi şarkılarını ekle
+73|Alıcı ekle
+74|Ekle
+75|Kişilere ekle
+76|Favorilere ekle
+77|Arkadaş ekle
+78|Numarayı ekle
+79|Aramaya ekle
+80|Favorilere eklendi
+81|Arkadaşlar
+82|Arkadaşların arkadaşları
+83|Yalnızca arkadaşlar
+84|Açı
+85|Vazgeç
+86|Kamera
+87|Görünüm
+88|Gelen arama
+89|Cevapsız arama
+90|Arama reddedildi
+91|Arama sona erdi
+92|Aramalar
+93|Doğrudan aramalar (HD)
+94|Doğrudan aramalar (daha iyi kalite)
+95|Doğrudan aramalar: bir arkadaşla arama doğrudan bilgisayardan bilgisayara gider (daha iyi kalite); arkadaşın IP adresini görebilir. Her şeyin aktarıcıdan geçmesi için kapat.
+96|Kişilerinle eşler arası arama ve FaceTime: çok daha iyi görüntü ve ses, daha az gecikme.
+97|Aranıyor…
+98|Silmek için bir mesaja basılı tut.
+99|Durdur
+100|İpucu: Galeri'de bir fotoğraf aç ve burada kullanmak için “Duvar kâğıdı”na dokun.
+101|Beklet
+102|Beklet + yanıtla
+103|Açılışta modun en son sürümünü (GitHub) indirir ve oyunu kapattığında yükler.
+104|Yok
+105|Son arama yok.
+106|Başka kişi yok.
+107|Kişi yok
+108|Favori yok
+109|Oyuncu bulunamadı. Telefonunu en az bir kez açmış olmalı.
+110|Mesaj yok
+111|Sonuç yok
+112|Son kullanılan uygulama yok
+113|Sohbet yok
+114|Çalan bir şey yok
+115|Not yok
+116|Bildirim yok
+117|İşlem yok.
+118|Fotoğraf yok
+119|Henüz fotoğraf yok
+120|Bugün %s
+121|Kutup ışığı
+122|Başka boyut
+123|Başka numara
+124|%s ile
+125|Seninle
+126|“Arkadaşlarım” seçiliyken numaran aramalarda, isteklerde ve sunucunun oyuncu listesinde gizlenir; kimse numaranı yazarak seni bulamaz.
+127|Banka
+128|Alçak
+129|Değiştir
+130|Arşiv
+131|Uygulama Arşivi
+132|MineBank'a hoş geldin
+133|%s kişisini engelle
+134|Engellenenler
+135|Bonus yarın
+136|Günün bonusu
+137|Bugünkü bonus zaten alındı
+138|Günlük bonus
+139|Kol
+140|Müziği ev sahibi seçer
+141|Bu sensin!
+142|KARE
+143|GÖKYÜZÜ
+144|KİŞİLER
+145|Önbellek
+146|Önbellek temizlendi
+147|Hesap Makinesi
+148|Hesaplanıyor…
+149|Kamera
+150|Arka kamera
+151|Ön kamera
+152|Kamera kapalı
+153|Cehennem sıcağı
+154|Ekran görüntüleri
+155|Bu oyuncu çevrimdışı
+156|Bu numara yok
+157|Başkalarının gördükleri
+158|Bu uygulama telefonun çevrimiçi güncellemesiyle geliyor (SMS, aramalar, FaceTime…).
+159|Bu birlikte dinleme sona erdi
+160|Yükleniyor…
+161|Sohbet açıkken: telefon küçük olsa bile doğrudan üzerine tıklayıp sürükle.
+162|YouTube'da ara
+163|Bir tutar seç
+164|Gökyüzü
+165|Açık hava
+166|Tuş takımı
+167|Sol tık: fotoğraf   ·   Tekerlek: mesafe   ·   Sağ tık: geri
+168|Minecraft hesabı
+169|Minecraft hesabı doğrulanmadı (%s)
+170|Gizlilik
+171|Sana kimlerin ulaşabileceğini seçmek için telefon ağına bağlan. Seçimlerin çevrimiçi kaydedilir ve tüm bilgisayarlarında geçerli olur.
+172|Başka yerden bağlanıldı
+173|Başka bir bilgisayardan bağlanıldı
+174|Bilgisayara bağlanılıyor…
+175|Telefon ağına bağlanılıyor.
+176|Bağlantı kapandı
+177|Bağlantı koptu
+178|Bağlanılıyor…
+179|Mesajları ve medyayı sakla
+180|Kişiler
+181|Windows müzik kontrolü kullanılamıyor (PowerShell).
+182|Windows müzik kontrolü kullanılamıyor.
+183|Grup sohbeti (%d kişi)
+184|Kopyala
+185|Kopyalandı
+186|Oluşturuluyor…
+187|GÖNDERİLEN İSTEKLER
+188|Arkadaşlık isteği gönderildi
+189|İstek gönderildi
+190|Arkadaşlık istekleri
+191|Son hilal
+192|Son dördün
+193|Alıcı bulunamadı
+194|Plaklar
+195|Mesafe
+196|İletildi
+197|Arama bekletme
+198|Yavaş! Aynı anda çok fazla havale, bir dakika sonra tekrar dene
+199|Önce bu oyuncunun engelini kaldır
+200|Engeli kaldır
+201|Bağlantı kesildi
+202|Kapalı
+203|Kapalı: saat oyun zamanını takip eder.
+204|Çöl
+205|d MMMM EEEE
+206|DERİNLİK EFEKTİ
+207|BİR ARKADAŞA GÖNDER
+208|Temizle
+209|Verimli
+210|Beklemede
+211|Kabul bekleniyor
+212|Ev sahibi bekleniyor
+213|Görüntü bekleniyor…
+214|Çalıyor
+215|Çevrimiçi
+216|Duraklatıldı
+217|Tek oyunculu, etrafta kimse yok. Yukarıdan kullanıcı adıyla arkadaş ara.
+218|%s ile dinliyorsun
+219|Birlikte
+220|Güneşli
+221|Gelen
+222|%s eklemek için Enter
+223|Gönderiliyor…
+224|Gönder
+225|%s gönder
+226|Gönder…
+227|Gönderildi!
+228|Gönderildi
+229|Hata
+230|Aktarıcı hatası: %s
+231|Bilgisayardaki boş alan: %s.
+232|Başka bir ad dene.
+233|Doğu
+234|FAVORİLER
+235|Düz
+236|FaceTime
+237|Gelen FaceTime
+238|FaceTime video
+239|FaceTime · ön kamera   ·   Sağ tık: aramaya dön
+240|FaceTime…
+241|Favoriler
+242|Kapat
+243|Kartvizit gönderildi
+244|MP3 dosyası okunamıyor
+245|MP3 dosyası boş
+246|OGG dosyası okunamıyor (hata %s)
+247|Dosya paylaşmak için çok büyük
+248|Bitir + yanıtla
+249|Flaş
+250|Flaş açık
+251|Flaş kapalı
+252|Duvar kâğıdı
+253|Duvar kâğıdı değişti
+254|Biçim
+255|Desteklenmeyen ses biçimi
+256|Desteklenen biçimler: MP3, OGG, WAV
+257|Birleştir
+258|GPS
+259|Galeri
+260|Şişkin ay (büyüyen)
+261|Şişkin ay (küçülen)
+262|MP3 / OGG dosyalarını oyun penceresine sürükle (telefon büyükken) ya da klasöre koy.
+263|Izgara
+264|Grup
+265|Grup (%d)
+266|Grubun adı değişti
+267|Genel
+268|HA
+269|Yüksek
+270|Hoparlör
+271|Yüksek
+272|Oyun saati %s
+273|Oyun saati: %s · Gün %d
+274|Gerçek saat
+275|Dün
+276|Dün %s
+277|Çevrimdışı
+278|Çevrimdışı: arama yapılamıyor
+279|Burası
+280|Bu oyuncuya istek gönderilemiyor
+281|Bilgisayarın müziği okunamıyor.
+282|Kendine ödeme yapamazsın
+283|Bilinmiyor
+284|Kullanılamıyor
+285|Bilgi
+286|Bilgisayarın müziğini kontrol etmek için “playerctl” yükle.
+287|Arkadaşlarını davet et: nerede olurlarsa olsunlar seninle aynı anda aynı müziği duyarlar.
+288|Davet et
+289|Davet edildi
+290|BAKTIĞIN OYUNCU
+291|JPEG 1600 px: fotoğraf başına yaklaşık 250 KB.
+292|JPEG 2560 px: fotoğraf başına yaklaşık 700 KB.
+293|Oyuncu
+294|Oyuncu %s
+295|Oyuncu bulunamadı
+296|Engellenen oyuncular
+297|Para hemen gider. Aktarıcı her havaleyi kontrol eder: bağlantı kopsa bile çift gönderim olmaz.
+298|Ev sahibi
+299|AY
+300|Spotify, Deezer, YouTube ya da herhangi bir oynatıcıyı aç: buradan kontrol edebilirsin.
+301|Bir şarkı ya da bilgisayarının müziğini çal
+302|Birlikte dinlemeyi başlat
+303|Dil
+304|Oyun dili
+305|Her oyuncunun numarası Kişiler uygulamasında görünür. Ona arkadaşlık isteği gider: kabul ettiğinde mesajlaşıp arayabilirsiniz.
+306|Çevrimiçi aktarıcıya ulaşılamıyor.
+307|Aktarıcı henüz grupları desteklemiyor
+308|Aktarıcı henüz tepkileri desteklemiyor
+309|Aktarıcı henüz fotoğraf kabul etmiyor
+310|Ses bilgisayarında kalır. Birlikte dinlerken arkadaşların ne dinlediğini görür.
+311|Medya oynatıcı
+312|Çal
+313|Aynı sunucuda modu olan oyuncular elindeki telefonu görür.
+314|Eski mesajlar ve alınan fotoğraflar bu telefondan otomatik olarak silinir.
+315|Alınan fotoğraflarda “İndirmek için dokun” görünür.
+316|Alınan fotoğraflar otomatik indirilir.
+317|Günlük 200 havale sınırına ulaşıldı
+318|Uzak
+319|Okundu
+320|%s'de okundu
+321|Şimdi
+322|Cevapsız
+323|En yüksek
+324|Üyeler
+325|Arkadaşlarım
+326|Şarkılarım
+327|Mesaj
+328|Mesaj iletilmedi
+329|Sesli mesaj
+330|Sesli mesaj gönderildi
+331|Sesli mesaj iletilmedi
+332|Sesli mesaj kutusu
+333|Mesajlar
+334|Mikrofon
+335|Mikrofon kapalı
+336|MineBank
+337|MinePhone
+338|Minecraft Phone, Zeffut tarafından. Inter yazı tipi (SIL Open Font License).
+339|Otomatik güncelleme
+340|Karanlık mod
+341|Ana Ekranı düzenle
+342|Model
+343|Ben
+344|Numaram
+345|Dünya
+346|Geçersiz tutar
+347|Sonraki şarkı
+348|Sessiz (Voice Chat)
+349|Müzik
+350|Alınan medya
+351|Hava Durumu
+352|Beğenmedi
+353|GRUP ADI
+354|Tarayıcı
+355|Rahatsız Etmeyin
+356|Kar
+357|Nether · sinyal yok
+358|Ad
+359|Grup adı
+360|İşaret adı
+361|Ad ve 10 haneli numara gerekli
+362|Hayır
+363|Okunmadı
+364|Kuzey
+365|Kuzeydoğu
+366|Kuzeybatı
+367|Not silindi
+368|Notlar
+369|Bildirimler
+370|Yeni kişi
+371|Yeni mesaj
+372|Yeni sesli mesaj (%d sn)
+373|Yeni ay
+374|Yeni not
+375|Otomatik yeniden denenecek.
+376|Gece
+377|Açık gece
+378|Numara (06…)
+379|Bilinmeyen numara
+380|10 haneli numara bekleniyor
+381|10 haneli numara gerekli
+382|Hiçlik, bulutsuz
+383|Tamam
+384|İŞLEMLER
+385|Okyanus
+386|İşlem zaten kullanıldı
+387|Fırtına
+388|Batı
+389|Evet
+390|Kamera açılıyor…
+391|Aç
+392|PANO
+393|FOTOĞRAF
+394|FOTOĞRAFLAR
+395|Tam çözünürlükte kayıpsız PNG: fotoğraf başına birkaç MB.
+396|PORTRE
+397|SAATLİK TAHMİN
+398|Panorama çok kısa
+399|Paylaş
+400|Kartvizitimi paylaş
+401|Ağ bağlantısı yok
+402|Yağış yok
+403|Yanıt yok
+404|Aktarıcıdan yanıt yok. Tekrar dene: iki kez ücretlendirilmezsin.
+405|Ağ yok
+406|Henüz arkadaş yok
+407|Duraklat
+408|Hiç kimse
+409|Burada modu olan başka kimse yok.
+410|Bu sunucuda şimdilik modu olan başka kimse yok.
+411|Henüz kimse dinlemiyor
+412|Kimse yok. Bir oyuncuyu engellemek için Kişiler'de kartını aç. Engellenen oyuncu sana artık yazamaz, seni arayamaz, ödeme yapamaz ve bulamaz; bundan haberi olmaz.
+413|Fotoğraf
+414|Fotoğrafın süresi doldu
+415|Fotoğraf silindi
+416|Fotoğraf çok büyük
+417|Fotoğraflar
+418|Ovalar
+419|Dolunay
+420|Yağmur
+421|Yağmur yağıyor
+422|Yatay konum
+423|Konum bilinmiyor
+424|Dikey konum
+425|Ne için? (isteğe bağlı)
+426|Güvenliğin için sana yalnızca arkadaşların yazabilir, seni arayabilir veya ödeme yapabilir. Onları Kişiler'den ekle.
+427|Yeni hilal
+428|İlk dördün
+429|Kamera uygulaması ya da F2 tuşuyla fotoğraf çek.
+430|Kamera uygulamasıyla fotoğraf çek.
+431|Yakın
+432|Geçersiz kullanıcı adı
+433|Kullanıcı adı veya numara
+434|Yanıt vermediğinde arkadaşların sesli mesaj bırakabilir.
+435|Bana kimler ulaşabilir
+436|Sana kimlerin arkadaşlık isteği gönderebileceği. “Hiç kimse” seçiliyken istekleri sen gönderirsin.
+437|Çevrimiçiyken yeşil noktayı kimlerin gördüğü. Yabancılar asla.
+438|Telefonu çıkardığında sunucundaki kimlerin onu elinde gördüğü.
+439|Seçmek için birlikte dinlemeden çık
+440|Ayrıl
+441|Sohbetten ayrıl
+442|İŞARETLER
+443|Kapat
+444|Adayı ortala
+445|Şarkıların aranıyor…
+446|Ara
+447|Aranıyor…
+448|Ağa yeniden bağlanılıyor…
+449|Reddet
+450|Katıl
+451|Aktarıcı
+452|Aktarıcıya ulaşılamıyor
+453|Yukarıdaki ayarları sıfırlar (verilerin korunur).
+454|Sürdür
+455|İşaret
+456|İşaret %d
+457|Zamanl.
+458|Zamanlayıcı: %d sn
+459|Zamanlayıcı kapalı
+460|Arkadaşlardan çıkar
+461|Favorilerden çıkar
+462|Favorilerden çıkarıldı
+463|Geri
+464|Bilgisayarında bir şey çalmıyor
+465|SON ARANANLAR
+466|SONUÇLAR
+467|Tepki ver
+468|Son Aramalar
+469|Şarkı alınamadı
+470|Şarkı alınıyor… %%%d
+471|Tekrar dene
+472|Ayarlar
+473|Sıfırla
+474|Soru sordu
+475|ÖZÇEKİM
+476|BAKİYE
+477|ÖNERİLER
+478|BU SUNUCUDA
+479|Numara gir
+480|Seni yalnızca arkadaşların görüntülü arayabilir. “Hiç kimse” onların FaceTime'larını da reddeder.
+481|Seni yalnızca arkadaşların arayabilir. “Hiç kimse” onların aramalarını da reddeder.
+482|Sana yalnızca arkadaşların zümrüt gönderebilir. “Hiç kimse” tüm havaleleri reddeder.
+483|Sana yalnızca arkadaşların yazabilir, kural bu. “Hiç kimse” arkadaşlarının mesajlarını da keser.
+484|Bakiye: %s
+485|Yetersiz bakiye
+486|Yetersiz bakiye (%s)
+487|Grupla paylaşılan şarkı
+488|Tuş sesleri
+489|Giden
+490|Çevrimiçi durumu
+491|Depolama
+492|Güney
+493|Güneydoğu
+494|Güneybatı
+495|Minecraft'ta seçilen dili kullanır
+496|Sil
+497|Fotoğrafı sil
+498|Kişiyi sil
+499|Bilgisayarda
+500|Ev sahibinin bilgisayarında · %s
+501|Bilgisayarda · %s
+502|Bilgisayarda · %s (yalnızca başlık)
+503|Güvenlik: iki taraflı arkadaşın olmayan (istek kabul edilmiş) kimse sana ulaşamaz. Burada daha da kısıtlayabilirsin.
+504|Kartvizitin %s kişisine gönderildi.
+505|Sohbette dokunmatik
+506|Eldeki boyut
+507|10 haneli bir numara yaz
+508|Kişin IP adresini görür. Doğrudan bağlantı başarısız olursa arama aktarıcıdan geçer.
+509|İlk notunu yazmak için alttaki kaleme dokun.
+510|Bir oyuncuya yazmak için kaleme dokun. Numaran: %s
+511|Buraya eklemek için bir fotoğrafın altındaki kalbe dokun.
+512|Bir oyuncuya dokun: kartvizitini alır ve tek dokunuşla arkadaşın olur.
+513|Konumunu kaydetmek için “+ Burası”na dokun.
+514|Baktığın oyuncuyu, sunucundakileri ya da kullanıcı adıyla herhangi birini davet etmek için “+”ya dokun.
+515|Onaylamak için tekrar dokun
+516|İndirmek için dokun
+517|Kontroller…
+518|Deklanşöre dokun:
+519|Her zaman
+520|Herkes
+521|Herkes
+522|Çok fazla bekleyen istek: birkaçını iptal et
+523|Numarayla bulunabilir
+524|Kullanıcı adıyla bulunabilir
+525|Gruptan ayrıldın
+526|Yayın yapıyorsun
+527|Artık bu grubun üyesi değilsin
+528|Yalnızca arkadaşlarını arayabilirsin. Önce %s kişisine arkadaşlık isteği gönder.
+529|Yalnızca arkadaşlarına para gönderebilirsin
+530|Yalnızca arkadaşlarına zümrüt gönderebilirsin. Onları Kişiler'den ekle.
+531|Yalnızca arkadaşları davet edebilirsin (seninkileri ve ev sahibininkileri)
+532|Bir gruba yalnızca arkadaşlarını ekleyebilirsin: %s
+533|Kendini arayamazsın
+534|%s kişisine yarın tekrar istek gönderebilirsin
+535|Fotoğrafları indir
+536|Telefon
+537|Eldeki telefon
+538|Telefon kaldırıldığında: süren arama, FaceTime veya müzik ekranda kalır. Sohbet açıkken taşımak için sürükle.
+539|Telefon — ayarlar
+540|Görünüm kafaları, küçük resimler ve görülmüş mesaj fotoğrafları: gerektiğinde yeniden indirilir.
+541|Geçersiz UUID
+542|Engellenen oyuncu sana artık yazamaz, seni arayamaz, ödeme yapamaz ve bulamaz. Bundan haberi olmaz.
+543|Çeviri hatası mı var? GitHub'da bildir (Zeffut/minecraft-phone).
+544|Duvar kâğıdı yap
+545|Fotoğrafı kullan
+546|Sürüm
+547|Önbelleği temizle
+548|Havale
+549|Bu oyuncuya havale yapılamıyor
+550|Havale alındı
+551|Havaleler
+552|Başkalarına görünür
+553|Yakındakilere görünür
+554|Fotoğrafı gör
+555|Müzik ses düzeyi
+556|isteğini kabul etti. Artık arkadaşsınız!
+557|ara
+558|ara
+559|kişi
+560|d MMM
+561|d MMMM yyyy
+562|dd.MM HH:mm
+563|dd.MM.yyyy
+564|sil
+565|bekliyor
+566|bekliyor…
+567|çevrimiçi
+568|eklemek için dosya sürükle
+569|çevrimdışı
+570|%d sa önce
+571|%d dk önce
+572|davet edildi…
+573|ev sahibi
+574|kamera kendi kendine döner.
+575|mesaj
+576|mikrofon kapalı
+577|okunmadı
+578|okunmadı
+579|gizli numara
+580|öde
+581|mesajla alındı
+582|sana kartvizitini gönderiyor
+583|sana kartvizitini gönderiyor. Eklemek için Kişiler'i aç.
+584|sana kartvizitini gönderiyor. Kabul etmek için Kişiler'i aç.
+585|seni birlikte müzik dinlemeye davet ediyor
+586|seni birlikte dinlemeye davet ediyor
+587|telefon
+588|bir fotoğraf
+589|arkadaşın olmak istiyor
+590|“Yakındakilere görünür”: aynı sunucuda oynadığınızda eklenecek oyuncular listesinde görünürsün. Arkadaşların seni her zaman bulur.
+591|Alıcı: %s
+592|Hakkında
+593|Şimşek bekleniyor
+594|Birlikte dinleme bitti
+595|Birlikte dinle
+596|Spotify'da dinle
+597|Ahize
+598|Notunu yaz…
+599|Ekrandaki ada
+600|dinliyor
+601|“%s” dinliyor
+602|yazıyor…
+603|zmr.
+604|● CANLI
+Micro introuvable|Mikrofon bulunamadı
+Micro indisponible|Mikrofon kullanılamıyor
+Lecture impossible : %s|Oynatılamıyor: %s
+%.0f Ko|%.0f KB
+%d o|%d B
+%.1f Mo|%.1f MB
+%.2f Go|%.2f GB

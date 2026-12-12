@@ -1,5 +1,9 @@
 package fr.zeffut.mcphone.client.net;
 
+import static fr.zeffut.mcphone.client.ui.I18n.N_;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
+import static fr.zeffut.mcphone.client.ui.I18n.trn;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -268,11 +272,11 @@ public final class Online {
     /** Nom d'une conversation : contact / pseudo, ou nom du groupe (sinon ses membres). */
     public String title(String key) {
         Group gr = group(key);
-        if (gr == null) return isGroupKey(key) ? "Groupe" : displayName(key);
+        if (gr == null) return isGroupKey(key) ? tr("Groupe") : displayName(key);
         if (gr.name() != null && !gr.name().isBlank()) return gr.name();
         List<String> names = new ArrayList<>();
         for (String n : gr.members()) if (me == null || !n.equals(me.number)) names.add(displayName(n));
-        return names.isEmpty() ? "Groupe" : String.join(", ", names);
+        return names.isEmpty() ? tr("Groupe") : String.join(", ", names);
     }
 
     /** Membres d'une conversation, sans moi. */
@@ -326,13 +330,13 @@ public final class Online {
     /** Envoie une photo puis lance {@code after} (ex. la légende), pour garder l'ordre photo → texte. */
     public void sendPhoto(String key, BufferedImage img, Runnable after) {
         if (me == null || img == null) return;
-        if (!has("media")) { error("Le relais ne prend pas encore les photos"); if (after != null) after.run(); return; }
-        if (isGroupKey(key) && !has("group")) { error("Le relais ne gère pas encore les groupes"); return; }
+        if (!has("media")) { error(N_("Le relais ne prend pas encore les photos")); if (after != null) after.run(); return; }
+        if (isGroupKey(key) && !has("group")) { error(N_("Le relais ne gère pas encore les groupes")); return; }
         long local = nextLocal++;
         Media.put(-local, img);
         pending.add(pendingMsg(key, "[Photo]", -local, local));
         Media.encode(img, enc -> {
-            if (enc == null) { error("Photo trop lourde"); pending.removeIf(p -> p.local == local); if (after != null) after.run(); return; }
+            if (enc == null) { error(N_("Photo trop lourde")); pending.removeIf(p -> p.local == local); if (after != null) after.run(); return; }
             Map<String, Object> msg = new HashMap<>();
             if (isGroupKey(key)) { msg.put("t", "gsms"); msg.put("grp", key.substring(2)); }
             else { msg.put("t", "sms"); msg.put("to", key); }
@@ -347,7 +351,7 @@ public final class Online {
 
     /** Crée un groupe puis appelle {@code then} avec sa clé de conversation. */
     public void createGroup(List<String> members, String name, java.util.function.Consumer<String> then) {
-        if (!has("group")) { error("Le relais ne gère pas encore les groupes"); return; }
+        if (!has("group")) { error(N_("Le relais ne gère pas encore les groupes")); return; }
         String ref = Long.toHexString(System.nanoTime());
         groupWaiters.put(ref, () -> then.accept("g:" + lastMadeGroup));
         PhoneNet.send(Map.of("t", "group_new", "members", members, "name", name == null ? "" : name, "ref", ref));
@@ -364,7 +368,7 @@ public final class Online {
     /** Réaction (« tapback ») ; la même réaction une 2e fois la retire. */
     public void react(Msg m, String emoji) {
         if (me == null || m.pending()) return;
-        if (!has("react")) { error("Le relais ne gère pas encore les réactions"); return; }
+        if (!has("react")) { error(N_("Le relais ne gère pas encore les réactions")); return; }
         String cur = reactionsOf(m).get(me.number);
         String e = emoji.equals(cur) ? "" : emoji;
         // Affichage immédiat.
@@ -463,7 +467,7 @@ public final class Online {
     }
 
     public void error(String msg) {
-        lastError = msg;
+        lastError = fr.zeffut.mcphone.client.ui.I18n.trMsg(msg);
         lastErrorAt = System.currentTimeMillis();
     }
 
@@ -524,7 +528,7 @@ public final class Online {
                     if (ty != null) ty.remove(msg.src);
                     PhoneOS os = PhoneOS.get();
                     fr.zeffut.mcphone.client.apps.MessagesApp app = os.app("messages");
-                    String body = msg.media > 0 ? "Photo" : msg.body;
+                    String body = msg.media > 0 ? tr("Photo") : msg.body;
                     if (os.current() != app || !key.equals(app.openThread())) {
                         os.notify("messages", msg.isGroup() ? title(key) : displayName(msg.src), msg.isGroup() ? displayName(msg.src) + " : " + body : body,
                                 () -> { if (app != null) app.openWith(key); });
@@ -554,7 +558,7 @@ public final class Online {
                         fr.zeffut.mcphone.client.apps.MessagesApp app = os.app("messages");
                         if (app != null) app.reacted(id);
                         if (os.current() != app || !keyOf(x).equals(app.openThread()))
-                            os.notify("messages", displayName(who), reactionText(e) + " « " + (x.media > 0 ? "une photo" : x.body) + " »");
+                            os.notify("messages", displayName(who), tr("%s « %s »", reactionText(e), x.media > 0 ? tr("une photo") : x.body));
                         break;
                     }
                 }
@@ -582,16 +586,16 @@ public final class Online {
                 if (isContact(p.number()) || isFriendUuid(p.uuid())) return;
                 if (socialSeen) {
                     // La fiche arrive avec une demande d'ami : elle est listée dans Contacts, à accepter d'un geste.
-                    PhoneOS.get().notify("contacts", p.name(), "t'envoie sa fiche. Ouvre Contacts pour accepter.");
+                    PhoneOS.get().notify("contacts", p.name(), tr("t'envoie sa fiche. Ouvre Contacts pour accepter."));
                     return;
                 }
                 shares.removeIf(x -> x.number().equals(p.number()));
                 shares.add(0, p);
-                PhoneOS.get().notify("contacts", p.name(), "t'envoie sa fiche de contact. Ouvre Contacts pour l'ajouter.");
+                PhoneOS.get().notify("contacts", p.name(), tr("t'envoie sa fiche de contact. Ouvre Contacts pour l'ajouter."));
             }
             case "shared" -> {
                 Person p = person(m.getAsJsonObject("peer"));
-                PhoneOS.get().notify("contacts", "Fiche envoyée", "Ta fiche a été envoyée à " + p.name() + ".");
+                PhoneOS.get().notify("contacts", tr("Fiche envoyée"), tr("Ta fiche a été envoyée à %s.", p.name()));
             }
             case "lookup" -> {
                 lookupQuery = str(m, "query");
@@ -635,7 +639,7 @@ public final class Online {
                 if (m.has("received")) {
                     JsonObject r = m.getAsJsonObject("received");
                     Person from = person(r.getAsJsonObject("from"));
-                    PhoneOS.get().notify("bank", "Virement reçu", "+" + r.get("amount").getAsLong() + " ém de " + displayName(from.number()));
+                    PhoneOS.get().notify("bank", tr("Virement reçu"), tr("+%d ém de %s", r.get("amount").getAsLong(), displayName(from.number())));
                 }
             }
             case "social" -> social(m);
@@ -651,8 +655,8 @@ public final class Online {
                 if (!m.get("set").getAsBoolean()) {
                     // Première connexion avec cette version : réglages anti-spam recommandés.
                     PhoneNet.send(Map.of("t", "privacy_set", "privacy", Map.of()));
-                    if (first) PhoneOS.get().notify("contacts", "Amis seulement",
-                            "Pour ta sécurité, seuls tes amis peuvent t'écrire, t'appeler ou te payer. Ajoute-les dans Contacts.");
+                    if (first) PhoneOS.get().notify("contacts", tr("Amis seulement"),
+                            tr("Pour ta sécurité, seuls tes amis peuvent t'écrire, t'appeler ou te payer. Ajoute-les dans Contacts."));
                 }
                 boolean show = !"nobody".equals(priv("phone", "all"));
                 if (PhoneData.get().settings.showToOthers != show && !first) { PhoneData.get().settings.showToOthers = show; PhoneData.save(); }
@@ -661,15 +665,15 @@ public final class Online {
                 Person p = person(m.getAsJsonObject("peer"));
                 String note = str(m, "note");
                 if ("request".equals(str(m, "kind"))) {
-                    PhoneOS.get().notify("contacts", p.name(), "veut être ton ami");
+                    PhoneOS.get().notify("contacts", p.name(), tr("veut être ton ami"));
                 } else {
-                    PhoneOS.get().notify("contacts", p.name(), "a accepté ta demande. Vous êtes amis !");
+                    PhoneOS.get().notify("contacts", p.name(), tr("a accepté ta demande. Vous êtes amis !"));
                     PhoneOS.playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1.6f, 0.35f);
                 }
             }
             case "friend_sent" -> {
                 Person p = person(m.getAsJsonObject("peer"));
-                if (!m.get("friend").getAsBoolean()) PhoneOS.get().notify("contacts", "Demande envoyée", p.name() + " doit l'accepter pour que vous soyez amis.");
+                if (!m.get("friend").getAsBoolean()) PhoneOS.get().notify("contacts", tr("Demande envoyée"), tr("%s doit l'accepter pour que vous soyez amis.", p.name()));
             }
             case "bank_audit" -> { }
             case "error" -> {
@@ -701,7 +705,7 @@ public final class Online {
     private void notifyUnread() {
         int n = unreadTotal();
         if (n > 0) {
-            PhoneOS.get().notify("messages", "Messages", n == 1 ? "1 nouveau message" : n + " nouveaux messages");
+            PhoneOS.get().notify("messages", tr("Messages"), trn(n, "%d nouveau message", "%d nouveaux messages"));
         }
     }
 
@@ -787,13 +791,13 @@ public final class Online {
     /** Texte d'une réaction (notifications, aperçus). */
     public static String reactionText(String e) {
         return switch (e) {
-            case "heart" -> "A adoré";
-            case "like" -> "A aimé";
-            case "dislike" -> "N'a pas aimé";
-            case "haha" -> "A ri de";
-            case "emph" -> "A souligné";
-            case "question" -> "S'interroge sur";
-            default -> "A réagi à";
+            case "heart" -> tr("A adoré");
+            case "like" -> tr("A aimé");
+            case "dislike" -> tr("N'a pas aimé");
+            case "haha" -> tr("A ri de");
+            case "emph" -> tr("A souligné");
+            case "question" -> tr("S'interroge sur");
+            default -> tr("A réagi à");
         };
     }
 

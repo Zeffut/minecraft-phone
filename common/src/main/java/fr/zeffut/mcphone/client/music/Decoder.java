@@ -1,5 +1,7 @@
 package fr.zeffut.mcphone.client.music;
 
+import fr.zeffut.mcphone.client.ui.I18n;
+
 import javax.sound.sampled.AudioFormat;
 import javax.sound.sampled.AudioInputStream;
 import javax.sound.sampled.AudioSystem;
@@ -70,7 +72,7 @@ public interface Decoder extends AutoCloseable {
                 if (handle == 0) {
                     org.lwjgl.system.MemoryUtil.memFree(data);
                     data = null;
-                    throw new IOException("Fichier OGG illisible (erreur " + err.get(0) + ")");
+                    throw new IOException(I18n.tr("Fichier OGG illisible (erreur %s)", err.get(0)));
                 }
                 org.lwjgl.stb.STBVorbisInfo info = org.lwjgl.stb.STBVorbisInfo.malloc(st);
                 org.lwjgl.stb.STBVorbis.stb_vorbis_get_info(handle, info);
@@ -134,12 +136,12 @@ public interface Decoder extends AutoCloseable {
             // Premier en-tête : format de sortie.
             try {
                 javazoom.jl.decoder.Header h = bs.readFrame();
-                if (h == null) throw new IOException("Fichier MP3 vide");
+                if (h == null) throw new IOException(I18n.tr("Fichier MP3 vide"));
                 rate = h.frequency();
                 channels = h.mode() == javazoom.jl.decoder.Header.SINGLE_CHANNEL ? 1 : 2;
                 bs.unreadFrame();
             } catch (javazoom.jl.decoder.BitstreamException e) {
-                throw new IOException("Fichier MP3 illisible", e);
+                throw new IOException(I18n.tr("Fichier MP3 illisible"), e);
             }
             duration = Tags.mp3Duration(file);
         }
@@ -246,7 +248,7 @@ public interface Decoder extends AutoCloseable {
                 AudioFormat target = new AudioFormat(f.getSampleRate(), 16, f.getChannels(), true, false);
                 in = AudioSystem.getAudioInputStream(target, raw);
             } catch (javax.sound.sampled.UnsupportedAudioFileException e) {
-                throw new IOException("Format audio non pris en charge", e);
+                throw new IOException(I18n.tr("Format audio non pris en charge"), e);
             }
         }
 
