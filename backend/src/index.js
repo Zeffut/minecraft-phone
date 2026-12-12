@@ -112,6 +112,10 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS voicemails (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, src TEXT NOT NULL,
         ts INTEGER NOT NULL, secs INTEGER NOT NULL, data TEXT NOT NULL);
       CREATE INDEX IF NOT EXISTS voicemails_owner ON voicemails(owner);
+      CREATE TABLE IF NOT EXISTS parties (id TEXT PRIMARY KEY, host TEXT NOT NULL, state TEXT, cover TEXT, ts INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS party_members (party TEXT NOT NULL, uuid TEXT NOT NULL, state TEXT NOT NULL, inviter TEXT,
+        ts INTEGER NOT NULL, PRIMARY KEY (party, uuid));
+      CREATE INDEX IF NOT EXISTS party_members_uuid ON party_members(uuid);
     `);
     // Sockets authentifiés par uuid (reconstruit après hibernation).
     this.online = new Map();
@@ -186,6 +190,7 @@ export class Hub extends DurableObject {
       this.sql.exec("UPDATE users SET seen = ? WHERE uuid = ?", Date.now(), a.uuid);
       // Quitte les appels en cours.
       for (const r of this.roomsOf(a.uuid)) this.leave(r.room, a.uuid, "Déconnecté", r.state === "ringing" ? "offline" : null);
+      this.partyLeave(a.uuid, "déconnecté");
     }
   }
 
@@ -230,6 +235,8 @@ export class Hub extends DurableObject {
     }
     ws.serializeAttachment({ uuid, name });
     this.online.set(uuid, ws);
+    // Écoute en groupe restée ouverte après une coupure : on la quitte proprement.
+    this.partyLeave(uuid, "déconnecté");
     this.send(ws, { t: "auth_ok", me: this.me(uuid), verified });
     this.on_sync(ws, uuid);
   }
@@ -705,6 +712,139 @@ export class Hub extends DurableObject {
     this.sql.exec("DELETE FROM voicemails WHERE id = ? AND owner = ?", Number(m.id) || 0, uuid);
     this.sendVoicemails(ws, uuid);
   }
+
+  // ---- Écoute en groupe -----------------------------------------------------------------------
+  // Une « soirée » (parties) : un hôte choisit la musique, les invités (party_members, state invited / in)
+  // la suivent en direct. Le relais transmet l'état de lecture, la pochette et, à la demande, le fichier audio
+  // de l'hôte (par morceaux) — rien n'est conservé à part le dernier état.
+
+  partyOf(uuid) {
+    return this.sql.exec("SELECT p.* FROM parties p JOIN party_members m ON m.party = p.id WHERE m.uuid = ? AND m.state = 'in'", uuid).toArray()[0];
+  }
+  partyMembers(id) { return this.sql.exec("SELECT * FROM party_members WHERE party = ? ORDER BY ts", id).toArray(); }
+
+  partyCast(id, obj, except) {
+    for (const m of this.partyMembers(id)) if (m.state === "in" && m.uuid !== except) this.sendTo(m.uuid, obj);
+  }
+
+  partySnapshot(id) {
+    const p = this.sql.exec("SELECT * FROM parties WHERE id = ?", id).toArray()[0];
+    if (!p) return;
+    this.sql.exec("DELETE FROM party_members WHERE party = ? AND state = 'invited' AND ts < ?", id, Date.now() - 5 * 60_000);
+    const ms = this.partyMembers(id);
+    const members = ms.map(m => ({ ...this.pub(this.user(m.uuid)), state: m.state })).filter(m => m.uuid);
+    this.partyCast(id, { t: "party", id, host: p.host, members });
+  }
+
+  partyLeave(uuid, why) {
+    const p = this.partyOf(uuid);
+    if (!p) return;
+    if (p.host === uuid) {
+      const name = (this.user(uuid) || {}).name || "L'hôte";
+      for (const m of this.partyMembers(p.id)) {
+        if (m.uuid !== uuid && m.state === "in") this.sendTo(m.uuid, { t: "party_end", id: p.id, reason: name + " a arrêté l'écoute" });
+        if (m.state === "invited") this.sendTo(m.uuid, { t: "party_uninvite", id: p.id });
+      }
+      this.sendTo(uuid, { t: "party_end", id: p.id, reason: null });
+      this.sql.exec("DELETE FROM party_members WHERE party = ?", p.id);
+      this.sql.exec("DELETE FROM parties WHERE id = ?", p.id);
+      return;
+    }
+    this.sql.exec("DELETE FROM party_members WHERE party = ? AND uuid = ?", p.id, uuid);
+    this.sendTo(uuid, { t: "party_end", id: p.id, reason: null });
+    this.partySnapshot(p.id);
+  }
+
+  on_party_new(ws, uuid) {
+    this.partyLeave(uuid);
+    const id = randomHex(8);
+    this.sql.exec("INSERT INTO parties (id, host, state, cover, ts) VALUES (?, ?, NULL, NULL, ?)", id, uuid, Date.now());
+    this.sql.exec("INSERT INTO party_members (party, uuid, state, inviter, ts) VALUES (?, ?, 'in', NULL, ?)", id, uuid, Date.now());
+    this.partySnapshot(id);
+  }
+
+  on_party_invite(ws, uuid, m) {
+    const p = this.partyOf(uuid);
+    const to = this.byNumber(m.to);
+    if (!p || !to || to.uuid === uuid) return;
+    if (!this.online.has(to.uuid)) return this.send(ws, { t: "error", msg: to.name + " n'est pas connecté", ref: "party" });
+    const cur = this.sql.exec("SELECT state FROM party_members WHERE party = ? AND uuid = ?", p.id, to.uuid).toArray()[0];
+    if (cur && cur.state === "in") return;
+    if (this.partyMembers(p.id).length >= 12) return this.send(ws, { t: "error", msg: "12 personnes au maximum", ref: "party" });
+    this.sql.exec("INSERT OR REPLACE INTO party_members (party, uuid, state, inviter, ts) VALUES (?, ?, 'invited', ?, ?)", p.id, to.uuid, uuid, Date.now());
+    let title = null;
+    try { title = p.state ? JSON.parse(p.state).title || null : null; } catch (_) {}
+    this.sendTo(to.uuid, { t: "party_invite", id: p.id, peer: this.pub(this.user(uuid)), host: this.pub(this.user(p.host)), title });
+    this.partySnapshot(p.id);
+  }
+
+  on_party_join(ws, uuid, m) {
+    const id = String(m.id || "");
+    const inv = this.sql.exec("SELECT * FROM party_members WHERE party = ? AND uuid = ? AND state = 'invited'", id, uuid).toArray()[0];
+    const p = this.sql.exec("SELECT * FROM parties WHERE id = ?", id).toArray()[0];
+    if (!inv || !p) return this.send(ws, { t: "party_end", id, reason: "Cette écoute est terminée" });
+    const cur = this.partyOf(uuid);
+    if (cur && cur.id !== id) this.partyLeave(uuid);
+    this.sql.exec("UPDATE party_members SET state = 'in', ts = ? WHERE party = ? AND uuid = ?", Date.now(), id, uuid);
+    this.partySnapshot(id);
+    if (p.state) this.send(ws, { t: "party_sync", id, s: JSON.parse(p.state) });
+    if (p.cover) this.send(ws, { t: "party_cover", id, data: p.cover });
+    const name = (this.user(uuid) || {}).name;
+    this.partyCast(id, { t: "party_joined", id, name }, uuid);
+  }
+
+  on_party_decline(ws, uuid, m) {
+    const id = String(m.id || "");
+    this.sql.exec("DELETE FROM party_members WHERE party = ? AND uuid = ? AND state = 'invited'", id, uuid);
+    this.partySnapshot(id);
+  }
+
+  on_party_leave(ws, uuid) { this.partyLeave(uuid); }
+
+  on_party_set(ws, uuid, m) {
+    const p = this.partyOf(uuid);
+    if (!p || p.host !== uuid || !m.s || typeof m.s !== "object") return;
+    const json = JSON.stringify(m.s);
+    if (json.length > 4000) return;
+    this.sql.exec("UPDATE parties SET state = ?, ts = ? WHERE id = ?", json, Date.now(), p.id);
+    this.partyCast(p.id, { t: "party_sync", id: p.id, s: m.s }, uuid);
+  }
+
+  on_party_cover(ws, uuid, m) {
+    const p = this.partyOf(uuid);
+    if (!p || p.host !== uuid) return;
+    const data = typeof m.data === "string" && m.data.length <= MAX_IMAGE && /^[A-Za-z0-9+/=]*$/.test(m.data) ? m.data : null;
+    this.sql.exec("UPDATE parties SET cover = ? WHERE id = ?", data, p.id);
+    this.partyCast(p.id, { t: "party_cover", id: p.id, data }, uuid);
+  }
+
+  // Un invité n'a pas le fichier joué par l'hôte : il le lui demande.
+  on_party_need(ws, uuid, m) {
+    const p = this.partyOf(uuid);
+    if (!p || p.host === uuid || typeof m.sha !== "string" || !/^[0-9a-f]{40}$/.test(m.sha)) return;
+    this.sendTo(p.host, { t: "party_need", sha: m.sha, from: uuid });
+  }
+
+  // Morceau du fichier audio, de l'hôte vers un invité.
+  on_party_file(ws, uuid, m) {
+    const p = this.partyOf(uuid);
+    if (!p || p.host !== uuid || typeof m.to !== "string") return;
+    const to = this.sql.exec("SELECT 1 FROM party_members WHERE party = ? AND uuid = ? AND state = 'in'", p.id, m.to).toArray()[0];
+    const i = Number(m.i), n = Number(m.n);
+    if (!to || !(n >= 1 && n <= 200 && i >= 0 && i < n) || typeof m.sha !== "string" || !/^[0-9a-f]{40}$/.test(m.sha)) return;
+    if (typeof m.data !== "string" || m.data.length > 300_000 || !/^[A-Za-z0-9+/=]*$/.test(m.data)) return;
+    const ext = /^[a-z0-9]{1,5}$/.test(String(m.ext || "")) ? m.ext : "bin";
+    this.sendTo(m.to, { t: "party_file", sha: m.sha, i, n, ext, data: m.data });
+  }
+
+  on_party_react(ws, uuid, m) {
+    const p = this.partyOf(uuid);
+    if (!p || !["heart", "star", "music", "fire"].includes(m.e)) return;
+    this.partyCast(p.id, { t: "party_react", id: p.id, e: m.e, name: (this.user(uuid) || {}).name }, uuid);
+  }
+
+  // Horloge du relais : sert aux invités à se caler précisément sur l'hôte.
+  on_party_clock(ws, uuid, m) { this.send(ws, { t: "party_clock", c: Number(m.c) || 0, s: Date.now() }); }
 
   on_ping(ws) { this.send(ws, { t: "pong" }); }
 }

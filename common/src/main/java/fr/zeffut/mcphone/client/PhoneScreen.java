@@ -117,6 +117,16 @@ public final class PhoneScreen extends Screen {
         else tim.stopTextInput(this);
     }
 
+    /** Fichiers audio glissés sur la fenêtre du jeu : ajoutés à l'app Musique. */
+    @Override
+    public void onFilesDrop(java.util.List<java.nio.file.Path> paths) {
+        if (paths.stream().noneMatch(p -> fr.zeffut.mcphone.client.music.Decoder.supported(p.getFileName().toString()))) return;
+        PhoneOS os = PhoneOS.get();
+        fr.zeffut.mcphone.client.apps.MusicApp music = os.app("music");
+        if (os.current() != music) os.open("music");
+        music.filesDropped(paths);
+    }
+
     @Override
     public void removed() {
         net.minecraft.client.Minecraft.getInstance().textInputManager().stopTextInput(this);

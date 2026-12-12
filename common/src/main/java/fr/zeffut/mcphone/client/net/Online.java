@@ -253,7 +253,7 @@ public final class Online {
             }
             case "error" -> error(str(m, "msg"));
             case "kicked" -> error(str(m, "reason"));
-            default -> Calls.get().handle(t, m);
+            default -> { if (!fr.zeffut.mcphone.client.music.Party.get().handle(t, m)) Calls.get().handle(t, m); }
         }
     }
 
@@ -289,6 +289,8 @@ public final class Online {
                     str(o, "srcName"), str(o, "srcNumber"), str(o, "dstName"), str(o, "dstNumber"), o.get("incoming").getAsBoolean()));
         }
     }
+
+    public Person personOf(JsonObject o) { return person(o); }
 
     Person person(JsonObject o) {
         Person p = new Person(str(o, "uuid"), str(o, "name"), str(o, "number"), o.has("online") && o.get("online").getAsBoolean());
