@@ -78,7 +78,8 @@ public class PhoneUxTest implements FabricClientGameTest {
             world.getServer().runCommand("fill 3 -60 -6 5 -52 -4 minecraft:bricks");
             world.getServer().runCommand("fill -4 -60 -3 -4 -56 -3 minecraft:oak_log");
             world.getServer().runCommand("fill -6 -56 -5 -2 -54 -1 minecraft:oak_leaves");
-            world.getServer().runCommand("setblock 0 -60 -2 minecraft:pumpkin");
+            world.getServer().runCommand("setblock 2 -60 -2 minecraft:pumpkin");
+            world.getServer().runCommand("summon minecraft:villager 0.5 -60 -2.5 {NoAI:1b,Rotation:[0f,0f]}");
             ctx.getInput().lookAt(180f, 8f);
             ctx.waitTicks(20);
             ctx.getInput().pressKey(PhoneKeys.TOGGLE_PHONE);

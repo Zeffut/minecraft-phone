@@ -129,7 +129,21 @@ public final class FrameGrabber {
         BufferedImage[] color = new BufferedImage[1];
         float[][] dep = new float[1][];
         int[] left = {2};
-        Runnable done = () -> { if (--left[0] == 0) cb.accept(color[0], color[0] == null ? null : resample(dep[0], target.width, target.height, color[0])); };
+        // Profondeur de secours, calculée par lancer de rayons dans le monde (marche avec tous les pilotes).
+        int rw = 160, rh = Math.max(2, (int) Math.round(160.0 * target.height / target.width));
+        float[] rays = rayDepth(mc, rw, rh, target.width, target.height);
+        Runnable done = () -> {
+            if (--left[0] != 0) return;
+            float[] d = dep[0];
+            if (d != null) {
+                float mn = Float.MAX_VALUE, mx = 0;
+                for (int i = 0; i < d.length; i += 97) { mn = Math.min(mn, d[i]); mx = Math.max(mx, d[i]); }
+                if (mx - mn < 0.5f) d = null; // carte vide : le pilote ne copie pas la profondeur
+            }
+            if (color[0] == null) { cb.accept(null, null); return; }
+            cb.accept(color[0], d != null ? resample(d, target.width, target.height, color[0])
+                    : rays == null ? null : upsample(rays, rw, rh, color[0].getWidth(), color[0].getHeight()));
+        };
         capture(target, 0, 0, target.width, target.height, maxSide, img -> { color[0] = img; done.run(); });
         try {
             int w = target.width, h = target.height;
@@ -168,6 +182,68 @@ public final class FrameGrabber {
             PhoneMod.LOG.warn("Profondeur indisponible pour le mode Portrait", t);
             done.run();
         }
+    }
+
+    /**
+     * Distance (blocs) vue par chaque point d'une grille gw x gh de l'écran : rayons depuis la caméra contre les blocs
+     * et les entités (le joueur lui-même excepté). null si le monde n'est pas là.
+     */
+    private static float[] rayDepth(Minecraft mc, int gw, int gh, int ww, int wh) {
+        try {
+            var level = mc.level;
+            var player = mc.player;
+            if (level == null || player == null) return null;
+            net.minecraft.client.Camera cam = mc.gameRenderer.mainCamera();
+            double ty = Math.tan(Math.toRadians(cam.getFov()) / 2), tx = ty * ww / wh;
+            org.joml.Quaternionf q = cam.rotation();
+            org.joml.Vector3f fwd = new org.joml.Vector3f(0, 0, -1).rotate(q), up = new org.joml.Vector3f(0, 1, 0).rotate(q),
+                    right = new org.joml.Vector3f(1, 0, 0).rotate(q);
+            net.minecraft.world.phys.Vec3 from = cam.position();
+            double maxD = 96;
+            var box = new net.minecraft.world.phys.AABB(from, from).inflate(maxD);
+            java.util.List<net.minecraft.world.phys.AABB> boxes = new java.util.ArrayList<>();
+            for (var e : level.getEntities(player, box, e -> e != player && e.isAlive() && !e.isInvisible())) boxes.add(e.getBoundingBox());
+            float[] out = new float[gw * gh];
+            for (int y = 0; y < gh; y++) {
+                double ny = 1 - 2 * (y + 0.5) / gh;
+                for (int x = 0; x < gw; x++) {
+                    double nx = 2 * (x + 0.5) / gw - 1;
+                    double dx = fwd.x + right.x * nx * tx + up.x * ny * ty, dy = fwd.y + right.y * nx * tx + up.y * ny * ty,
+                            dz = fwd.z + right.z * nx * tx + up.z * ny * ty;
+                    double len = Math.sqrt(dx * dx + dy * dy + dz * dz);
+                    var to = from.add(dx / len * maxD, dy / len * maxD, dz / len * maxD);
+                    var hit = level.clip(new net.minecraft.world.level.ClipContext(from, to, net.minecraft.world.level.ClipContext.Block.VISUAL,
+                            net.minecraft.world.level.ClipContext.Fluid.NONE, player));
+                    double d = hit.getType() == net.minecraft.world.phys.HitResult.Type.MISS ? maxD * 4 : hit.getLocation().distanceTo(from);
+                    for (var b : boxes) {
+                        var p = b.clip(from, to);
+                        if (p.isPresent()) d = Math.min(d, p.get().distanceTo(from));
+                    }
+                    out[y * gw + x] = (float) Math.max(0.05, d);
+                }
+            }
+            return out;
+        } catch (Throwable t) {
+            PhoneMod.LOG.debug("Profondeur par rayons impossible", t);
+            return null;
+        }
+    }
+
+    /** Agrandissement bilinéaire d'une carte de profondeur. */
+    private static float[] upsample(float[] d, int w, int h, int ow, int oh) {
+        float[] out = new float[ow * oh];
+        for (int y = 0; y < oh; y++) {
+            double fy = Math.max(0, Math.min(h - 1.001, (y + 0.5) * h / oh - 0.5));
+            int y0 = (int) fy; double ay = fy - y0;
+            for (int x = 0; x < ow; x++) {
+                double fx = Math.max(0, Math.min(w - 1.001, (x + 0.5) * w / ow - 0.5));
+                int x0 = (int) fx; double ax = fx - x0;
+                double a = d[y0 * w + x0] * (1 - ax) + d[y0 * w + x0 + 1] * ax;
+                double b = d[(y0 + 1) * w + x0] * (1 - ax) + d[(y0 + 1) * w + x0 + 1] * ax;
+                out[y * ow + x] = (float) (a * (1 - ay) + b * ay);
+            }
+        }
+        return out;
     }
 
     /** Ramène la carte de profondeur (w x h, ordre écran) à la taille de l'image. */

@@ -26,13 +26,13 @@ public final class PhotoFx {
         }
         if (depth != null && depth.length == w * h) {
             // Mise au point : profondeur du sujet au centre (médiane d'une petite zone).
-            int bw = Math.max(1, w / 8), bh = Math.max(1, h / 6);
+            int bw = Math.max(1, w / 3), bh = Math.max(1, (int) (h / 2.5));
             float[] sample = new float[bw * bh];
             int k = 0;
             for (int y = (h - bh) / 2; y < (h + bh) / 2 && k < sample.length; y++)
                 for (int x = (w - bw) / 2; x < (w + bw) / 2 && k < sample.length; x++) sample[k++] = depth[y * w + x];
             Arrays.sort(sample, 0, k);
-            float zf = k == 0 ? 3 : sample[k / 3]; // plutôt le plus proche : c'est souvent le sujet
+            float zf = k == 0 ? 3 : sample[k / 10]; // plutôt le plus proche : c'est souvent le sujet
             for (int i = 0; i < coc.length; i++) {
                 double z = depth[i];
                 double c = Math.abs(1 - zf / z); // cercle de confusion d'un vrai objectif
