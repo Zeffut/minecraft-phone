@@ -101,7 +101,7 @@ public final class Selfie {
         // Déclencheur.
         int cx = sw / 2, cy = sh - 34;
         if (call) {
-            String h = tr("FaceTime · caméra avant   ·   Clic droit : retour à l'appel");
+            String h = tr("Appel vidéo · caméra avant   ·   Clic droit : retour à l'appel");
             g.text(mc.font, h, cx - mc.font.width(h) / 2, 22, 0xFFFFFFFF, true);
             g.text(mc.font, tr("● EN DIRECT"), fx + 8, 8, 0xFF30D158, true);
             return;

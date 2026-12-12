@@ -630,6 +630,47 @@ Un groupe compte %s personnes au plus|一個群組最多 %s 人
 Tu ne peux ajouter que tes amis : %s|你只能加入好友：%s
 Message trop long|訊息過長
 %s : impossible de fusionner les appels|%s：無法合併通話
+Micro du téléphone|手機麥克風
+Par défaut|預設
+Le micro des appels est indépendant de Simple Voice Chat : couper ton micro dans Voice Chat ne coupe pas tes appels, et inversement.|通話麥克風獨立於 Simple Voice Chat：在 Voice Chat 中靜音麥克風不會靜音你的通話，反之亦然。
+Sons|聲音
+Sonnerie|鈴聲
+Son des messages|訊息提示音
+Touche un son pour l'écouter.|輕點聲音即可試聽。
+Classique|經典
+Cristal|水晶
+Marimba|馬林巴
+Rétro|復古
+Gouttes|水滴
+Guitare|吉他
+Flûte|長笛
+Harpe|豎琴
+Note|音符
+Bulle|泡泡
+Clochette|小鈴鐺
+Pop|啵
+Éclat|閃耀
+%s n'accepte pas les appels vidéo en ce moment|%s 目前不接受視訊通話
+Appels audio et vidéo en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.|與聯絡人點對點通話和視訊通話：畫面和聲音好得多，延遲更低。
+Cette app arrive avec la mise à jour en ligne du téléphone (SMS, appels, appels vidéo…).|此 App 將隨手機的線上更新推出（簡訊、通話、視訊通話…）。
+Appel vidéo|視訊通話
+Appel vidéo entrant|視訊通話來電
+Appel vidéo · caméra avant   ·   Clic droit : retour à l'appel|視訊通話 · 前置攝像頭   ·   右鍵：返回通話
+Appel vidéo…|視訊通話…
+Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|只有好友可以和你視訊通話。「沒有人」也會拒絕好友的視訊通話。
+Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|收起手機後：進行中的通話、視訊通話或音樂仍顯示在螢幕上。開啟聊天時可拖動它來移動位置。
+vidéo|視訊
+Écouté|已播放
+Messages vocaux : ton ami doit mettre à jour le mod|語音訊息：你的好友需要更新模組
+Micro occupé par l'appel|麥克風正被通話使用
+Maintiens le micro pour enregistrer|按住麥克風錄音
+2 minutes maximum|最長 2 分鐘
+Glisser pour annuler|滑動取消
+Message vocal introuvable|找不到語音訊息
+Écouter|播放
+Réception du message vocal…|正在接收語音訊息…
+Message audio|音訊訊息
+un message audio|一則音訊訊息
 Le partage du son du PC n'est pas disponible sur Mac.|Mac 上無法分享電腦聲音。
 Impossible de capturer le son du PC.|無法擷取電腦聲音。
 Sur le PC · %s · son partagé|在電腦上 · %s · 聲音分享中

@@ -104,6 +104,8 @@ public final class Chat {
     /** Accusés de lecture pair-à-pair : numéro -> {identifiant lu jusqu'à, heure}. */
     public final Map<String, long[]> reads = new HashMap<>();
     private final Set<Long> failed = new HashSet<>();
+    /** Messages vocaux reçus déjà écoutés, et les miens écoutés par le destinataire (« Écouté »). */
+    private final Set<Long> heard = new HashSet<>(), heardBy = new HashSet<>();
     /** Version de la photo de chaque groupe. */
     private final Map<String, Long> gpicVer = new HashMap<>();
     private long lastId, lastMid;
@@ -123,6 +125,12 @@ public final class Chat {
 
     private static Online on() { return Online.get(); }
 
+    /** Envoi d'un fichier par morceaux (jamais de copie sur le relais). */
+    private static boolean fileKind(String k) { return "photo".equals(k) || "voice".equals(k) || "gpic".equals(k); }
+
+    /** Envoi qui correspond à une bulle (état « Distribué », échec…). */
+    private static boolean bubbleKind(String k) { return "msg".equals(k) || "photo".equals(k) || "voice".equals(k); }
+
     private static String me() { Online.Person p = on().me; return p == null ? "" : p.number(); }
 
     // ---- Persistance ------------------------------------------------------------------------------------
@@ -139,7 +147,7 @@ public final class Chat {
         for (Out o : outbox) { o.boxPending = false; o.seq = -1; }
         if (uuid.equals(owner)) return;
         owner = uuid;
-        stored.clear(); storedMids.clear(); outbox.clear(); reactions.clear(); reads.clear(); failed.clear(); gpicVer.clear();
+        stored.clear(); storedMids.clear(); outbox.clear(); reactions.clear(); reads.clear(); failed.clear(); gpicVer.clear(); heard.clear(); heardBy.clear();
         closeAll();
         Path f = dir().resolve(uuid + ".json");
         if (!Files.exists(f)) return;
@@ -167,6 +175,8 @@ public final class Chat {
                 reads.put(e.getKey(), new long[]{a.get(0).getAsLong(), a.get(1).getAsLong()});
             }
             if (o.has("failed")) for (JsonElement e : o.getAsJsonArray("failed")) failed.add(e.getAsLong());
+            if (o.has("heard")) for (JsonElement e : o.getAsJsonArray("heard")) heard.add(e.getAsLong());
+            if (o.has("heardBy")) for (JsonElement e : o.getAsJsonArray("heardBy")) heardBy.add(e.getAsLong());
             if (o.has("gpic")) for (Map.Entry<String, JsonElement> e : o.getAsJsonObject("gpic").entrySet()) gpicVer.put(e.getKey(), e.getValue().getAsLong());
         } catch (Exception e) {
             PhoneMod.LOG.warn("Messages locaux illisibles", e);
@@ -208,6 +218,12 @@ public final class Chat {
         JsonArray fl = new JsonArray();
         failed.forEach(fl::add);
         o.add("failed", fl);
+        JsonArray hd = new JsonArray();
+        heard.forEach(hd::add);
+        o.add("heard", hd);
+        JsonArray hb = new JsonArray();
+        heardBy.forEach(hb::add);
+        o.add("heardBy", hb);
         JsonObject gp = new JsonObject();
         gpicVer.forEach(gp::addProperty);
         o.add("gpic", gp);
@@ -321,6 +337,42 @@ public final class Chat {
         });
     }
 
+    /** Message vocal enregistré : affiché tout de suite, gardé sur le disque et mis en file pour chaque destinataire. */
+    public Online.Msg sendVoice(String key, VoiceNotes.Clip clip) {
+        String grp = Online.isGroupKey(key) ? key.substring(2) : null;
+        long mid = nextMid(), ts = System.currentTimeMillis();
+        String body = VoiceNotes.body(clip.ms(), clip.bars());
+        Path f = VoiceNotes.file(mid);
+        try { Files.createDirectories(f.getParent()); Files.write(f, clip.data()); } catch (Exception e) { PhoneMod.LOG.warn("Message vocal non enregistré", e); }
+        VoiceNotes.markAvailable(mid);
+        Online.Msg m = store(new Online.Msg(nextId(), me(), grp != null ? "" : key, body, ts, 0, grp, 0, 0, mid));
+        JsonObject j = new JsonObject();
+        j.addProperty("k", "voice"); j.addProperty("mid", mid); j.addProperty("ts", ts); j.addProperty("body", body);
+        j.addProperty("size", clip.data().length);
+        if (grp != null) j.addProperty("grp", grp);
+        for (String n : targets(key)) { Out o = queue(n, "voice", mid, j, f.toString()); o.boxed = false; }
+        pendingBytes.put(mid, clip.data());
+        flushSoon();
+        return m;
+    }
+
+    /** Message vocal reçu, écouté pour la première fois : l'expéditeur voit « Écouté ». */
+    public void markHeard(Online.Msg m) {
+        if (m.mid() == 0 || on().mine(m) || !heard.add(m.mid())) return;
+        touch();
+        if (pk(m.src()) == null) return;
+        JsonObject j = new JsonObject();
+        j.addProperty("k", "heard"); j.addProperty("mid", m.mid());
+        queue(m.src(), "heard", 0, j, null);
+        flushSoon();
+    }
+
+    /** Message vocal reçu pas encore écouté (pastille bleue). */
+    public boolean unheard(Online.Msg m) { return m.mid() != 0 && !on().mine(m) && !heard.contains(m.mid()); }
+
+    /** Mon message vocal a-t-il été écouté ? */
+    public boolean heardBy(long mid) { return heardBy.contains(mid); }
+
     /** Photos en cours de compression (pas encore dans la file) : affichées « Envoi… ». */
     private final Set<Long> encoding = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
@@ -417,10 +469,10 @@ public final class Chat {
         if (encoding.contains(m.mid())) return Status.SENDING;
         boolean any = false, waiting = false, sending = false, allBoxed = true;
         for (Out o : outbox) {
-            if (o.mid != m.mid() || !("msg".equals(o.kind) || "photo".equals(o.kind))) continue;
+            if (o.mid != m.mid() || !bubbleKind(o.kind)) continue;
             any = true;
             Peer p = peers.get(o.peer);
-            if ("photo".equals(o.kind)) {
+            if ("photo".equals(o.kind) || "voice".equals(o.kind)) {
                 if (p != null && p.fout != null && p.fout.out == o) sending = true; else waiting = true;
             } else if (!o.boxed) {
                 allBoxed = false;
@@ -452,7 +504,13 @@ public final class Chat {
         if (!failed.remove(m.mid())) return;
         String key = on().keyOf(m);
         JsonObject j = new JsonObject();
-        if (m.media() != 0) {
+        if (VoiceNotes.is(m)) {
+            Path f = VoiceNotes.file(m.mid());
+            if (!Files.exists(f)) { failed.add(m.mid()); return; }
+            j.addProperty("k", "voice"); j.addProperty("mid", m.mid()); j.addProperty("ts", m.ts()); j.addProperty("body", m.body());
+            if (m.grp() != null) j.addProperty("grp", m.grp());
+            for (String n : targets(key)) queue(n, "voice", m.mid(), j, f.toString());
+        } else if (m.media() != 0) {
             Path f = outFile(m.mid());
             if (!Files.exists(f)) { failed.add(m.mid()); return; }
             j.addProperty("k", "photo"); j.addProperty("mid", m.mid()); j.addProperty("ts", m.ts());
@@ -503,10 +561,10 @@ public final class Chat {
         // Copies chiffrées en retard : le destinataire est absent, ou la liaison directe n'a pas répondu à temps.
         Set<String> want = new HashSet<>();
         for (Out o : new ArrayList<>(outbox)) {
-            if (failed.contains(o.mid) && ("msg".equals(o.kind) || "photo".equals(o.kind))) continue;
+            if (failed.contains(o.mid) && bubbleKind(o.kind)) continue;
             Peer p = peer(o.peer);
             want.add(o.peer);
-            boolean text = !"photo".equals(o.kind) && !"gpic".equals(o.kind);
+            boolean text = !fileKind(o.kind);
             if (text && !o.boxed && !o.boxPending && PhoneNet.online()) {
                 boolean late = o.sentAt > 0 && now - o.sentAt > BOX_AFTER_MS;
                 if (!p.ready() || late) box(o);
@@ -707,13 +765,13 @@ public final class Chat {
     private void pumpFile(Peer p, long now) {
         if (p.fout == null) {
             Out next = null;
-            for (Out o : outbox) if (o.peer.equals(p.number) && ("photo".equals(o.kind) || "gpic".equals(o.kind)) && !failed.contains(o.mid)) { next = o; break; }
+            for (Out o : outbox) if (o.peer.equals(p.number) && fileKind(o.kind) && !failed.contains(o.mid)) { next = o; break; }
             if (next == null) return;
             byte[] data = next.mid != 0 ? pendingBytes.get(next.mid) : null;
             if (data == null) {
                 try { data = Files.readAllBytes(Path.of(next.file)); } catch (Exception e) { outbox.remove(next); touch(); return; }
             }
-            long fid = "photo".equals(next.kind) ? next.mid : (System.currentTimeMillis() << 10) | (long) (Math.random() * 1024);
+            long fid = "photo".equals(next.kind) || "voice".equals(next.kind) ? next.mid : (System.currentTimeMillis() << 10) | (long) (Math.random() * 1024);
             p.fout = new FileOut(next, data, fid);
         }
         FileOut fo = p.fout;
@@ -754,7 +812,8 @@ public final class Chat {
             return;
         }
         long mid = meta.get("mid").getAsLong();
-        Media.storeP2p(mid, bytes);
+        if ("voice".equals(k)) VoiceNotes.storeReceived(mid, bytes);
+        else Media.storeP2p(mid, bytes);
     }
 
     // ---- Remise -----------------------------------------------------------------------------------------
@@ -763,6 +822,11 @@ public final class Chat {
         if (!outbox.remove(o)) return;
         touch();
         if (o.boxed || o.boxPending) PhoneNet.send(Map.of("t", "box_del", "to", o.peer, "mids", List.of(o.boxMid)));
+        if ("voice".equals(o.kind)) {
+            boolean more = false;
+            for (Out x : outbox) if (x.mid == o.mid && "voice".equals(x.kind)) more = true;
+            if (!more) pendingBytes.remove(o.mid); // le fichier reste : c'est aussi ma copie du message vocal
+        }
         if ("photo".equals(o.kind)) {
             boolean more = false;
             for (Out x : outbox) if (x.mid == o.mid && "photo".equals(x.kind)) more = true;
@@ -797,7 +861,7 @@ public final class Chat {
         boolean hit = false;
         for (Out o : new ArrayList<>(outbox)) {
             if (!o.peer.equals(peer) || boxMid != null && !boxMid.equals(o.boxMid)) continue;
-            if ("msg".equals(o.kind) || "photo".equals(o.kind)) failed.add(o.mid);
+            if (bubbleKind(o.kind)) failed.add(o.mid);
             outbox.remove(o);
             hit = true;
         }
@@ -854,25 +918,29 @@ public final class Chat {
         if (grp != null && !member(grp, from)) return;
         long now = System.currentTimeMillis();
         switch (k) {
-            case "msg", "photo" -> {
+            case "msg", "photo", "voice" -> {
                 long mid = j.get("mid").getAsLong();
                 if (!isP2p(mid)) return;
+                boolean file = !"msg".equals(k);
                 if (storedMids.contains(mid)) {
-                    if ("photo".equals(k) && j.has("fid")) expectFile(from, j);
+                    if (file && j.has("fid")) expectFile(from, j);
                     return;
                 }
                 long ts = Math.min(j.get("ts").getAsLong(), now);
                 boolean photo = "photo".equals(k);
+                String body = Online.str(j, "body");
+                if ("voice".equals(k) && !body.startsWith(VoiceNotes.PREFIX)) return;
+                if ("msg".equals(k) && body.startsWith(VoiceNotes.PREFIX)) body = body.substring(1); // pas de faux message vocal
                 Peer src = peers.get(from);
                 if (viaBox) rxBox++; else if (src != null && src.up()) rxDirect++; else rxTunnel++;
-                if (photo && viaBox) return; // jamais de photo par le relais
-                Online.Msg m = new Online.Msg(nextId(), from, grp != null ? "" : me(), photo ? "[Photo]" : Online.str(j, "body"), ts,
+                if (file && viaBox) return; // jamais de photo ni de message vocal par le relais
+                Online.Msg m = new Online.Msg(nextId(), from, grp != null ? "" : me(), photo ? "[Photo]" : body, ts,
                         photo ? mid : 0, grp, 0, 0, mid);
                 stored.add(m);
                 storedMids.add(mid);
                 touch();
                 on().incoming(m, false);
-                if (photo && j.has("fid")) expectFile(from, j);
+                if (file && j.has("fid")) expectFile(from, j);
             }
             case "react" -> {
                 long target = j.get("target").getAsLong();
@@ -890,6 +958,10 @@ public final class Chat {
                 if (cur == null || cur[0] < upTo) { reads.put(from, new long[]{upTo, now}); touch(); }
             }
             case "typing" -> on().typingFrom(from, grp, j.get("on").getAsBoolean());
+            case "heard" -> {
+                long mid = j.get("mid").getAsLong();
+                for (Online.Msg x : stored) if (x.mid() == mid && x.src().equals(me())) { if (heardBy.add(mid)) touch(); break; }
+            }
             case "gpic" -> { if (j.has("fid")) expectFile(from, j); }
             default -> { }
         }

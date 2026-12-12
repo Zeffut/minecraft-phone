@@ -642,6 +642,47 @@ Un groupe compte %s personnes au plus|Skupina může mít nejvýše %s lidí
 Tu ne peux ajouter que tes amis : %s|Přidat můžeš jen přátele: %s
 Message trop long|Zpráva je příliš dlouhá
 %s : impossible de fusionner les appels|%s: hovory nelze sloučit
+Micro du téléphone|Mikrofon telefonu
+Par défaut|Výchozí
+Le micro des appels est indépendant de Simple Voice Chat : couper ton micro dans Voice Chat ne coupe pas tes appels, et inversement.|Mikrofon hovorů je nezávislý na Simple Voice Chat: ztlumení mikrofonu ve Voice Chat neztlumí tvé hovory a naopak.
+Sons|Zvuky
+Sonnerie|Vyzváněcí tón
+Son des messages|Zvuk zpráv
+Touche un son pour l'écouter.|Klepnutím na zvuk si ho poslechneš.
+Classique|Klasický
+Cristal|Krystal
+Marimba|Marimba
+Rétro|Retro
+Gouttes|Kapky
+Guitare|Kytara
+Flûte|Flétna
+Harpe|Harfa
+Note|Nota
+Bulle|Bublina
+Clochette|Zvoneček
+Pop|Pop
+Éclat|Jiskra
+%s n'accepte pas les appels vidéo en ce moment|%s teď nepřijímá videohovory
+Appels audio et vidéo en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.|Hovory a videohovory peer-to-peer s tvými kontakty: mnohem lepší obraz a zvuk, menší zpoždění.
+Cette app arrive avec la mise à jour en ligne du téléphone (SMS, appels, appels vidéo…).|Tato aplikace přijde s online aktualizací telefonu (zprávy, hovory, videohovory…).
+Appel vidéo|Videohovor
+Appel vidéo entrant|Příchozí videohovor
+Appel vidéo · caméra avant   ·   Clic droit : retour à l'appel|Videohovor · přední kamera   ·   Pravé tlačítko: zpět k hovoru
+Appel vidéo…|Videohovor…
+Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Videohovory ti mohou volat jen přátelé. „Nikdo“ odmítá i jejich videohovory.
+Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Telefon schovaný: probíhající hovor, videohovor nebo hudba zůstávají na obrazovce. S otevřeným chatem je můžeš přetáhnout.
+vidéo|video
+Écouté|Poslechnuto
+Messages vocaux : ton ami doit mettre à jour le mod|Hlasové zprávy: tvůj přítel musí aktualizovat mod
+Micro occupé par l'appel|Mikrofon používá hovor
+Maintiens le micro pour enregistrer|Podrž mikrofon pro nahrávání
+2 minutes maximum|Maximálně 2 minuty
+Glisser pour annuler|Přejeď pro zrušení
+Message vocal introuvable|Hlasová zpráva nenalezena
+Écouter|Přehrát
+Réception du message vocal…|Přijímání hlasové zprávy…
+Message audio|Zvuková zpráva
+un message audio|zvukovou zprávu
 Le partage du son du PC n'est pas disponible sur Mac.|Sdílení zvuku z PC není na Macu k dispozici.
 Impossible de capturer le son du PC.|Zvuk z PC se nepodařilo zachytit.
 Sur le PC · %s · son partagé|Na PC · %s · zvuk sdílen

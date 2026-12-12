@@ -224,6 +224,9 @@ public final class Calls {
 
     public VoiceIO voice() { return voice; }
 
+    /** Change de micro pendant un appel : la capture redémarre au prochain tick sur le nouveau micro. */
+    public void restartMic() { if (voice.running() && !recording) voice.stop(); }
+
     /** L'appel passe-t-il en direct (pair-à-pair) plutôt que par le relais ? */
     public boolean direct() { DirectLink d = direct; return d != null && d.up(); }
 
@@ -490,7 +493,7 @@ public final class Calls {
         boolean waiting = current() != null;
         if (!waiting && Minecraft.getInstance().player != null) fr.zeffut.mcphone.client.PhoneState.setOpen(true);
         PhoneHud.notify(c.video ? "facetime" : "phone", c.title(),
-                tr("%s : sors ton téléphone (%s)", waiting ? tr("Double appel") : c.video ? tr("FaceTime entrant") : tr("Appel entrant"), fr.zeffut.mcphone.client.PhoneKeys.TOGGLE_PHONE.getTranslatedKeyMessage().getString()));
+                tr("%s : sors ton téléphone (%s)", waiting ? tr("Double appel") : c.video ? tr("Appel vidéo entrant") : tr("Appel entrant"), fr.zeffut.mcphone.client.PhoneKeys.TOGGLE_PHONE.getTranslatedKeyMessage().getString()));
     }
 
     /** Démarre / arrête le micro, la liaison directe et l'image selon l'appel en cours. */
@@ -555,7 +558,7 @@ public final class Calls {
         if (in != null && !in.dndHandled) {
             if (cur != null || held() != null) {
                 if (now - lastRing > 3000) { lastRing = now; PhoneOS.playSound(SoundEvents.NOTE_BLOCK_PLING.value(), 1.6f, 0.35f); }
-            } else if (now - lastRing > 1600) { lastRing = now; ring(); }
+            } else if (now - lastRing > fr.zeffut.mcphone.client.Tones.ringtone().length()) { lastRing = now; ring(); }
             if (now - in.ringStart > RING_TIMEOUT) { in.dndHandled = true; PhoneNet.send(Map.of("t", "hangup", "id", in.id, "why", "timeout")); }
         } else if (cur != null && !cur.connected() && now - lastRing > 3000) {
             lastRing = now;
@@ -589,9 +592,7 @@ public final class Calls {
     }
 
     private void ring() {
-        Minecraft mc = Minecraft.getInstance();
-        PhoneOS.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.4f, 0.7f);
-        mc.execute(() -> PhoneOS.playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.7f, 0.7f));
+        fr.zeffut.mcphone.client.Tones.play(fr.zeffut.mcphone.client.Tones.ringtone(), 1f); // sonnerie choisie dans Réglages
     }
 
     private void onLocalFrame(BufferedImage img) {

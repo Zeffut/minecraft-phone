@@ -151,7 +151,7 @@ export class Hub extends DurableObject {
       CREATE INDEX IF NOT EXISTS links_b ON links(b);
       CREATE TABLE IF NOT EXISTS privacy (uuid TEXT PRIMARY KEY, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS meta (k TEXT PRIMARY KEY, v TEXT);
-      -- Ajouts 0.13 (Messages façon iMessage). Tables séparées : le format des tables existantes ne change pas.
+      -- Ajouts 0.13 (Messages façon iPhone). Tables séparées : le format des tables existantes ne change pas.
       CREATE TABLE IF NOT EXISTS media (id INTEGER PRIMARY KEY AUTOINCREMENT, owner TEXT NOT NULL, ts INTEGER NOT NULL,
         kind TEXT NOT NULL, w INTEGER NOT NULL, h INTEGER NOT NULL, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS msg_extra (id INTEGER PRIMARY KEY, media INTEGER, grp TEXT, gid INTEGER);
@@ -1410,7 +1410,7 @@ export class Hub extends DurableObject {
     if (!this.canTalk(uuid, to.uuid)) return "Tu ne peux appeler que tes amis. Envoie d'abord une demande d'ami à " + to.name + ".";
     const p = this.priv(to.uuid);
     if (this.talk(to.uuid, uuid, video ? p.video : p.calls)) return null;
-    return to.name + " n'accepte pas " + (video ? "les FaceTime" : "les appels") + " en ce moment";
+    return to.name + " n'accepte pas " + (video ? "les appels vidéo" : "les appels") + " en ce moment";
   }
 
   missedText(to, why) {

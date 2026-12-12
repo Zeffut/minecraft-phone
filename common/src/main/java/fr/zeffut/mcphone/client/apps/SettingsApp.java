@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 
 /** Réglages : apparence, fond d'écran, heure, sons, confidentialité, à propos. */
 public final class SettingsApp extends App {
-    private enum Page { MAIN, WALLPAPER, ABOUT, PRIVACY, CHOICE, BLOCKED, STORAGE, LANGUAGE }
+    private enum Page { MAIN, WALLPAPER, ABOUT, PRIVACY, CHOICE, BLOCKED, STORAGE, LANGUAGE, MIC, RINGTONE, MESSAGE_TONE }
     private Page page = Page.MAIN;
 
     /** Un réglage à choix multiple : clé côté relais, libellé, valeurs possibles et leurs noms, explication. */
@@ -32,8 +32,8 @@ public final class SettingsApp extends App {
             N_("Seuls tes amis peuvent t'écrire, c'est la règle. « Personne » coupe aussi les messages de tes amis."));
     private static final Choice CALLS = new Choice("calls", N_("Appels"), "friends", LF, NF,
             N_("Seuls tes amis peuvent t'appeler. « Personne » refuse aussi leurs appels."));
-    private static final Choice VIDEO = new Choice("video", N_("FaceTime"), "friends", LF, NF,
-            N_("Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs FaceTime."));
+    private static final Choice VIDEO = new Choice("video", N_("Appel vidéo"), "friends", LF, NF,
+            N_("Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo."));
     private static final Choice MONEY = new Choice("money", N_("Virements"), "friends", LF, NF,
             N_("Seuls tes amis peuvent t'envoyer des émeraudes. « Personne » refuse tous les virements."));
     private static final Choice ADDS = new Choice("adds", N_("Demandes d'ami"), "all", new String[]{"all", "fof", "nobody"},
@@ -80,6 +80,9 @@ public final class SettingsApp extends App {
             case BLOCKED -> renderBlocked(g, ctx);
             case STORAGE -> renderStorage(g, ctx);
             case LANGUAGE -> renderLanguage(g, ctx);
+            case MIC -> renderMic(g, ctx);
+            case RINGTONE -> renderTones(g, ctx, true);
+            case MESSAGE_TONE -> renderTones(g, ctx, false);
         }
     }
 
@@ -145,15 +148,20 @@ public final class SettingsApp extends App {
         linkRow(g, ctx, "wallpaper", Ui.ACCENT, tr("Fond d'écran"), wallpaperName(), () -> { page = Page.WALLPAPER; scroll.reset(); }, false);
         toggleRow(g, ctx, "moon", new Color(0x5E5CE6), tr("Mode sombre"), () -> s.dark, v -> s.dark = v, true);
 
-        section(g, tr("Général"), 5);
+        section(g, tr("Général"), 6);
         linkRow(g, ctx, "globe", Ui.ACCENT, tr("Langue"), languageLabel(), () -> { page = Page.LANGUAGE; scroll.reset(); }, false);
         fr.zeffut.mcphone.client.data.Storage.Usage u = fr.zeffut.mcphone.client.data.Storage.last();
         if (u == null) fr.zeffut.mcphone.client.data.Storage.scan();
         linkRow(g, ctx, "grid", new Color(0x8E8E93), tr("Stockage"), u == null ? "" : fr.zeffut.mcphone.client.data.Storage.format(u.total()),
                 () -> { page = Page.STORAGE; scroll.reset(); fr.zeffut.mcphone.client.data.Storage.scan(); }, false);
+        linkRow(g, ctx, "mic", Ui.GREEN, tr("Micro du téléphone"), micLabel(), () -> { page = Page.MIC; scroll.reset(); }, false);
         toggleRow(g, ctx, "clock", new Color(0x8E8E93), tr("Heure réelle"), () -> s.realTime, v -> s.realTime = v, false);
         toggleRow(g, ctx, "bell", Ui.RED, tr("Notifications"), () -> s.notifications, v -> s.notifications = v, false);
         toggleRow(g, ctx, "speaker", Ui.PINK, tr("Sons des touches"), () -> s.clickSounds, v -> s.clickSounds = v, true);
+
+        section(g, tr("Sons"), 2);
+        linkRow(g, ctx, "bell", Ui.RED, tr("Sonnerie"), tr(fr.zeffut.mcphone.client.Tones.ringtone().name()), () -> { page = Page.RINGTONE; scroll.reset(); }, false);
+        linkRow(g, ctx, "music", Ui.GREEN, tr("Son des messages"), tr(fr.zeffut.mcphone.client.Tones.messageTone().name()), () -> { page = Page.MESSAGE_TONE; scroll.reset(); }, true);
 
         section(g, null, 1);
         linkRow(g, ctx, "lock", new Color(0x0A84FF), tr("Confidentialité"), null, () -> { page = Page.PRIVACY; scroll.reset(); }, true);
@@ -204,6 +212,79 @@ public final class SettingsApp extends App {
         g.translate(0, scroll.offset());
         g.setClip(clip);
         scroll.setMax(contentH, Ui.H);
+    }
+
+    /** Choix de la sonnerie ou du son des messages : toucher une ligne la choisit et la fait écouter. */
+    private void renderTones(Graphics2D g, Ctx ctx, boolean ring) {
+        PhoneData.Settings s = PhoneData.get().settings;
+        fr.zeffut.mcphone.client.Tones.Tone[] list = ring ? fr.zeffut.mcphone.client.Tones.RINGTONES : fr.zeffut.mcphone.client.Tones.MESSAGE_TONES;
+        int cur = Math.floorMod(ring ? s.ringtone : s.messageTone, list.length);
+        Shape clip = g.getClip();
+        g.clip(new Rectangle.Double(0, 40, Ui.W, Ui.H - 40));
+        g.translate(0, -scroll.offset());
+        rowY = header(g, ctx, ring ? tr("Sonnerie") : tr("Son des messages"), tr("Réglages"), () -> { page = Page.MAIN; scroll.reset(); }) - 10;
+        section(g, null, list.length);
+        for (int i = 0; i < list.length; i++) {
+            final int idx = i;
+            Ui.text(g, tr(list[i].name()), 26, rowY + 27, Ui.font(400, 14), Ui.text());
+            if (i == cur) Ui.glyph(g, "check", Ui.ACCENT, Ui.W - 44, rowY + 13, 18);
+            ctx.button(12, rowY, Ui.W - 24, 44, () -> {
+                if (ring) s.ringtone = idx; else s.messageTone = idx;
+                PhoneData.save();
+                fr.zeffut.mcphone.client.Tones.play(list[idx], 1f); // aperçu
+            });
+            separator(g, i == list.length - 1);
+            rowY += 44;
+        }
+        rowY += 4;
+        note(g, tr("Touche un son pour l'écouter."));
+        double contentH = rowY + 40;
+        g.translate(0, scroll.offset());
+        g.setClip(clip);
+        scroll.setMax(contentH, Ui.H);
+    }
+
+    private static String micLabel() {
+        String m = PhoneData.get().settings.micDevice;
+        return m == null || m.isEmpty() ? tr("Par défaut") : shortMic(m);
+    }
+
+    /** « OpenAL Soft on Microphone (Realtek…) » → « Microphone (Realtek…) ». */
+    private static String shortMic(String m) { return m.replaceFirst("^OpenAL Soft on ", ""); }
+
+    private java.util.List<String> mics;
+    private double micsAt = -10;
+
+    private void renderMic(Graphics2D g, Ctx ctx) {
+        if (mics == null || ctx.time - micsAt > 3) { mics = fr.zeffut.mcphone.client.net.VoiceIO.microphones(); micsAt = ctx.time; }
+        PhoneData.Settings s = PhoneData.get().settings;
+        Shape clip = g.getClip();
+        g.clip(new Rectangle.Double(0, 40, Ui.W, Ui.H - 40));
+        g.translate(0, -scroll.offset());
+        rowY = header(g, ctx, tr("Micro du téléphone"), tr("Réglages"), () -> { page = Page.MAIN; scroll.reset(); }) - 10;
+        String cur = s.micDevice == null ? "" : s.micDevice;
+        section(g, null, 1 + mics.size());
+        micRow(g, ctx, tr("Par défaut"), "", cur, mics.isEmpty());
+        for (int i = 0; i < mics.size(); i++) micRow(g, ctx, shortMic(mics.get(i)), mics.get(i), cur, i == mics.size() - 1);
+        rowY += 4;
+        note(g, tr("Le micro des appels est indépendant de Simple Voice Chat : couper ton micro dans Voice Chat ne coupe pas tes appels, et inversement."));
+        double contentH = rowY + 40;
+        g.translate(0, scroll.offset());
+        g.setClip(clip);
+        scroll.setMax(contentH, Ui.H);
+    }
+
+    private void micRow(Graphics2D g, Ctx ctx, String name, String dev, String cur, boolean last) {
+        Ui.text(g, Ui.ellipsize(g, name, Ui.font(400, 14), Ui.W - 90), 26, rowY + 27, Ui.font(400, 14), Ui.text());
+        if (dev.equals(cur)) Ui.glyph(g, "check", Ui.ACCENT, Ui.W - 44, rowY + 13, 18);
+        ctx.button(12, rowY, Ui.W - 24, 44, () -> {
+            PhoneData.get().settings.micDevice = dev;
+            PhoneData.save();
+            PhoneOS.get().click();
+            fr.zeffut.mcphone.client.net.Calls.get().restartMic(); // appel en cours : bascule tout de suite
+        });
+        separator(g, last);
+        rowY += 44;
     }
 
     private void langRow(Graphics2D g, Ctx ctx, String name, String sub, String code, String cur, boolean last) {

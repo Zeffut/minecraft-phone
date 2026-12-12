@@ -7,6 +7,8 @@ import fr.zeffut.mcphone.client.data.Photos;
 import fr.zeffut.mcphone.client.net.Media;
 import fr.zeffut.mcphone.client.net.Online;
 import fr.zeffut.mcphone.client.net.PhoneNet;
+import fr.zeffut.mcphone.client.net.VoiceNotes;
+import fr.zeffut.mcphone.client.net.Chat;
 import fr.zeffut.mcphone.client.ui.*;
 import fr.zeffut.mcphone.client.ui.TextField;
 import net.minecraft.sounds.SoundEvents;
@@ -23,13 +25,13 @@ import java.util.*;
 import java.util.List;
 
 /**
- * Messages façon iMessage : liste des conversations, bulles à queue, photos, réactions (« tapback »),
+ * Messages façon iPhone : liste des conversations, bulles à queue, photos, réactions (« tapback »),
  * accusés « Distribué / Lu », « en train d'écrire », conversations de groupe.
  */
 public final class MessagesApp extends App {
     private enum Screen { LIST, THREAD, COMPOSE, INFO }
 
-    /** Réactions proposées, dans l'ordre d'iMessage. */
+    /** Réactions proposées, dans l'ordre de l'iPhone. */
     private static final String[] REACTIONS = {"heart", "like", "dislike", "haha", "emph", "question"};
     private static final Color BLUE_TOP = new Color(0x2A9BFF), BLUE_BOTTOM = new Color(0x0A7CFF);
 
@@ -55,6 +57,16 @@ public final class MessagesApp extends App {
     private boolean picker;
     private double pickerT0 = -10, pickerCloseT0 = -10;
     private final Scroller pickerScroll = new Scroller();
+
+    // Message vocal en cours d'enregistrement (maintenir le micro)
+    private VoiceNotes.Recording rec;
+    private String recKey;
+    private double recT0 = -10, recDownX, recDownY, recDX, recDY, recLockT0 = -10;
+    private boolean recLocked;
+    /** Fin de l'enregistrement : 1 = envoyé, 2 = annulé (animation de la corbeille). */
+    private int recEnd;
+    private double recEndT0 = -10;
+    private static final double CANCEL_DX = 95, LOCK_DY = 70;
 
     // Animations des bulles
     private final Map<Long, Double> appear = new HashMap<>();
@@ -95,7 +107,7 @@ public final class MessagesApp extends App {
 
     public MessagesApp() {
         super("messages", N_("Messages"));
-        input.placeholder = "iMessage";
+        input.placeholder = tr("Message");
         input.maxLength = 1000;
         input.onSubmit = s -> send();
         input.onChange = () -> {
@@ -210,6 +222,7 @@ public final class MessagesApp extends App {
     @Override
     public void onClose() {
         if (thread != null) Online.get().typing(thread, false);
+        cancelRecording(false);
     }
 
     @Override
@@ -265,6 +278,8 @@ public final class MessagesApp extends App {
         // Ligne revenue en place : fin du balayage.
         if (swipeKey != null && !swipeDragging && swipeTarget == 0 && t - swipeT0 > 0.6) swipeKey = null;
         reactPop.values().removeIf(t0 -> t - t0 > 2);
+        VoiceNotes.player().tick();
+        tickRecording(t);
     }
 
     @Override
@@ -273,7 +288,8 @@ public final class MessagesApp extends App {
         return t - navT0 < NAV_DUR || !appear.isEmpty() || !reactPop.isEmpty() || t - menuT0 < 0.8 || t - menuCloseT0 < 0.3
                 || t - viewT0 < 0.6 || t - viewCloseT0 < 0.4 || t - pickerT0 < 0.5 || t - pickerCloseT0 < 0.35
                 || swipeDragging || t - swipeT0 < 0.5 || t - deleteT0 < 0.5 || typingShown || t - sendButtonT0 < 0.5
-                || t - attachT0 < 0.5 || viewMedia != 0 && viewDragY != 0;
+                || t - attachT0 < 0.5 || viewMedia != 0 && viewDragY != 0
+                || rec != null || t - recEndT0 < 0.8 || VoiceNotes.player().any();
     }
 
     // ---- Envoi --------------------------------------------------------------------------------------
@@ -508,14 +524,15 @@ public final class MessagesApp extends App {
             Ui.text(g, Online.isGroupKey(k) ? tr("%s écrit…", on.displayName(typers.get(0))) : tr("écrit…"), 104, y + 49, Ui.font(400, 12.5f), Ui.text2());
         } else if (last != null) {
             String prefix = Online.isGroupKey(k) && !on.mine(last) ? on.displayName(last.src()) + " : " : "";
-            String body = last.media() != 0 ? tr("Photo") : last.body();
+            boolean voice = VoiceNotes.is(last);
+            String body = last.media() != 0 ? tr("Photo") : voice ? tr("Message audio") + " · " + VoiceNotes.clock(VoiceNotes.duration(last) / 1000.0) : last.body();
             Map<String, String> r = on.reactionsOf(last);
             List<String> lines = Ui.wrap(g, prefix + body, Ui.font(400, 12.5f), Ui.W - 76 - 20);
             Color c = unread > 0 ? Ui.text() : Ui.text2();
             Ui.text(g, lines.isEmpty() ? "" : lines.get(0), 76, y + 46, Ui.font(400, 12.5f), c);
             if (lines.size() > 1) Ui.text(g, Ui.ellipsize(g, lines.get(1), Ui.font(400, 12.5f), Ui.W - 96), 76, y + 62, Ui.font(400, 12.5f), c);
-            if (last.media() != 0 && lines.size() <= 1) Ui.glyph(g, "image", c, 76 + Ui.width(g, lines.get(0), Ui.font(400, 12.5f)) + 4, y + 36, 13);
-            if (!r.isEmpty() && lines.size() <= 1) reactionIcon(g, r.values().iterator().next(), 76 + 4 + Ui.width(g, lines.get(0), Ui.font(400, 12.5f)) + (last.media() != 0 ? 18 : 0), y + 34, 14, Ui.text2());
+            if ((last.media() != 0 || voice) && lines.size() <= 1) Ui.glyph(g, voice ? "mic" : "image", c, 76 + Ui.width(g, lines.get(0), Ui.font(400, 12.5f)) + 4, y + 36, 13);
+            if (!r.isEmpty() && lines.size() <= 1) reactionIcon(g, r.values().iterator().next(), 76 + 4 + Ui.width(g, lines.get(0), Ui.font(400, 12.5f)) + (last.media() != 0 || voice ? 18 : 0), y + 34, 14, Ui.text2());
         }
         Ui.fill(g, Ui.separator(), 76, y + rowH - 0.6, Ui.W - 76, 0.6, 0);
         if (swipeKey == null || !swipeKey.equals(k) || Math.abs(sx) < 1) {
@@ -626,7 +643,7 @@ public final class MessagesApp extends App {
         List<String> o = on.others(key);
         if (o.isEmpty()) { Ui.circle(g, Ui.card2(), cx, cy, r); Ui.glyph(g, "people", Ui.text2(), cx - r * 0.55, cy - r * 0.55, r * 1.1); return; }
         if (o.size() == 1) { Ui.avatarOf(g, o.get(0), cx, cy, r); return; }
-        // Deux têtes qui se chevauchent (comme les groupes iMessage)
+        // Deux têtes qui se chevauchent (comme les groupes sur iPhone)
         double sr = r * 0.66;
         Ui.avatarOf(g, o.get(1), cx + r * 0.32, cy - r * 0.3, sr);
         Ui.circle(g, pageBg(), cx - r * 0.3, cy + r * 0.3, sr + 1.6);
@@ -785,6 +802,9 @@ public final class MessagesApp extends App {
                 double aspect = img != null ? img.getHeight() / (double) img.getWidth() : 0.75;
                 w = 168;
                 h = Math.max(90, Math.min(230, w * aspect));
+            } else if (VoiceNotes.is(m)) {
+                w = Math.max(158, Math.min(Ui.W * 0.72, 150 + VoiceNotes.duration(m) / 1000.0 * 2.2));
+                h = 42;
             } else {
                 lines = Ui.wrap(g, m.body(), f, maxW - 24);
                 double lw = 0;
@@ -796,7 +816,7 @@ public final class MessagesApp extends App {
             String receipt = null;
             boolean failed = mine && on.isFailed(m);
             if (m == lastMine || failed) receipt = on.statusText(key, m);
-            // Envoi refusé (pas amis) : la bulle se décale pour laisser la place au « ! » rouge, comme iMessage.
+            // Envoi refusé (pas amis) : la bulle se décale pour laisser la place au « ! » rouge, comme sur iPhone.
             if (failed) x -= 24;
             items.add(new Item(m, x, y, w, h, lines, mine, runEnd && m.media() == 0, showName, group && !mine && runEnd, null, receipt));
             y += h + 2;
@@ -864,6 +884,11 @@ public final class MessagesApp extends App {
         if (live) {
             ctx.longPress(it.x, it.y, it.w, it.h, () -> openMenu(m, it, g));
             if (m.media() != 0) ctx.button(it.x, it.y, it.w, it.h, () -> tapBubble(m, it, true));
+            else if (VoiceNotes.is(m)) {
+                ctx.button(it.x, it.y, it.w, it.h, () -> toggleVoice(m, -1));
+                double wx = it.x + 42, ww = it.w - 42 - 46;
+                ctx.button(wx, it.y, ww, it.h, () -> toggleVoice(m, Anim.clamp01((ctx.mouseX - wx) / ww)));
+            }
             else ctx.button(it.x, it.y, it.w, it.h, () -> tapBubble(m, it, false));
         }
         g.setTransform(old);
@@ -871,7 +896,9 @@ public final class MessagesApp extends App {
 
     private void drawBubble(Graphics2D g, Online on, Item it, double t) {
         Online.Msg m = it.msg;
-        if (m.media() != 0) {
+        if (VoiceNotes.is(m)) {
+            drawVoiceBubble(g, on, it, t);
+        } else if (m.media() != 0) {
             BufferedImage img = Media.image(m.media());
             if (img != null) {
                 Ui.drawCover(g, img, it.x, it.y, it.w, it.h, 17);
@@ -910,7 +937,7 @@ public final class MessagesApp extends App {
         } else {
             Color bg = it.mine ? null : grayBubble();
             if (it.mine) {
-                // Dégradé bleu léger, comme iMessage
+                // Dégradé bleu léger, comme sur iPhone
                 Paint old = g.getPaint();
                 g.setPaint(new GradientPaint(0, (float) it.y, BLUE_TOP, 0, (float) (it.y + it.h), BLUE_BOTTOM));
                 bubblePath(g, it.x, it.y, it.w, it.h, true, it.tail);
@@ -1076,7 +1103,7 @@ public final class MessagesApp extends App {
             Ui.glyph(g, "close", Color.WHITE, fx + 8 + tw - 11, fy + 9, 10);
             ctx.button(fx + tw - 10, fy + 2, 28, 26, () -> attach = null);
         }
-        input.placeholder = screen == Screen.COMPOSE ? tr("Message") : "iMessage";
+        input.placeholder = tr("Message");
         input.draw(g, ctx, fx + 13, fy + fh - 25, fw - 50, 18, Ui.font(400, 14), Ui.text());
         boolean canSend = !input.text.isBlank() || attach != null;
         if (canSend != sendShown) { sendShown = canSend; sendButtonT0 = t; }
@@ -1086,8 +1113,291 @@ public final class MessagesApp extends App {
             Ui.circle(g, Ui.ACCENT, bx, by, 13 * s);
             Ui.glyph(g, "send", Color.WHITE, bx - 8 * s, by - 8 * s, 16 * s);
             ctx.button(bx - 18, by - 18, 36, 36, this::send);
-        } else {
+        } else if (rec == null) {
             Ui.glyph(g, "mic", Ui.alpha(Ui.text2(), 0.8), bx - 9, by - 9, 18);
+            if (screen == Screen.THREAD) ctx.press(bx - 20, by - 20, 40, 40, micPress);
+        }
+        if (rec != null || t - recEndT0 < 0.7) renderRecording(g, ctx, t, y0, h, bx, by);
+    }
+
+    // ---- Messages vocaux --------------------------------------------------------------------------
+
+    /** Maintenir le micro : enregistre ; glisser à gauche annule, vers le haut verrouille ; lâcher envoie. */
+    private final Ctx.Press micPress = new Ctx.Press() {
+        @Override public void down(double x, double y) { startRecording(x, y); }
+
+        @Override public void move(double x, double y) {
+            if (rec == null || recLocked) return;
+            recDX = Math.min(0, x - recDownX);
+            recDY = Math.min(0, y - recDownY);
+            if (recDX < -CANCEL_DX) cancelRecording(true);
+            else if (recDY < -LOCK_DY) {
+                recLocked = true;
+                recLockT0 = now();
+                recDX = recDY = 0;
+                PhoneOS.playSound(SoundEvents.UI_BUTTON_CLICK.value(), 1.6f, 0.25f);
+            }
+        }
+
+        @Override public void up(double x, double y, boolean cancel) {
+            if (rec == null || recLocked) return;
+            if (cancel) cancelRecording(false); else finishRecording();
+        }
+    };
+
+    private void startRecording(double x, double y) {
+        if (thread == null || rec != null) return;
+        if (!Chat.get().capable(thread)) {
+            PhoneOS.get().toast(PhoneNet.online() ? tr("Messages vocaux : ton ami doit mettre à jour le mod") : tr("Hors ligne"));
+            return;
+        }
+        VoiceNotes.player().stop();
+        rec = VoiceNotes.record();
+        if (rec == null) { PhoneOS.get().toast(tr("Micro occupé par l'appel")); return; }
+        recKey = thread;
+        recT0 = now();
+        recDownX = x; recDownY = y;
+        recDX = recDY = 0;
+        recLocked = false;
+        recEnd = 0;
+        PhoneOS.get().focus = null;
+        PhoneOS.playSound(SoundEvents.NOTE_BLOCK_BELL.value(), 1.5f, 0.22f);
+    }
+
+    private void finishRecording() {
+        VoiceNotes.Recording r = rec;
+        if (r == null) return;
+        rec = null;
+        recEndT0 = now();
+        VoiceNotes.Clip clip = r.finish();
+        if (clip == null) {
+            recEnd = 2;
+            PhoneOS.get().toast(tr("Maintiens le micro pour enregistrer"));
+            return;
+        }
+        recEnd = 1;
+        Chat.get().sendVoice(recKey, clip);
+        stickBottom = true;
+        PhoneOS.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.0f, 0.18f);
+    }
+
+    private void cancelRecording(boolean animate) {
+        if (rec == null) return;
+        rec.cancel();
+        rec = null;
+        recEnd = 2;
+        recEndT0 = animate ? now() : -10;
+        if (animate) PhoneOS.playSound(SoundEvents.ITEM_BREAK.value(), 1.4f, 0.18f);
+    }
+
+    private void tickRecording(double t) {
+        if (rec == null) return;
+        // Téléphone rangé, autre app ou autre conversation : on annule sans rien envoyer.
+        if (!fr.zeffut.mcphone.client.PhoneState.isOpen() || PhoneOS.get().current() != this || screen != Screen.THREAD || !Objects.equals(thread, recKey)) {
+            cancelRecording(false);
+            return;
+        }
+        if (rec.full()) { finishRecording(); PhoneOS.get().toast(tr("2 minutes maximum")); return; }
+        if (t - recT0 > 1.5 && rec.ms() == 0) {
+            String err = rec.error();
+            cancelRecording(false);
+            PhoneOS.get().toast(err != null ? err : tr("Micro indisponible"));
+        }
+    }
+
+    /** Barre de saisie pendant l'enregistrement : chrono, « glisser pour annuler », micro géant qui suit la voix. */
+    private void renderRecording(Graphics2D g, Ctx ctx, double t, double y0, double h, double bx, double by) {
+        boolean live = rec != null;
+        double cy = y0 + h - 24;
+        double fade = live ? Anim.clamp01((t - recT0) / 0.18) : 1 - Anim.clamp01((t - recEndT0) / 0.35);
+        if (fade <= 0.01) return;
+        Composite oc = g.getComposite();
+        g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) fade));
+        Ui.fill(g, pageBg(), 0, y0 - 2, Ui.W, h + 12, 0);
+        double secs = live ? rec.ms() / 1000.0 : 0;
+        float level = live ? rec.level() : 0;
+        if (live && recLocked) {
+            // Verrouillé : corbeille | pastille rouge avec forme d'onde en direct | envoyer
+            Ui.glyph(g, "trash", Ui.RED, 14, cy - 10, 20);
+            ctx.button(4, cy - 20, 40, 40, () -> cancelRecording(true));
+            double px = 48, pw = Ui.W - 48 - 52;
+            double ein = Anim.spring(t - recLockT0, 2.6, 0.7);
+            Ui.fill(g, Ui.alpha(Ui.RED, 0.12), px, cy - 17, pw * ein, 34, 17);
+            Ui.circle(g, Ui.alpha(Ui.RED, 0.55 + 0.45 * Math.abs(Math.sin(t * 3))), px + 16, cy, 4.5);
+            Ui.text(g, VoiceNotes.clock(secs), px + 26, cy + 5, Ui.font(600, 13), Ui.RED);
+            int n = 26;
+            float[] lv = rec.recent(n);
+            double wx = px + 70, ww = pw - 82;
+            for (int i = 0; i < n; i++) {
+                double bh = 3 + lv[i] * 20;
+                double x = wx + i * ww / n;
+                Ui.line(g, Ui.RED, x, cy - bh / 2, x, cy + bh / 2, 2.4f);
+            }
+            double sx = Ui.W - 26;
+            Ui.circle(g, Ui.ACCENT, sx, cy, 15 * ein);
+            Ui.glyph(g, "send", Color.WHITE, sx - 8, cy - 8, 16);
+            ctx.button(sx - 22, cy - 22, 44, 44, this::finishRecording);
+        } else {
+            // Maintenu : point rouge qui pulse + chrono ; « ‹ Glisser pour annuler » qui suit le doigt.
+            double cancelK = Anim.clamp01(-recDX / CANCEL_DX);
+            if (live || recEnd == 1) {
+                Ui.circle(g, Ui.alpha(Ui.RED, 0.45 + 0.55 * Math.abs(Math.sin(t * 3))), 22, cy, 5);
+                Ui.text(g, VoiceNotes.clock(secs), 33, cy + 5, Ui.font(600, 14), Ui.text());
+            }
+            if (live) {
+                Font hf = Ui.font(400, 12.5f);
+                String hint = "‹  " + tr("Glisser pour annuler");
+                double hx = Ui.W / 2.0 + 18 + recDX * 0.9 + Math.sin(t * 4) * 2.5 * (1 - cancelK);
+                Ui.text(g, hint, hx, cy + 4.5, hf, Ui.alpha(Ui.text2(), 1 - cancelK * 0.8), Ui.Align.CENTER);
+                // Pastille du cadenas au-dessus du micro : glisser vers le haut pour enregistrer sans tenir.
+                double lockK = Anim.clamp01(-recDY / LOCK_DY);
+                double lx = bx, ly = y0 - 46 - lockK * 18 + Math.sin(t * 3.2) * 2 * (1 - lockK);
+                double appear = Anim.spring(t - recT0 - 0.1, 2.4, 0.6);
+                Ui.fill(g, Ui.alpha(Color.BLACK, 0.12), lx - 16, ly - 30 + 1.5, 32, 60 * appear, 16);
+                Ui.fill(g, Ui.dark() ? new Color(0x2C2C2E) : Color.WHITE, lx - 16, ly - 30, 32, 60 * appear, 16);
+                if (appear > 0.6) {
+                    Ui.glyph(g, "lock", lockK > 0.95 ? Ui.ACCENT : Ui.text2(), lx - 8, ly - 23, 16);
+                    double ay = ly + 12 - ((t * 1.4) % 1.0) * 6;
+                    Color ac = Ui.alpha(Ui.text2(), 0.8);
+                    Ui.line(g, ac, lx - 4.5, ay + 3, lx, ay - 1.5, 1.8f);
+                    Ui.line(g, ac, lx + 4.5, ay + 3, lx, ay - 1.5, 1.8f);
+                }
+                // Le micro grossit, suit le doigt et respire avec la voix.
+                double grow = Anim.spring(t - recT0, 2.8, 0.55);
+                double mx = Math.min(bx, Ui.W - 34) + recDX * 0.6, my = by - 4 + recDY * 0.6;
+                double r = (22 + level * 10) * grow;
+                Color mc = cancelK > 0.6 ? Ui.RED : Ui.ACCENT;
+                Ui.circle(g, Ui.alpha(mc, 0.18), mx, my, r + 10 + level * 8);
+                Ui.circle(g, mc, mx, my, r);
+                Ui.glyph(g, "mic", Color.WHITE, mx - 11, my - 11, 22);
+            }
+            if (!live && recEnd == 2) {
+                // Annulé : le micro tombe dans la corbeille, qui se referme.
+                double k = Anim.clamp01((t - recEndT0) / 0.5);
+                double shake = Math.sin(k * Math.PI * 6) * (1 - k) * 0.25;
+                java.awt.geom.AffineTransform o = g.getTransform();
+                g.translate(24, cy + 8);
+                g.rotate(shake);
+                Ui.glyph(g, "trash", Ui.RED, -10, -18, 20);
+                g.setTransform(o);
+                double drop = Anim.easeOut(Math.min(1, k * 1.6));
+                if (k < 0.6) Ui.glyph(g, "mic", Ui.RED, 24 - 7, cy - 40 + drop * 36, 14 * (1 - k));
+            }
+        }
+        g.setComposite(oc);
+    }
+
+    /** Lecture / pause d'un message vocal ; {@code at} (0..1) = aller à cet endroit, -1 = basculer. */
+    private void toggleVoice(Online.Msg m, double at) {
+        VoiceNotes.Player p = VoiceNotes.player();
+        if (m.pending() || m.mid() == 0) return;
+        if (!VoiceNotes.available(m.mid())) {
+            PhoneOS.get().toast(Online.get().mine(m) ? tr("Message vocal introuvable") : tr("Réception du message vocal…"));
+            return;
+        }
+        double dur = VoiceNotes.duration(m) / 1000.0;
+        if (at < 0 && p.playing(m.mid())) {
+            voicePausedAt.put(m.mid(), p.position(m.mid()));
+            p.stop();
+            return;
+        }
+        double from = at >= 0 ? at * dur : voicePausedAt.getOrDefault(m.mid(), 0.0);
+        if (from > dur - 0.2) from = 0;
+        voicePausedAt.remove(m.mid());
+        p.onEnd(this::voiceEnded);
+        p.play(m.mid(), from);
+        Chat.get().markHeard(m);
+    }
+
+    /** Positions des messages mis en pause (reprise au même endroit). */
+    private final Map<Long, Double> voicePausedAt = new HashMap<>();
+
+    /** Fin d'un message vocal : on enchaîne le suivant de la même personne s'il n'a pas encore été écouté. */
+    private void voiceEnded(long mid) {
+        if (thread == null) return;
+        List<Online.Msg> msgs = Online.get().thread(thread);
+        for (int i = 0; i < msgs.size(); i++) {
+            if (msgs.get(i).mid() != mid) continue;
+            Online.Msg cur = msgs.get(i);
+            for (int k = i + 1; k < msgs.size(); k++) {
+                Online.Msg n = msgs.get(k);
+                if (!VoiceNotes.is(n)) continue;
+                if (n.src().equals(cur.src()) && Chat.get().unheard(n) && VoiceNotes.available(n.mid())) {
+                    PhoneOS.playSound(SoundEvents.NOTE_BLOCK_BELL.value(), 2.0f, 0.12f);
+                    toggleVoice(n, 0);
+                }
+                return;
+            }
+            return;
+        }
+    }
+
+    private void drawVoiceBubble(Graphics2D g, Online on, Item it, double t) {
+        Online.Msg m = it.msg;
+        boolean mine = it.mine;
+        if (mine) {
+            Paint old = g.getPaint();
+            g.setPaint(new GradientPaint(0, (float) it.y, BLUE_TOP, 0, (float) (it.y + it.h), BLUE_BOTTOM));
+            bubblePath(g, it.x, it.y, it.w, it.h, true, it.tail);
+            g.setPaint(old);
+        } else bubbleShape(g, grayBubble(), it.x, it.y, it.w, it.h, false, it.tail);
+        Color fg = mine ? Color.WHITE : Ui.text();
+        Color strong = mine ? Color.WHITE : Ui.ACCENT;
+        VoiceNotes.Player p = VoiceNotes.player();
+        long mid = m.mid();
+        boolean playing = p.playing(mid);
+        boolean ready = mid != 0 && VoiceNotes.available(mid);
+        double dur = Math.max(0.04, VoiceNotes.duration(m) / 1000.0);
+        double pos = playing ? p.position(mid) : voicePausedAt.getOrDefault(mid, 0.0);
+        double frac = Anim.clamp01(pos / dur);
+        double cx = it.x + 22, cy = it.y + it.h / 2;
+        // Bouton lecture / pause (ou progression de la réception).
+        if (ready) {
+            if (playing) Ui.glyph(g, "pause", strong, cx - 9, cy - 9, 18);
+            else Ui.glyph(g, "play", strong, cx - 8, cy - 9, 18);
+        } else {
+            double pin = mid != 0 ? Chat.get().incoming(mid) : -1;
+            if (pin >= 0) ring(g, cx, cy, pin, t, fg);
+            else spinner(g, cx, cy, t);
+        }
+        // Forme d'onde : la partie écoutée en couleur pleine, le reste estompé ; elle « pousse » à l'arrivée.
+        float[] src = VoiceNotes.wave(m);
+        double wx = it.x + 42, ww = it.w - 42 - 46;
+        // Barres bien séparées (une tous les ~3,6 points), comme iMessage : on rééchantillonne la forme d'onde.
+        int n = Math.max(8, (int) (ww / 3.6));
+        float[] wave = new float[n];
+        for (int i = 0; i < n; i++) {
+            int a = i * src.length / n, b = Math.max(a + 1, (i + 1) * src.length / n);
+            float v = 0;
+            for (int k = a; k < b && k < src.length; k++) v = Math.max(v, src[k]);
+            wave[i] = v;
+        }
+        Double a0 = appear.get(keyId(m));
+        double step = ww / n;
+        float bw = 2f;
+        for (int i = 0; i < n; i++) {
+            double grow = a0 == null ? 1 : Anim.clamp01((t - a0) * 3.2 - i * 0.025);
+            double x = wx + (i + 0.5) * step;
+            double v = wave[i];
+            double played = (i + 0.5) / n;
+            boolean done = played <= frac;
+            // Barre sous la tête de lecture : petit rebond.
+            if (playing && Math.abs(played - frac) < 1.5 / n) v = Math.min(1, v + 0.25 + 0.15 * Math.sin(t * 18));
+            double bh = Math.max(2.4, (3 + v * 19) * Anim.easeOut(grow));
+            Color c = done && (playing || frac > 0) ? strong : Ui.alpha(fg, mine ? 0.55 : 0.35);
+            if (!ready) c = Ui.alpha(fg, 0.25);
+            Ui.line(g, c, x, cy - bh / 2, x, cy + bh / 2, bw);
+        }
+        // Durée (le temps restant pendant la lecture, comme iMessage).
+        String time = VoiceNotes.clock(playing ? Math.max(0, dur - pos) : frac > 0 ? dur - pos : dur);
+        Ui.text(g, time, it.x + it.w - 13, cy + 4.5, Ui.font(600, 11.5f), Ui.alpha(fg, mine ? 0.9 : 0.7), Ui.Align.RIGHT);
+        // Pastille bleue : message vocal reçu pas encore écouté.
+        if (!mine && Chat.get().unheard(m)) Ui.circle(g, Ui.ACCENT, it.x + it.w + 10, cy, 4.2);
+        if (on.isFailed(m)) Ui.fill(g, Ui.alpha(pageBg(), 0.35), it.x, it.y, it.w, it.h, 17);
+        else if (on.isWaiting(m)) {
+            Ui.fill(g, new Color(255, 255, 255, 60), it.x, it.y, it.w, it.h, 17);
+            double pr = Chat.get().progress(mid);
+            if (pr >= 0) Ui.fill(g, Ui.alpha(Color.WHITE, 0.6), it.x + 14, it.y + it.h - 5, (it.w - 28) * pr, 2, 1);
         }
     }
 
@@ -1241,7 +1551,7 @@ public final class MessagesApp extends App {
         double by = open ? Anim.lerp(menuRect.getY(), targetY, lift) : Anim.lerp(menuRect.getY(), targetY, e);
         double pop = open ? 1 + 0.04 * Math.sin(Math.min(1, (t - menuT0) / 0.25) * Math.PI) : 1;
         Item it = new Item(m, menuRect.getX(), by, menuRect.getWidth(), bh,
-                m.media() == 0 ? Ui.wrap(g, m.body(), Ui.font(400, 14), Ui.W * 0.70 - 24) : null, mine, m.media() == 0, false, false, null, null);
+                m.media() == 0 && !VoiceNotes.is(m) ? Ui.wrap(g, m.body(), Ui.font(400, 14), Ui.W * 0.70 - 24) : null, mine, m.media() == 0, false, false, null, null);
         java.awt.geom.AffineTransform o = g.getTransform();
         g.translate(it.x + it.w / 2, by + bh / 2);
         g.scale(pop, pop);
@@ -1305,6 +1615,11 @@ public final class MessagesApp extends App {
                 viewFrom = new Rectangle2D.Double(it.x, by, it.w, bh);
                 viewT0 = now();
             });
+        } else if (VoiceNotes.is(m)) {
+            boolean pl = VoiceNotes.player().playing(m.mid());
+            Ui.text(g, pl ? tr("Pause") : tr("Écouter"), mx + 14, my + 27, Ui.font(400, 14), Ui.text());
+            Ui.glyph(g, pl ? "pause" : "play", Ui.text(), mx + mw - 32, my + 12, 20);
+            if (open) ctx.button(mx, my, mw, mh, () -> { closeMenu(); toggleVoice(m, -1); });
         } else {
             Ui.text(g, tr("Copier"), mx + 14, my + 27, Ui.font(400, 14), Ui.text());
             Ui.glyph(g, "copy", Ui.text(), mx + mw - 32, my + 12, 20);
@@ -1456,7 +1771,7 @@ public final class MessagesApp extends App {
         if (!group) { Ui.text(g, Online.format(key), Ui.W / 2.0, y + 12, Ui.font(400, 12), Ui.text2(), Ui.Align.CENTER); y += 18; }
         y += 10;
         // Boutons d'action
-        String[][] acts = group ? new String[][]{{"people", N_("Membres")}} : new String[][]{{"call", N_("appeler")}, {"video", N_("FaceTime")}, {"user", N_("contact")}};
+        String[][] acts = group ? new String[][]{{"people", N_("Membres")}} : new String[][]{{"call", N_("appeler")}, {"video", N_("vidéo")}, {"user", N_("contact")}};
         double bw = group ? 90 : (Ui.W - 24 - 16) / 3.0;
         double bx = group ? (Ui.W - bw) / 2 : 12;
         for (String[] a : acts) {
@@ -1467,7 +1782,7 @@ public final class MessagesApp extends App {
             ctx.button(bx, y, bw, 54, () -> {
                 switch (act) {
                     case "appeler" -> fr.zeffut.mcphone.client.net.Calls.get().call(key, false);
-                    case "FaceTime" -> fr.zeffut.mcphone.client.net.Calls.get().call(key, true);
+                    case "vidéo" -> fr.zeffut.mcphone.client.net.Calls.get().call(key, true);
                     case "contact" -> PhoneOS.get().<ContactsApp>app("contacts").add(key);
                     default -> { }
                 }

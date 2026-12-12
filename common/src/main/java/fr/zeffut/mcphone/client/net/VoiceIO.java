@@ -104,9 +104,9 @@ public final class VoiceIO {
     public boolean running() { return running; }
 
     /** Muet dans le téléphone, ou dans Simple Voice Chat s'il est installé. */
-    public boolean muted() { return muted || SvcBridge.muted(); }
+    /** Micro du téléphone coupé (indépendant de Simple Voice Chat : son mute ne coupe pas les appels). */
+    public boolean muted() { return muted; }
 
-    public boolean svcMuted() { return SvcBridge.muted(); }
 
     public void setMuted(boolean m) { muted = m; }
 
@@ -123,7 +123,7 @@ public final class VoiceIO {
     public void start(Consumer<byte[]> onFrame, BooleanSupplier hd, BooleanSupplier opus) {
         if (running) return;
         int gen = begin();
-        thread(() -> captureLoop(gen, onFrame, hd, opus, true), "mcphone-micro");
+        thread(() -> captureLoop(gen, new Sender(onFrame, hd, opus), true), "mcphone-micro");
         thread(() -> playLoop(gen), "mcphone-hautparleur");
     }
 
@@ -131,7 +131,14 @@ public final class VoiceIO {
     public void record(Consumer<byte[]> onFrame) {
         if (running) stop();
         int gen = begin();
-        thread(() -> captureLoop(gen, onFrame, () -> false, () -> false, false), "mcphone-messagerie");
+        thread(() -> captureLoop(gen, new Sender(onFrame, () -> false, () -> false), false), "mcphone-messagerie");
+    }
+
+    /** Message vocal (Messages) : PCM 24 kHz nettoyé, trame par trame (40 ms), rien n'est coupé. */
+    public void capture(Consumer<short[]> onPcm) {
+        if (running) stop();
+        int gen = begin();
+        thread(() -> captureLoop(gen, onPcm::accept, false), "mcphone-vocal");
     }
 
     private int begin() {
@@ -419,7 +426,13 @@ public final class VoiceIO {
     // ---- Envoi ----------------------------------------------------------------------------------------
 
     /** Encodeur de la voix pour un appel (Opus si possible, sinon µ-law). */
-    private final class Sender {
+    /** Destination des trames du micro (PCM 24 kHz, 40 ms). */
+    private interface Sink {
+        void send(short[] pcm);
+        default void flush() {}
+    }
+
+    private final class Sender implements Sink {
         final Consumer<byte[]> onFrame;
         final BooleanSupplier hd, opus;
         OpusEncoder enc;
@@ -431,7 +444,7 @@ public final class VoiceIO {
             this.onFrame = onFrame; this.hd = hd; this.opus = opus;
         }
 
-        void send(short[] pcm) {
+        public void send(short[] pcm) {
             boolean direct = hd.getAsBoolean();
             if (opus.getAsBoolean()) {
                 try {
@@ -493,7 +506,7 @@ public final class VoiceIO {
         int heldSeq;
 
         /** Fin de phrase : la trame mise de côté part seule. */
-        void flush() {
+        public void flush() {
             byte[] a = held;
             if (a == null) return;
             held = null;
@@ -517,6 +530,16 @@ public final class VoiceIO {
     }
 
     /** Nettoyage du micro : passe-haut (souffle, bruit de bureau, « pop ») + réglage automatique du volume. */
+    /** Micros disponibles (noms OpenAL). */
+    public static java.util.List<String> microphones() {
+        try {
+            java.util.List<String> l = org.lwjgl.openal.ALUtil.getStringList(0L, ALC11.ALC_CAPTURE_DEVICE_SPECIFIER);
+            return l == null ? java.util.List.of() : l;
+        } catch (Throwable e) {
+            return java.util.List.of();
+        }
+    }
+
     private static final class MicCleaner {
         double hpX, hpY; // passe-haut un pôle, ~100 Hz
         double agc = 1.0;
@@ -542,14 +565,16 @@ public final class VoiceIO {
         }
     }
 
-    private void captureLoop(int gen, Consumer<byte[]> onFrame, BooleanSupplier hd, BooleanSupplier opus, boolean gate) {
-        Sender sender = new Sender(onFrame, hd, opus);
+    private void captureLoop(int gen, Sink sender, boolean gate) {
         String fake = System.getenv("MCPHONE_FAKE_MIC");
-        if (fake != null) { fakeMic(gen, sender, Double.parseDouble(fake)); return; }
+        if (fake != null) { fakeMic(gen, sender, Double.parseDouble(fake), gate); return; }
         MicCleaner cleaner = new MicCleaner();
         long dev = 0;
         try {
-            dev = ALC11.alcCaptureOpenDevice((ByteBuffer) null, RATE, AL10.AL_FORMAT_MONO16, FRAME * 8);
+            // Micro choisi dans les réglages du téléphone (indépendant de celui de Voice Chat), sinon celui par défaut.
+            String want = fr.zeffut.mcphone.client.data.PhoneData.get().settings.micDevice;
+            if (want != null && !want.isEmpty()) dev = ALC11.alcCaptureOpenDevice(want, RATE, AL10.AL_FORMAT_MONO16, FRAME * 8);
+            if (dev == 0) dev = ALC11.alcCaptureOpenDevice((ByteBuffer) null, RATE, AL10.AL_FORMAT_MONO16, FRAME * 8);
             if (dev == 0) { micError = fr.zeffut.mcphone.client.ui.I18n.tr("Micro introuvable"); return; }
             ALC11.alcCaptureStart(dev);
             ByteBuffer buf = ByteBuffer.allocateDirect(FRAME * 2).order(ByteOrder.nativeOrder());
@@ -574,7 +599,7 @@ public final class VoiceIO {
                 double rms = Math.sqrt(sum / FRAME) / 32768.0;
                 level = (float) Math.min(1, rms * 6);
                 if (gate) {
-                    if (muted || SvcBridge.muted()) { hold = 0; sender.flush(); continue; }
+                    if (muted) { hold = 0; sender.flush(); continue; }
                     if (rms >= GATE_OPEN || (hold > 0 && rms >= GATE_HOLD)) hold = HANGOVER;
                     else if (hold > 0) hold--;
                     if (hold == 0) { sender.flush(); continue; } // silence
@@ -594,7 +619,7 @@ public final class VoiceIO {
     }
 
     /** Tests : faux micro (voix synthétique : son modulé, avec des pauses comme une vraie conversation). */
-    private void fakeMic(int gen, Sender sender, double freq) {
+    private void fakeMic(int gen, Sink sender, double freq, boolean gate) {
         long t0 = System.nanoTime(), n = 0;
         double phase = 0;
         try {
@@ -611,7 +636,10 @@ public final class VoiceIO {
                     pcm[i] = (short) (Math.sin(phase) * 9000 * env);
                 }
                 level = talking ? 0.5f : 0;
-                if (!talking || muted) { sender.flush(); continue; }
+                if (!talking || muted) {
+                    if (gate) { sender.flush(); continue; }
+                    java.util.Arrays.fill(pcm, (short) 0); // message vocal : les silences sont gardés
+                }
                 sender.send(pcm);
             }
         } catch (InterruptedException ignored) { }

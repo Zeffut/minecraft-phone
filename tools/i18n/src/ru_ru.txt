@@ -652,6 +652,47 @@ Un groupe compte %s personnes au plus|В группе может быть не �
 Tu ne peux ajouter que tes amis : %s|Можно добавлять только друзей: %s
 Message trop long|Сообщение слишком длинное
 %s : impossible de fusionner les appels|%s: невозможно объединить звонки
+Micro du téléphone|Микрофон телефона
+Par défaut|По умолчанию
+Le micro des appels est indépendant de Simple Voice Chat : couper ton micro dans Voice Chat ne coupe pas tes appels, et inversement.|Микрофон звонков не зависит от Simple Voice Chat: если выключить микрофон в Voice Chat, звонки не отключатся, и наоборот.
+Sons|Звуки
+Sonnerie|Рингтон
+Son des messages|Звук сообщений
+Touche un son pour l'écouter.|Нажми на звук, чтобы прослушать.
+Classique|Классика
+Cristal|Кристалл
+Marimba|Маримба
+Rétro|Ретро
+Gouttes|Капли
+Guitare|Гитара
+Flûte|Флейта
+Harpe|Арфа
+Note|Нота
+Bulle|Пузырёк
+Clochette|Колокольчик
+Pop|Поп
+Éclat|Искра
+%s n'accepte pas les appels vidéo en ce moment|%s сейчас не принимает видеозвонки
+Appels audio et vidéo en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.|Звонки и видеозвонки напрямую с контактами: гораздо лучше картинка и звук, меньше задержка.
+Cette app arrive avec la mise à jour en ligne du téléphone (SMS, appels, appels vidéo…).|Это приложение появится с онлайн-обновлением телефона (SMS, звонки, видеозвонки…).
+Appel vidéo|Видеозвонок
+Appel vidéo entrant|Входящий видеозвонок
+Appel vidéo · caméra avant   ·   Clic droit : retour à l'appel|Видеозвонок · фронтальная камера   ·   ПКМ: вернуться к звонку
+Appel vidéo…|Видеозвонок…
+Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Звонить тебе по видео могут только друзья. «Никто» отклоняет и их видеозвонки.
+Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Телефон убран: текущий звонок, видеозвонок или музыка остаются на экране. При открытом чате перетащи, чтобы переместить.
+vidéo|видео
+Écouté|Прослушано
+Messages vocaux : ton ami doit mettre à jour le mod|Голосовые: другу нужно обновить мод
+Micro occupé par l'appel|Микрофон занят звонком
+Maintiens le micro pour enregistrer|Удерживайте микрофон для записи
+2 minutes maximum|Не более 2 минут
+Glisser pour annuler|Смахните для отмены
+Message vocal introuvable|Голосовое сообщение не найдено
+Écouter|Слушать
+Réception du message vocal…|Получение голосового…
+Message audio|Аудиосообщение
+un message audio|аудиосообщение
 Le partage du son du PC n'est pas disponible sur Mac.|Трансляция звука с ПК недоступна на Mac.
 Impossible de capturer le son du PC.|Не удалось захватить звук ПК.
 Sur le PC · %s · son partagé|На ПК · %s · звук транслируется

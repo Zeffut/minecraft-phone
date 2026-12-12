@@ -436,7 +436,7 @@ public final class ContactsApp extends App {
         String sub = (p != null ? tr("Joueur %s", p.name()) + " · " : "") + (on.isOnline(c.number()) ? tr("en ligne") : tr("hors ligne"));
         Ui.text(g, sub, Ui.W / 2.0, 234, Ui.font(400, 12), on.isOnline(c.number()) ? Ui.GREEN : Ui.text2(), Ui.Align.CENTER);
         // Actions
-        String[][] acts = {{"comment", N_("message")}, {"call", N_("appel")}, {"video", N_("FaceTime")}, {"money", N_("payer")}};
+        String[][] acts = {{"comment", N_("message")}, {"call", N_("appel")}, {"video", N_("vidéo")}, {"money", N_("payer")}};
         double w = (Ui.W - 24 - 18) / 4.0;
         for (int i = 0; i < 4; i++) {
             double x = 12 + i * (w + 6), y = 252;

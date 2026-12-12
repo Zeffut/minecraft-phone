@@ -42,7 +42,7 @@ Déconnecté
 %s n'est pas disponible
 Tu ne peux appeler que tes amis. Envoie d'abord une demande d'ami à %s.
 %s n'accepte pas les appels en ce moment
-%s n'accepte pas les FaceTime en ce moment
+%s n'accepte pas les appels vidéo en ce moment
 %s n'est pas connecté
 %s est déjà en ligne
 Numéro inconnu

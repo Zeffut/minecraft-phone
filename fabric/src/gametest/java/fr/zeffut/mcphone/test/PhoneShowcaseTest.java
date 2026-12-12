@@ -240,7 +240,7 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
         ctx.waitFor(mc -> !Online.get().friends.isEmpty(), 600);
         String a = await(ctx, "me", 1200).split(" ")[0];
         ctx.waitTicks(40);
-        ctx.runOnClient(mc -> Online.get().sendText(a, "Check out the sunset view from my base, FaceTime?"));
+        ctx.runOnClient(mc -> Online.get().sendText(a, "Check out the sunset view from my base, video call?"));
         mark("B.ready", "1");
         // Répond au FaceTime, garde la vue jusqu'à la fin.
         while (!Files.exists(SC.resolve("A.done"))) {
