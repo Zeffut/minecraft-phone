@@ -238,15 +238,18 @@ public final class Online {
     }
 
     /** Envoie une photo (JPEG réduit, quelques dizaines de Ko). */
-    public void sendPhoto(String key, BufferedImage img) {
+    public void sendPhoto(String key, BufferedImage img) { sendPhoto(key, img, null); }
+
+    /** Envoie une photo puis lance {@code after} (ex. la légende), pour garder l'ordre photo → texte. */
+    public void sendPhoto(String key, BufferedImage img, Runnable after) {
         if (me == null || img == null) return;
-        if (!has("media")) { error("Le relais ne prend pas encore les photos"); return; }
+        if (!has("media")) { error("Le relais ne prend pas encore les photos"); if (after != null) after.run(); return; }
         if (isGroupKey(key) && !has("group")) { error("Le relais ne gère pas encore les groupes"); return; }
         long local = nextLocal++;
         Media.put(-local, img);
         pending.add(pendingMsg(key, "[Photo]", -local, local));
         Media.encode(img, enc -> {
-            if (enc == null) { error("Photo trop lourde"); pending.removeIf(p -> p.local == local); return; }
+            if (enc == null) { error("Photo trop lourde"); pending.removeIf(p -> p.local == local); if (after != null) after.run(); return; }
             Map<String, Object> msg = new HashMap<>();
             if (isGroupKey(key)) { msg.put("t", "gsms"); msg.put("grp", key.substring(2)); }
             else { msg.put("t", "sms"); msg.put("to", key); }
@@ -255,6 +258,7 @@ public final class Online {
             msg.put("mh", enc.h());
             msg.put("local", local);
             if (!PhoneNet.send(msg)) pending.removeIf(p -> p.local == local);
+            if (after != null) after.run();
         });
     }
 
@@ -408,7 +412,8 @@ public final class Online {
                     fr.zeffut.mcphone.client.apps.MessagesApp app = os.app("messages");
                     String body = msg.media > 0 ? "Photo" : msg.body;
                     if (os.current() != app || !key.equals(app.openThread())) {
-                        os.notify("messages", msg.isGroup() ? title(key) : displayName(msg.src), msg.isGroup() ? displayName(msg.src) + " : " + body : body);
+                        os.notify("messages", msg.isGroup() ? title(key) : displayName(msg.src), msg.isGroup() ? displayName(msg.src) + " : " + body : body,
+                                () -> { if (app != null) app.openWith(key); });
                     } else markRead(key);
                     if (app != null) app.arrived(msg);
                 }
@@ -514,7 +519,11 @@ public final class Online {
                     PhoneOS.get().notify("bank", "Virement reçu", "+" + r.get("amount").getAsLong() + " ém de " + displayName(from.number()));
                 }
             }
-            case "error" -> error(str(m, "msg"));
+            case "error" -> {
+                error(str(m, "msg"));
+                // Envoi refusé par le relais : la bulle « Envoi… » disparaît.
+                if ("sms".equals(str(m, "ref")) && !pending.isEmpty()) pending.remove(pending.size() - 1);
+            }
             case "kicked" -> error(str(m, "reason"));
             default -> Calls.get().handle(t, m);
         }

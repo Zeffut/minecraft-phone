@@ -177,6 +177,7 @@ public final class MessagesApp extends App {
     private void setAttach(BufferedImage img) {
         attach = img == null ? null : Photos.scale(img, 900);
         attachT0 = now();
+        if (screen == Screen.THREAD) input.focus();
     }
 
     private void openThread(String key, boolean animate) {
@@ -275,8 +276,9 @@ public final class MessagesApp extends App {
         if (screen == Screen.COMPOSE) { sendFromCompose(body); return; }
         if (thread == null) return;
         Online on = Online.get();
-        if (attach != null) { on.sendPhoto(thread, attach); attach = null; }
-        if (!body.isEmpty()) on.sendText(thread, body);
+        String key = thread;
+        if (attach != null) { on.sendPhoto(key, attach, body.isEmpty() ? null : () -> on.sendText(key, body)); attach = null; }
+        else if (!body.isEmpty()) on.sendText(key, body);
         on.typing(thread, false);
         input.set("");
         stickBottom = true;
@@ -308,8 +310,8 @@ public final class MessagesApp extends App {
 
     private void deliver(String key, String body, BufferedImage photo) {
         Online on = Online.get();
-        if (photo != null) on.sendPhoto(key, photo);
-        if (!body.isEmpty()) on.sendText(key, body);
+        if (photo != null) on.sendPhoto(key, photo, body.isEmpty() ? null : () -> on.sendText(key, body));
+        else if (!body.isEmpty()) on.sendText(key, body);
         stickBottom = true;
         PhoneOS.playSound(SoundEvents.PLAYER_ATTACK_SWEEP, 2.0f, 0.18f);
     }
@@ -541,7 +543,8 @@ public final class MessagesApp extends App {
             viewDragY = 0;
             return true;
         }
-        if (menuMsg != null || picker) return true; // pas de défilement derrière un menu
+        if (picker) { pickerDrag = !horizontal; pickerBase = pickerScroll.offset(); return true; }
+        if (menuMsg != null) return true; // pas de défilement derrière un menu
         if (screen == Screen.LIST && horizontal && navT0 + NAV_DUR < now()) {
             for (Map.Entry<String, Double> e : rowY.entrySet()) {
                 if (y >= e.getValue() && y < e.getValue() + 76) {
@@ -558,8 +561,12 @@ public final class MessagesApp extends App {
         return false;
     }
 
+    private boolean pickerDrag;
+    private double pickerBase;
+
     @Override
     public void drag(double dx, double dy) {
+        if (picker) { if (pickerDrag) pickerScroll.jumpTo(pickerBase - dy); return; }
         if (viewMedia != 0) { viewDragY = Math.max(-40, dy); return; }
         if (swipeDragging) {
             double v = swipeBase + dx;
@@ -1053,6 +1060,7 @@ public final class MessagesApp extends App {
         Shape clip = g.getClip();
         g.clip(new Rectangle.Double(0, gy, Ui.W, Ui.H - gy));
         double s = (Ui.W - 24 - 8) / 3.0;
+        pickerScroll.setMax(Math.ceil(Math.min(30, files.size()) / 3.0) * (s + 4) + 20, Ui.H - gy);
         if (files.isEmpty()) Ui.text(g, "Aucune photo pour l'instant", Ui.W / 2.0, gy + 60, Ui.font(400, 13), Ui.text2(), Ui.Align.CENTER);
         for (int i = 0; i < Math.min(30, files.size()); i++) {
             double x = 12 + (i % 3) * (s + 4), yy = gy + (i / 3) * (s + 4) - pickerScroll.offset();
@@ -1471,7 +1479,7 @@ public final class MessagesApp extends App {
     @Override
     public void onScroll(double dy) {
         if (viewMedia != 0) return;
-        if (picker) { pickerScroll.scrollBy(dy); return; }
+        if (picker) { pickerScroll.jumpTo(pickerScroll.offset() + dy); return; }
         super.onScroll(dy);
     }
 }

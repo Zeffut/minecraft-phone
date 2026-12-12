@@ -107,7 +107,7 @@ public final class PhoneOS {
     private double toastT;
 
     // Bannière de notification
-    private record Banner(String app, String title, String body, double t0) {}
+    private record Banner(String app, String title, String body, double t0, Runnable onTap) {}
     private final Deque<Banner> banners = new ArrayDeque<>();
 
     private PhoneOS() {
@@ -219,12 +219,15 @@ public final class PhoneOS {
     public void badge(String app, int delta) { badges.merge(app, delta, Integer::sum); }
 
     /** Notification : bannière en haut de l'écran du téléphone + son. */
-    public void notify(String app, String title, String body) {
+    public void notify(String app, String title, String body) { notify(app, title, body, null); }
+
+    /** Notification dont la bannière, touchée, ouvre l'app puis lance {@code onTap} (ex. la bonne conversation). */
+    public void notify(String app, String title, String body, Runnable onTap) {
         if (!PhoneData.get().settings.notifications) return;
         if ((current == null || !current.id.equals(app)) && !app.equals("messages")) badge(app, 1);
         NotificationCenter.add(app, title, body);
         if (PhoneData.get().settings.dnd) return; // Ne pas déranger : ni bannière ni son
-        banners.addLast(new Banner(app, title, body, -1));
+        banners.addLast(new Banner(app, title, body, -1, onTap));
         while (banners.size() > 3) banners.removeFirst();
         playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.6f, 0.6f);
         fr.zeffut.mcphone.client.PhoneHud.notify(app, title, body);
@@ -438,6 +441,7 @@ public final class PhoneOS {
             Banner b = banners.removeFirst();
             click();
             open(b.app);
+            if (b.onTap != null) b.onTap.run();
             return;
         }
         // Barre d'accueil (bas de l'écran) = retour à l'accueil
@@ -1025,7 +1029,7 @@ public final class PhoneOS {
     private void renderBanner(Graphics2D g, double t) {
         Banner b = banners.peekFirst();
         if (b == null) return;
-        if (b.t0 < 0) { banners.removeFirst(); b = new Banner(b.app, b.title, b.body, t); banners.addFirst(b); }
+        if (b.t0 < 0) { banners.removeFirst(); b = new Banner(b.app, b.title, b.body, t, b.onTap); banners.addFirst(b); }
         double age = t - b.t0;
         if (age > 4.5) { banners.removeFirst(); return; }
         double in = Math.min(1, age / 0.35), out = Math.min(1, Math.max(0, (4.5 - age) / 0.35));

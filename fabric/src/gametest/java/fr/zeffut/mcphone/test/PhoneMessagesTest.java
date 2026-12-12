@@ -249,6 +249,25 @@ public class PhoneMessagesTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> { PhoneOS.get().back(); PhoneOS.get().back(); });
             ctx.waitTicks(10);
 
+            // ---- « + » → Appareil photo → « Utiliser la photo » → pièce jointe → envoi ----
+            ctx.runOnClient(mc -> app().openWith(steve));
+            ctx.waitTicks(15);
+            ctx.runOnClient(mc -> app().testOpenPicker());
+            ctx.waitTicks(20);
+            tap(ctx, 70, Ui.H - 300 + 45);
+            ctx.waitTicks(30);
+            ctx.getInput().pressKey(InputConstants.KEY_SPACE);
+            ctx.waitTicks(30);
+            shot(ctx, "m23-camera-revue");
+            tap(ctx, Ui.W - 70, Ui.H - 62);
+            ctx.waitTicks(20);
+            shot(ctx, "m24-piece-jointe");
+            if (ctx.computeOnClient(mc -> PhoneOS.get().current() != app())) throw new AssertionError("Retour à Messages attendu après la photo");
+            ctx.getInput().typeChars("Et voilà la mienne !");
+            ctx.getInput().pressKey(InputConstants.KEY_RETURN);
+            ctx.waitTicks(40);
+            shot(ctx, "m25-photo-et-texte");
+
             // ---- Mode sombre ----
             ctx.runOnClient(mc -> { PhoneData.get().settings.dark = true; app().openWith(steve); });
             ctx.waitTicks(25);
