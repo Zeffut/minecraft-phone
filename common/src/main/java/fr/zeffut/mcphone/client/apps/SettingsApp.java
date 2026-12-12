@@ -22,25 +22,25 @@ public final class SettingsApp extends App {
         }
     }
 
-    private static final String[] L4 = {"all", "fof", "friends", "nobody"};
-    private static final String[] N4 = {"Tout le monde", "Amis d'amis", "Mes amis", "Personne"};
-    private static final Choice SMS = new Choice("sms", "Messages", "friends", new String[]{"all", "fof", "friends"},
-            new String[]{"Tout le monde", "Amis d'amis", "Mes amis"},
-            "Les autres ne peuvent pas t'écrire directement : leur premier message arrive avec une demande d'ami, que tu acceptes ou non. Tu peux toujours répondre à quelqu'un qui t'a écrit.");
-    private static final Choice CALLS = new Choice("calls", "Appels", "friends", L4, N4,
-            "Qui peut te faire sonner. Les autres entendent que tu n'acceptes pas leurs appels.");
-    private static final Choice VIDEO = new Choice("video", "FaceTime", "friends", L4, N4,
-            "Qui peut t'appeler en vidéo.");
-    private static final Choice MONEY = new Choice("money", "Virements", "friends", L4, N4,
-            "Qui peut t'envoyer des émeraudes à la MineBanque.");
+    // Règle de base : seuls les amis réciproques peuvent communiquer. Ces réglages ne font qu'ajouter des restrictions.
+    private static final String[] LF = {"friends", "nobody"};
+    private static final String[] NF = {"Mes amis", "Personne"};
+    private static final Choice SMS = new Choice("sms", "Messages", "friends", LF, NF,
+            "Seuls tes amis peuvent t'écrire, c'est la règle. « Personne » coupe aussi les messages de tes amis.");
+    private static final Choice CALLS = new Choice("calls", "Appels", "friends", LF, NF,
+            "Seuls tes amis peuvent t'appeler. « Personne » refuse aussi leurs appels.");
+    private static final Choice VIDEO = new Choice("video", "FaceTime", "friends", LF, NF,
+            "Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs FaceTime.");
+    private static final Choice MONEY = new Choice("money", "Virements", "friends", LF, NF,
+            "Seuls tes amis peuvent t'envoyer des émeraudes. « Personne » refuse tous les virements.");
     private static final Choice ADDS = new Choice("adds", "Demandes d'ami", "all", new String[]{"all", "fof", "nobody"},
             new String[]{"Tout le monde", "Amis d'amis", "Personne"},
             "Qui peut t'envoyer une demande d'ami. Avec « Personne », c'est toi qui fais les demandes.");
-    private static final Choice ONLINE = new Choice("online", "Statut en ligne", "friends", L4, N4,
-            "Qui voit le point vert quand tu es connecté.");
+    private static final Choice ONLINE = new Choice("online", "Statut en ligne", "friends", LF, NF,
+            "Qui voit le point vert quand tu es connecté. Jamais les inconnus.");
     private static final Choice NUMBER = new Choice("number", "Mon numéro", "all", new String[]{"all", "friends"},
             new String[]{"Tout le monde", "Mes amis"},
-            "Avec « Mes amis », ton numéro est masqué dans les recherches, les demandes et la liste des joueurs du serveur, et on ne peut plus te trouver en le tapant. Les gens que tu appelles ou à qui tu écris le voient toujours.");
+            "Avec « Mes amis », ton numéro est masqué dans les recherches, les demandes et la liste des joueurs du serveur, et on ne peut plus te trouver en le tapant.");
     private static final Choice PHONE = new Choice("phone", "Téléphone en main", "all", new String[]{"all", "friends", "nobody"},
             new String[]{"Tout le monde", "Mes amis", "Personne"},
             "Qui, sur ton serveur, voit le téléphone dans ta main quand tu le sors.");
@@ -220,7 +220,7 @@ public final class SettingsApp extends App {
             choiceRow(g, ctx, "call", Ui.GREEN, CALLS, false);
             choiceRow(g, ctx, "video", Ui.GREEN, VIDEO, false);
             choiceRow(g, ctx, "money", new Color(0x30A14E), MONEY, true);
-            note(g, "Anti-spam : par défaut, seuls tes amis t'appellent et t'écrivent directement.");
+            note(g, "Sécurité : personne ne peut te joindre sans être ton ami des deux côtés (demande acceptée). Ici, tu peux restreindre encore.");
 
             section(g, "Amis", 4);
             choiceRow(g, ctx, "user", Ui.ACCENT, ADDS, false);
@@ -240,7 +240,7 @@ public final class SettingsApp extends App {
             section(g, "Appels", 2);
             toggleRow(g, ctx, "bolt", Ui.ORANGE, "Appels directs (HD)", () -> s.directCalls, v -> s.directCalls = v, false);
             toggleRow(g, ctx, "moon", new Color(0x5E5CE6), "Ne pas déranger", () -> s.dnd, v -> s.dnd = v, true);
-            note(g, "Appels directs : avec tes amis, l'appel passe d'ordinateur à ordinateur (meilleure qualité) ; ton ami peut alors voir ton adresse IP. Désactive-le pour tout faire passer par le relais.");
+            note(g, "Appels directs : l'appel avec un ami passe d'ordinateur à ordinateur (meilleure qualité) ; ton ami peut alors voir ton adresse IP. Désactive-le pour tout faire passer par le relais.");
 
             section(g, null, 1);
             linkRow(g, ctx, "block", Ui.RED, "Joueurs bloqués", on.blocked.isEmpty() ? "Aucun" : String.valueOf(on.blocked.size()),

@@ -166,7 +166,7 @@ public final class ContactsApp extends App {
             Ui.fill(g, Ui.alpha(Ui.ACCENT, glow), 12, y, Ui.W - 24, h, 14);
             Ui.avatar(g, p.name(), p.uuid(), 38, y + 29, 16);
             Ui.text(g, Ui.ellipsize(g, p.name(), Ui.font(600, 14), 96), 62, y + 25, Ui.font(600, 14), Ui.text());
-            Ui.text(g, note ? "veut t'écrire" : "veut être ton ami", 62, y + 41, Ui.font(400, 11), Ui.text2());
+            Ui.text(g, "veut être ton ami", 62, y + 41, Ui.font(400, 11), Ui.text2());
             if (note) Ui.text(g, Ui.ellipsize(g, "« " + r.note() + " »", Ui.font(400, 12), Ui.W - 74), 24, y + 64, Ui.font(400, 12), Ui.text());
             pill(g, ctx, "Accepter", Ui.W - 136, y + 15, 80, 28, Ui.ACCENT, Color.WHITE, () -> {
                 Online.friendAction("friend_accept", p.uuid());
@@ -384,7 +384,7 @@ public final class ContactsApp extends App {
         Ui.fill(g, Ui.separator(), 26, y + 43.5, Ui.W - 38, 0.7, 0);
         number.draw(g, ctx, 26, y + 58, Ui.W - 52, 20, Ui.font(400, 15), Ui.text());
         y += 104;
-        for (String l : Ui.wrap(g, "Le numéro de chaque joueur est affiché dans son app Contacts. Il reçoit une demande d'ami à accepter.", Ui.font(400, 12), Ui.W - 40)) {
+        for (String l : Ui.wrap(g, "Le numéro de chaque joueur est affiché dans son app Contacts. Il reçoit une demande d'ami : vous pourrez vous écrire et vous appeler une fois qu'il l'aura acceptée.", Ui.font(400, 12), Ui.W - 40)) {
             Ui.text(g, l, 20, y, Ui.font(400, 12), Ui.text2());
             y += 16;
         }

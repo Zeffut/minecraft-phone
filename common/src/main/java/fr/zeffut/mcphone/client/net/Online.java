@@ -652,8 +652,8 @@ public final class Online {
                 if (!m.get("set").getAsBoolean()) {
                     // Première connexion avec cette version : réglages anti-spam recommandés.
                     PhoneNet.send(Map.of("t", "privacy_set", "privacy", Map.of()));
-                    if (first) PhoneOS.get().notify("settings", "Anti-spam activé",
-                            "Seuls tes amis peuvent t'appeler et t'écrire directement. Réglages › Confidentialité pour changer.");
+                    if (first) PhoneOS.get().notify("contacts", "Amis seulement",
+                            "Pour ta sécurité, seuls tes amis peuvent t'écrire, t'appeler ou te payer. Ajoute-les dans Contacts.");
                 }
                 boolean show = !"nobody".equals(priv("phone", "all"));
                 if (PhoneData.get().settings.showToOthers != show && !first) { PhoneData.get().settings.showToOthers = show; PhoneData.save(); }
@@ -662,7 +662,7 @@ public final class Online {
                 Person p = person(m.getAsJsonObject("peer"));
                 String note = str(m, "note");
                 if ("request".equals(str(m, "kind"))) {
-                    PhoneOS.get().notify("contacts", p.name(), note.isEmpty() ? "veut être ton ami" : "veut t'écrire : « " + note + " »");
+                    PhoneOS.get().notify("contacts", p.name(), "veut être ton ami");
                 } else {
                     PhoneOS.get().notify("contacts", p.name(), "a accepté ta demande. Vous êtes amis !");
                     PhoneOS.playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1.6f, 0.35f);

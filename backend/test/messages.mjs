@@ -43,6 +43,11 @@ check(Array.isArray(okA.features) && okA.features.includes("media"), "auth_ok an
 await a.wait("state"); await b.wait("state"); const stC = await c.wait("state");
 check(Array.isArray(stC.messages) && Array.isArray(stC.contacts) && Array.isArray(stC.people), "state garde ses anciens champs");
 const A = okA.me.number, B = okB.me.number, C = okC.me.number;
+// Règle « amis seulement » : tout le monde est ami avec tout le monde avant de s'écrire.
+const sleepF = ms => new Promise(r => setTimeout(r, ms));
+for (const [x, y, ux, uy] of [[a, b, okA.me.uuid, okB.me.uuid], [a, c, okA.me.uuid, okC.me.uuid], [b, c, okB.me.uuid, okC.me.uuid]]) {
+  x.send({ t: "friend_req", uuid: uy }); await sleepF(200); y.send({ t: "friend_accept", uuid: ux }); await sleepF(200);
+}
 
 // SMS simple : format inchangé (pas de champ en plus).
 a.send({ t: "sms", to: B, body: "Salut", local: 7 });

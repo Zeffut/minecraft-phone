@@ -33,6 +33,11 @@ const ok = (cond, what) => { if (!cond) throw new Error("ÉCHEC : " + what); con
 
 const A = client("PartyHost", "a"), B = client("PartyGuest", "b");
 await Promise.all([A.ready, B.ready]);
+// Règle « amis seulement » : l'hôte et l'invité doivent être amis réciproques.
+A.send({ t: "friend_req", uuid: B.me.uuid });
+await wait(300);
+B.send({ t: "friend_accept", uuid: A.me.uuid });
+await wait(300);
 A.send({ t: "party_new" });
 const p = await A.next("party");
 ok(p.host === A.me.uuid && p.members.length === 1, "création de l'écoute");
