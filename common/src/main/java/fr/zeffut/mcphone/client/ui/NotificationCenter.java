@@ -49,11 +49,13 @@ final class NotificationCenter {
             int shown = 0;
             for (Item it : new ArrayList<>(history)) {
                 if (y + 68 > Ui.H - 70) break;
-                Ui.fill(g, new Color(250, 250, 252, 225), 10, y, Ui.W - 20, 62, 18);
+                // Carte en verre : claire, ou sombre avec le mode sombre.
+                boolean dk = Ui.dark();
+                Ui.fill(g, dk ? new Color(38, 38, 42, 230) : new Color(250, 250, 252, 225), 10, y, Ui.W - 20, 62, 18);
                 Ui.drawImage(g, Ui.icon(it.app), 20, y + 12, 38, 38);
-                Ui.text(g, Ui.ellipsize(g, it.title, Ui.font(600, 13), 150), 68, y + 26, Ui.font(600, 13), new Color(0x1C1C1E));
-                Ui.text(g, ago(it.at), Ui.W - 22, y + 26, Ui.font(400, 10), new Color(0x6C6C70), Ui.Align.RIGHT);
-                Ui.text(g, Ui.ellipsize(g, it.body, Ui.font(400, 12), 186), 68, y + 44, Ui.font(400, 12), new Color(0x3A3A3F));
+                Ui.text(g, Ui.ellipsize(g, it.title, Ui.font(600, 13), 150), 68, y + 26, Ui.font(600, 13), dk ? Color.WHITE : new Color(0x1C1C1E));
+                Ui.text(g, ago(it.at), Ui.W - 22, y + 26, Ui.font(400, 10), dk ? new Color(0x98989F) : new Color(0x6C6C70), Ui.Align.RIGHT);
+                Ui.text(g, Ui.ellipsize(g, it.body, Ui.font(400, 12), 186), 68, y + 44, Ui.font(400, 12), dk ? new Color(0xD1D1D6) : new Color(0x3A3A3F));
                 Item item = it;
                 c.button(10, y, Ui.W - 20, 62, () -> { history.remove(item); os.closePanels(); os.open(item.app); });
                 y += 70;

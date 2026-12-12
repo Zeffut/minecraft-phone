@@ -91,6 +91,8 @@ public final class Online {
     public final Map<Long, Long> confirmed = new HashMap<>();
     /** Messages envoyés pas encore confirmés par le relais. */
     public final List<Msg> pending = new ArrayList<>();
+    /** Envois retenus par le relais tant que le destinataire n'a pas accepté la demande d'ami (numéros d'envoi locaux). */
+    public final Set<Long> held = new HashSet<>();
     /** Groupe créé à la demande : référence -> premier message à envoyer. */
     private final Map<String, Runnable> groupWaiters = new HashMap<>();
     /** Dernier groupe créé (pour ouvrir sa conversation). */
@@ -433,6 +435,33 @@ public final class Online {
         return img;
     }
 
+    /** Suppression auto (Réglages > Stockage) : les messages plus anciens que la durée choisie ne sont plus gardés. */
+    public void dropOld() {
+        long cut = fr.zeffut.mcphone.client.data.Storage.cutoff();
+        if (cut > 0) messages.removeIf(x -> x.ts > 0 && x.ts < cut);
+    }
+
+    /** L'envoi attend que le destinataire accepte la demande d'ami. */
+    public boolean isHeld(Msg m) { return m.pending() && held.contains(m.local); }
+
+    /**
+     * Demande d'ami, si cette version du mod la connaît (méthode ajoutée par la mise à jour « amis ») ; false sinon.
+     */
+    public boolean friendsSupported() { return friendMethod() != null; }
+
+    public boolean askFriend(String number) {
+        java.lang.reflect.Method mt = friendMethod();
+        if (mt == null) return false;
+        try { mt.invoke(this, number); return true; } catch (Exception e) { return false; }
+    }
+
+    private java.lang.reflect.Method friendMethod() {
+        for (String n : new String[]{"addFriend", "requestFriend", "friendRequest", "sendFriendRequest"}) {
+            try { return getClass().getMethod(n, String.class); } catch (NoSuchMethodException ignored) { }
+        }
+        return null;
+    }
+
     public void error(String msg) {
         lastError = msg;
         lastErrorAt = System.currentTimeMillis();
@@ -452,11 +481,13 @@ public final class Online {
                 features.clear();
                 if (m.has("features") && m.get("features").isJsonArray()) for (JsonElement e : m.getAsJsonArray("features")) features.add(e.getAsString());
                 pending.clear();
+                held.clear();
             }
             case "state" -> {
                 setMe(m.getAsJsonObject("me"));
                 messages.clear();
                 for (JsonElement e : m.getAsJsonArray("messages")) messages.add(msg(e.getAsJsonObject()));
+                dropOld();
                 contacts(m);
                 posts.clear();
                 for (JsonElement e : m.getAsJsonArray("posts")) posts.add(post(e.getAsJsonObject()));
@@ -481,6 +512,7 @@ public final class Online {
                 if (m.has("local") && m.get("local").isJsonPrimitive() && m.get("local").getAsJsonPrimitive().isNumber()) {
                     long local = m.get("local").getAsLong();
                     if (pending.removeIf(p -> p.local == local)) confirmed.put(msg.canon(), local);
+                    held.remove(local);
                     BufferedImage img = Media.get(-local);
                     if (img != null && msg.media > 0) Media.adopt(msg.media, img, -local);
                 }
@@ -642,16 +674,25 @@ public final class Online {
             }
             case "bank_audit" -> { }
             case "error" -> {
+                boolean sms = "sms".equals(str(m, "ref"));
+                Long local = m.has("local") && m.get("local").isJsonPrimitive() && m.get("local").getAsJsonPrimitive().isNumber()
+                        ? m.get("local").getAsLong() : null;
+                if (sms && m.has("held") && m.get("held").isJsonPrimitive() && m.get("held").getAsBoolean()) {
+                    // Pas encore amis : le message est gardé jusqu'à l'acceptation (pas un échec).
+                    if (m.has("peer") && m.get("peer").isJsonObject()) person(m.getAsJsonObject("peer"));
+                    Msg p = null;
+                    if (local != null) for (Msg x : pending) if (x.local == local) p = x;
+                    if (p == null && !pending.isEmpty()) p = pending.get(pending.size() - 1);
+                    if (p != null) held.add(p.local);
+                    break;
+                }
                 error(str(m, "msg"));
                 // Envoi refusé par le relais : la bulle « Envoi… » disparaît.
-                if ("sms".equals(str(m, "ref")) && !pending.isEmpty()) pending.remove(pending.size() - 1);
-                // Demande d'ami refusée par le relais : on retire l'affichage « Envoyée » anticipé.
-                if ("friend".equals(str(m, "ref"))) PhoneNet.send(Map.of("t", "sync_social"));
-                if (m.has("held") && m.get("held").getAsBoolean() && m.has("peer") && m.get("peer").isJsonObject()) {
-                    Person p = person(m.getAsJsonObject("peer"));
-                    if (outgoing.stream().noneMatch(r -> r.person().uuid().equals(p.uuid())))
-                        outgoing.add(0, new Request(p, str(m, "msg"), System.currentTimeMillis()));
+                if (sms && !pending.isEmpty()) {
+                    if (local == null || !pending.removeIf(x -> x.local == local)) pending.remove(pending.size() - 1);
                 }
+                // Demande d'ami refusée par le relais : on resynchronise la liste.
+                if ("friend".equals(str(m, "ref"))) PhoneNet.send(Map.of("t", "sync_social"));
             }
             case "kicked" -> error(str(m, "reason"));
             default -> Calls.get().handle(t, m);
