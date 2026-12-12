@@ -15,7 +15,7 @@ import java.util.List;
 
 /**
  * Galerie façon Photos d'iOS : grille, ouverture plein écran avec zoom depuis la vignette, balayage entre les
- * photos, glisser vers le bas pour fermer, favoris, partage (Messages, Blocstagram, fond d'écran), suppression.
+ * photos, glisser vers le bas pour fermer, favoris, partage (Messages, fond d'écran), suppression.
  */
 public final class GalleryApp extends App {
     private static final String[] TABS = {"Bibliothèque", "Favoris", "Captures"};

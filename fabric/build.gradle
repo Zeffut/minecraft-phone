@@ -40,6 +40,9 @@ dependencies {
     // Codec vidéo H.264 du FaceTime (pur Java), embarqué dans le jar du mod.
     implementation "org.jcodec:jcodec:${jcodec_version}"
     include "org.jcodec:jcodec:${jcodec_version}"
+    // Codec Opus de la voix (pur Java, licence BSD), embarqué.
+    implementation "io.github.jaredmdobson:concentus:${concentus_version}"
+    include "io.github.jaredmdobson:concentus:${concentus_version}"
 }
 
 processResources {

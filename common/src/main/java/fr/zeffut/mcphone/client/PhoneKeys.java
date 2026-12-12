@@ -10,9 +10,13 @@ public final class PhoneKeys {
     /** Catégorie « Téléphone » du menu Commandes. Enregistrée par chaque loader (API différente). */
     public static final KeyMapping.Category CATEGORY = new KeyMapping.Category(PhoneMod.id("phone"));
 
-    /** Sortir / ranger le téléphone (par défaut : flèche du haut, comme dans GTA). */
+    /**
+     * Sortir / ranger le téléphone. Par défaut : la touche en bas à gauche du clavier, marquée W en AZERTY et Z en
+     * QWERTY. Les touches de 26.3 sont des positions physiques (codes SDL de la disposition QWERTY) : KEY_Z désigne
+     * donc bien le W d'un clavier AZERTY, sans prendre « avancer » (le W d'un QWERTY).
+     */
     public static final KeyMapping TOGGLE_PHONE = new KeyMapping(
-            "key.mcphone.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_UP, CATEGORY);
+            "key.mcphone.toggle", InputConstants.Type.KEYBOARD, InputConstants.KEY_Z, CATEGORY);
 
     /** « Regarder de près » (flèche du bas). Le clic droit fait la même chose, via la touche Utiliser. */
     public static final KeyMapping FOCUS_PHONE = new KeyMapping(
@@ -21,6 +25,23 @@ public final class PhoneKeys {
     private static boolean useWasDown;
 
     private PhoneKeys() {}
+
+    private static boolean migrated;
+
+    /** Ancien réglage par défaut (flèche du haut) jamais modifié par le joueur → nouvelle touche par défaut. */
+    private static void migrateKeys(Minecraft mc) {
+        if (migrated || mc.options == null) return;
+        migrated = true;
+        fr.zeffut.mcphone.client.data.PhoneData.Settings s = fr.zeffut.mcphone.client.data.PhoneData.get().settings;
+        if (s.keysVersion >= 1) return;
+        s.keysVersion = 1;
+        if (TOGGLE_PHONE.matches(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_UP))) {
+            TOGGLE_PHONE.setKey(TOGGLE_PHONE.getDefaultKey());
+            KeyMapping.resetMapping();
+            mc.options.save();
+        }
+        fr.zeffut.mcphone.client.data.PhoneData.save();
+    }
 
     /**
      * Appelé quand le joueur fait clic droit (touche Utiliser) téléphone en main : bascule le mode
@@ -34,6 +55,7 @@ public final class PhoneKeys {
     /** Appelé à la fin de chaque tick client. */
     public static void onClientTick(Minecraft mc) {
         fr.zeffut.mcphone.update.UpdateManager.tick();
+        migrateKeys(mc);
         while (TOGGLE_PHONE.consumeClick()) {
             if (mc.player != null && mc.gui.screen() == null) {
                 PhoneState.toggle();

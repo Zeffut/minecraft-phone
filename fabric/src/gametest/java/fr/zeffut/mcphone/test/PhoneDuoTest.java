@@ -1,379 +1,169 @@
 package fr.zeffut.mcphone.test;
 
-import com.mojang.blaze3d.platform.InputConstants;
-import fr.zeffut.mcphone.client.PhoneKeys;
-import fr.zeffut.mcphone.client.apps.MessagesApp;
+import fr.zeffut.mcphone.client.PhoneState;
+import fr.zeffut.mcphone.client.Selfie;
 import fr.zeffut.mcphone.client.data.PhoneData;
-import fr.zeffut.mcphone.client.data.Photos;
-import fr.zeffut.mcphone.client.net.Chat;
-import fr.zeffut.mcphone.client.net.Media;
+import fr.zeffut.mcphone.client.net.Calls;
 import fr.zeffut.mcphone.client.net.Online;
 import fr.zeffut.mcphone.client.net.PhoneNet;
-import fr.zeffut.mcphone.client.ui.PhoneOS;
 import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
 import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
 import net.fabricmc.fabric.api.client.gametest.v1.context.TestSingleplayerContext;
 
-import java.awt.image.BufferedImage;
-import java.io.File;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.List;
 import java.util.Map;
-import java.util.function.Predicate;
 
 /**
- * Trois vrais clients (Alice = A, Bruno = B, Chloé = C) sur le relais local, chacun dans son propre jeu, plus un ancien
- * client simulé (« Vieux », sans messagerie pair-à-pair). Vérifie la messagerie pair-à-pair 0.14 :
- * texte / « écrit… » / lu en direct, photo en direct, file locale (B hors ligne puis de retour), copie chiffrée du relais
- * (A parti avant le retour de B), groupe à trois (photo du groupe, photo, réaction, ajout / retrait), refus d'un non-ami
- * (bulle en échec + « Ajouter en ami »), ancien client qui reçoit toujours, mode sombre et écran d'accueil.
- * Les jeux se synchronisent par des fichiers dans MCPHONE_SYNC. Lancer : tools/run-two-clients-test.sh
+ * Deux vrais clients Minecraft qui s'appellent (lancés par tools/run-duo-test.sh), à travers le relais local.
+ * MCPHONE_DUO = caller | callee. Ils se synchronisent par des fichiers dans MCPHONE_DUO_DIR.
+ * Chaque client : faux micro (fréquence différente), enregistrement de ce qu'il entend (WAV), captures, statistiques.
  */
 public class PhoneDuoTest implements FabricClientGameTest {
-    private static final int LONG = 2400;
-    private String role, sync;
+    private static final int PHASE_TICKS = 20 * 20;
+    private String role, other;
+    private Path dir;
+    private ClientGameTestContext ctx;
 
-    private void shot(ClientGameTestContext ctx, String name) { PhoneUxTest.shot(ctx, role + "-" + name); }
-
-    private void mark(String step) {
-        try { Files.writeString(Path.of(sync, role + "-" + step), "ok"); } catch (Exception e) { throw new RuntimeException(e); }
-        System.out.println("[mcphone-duo] " + role + " -> " + step);
+    private void log(String s) {
+        String line = "[mcphone-duo " + role + "] " + s;
+        System.out.println(line);
+        try { Files.writeString(dir.resolve(role + ".log"), line + "\n", java.nio.file.StandardOpenOption.CREATE, java.nio.file.StandardOpenOption.APPEND); }
+        catch (Exception ignored) { }
     }
 
-    private void await(ClientGameTestContext ctx, String who, String step) {
-        Path p = Path.of(sync, who + "-" + step);
-        ctx.waitFor(mc -> Files.exists(p), 9000);
+    private void shot(String name) {
+        ctx.takeScreenshot("duo-" + role + "-" + name);
     }
 
-    private static String read(ClientGameTestContext ctx, Path p) {
-        ctx.waitFor(mc -> Files.exists(p), LONG);
-        try { return Files.readString(p).trim(); } catch (Exception e) { throw new RuntimeException(e); }
+    /** Point de rendez-vous entre les deux clients. */
+    private void barrier(String name) {
+        try { Files.writeString(dir.resolve(role + "." + name), "1"); } catch (Exception e) { throw new AssertionError(e); }
+        Path o = dir.resolve(other + "." + name);
+        for (int i = 0; i < 20 * 180 && !Files.exists(o); i++) ctx.waitTicks(1);
+        if (!Files.exists(o)) throw new AssertionError("L'autre client n'est pas arrivé à « " + name + " »");
     }
 
-    private static void log(String s) { System.out.println("[mcphone-duo] " + s); }
-
-    private static MessagesApp app() { return PhoneOS.get().app("messages"); }
-
-    private static boolean has(String key, Predicate<Online.Msg> f) { return Online.get().thread(key).stream().anyMatch(f); }
-
-    private static Online.Msg find(String key, Predicate<Online.Msg> f) {
-        List<Online.Msg> t = Online.get().thread(key);
-        for (int i = t.size() - 1; i >= 0; i--) if (f.test(t.get(i))) return t.get(i);
-        return null;
-    }
-
-    private static boolean mine(Online.Msg m) { return Online.get().mine(m); }
-
-    private static BufferedImage lastPhoto() {
-        Photos.invalidate();
-        List<File> l = Photos.list(false);
-        try { if (!l.isEmpty()) return javax.imageio.ImageIO.read(l.get(0)); } catch (Exception ignored) { }
-        return new BufferedImage(300, 400, BufferedImage.TYPE_INT_RGB);
-    }
-
-    private static void check(boolean ok, String what) {
-        if (!ok) throw new AssertionError(what);
-        log("ok - " + what);
-    }
-
-    private static String status(ClientGameTestContext ctx, String key, Predicate<Online.Msg> f) {
-        return ctx.computeOnClient(mc -> { Online.Msg m = find(key, f); return m == null ? "?" : Online.get().statusText(key, m); });
+    private String stats() {
+        return ctx.computeOnClient(mc -> {
+            Calls c = Calls.get();
+            var v = c.voiceStats();
+            return "état=" + c.state() + " direct=" + c.direct() + " h264=" + c.h264() + " décodées=" + Calls.H264_DECODED.get()
+                    + " palier=" + c.videoLevel() + " audio(lues=" + v[0] + " trous=" + v[1] + " masquées=" + v[2] + " jetées=" + v[3] + ")";
+        });
     }
 
     @Override
-    public void runTest(ClientGameTestContext ctx) {
-        role = System.getenv("MCPHONE_ROLE");
-        sync = System.getenv("MCPHONE_SYNC");
-        if (role == null || sync == null || System.getenv("MCPHONE_RELAY") == null) return;
-        boolean a = role.equals("A"), b = role.equals("B"), c = role.equals("C");
-        boolean trio = Files.exists(Path.of(sync, "trio"));
+    public void runTest(ClientGameTestContext context) {
+        role = System.getenv("MCPHONE_DUO");
+        if (role == null) return;
+        ctx = context;
+        other = role.equals("caller") ? "callee" : "caller";
+        dir = Path.of(System.getenv().getOrDefault("MCPHONE_DUO_DIR", "/tmp/duo"));
+        boolean caller = role.equals("caller");
         try (TestSingleplayerContext world = ctx.worldBuilder().create()) {
-            ctx.waitTicks(80);
-            world.getServer().runCommand("time set " + (a ? 6000 : b ? 12500 : 1000));
+            ctx.waitTicks(100);
+            // Décor reconnaissable de chaque côté : mur rouge et midi pour l'appelant, mur bleu et soir pour l'appelé.
+            world.getServer().runCommand(caller ? "time set 6000" : "time set 12500");
             world.getServer().runCommand("weather clear");
-            world.getServer().runCommand(a ? "fill 2 -60 -6 4 -55 -4 minecraft:bricks" : b ? "fill -3 -60 -5 -1 -57 -3 minecraft:oak_planks" : "fill -2 -60 -7 2 -58 -6 minecraft:cherry_leaves");
-            world.getServer().runCommand("summon minecraft:" + (a ? "villager" : b ? "cow" : "fox") + " 0.5 -60 -3 {NoAI:1b}");
-            ctx.getInput().lookAt(180f, 8f);
-            ctx.waitFor(mc -> PhoneNet.online() && Online.get().synced, LONG);
-            String mine = ctx.computeOnClient(mc -> Online.get().me.number());
-            try { Files.writeString(Path.of(sync, role + ".number"), mine); } catch (Exception e) { throw new RuntimeException(e); }
-            String A = read(ctx, Path.of(sync, "A.number")), B = read(ctx, Path.of(sync, "B.number"));
-            String C = trio ? read(ctx, Path.of(sync, "C.number")) : null;
-            String old = read(ctx, Path.of(sync, "old-number.txt"));
-            log(role + " : moi " + mine + ", A " + A + ", B " + B + ", C " + C + ", ancien client " + old);
-            // Amis réciproques : chacun ajoute les autres (Alice ajoute aussi l'ancien client, qui l'ajoute de son côté).
-            for (String[] f : new String[][]{{A, "Alice"}, {B, "Bruno"}, {C, "Chloé"}}) {
-                if (f[0] != null && !f[0].equals(mine)) PhoneNet.send(Map.of("t", "contact_set", "number", f[0], "name", f[1]));
+            String wool = caller ? "red_wool" : "blue_wool";
+            world.getServer().runCommand("execute as @p at @p run fill ^-3 ^ ^4 ^3 ^4 ^4 " + wool);
+            world.getServer().runCommand("execute as @p at @p run fill ^-1 ^1 ^3 ^1 ^2 ^3 " + (caller ? "gold_block" : "diamond_block"));
+            ctx.waitFor(mc -> PhoneNet.online() && Online.get().synced, 600);
+            String me = ctx.computeOnClient(mc -> Online.get().me.number() + " " + Online.get().me.uuid());
+            try { Files.writeString(dir.resolve(role + ".num"), me); } catch (Exception e) { throw new AssertionError(e); }
+            barrier("ready");
+            String[] o;
+            try { o = Files.readString(dir.resolve(other + ".num")).trim().split(" "); } catch (Exception e) { throw new AssertionError(e); }
+            String peer = o[0], peerUuid = o[1];
+            log("connecté : moi " + me + ", l'autre " + peer);
+            // Amis (les appels d'inconnus sont filtrés par défaut).
+            if (caller) ctx.runOnClient(mc -> PhoneNet.send(Map.of("t", "friend_req", "uuid", peerUuid)));
+            else {
+                ctx.waitFor(mc -> Online.get().incomingFrom(peerUuid) != null || Online.get().isFriendUuid(peerUuid), 400);
+                ctx.runOnClient(mc -> { if (!Online.get().isFriendUuid(peerUuid)) Online.friendAction("friend_accept", peerUuid); });
             }
-            if (a) PhoneNet.send(Map.of("t", "contact_set", "number", old, "name", "Vieux mod"));
-            String[] peers = a ? new String[]{B, C} : b ? new String[]{A, C} : new String[]{A, B};
-            ctx.waitFor(mc -> { Online o = Online.get(); for (String p : peers) if (p != null && (!o.isFriendNumber(p) || !o.pks.containsKey(p))) return false; return true; }, LONG);
-            log(role + " : amis et clés publiques reçus");
-            if (a) ctx.waitFor(mc -> Online.get().isFriendNumber(old), LONG);
-            if (a) check(ctx.computeOnClient(mc -> !Online.get().pks.containsKey(old)), "l'ancien client n'annonce pas de clé : chemin du relais");
+            ctx.waitFor(mc -> Online.get().isFriendUuid(peerUuid), 400);
+            barrier("contacts");
 
-            ctx.getInput().pressKey(PhoneKeys.TOGGLE_PHONE);
-            ctx.waitTicks(25);
-            ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
-            ctx.waitTicks(15);
-            mark("ready");
-            await(ctx, "A", "ready"); await(ctx, "B", "ready");
-            if (trio) await(ctx, "C", "ready");
-            ctx.runOnClient(mc -> PhoneOS.get().clearNotices());
-
-            // ---- 0. Écran d'accueil (icônes unifiées), clair puis sombre ----
-            if (a) {
-                ctx.runOnClient(mc -> PhoneOS.get().home());
-                ctx.waitTicks(25);
-                shot(ctx, "00-accueil-clair");
-                ctx.runOnClient(mc -> PhoneData.get().settings.dark = true);
-                ctx.waitTicks(25);
-                shot(ctx, "00-accueil-sombre");
-                ctx.runOnClient(mc -> PhoneData.get().settings.dark = false);
-            }
-
-            // ---- 1. A <-> B en ligne : « écrit… », texte et accusé de lecture en direct (P2P) ----
-            if (a) {
-                await(ctx, "B", "open1");
-                ctx.runOnClient(mc -> app().openWith(B));
-                ctx.waitFor(mc -> Chat.get().directUp(B), 600);
-                check(true, "liaison directe A-B établie");
-                ctx.getInput().typeChars("Salut Bruno ! En direct, sans le relais");
-                mark("typing");
-                await(ctx, "B", "sawTyping");
-                shot(ctx, "01-saisie");
-                ctx.getInput().pressKey(InputConstants.KEY_RETURN);
-                ctx.waitFor(mc -> Chat.get().reads.containsKey(B), LONG);
-                ctx.waitTicks(15);
-                check(status(ctx, B, m -> mine(m)).startsWith("Lu"), "accusé de lecture reçu en direct : " + status(ctx, B, m -> mine(m)));
-                shot(ctx, "02-lu");
-                mark("read1");
-            } else if (b) {
-                ctx.runOnClient(mc -> app().openWith(A));
-                ctx.waitTicks(10);
-                mark("open1");
-                await(ctx, "A", "typing");
-                ctx.waitFor(mc -> !Online.get().typers(A).isEmpty(), LONG);
-                ctx.waitTicks(12);
-                shot(ctx, "01-ecrit");
-                mark("sawTyping");
-                ctx.waitFor(mc -> has(A, m -> m.body().startsWith("Salut Bruno")), LONG);
-                ctx.waitTicks(25);
-                check(ctx.computeOnClient(mc -> find(A, m -> m.body().startsWith("Salut Bruno")).mid() != 0 && Chat.get().rxDirect > 0),
-                        "texte reçu en direct (pair-à-pair), pas par le relais");
-                shot(ctx, "02-sms-recu");
-            }
-
-            // ---- 2. Photo en direct, réaction ----
-            if (a) {
-                ctx.runOnClient(mc -> PhoneOS.get().open("camera"));
-                ctx.waitTicks(30);
-                ctx.getInput().pressKey(InputConstants.KEY_SPACE);
-                ctx.waitTicks(40);
-                ctx.runOnClient(mc -> { app().openWith(B); Online.get().sendText(B, "Regarde ma base :"); });
-                ctx.waitTicks(10);
-                ctx.runOnClient(mc -> Online.get().sendPhoto(B, lastPhoto()));
-                ctx.waitTicks(6);
-                shot(ctx, "03-photo-envoi");
-                ctx.waitFor(mc -> { Online.Msg m = find(B, x -> mine(x) && x.media() != 0); return m != null && Chat.get().status(m) == Chat.Status.DELIVERED; }, LONG);
-                ctx.waitTicks(20);
-                shot(ctx, "03-photo-envoyee");
-                mark("photo");
-                await(ctx, "B", "react");
-                ctx.waitFor(mc -> has(B, m -> mine(m) && m.media() != 0 && Online.get().reactionsOf(m).containsKey(B)), LONG);
-                ctx.waitTicks(25);
-                shot(ctx, "04-reaction-recue");
-                mark("react2seen");
-            } else if (b) {
-                await(ctx, "A", "photo");
-                ctx.waitFor(mc -> has(A, m -> !mine(m) && m.media() != 0 && Media.image(m.media()) != null), LONG);
-                ctx.waitTicks(25);
-                check(ctx.computeOnClient(mc -> Chat.get().filesIn) >= 1, "photo reçue en direct (morceaux acquittés)");
-                shot(ctx, "03-photo-recue");
-                long id = ctx.computeOnClient(mc -> find(A, m -> m.media() != 0).media());
-                ctx.waitFor(mc -> { Photos.invalidate(); return Photos.list(false).stream().anyMatch(f -> f.getName().equals("Messages_" + id + ".jpg")); }, 400);
-                check(true, "photo rangée dans la galerie");
-                ctx.runOnClient(mc -> Online.get().react(find(A, m -> m.media() != 0), "heart"));
-                ctx.waitTicks(25);
-                shot(ctx, "05-reaction");
-                mark("react");
-            }
-
-            // ---- 3. File locale : B hors ligne, A envoie texte + photo, B revient ----
-            if (b) {
-                await(ctx, "A", "react2seen");
-                ctx.runOnClient(mc -> PhoneNet.testOffline = true);
-                ctx.waitFor(mc -> !PhoneNet.online(), 200);
-                mark("offline3");
-                await(ctx, "A", "queued3");
-                ctx.runOnClient(mc -> PhoneNet.testOffline = false);
-                ctx.waitFor(mc -> has(A, m -> m.body().startsWith("Tu es parti")), LONG);
-                ctx.waitFor(mc -> Online.get().thread(A).stream().filter(x -> !mine(x) && x.media() != 0 && Media.image(x.media()) != null).count() >= 2, LONG);
-                ctx.waitTicks(25);
-                shot(ctx, "06-retour-file-locale");
-                mark("back3");
-            } else if (a) {
-                await(ctx, "B", "offline3");
-                ctx.waitTicks(120);
-                ctx.runOnClient(mc -> { app().openWith(B); Online.get().sendText(B, "Tu es parti ? Je t'envoie quand même une photo"); });
-                ctx.waitTicks(10);
-                ctx.runOnClient(mc -> Online.get().sendPhoto(B, lastPhoto()));
-                ctx.waitFor(mc -> { Online.Msg m = find(B, x -> mine(x) && x.media() != 0); return m != null && Chat.get().status(m) == Chat.Status.WAITING; }, 400);
-                ctx.waitFor(mc -> { Online.Msg m = find(B, x -> mine(x) && x.body().startsWith("Tu es parti")); return m != null && Chat.get().status(m) == Chat.Status.SENT; }, 400);
-                ctx.waitTicks(20);
-                check(true, "B absent : texte « Envoyé » (copie chiffrée sur le relais), photo « En attente » (file locale)");
-                shot(ctx, "05-en-attente");
-                mark("queued3");
-                await(ctx, "B", "back3");
-                ctx.waitFor(mc -> { Online.Msg m = find(B, x -> mine(x) && x.media() != 0); return m != null && Chat.get().status(m) == Chat.Status.DELIVERED; }, LONG);
-                ctx.waitTicks(10);
-                check(true, "B de retour : photo de la file locale remise en direct");
-                shot(ctx, "06-file-remise");
-            }
-
-            // ---- 4. Copie chiffrée : B hors ligne, A envoie puis part ; B revient pendant que A est absent ----
-            if (b) {
-                await(ctx, "A", "back3seen");
-                int boxBefore = ctx.computeOnClient(mc -> Chat.get().rxBox);
-                ctx.runOnClient(mc -> PhoneNet.testOffline = true);
-                ctx.waitFor(mc -> !PhoneNet.online(), 200);
-                mark("offline4");
-                await(ctx, "A", "gone4");
-                ctx.runOnClient(mc -> PhoneNet.testOffline = false);
-                ctx.waitFor(mc -> has(A, m -> m.body().startsWith("Message pour plus tard")), LONG);
-                check(ctx.computeOnClient(mc -> Chat.get().rxBox) > boxBefore, "texte reçu par la copie chiffrée du relais (A hors ligne)");
-                ctx.runOnClient(mc -> app().openWith(A));
-                ctx.waitTicks(25);
-                shot(ctx, "07-copie-relais");
-                mark("got4");
-            } else if (a) {
-                mark("back3seen");
-                await(ctx, "B", "offline4");
-                ctx.waitTicks(30);
-                ctx.runOnClient(mc -> Online.get().sendText(B, "Message pour plus tard (chiffré, le relais ne peut pas le lire)"));
-                ctx.waitFor(mc -> { Online.Msg m = find(B, x -> x.body().startsWith("Message pour plus tard")); return m != null && Chat.get().status(m) == Chat.Status.SENT; }, 600);
-                check(true, "copie chiffrée confirmée par le relais (box_ok)");
-                ctx.runOnClient(mc -> PhoneNet.testOffline = true);
-                ctx.waitFor(mc -> !PhoneNet.online(), 200);
-                mark("gone4");
-                await(ctx, "B", "got4");
-                ctx.runOnClient(mc -> PhoneNet.testOffline = false);
-                ctx.waitFor(mc -> { Online.Msg m = find(B, x -> x.body().startsWith("Message pour plus tard")); return m != null && Chat.get().status(m) == Chat.Status.DELIVERED; }, LONG);
-                ctx.waitTicks(20);
-                check(true, "au retour d'Alice : « Distribué » (accusé gardé par le relais, sans le texte)");
-                shot(ctx, "08-distribue-au-retour");
-                mark("done4");
-            }
-            await(ctx, "A", "done4");
-
-            // ---- 5. Groupe à trois : photo du groupe, textes, photo, réaction, retrait / ajout ----
-            Path gfile = Path.of(sync, "group.txt");
-            if (trio) {
-                if (a) {
-                    ctx.runOnClient(mc -> Online.get().createGroup(List.of(B, C), "Les copains", key -> {
-                        Online.get().renameGroup(key, "Les copains");
-                        app().openWith(key);
-                    }));
-                    ctx.waitFor(mc -> Online.get().lastMadeGroup != null, 400);
-                    String gkey = "g:" + ctx.computeOnClient(mc -> Online.get().lastMadeGroup);
-                    try { Files.writeString(gfile, gkey); } catch (Exception e) { throw new RuntimeException(e); }
-                    ctx.waitFor(mc -> Chat.get().capable(gkey), 400);
-                    ctx.runOnClient(mc -> Online.get().setGroupPhoto(gkey, lastPhoto()));
-                    ctx.waitTicks(10);
-                    ctx.runOnClient(mc -> Online.get().sendText(gkey, "Bienvenue dans le groupe !"));
-                    await(ctx, "B", "gphoto");
-                    await(ctx, "C", "greact");
-                    ctx.waitFor(mc -> has(gkey, m -> m.body().startsWith("Merci Alice")) && has(gkey, m -> !mine(m) && m.media() != 0 && Media.image(m.media()) != null), LONG);
-                    ctx.waitFor(mc -> has(gkey, m -> mine(m) && Online.get().reactionsOf(m).containsKey(C)), LONG);
-                    ctx.waitTicks(25);
-                    shot(ctx, "09-groupe");
-                    // Retrait puis ajout de Chloé.
-                    ctx.runOnClient(mc -> Online.get().removeFromGroup(gkey, C));
-                    ctx.waitFor(mc -> !Online.get().group(gkey).members().contains(C), 400);
-                    await(ctx, "C", "kicked");
-                    ctx.runOnClient(mc -> Online.get().addToGroup(gkey, List.of(C)));
-                    ctx.waitFor(mc -> Online.get().group(gkey).members().contains(C), 400);
-                    ctx.runOnClient(mc -> { app().openWith(gkey); app().testInfo(); });
-                    ctx.waitTicks(30);
-                    shot(ctx, "10-groupe-infos");
-                    mark("gdone");
-                } else {
-                    String gkey = read(ctx, gfile);
-                    ctx.waitFor(mc -> has(gkey, m -> m.body().startsWith("Bienvenue")), LONG);
-                    ctx.waitFor(mc -> Chat.GroupPhotos.get(gkey.substring(2)) != null, LONG);
-                    check(true, "photo du groupe reçue en direct");
-                    ctx.runOnClient(mc -> app().openWith(gkey));
-                    ctx.waitTicks(10);
-                    if (b) {
-                        ctx.getInput().typeChars("Merci Alice ! Trop bien ce groupe");
-                        ctx.getInput().pressKey(InputConstants.KEY_RETURN);
-                        ctx.waitTicks(10);
-                        ctx.runOnClient(mc -> Online.get().sendPhoto(gkey, lastPhoto()));
-                        ctx.waitFor(mc -> { Online.Msg m = find(gkey, x -> mine(x) && x.media() != 0); return m != null && Chat.get().status(m) == Chat.Status.DELIVERED; }, LONG);
-                        ctx.waitTicks(20);
-                        shot(ctx, "09-groupe");
-                        mark("gphoto");
-                    } else {
-                        ctx.waitFor(mc -> has(gkey, m -> m.media() != 0 && Media.image(m.media()) != null), LONG);
-                        ctx.runOnClient(mc -> Online.get().react(find(gkey, m -> m.body().startsWith("Bienvenue")), "haha"));
-                        ctx.waitTicks(25);
-                        shot(ctx, "09-groupe");
-                        mark("greact");
-                        ctx.waitFor(mc -> Online.get().group(gkey) == null, LONG);
-                        check(true, "retirée du groupe par Alice");
-                        mark("kicked");
-                        ctx.waitFor(mc -> Online.get().group(gkey) != null, LONG);
-                        check(true, "ajoutée de nouveau au groupe");
-                        ctx.waitTicks(10);
-                        ctx.runOnClient(mc -> app().openWith(gkey));
-                        ctx.waitTicks(25);
-                        shot(ctx, "10-groupe-retour");
-                    }
-                }
-                await(ctx, "A", "gdone");
-            }
-
-            // ---- 6. B écrit à un non-ami (l'ancien client) : refusé par le relais, bulle en échec + « Ajouter en ami » ----
-            if (b) {
-                ctx.runOnClient(mc -> { app().openWith(old); Online.get().sendText(old, "Salut, on joue ensemble ?"); });
-                ctx.waitFor(mc -> has(old, m -> Online.get().isFailed(m)), 400);
-                ctx.waitTicks(30);
-                check(true, "message à un non-ami refusé par le relais : bulle en échec");
-                shot(ctx, "11-non-ami");
-            }
-
-            // ---- 7. A et l'ancien client : chemin du relais, il reçoit toujours (texte et photo en « [Photo] ») ----
-            if (a) {
-                ctx.runOnClient(mc -> { app().openWith(old); Online.get().sendText(old, "Coucou le vieux mod !"); });
-                ctx.waitFor(mc -> has(old, m -> !mine(m) && m.body().contains("Coucou le vieux mod")), LONG);
-                ctx.runOnClient(mc -> Online.get().sendPhoto(old, lastPhoto()));
-                ctx.waitFor(mc -> has(old, m -> !mine(m) && m.body().contains("[Photo]")), LONG);
-                ctx.waitTicks(25);
-                check(true, "l'ancien client reçoit texte et photo (« [Photo] ») et répond");
-                shot(ctx, "11-ancien-client");
-            }
-
-            // ---- 8. B : mode sombre avec de vraies conversations ----
-            if (b) {
-                ctx.runOnClient(mc -> { PhoneOS.get().clearNotices(); PhoneData.get().settings.dark = true; PhoneOS.get().home(); PhoneOS.get().open("messages"); app().back(); });
-                ctx.waitTicks(25);
-                shot(ctx, "12-sombre-liste");
-                ctx.runOnClient(mc -> app().openWith(A));
-                ctx.waitTicks(25);
-                shot(ctx, "13-sombre-conversation");
-                ctx.runOnClient(mc -> PhoneOS.get().home());
-                ctx.waitTicks(25);
-                shot(ctx, "14-sombre-accueil");
-                ctx.runOnClient(mc -> PhoneData.get().settings.dark = false);
-            }
-            log(role + " stats : direct " + Chat.get().rxDirect + ", copie relais " + Chat.get().rxBox + ", tunnel " + Chat.get().rxTunnel
-                    + ", photos reçues " + Chat.get().filesIn + ", envoyées " + Chat.get().filesOut + ", en file " + Chat.get().queuedTotal());
-            mark("done");
-            await(ctx, "A", "done"); await(ctx, "B", "done");
-            if (trio) await(ctx, "C", "done");
-            ctx.waitTicks(20);
-            System.out.println("[mcphone-duo] " + role + " OK");
+            String only = System.getenv().getOrDefault("MCPHONE_DUO_PHASES", "12345");
+            if (only.contains("1")) phase("1-facetime-relais", peer, true, false);
+            if (only.contains("2")) phase("2-audio-relais", peer, false, false);
+            if (only.contains("3")) phase("3-audio-direct", peer, false, true);
+            if (only.contains("4")) phase("4-facetime-direct", peer, true, true);
+            if (only.contains("5")) coupure(peer);
+            log("FIN");
+            barrier("end");
         }
+    }
+
+    /** Coupure du relais en plein appel (par l'appelant) : l'appel doit continuer des deux côtés. */
+    private void coupure(String peer) {
+        boolean caller = role.equals("caller");
+        ctx.runOnClient(mc -> { PhoneData.get().settings.directCalls = false; Calls.get().resetVoiceStats(); });
+        barrier("5-start");
+        if (caller) ctx.runOnClient(mc -> Calls.get().call(peer, false));
+        else {
+            ctx.waitFor(mc -> Calls.get().state() == Calls.State.INCOMING, 400);
+            ctx.runOnClient(mc -> Calls.get().answer());
+        }
+        ctx.waitFor(mc -> Calls.get().state() == Calls.State.ACTIVE, 400);
+        ctx.waitTicks(100);
+        barrier("5-drop");
+        if (caller) {
+            ctx.runOnClient(mc -> PhoneNet.testDrop());
+            ctx.waitTicks(10);
+            shot("5-reconnexion");
+            log("coupure : en ligne=" + ctx.computeOnClient(mc -> PhoneNet.online()) + " reconnexion=" + ctx.computeOnClient(mc -> Calls.get().reconnecting()));
+        }
+        ctx.waitTicks(200);
+        int before = ctx.computeOnClient(mc -> Calls.get().voiceStats()[0]);
+        ctx.waitTicks(100);
+        int after = ctx.computeOnClient(mc -> Calls.get().voiceStats()[0]);
+        log("5-coupure : " + stats() + " ; voix après la coupure : " + (after - before) + " trames en 5 s");
+        if (ctx.computeOnClient(mc -> Calls.get().state()) != Calls.State.ACTIVE) throw new AssertionError("L'appel n'a pas survécu à la coupure du relais");
+        if (after - before < 60) throw new AssertionError("Plus de voix après la coupure");
+        barrier("5-stop");
+        if (caller) ctx.runOnClient(mc -> Calls.get().hangup());
+        ctx.waitFor(mc -> Calls.get().state() == Calls.State.NONE, 200);
+        ctx.waitTicks(40);
+    }
+
+    private void phase(String name, String peer, boolean video, boolean direct) {
+        boolean caller = role.equals("caller");
+        ctx.runOnClient(mc -> { PhoneData.get().settings.directCalls = direct; Calls.get().resetVoiceStats(); });
+        Calls.H264_DECODED.set(0);
+        barrier(name + "-start");
+        if (caller) ctx.runOnClient(mc -> Calls.get().call(peer, video));
+        else {
+            ctx.waitFor(mc -> Calls.get().state() == Calls.State.INCOMING, 400);
+            ctx.runOnClient(mc -> Calls.get().answer());
+        }
+        ctx.waitFor(mc -> Calls.get().state() == Calls.State.ACTIVE, 400);
+        ctx.runOnClient(mc -> { PhoneState.setOpen(true); PhoneState.setFocused(true); });
+        if (direct) {
+            ctx.waitFor(mc -> Calls.get().direct(), 400);
+        }
+        ctx.waitTicks(PHASE_TICKS / 2);
+        shot(name + "-a");
+        // Rafale : 4 captures rapprochées pour voir un éventuel clignotement.
+        for (int i = 0; i < 4; i++) { ctx.waitTicks(2); shot(name + "-rafale" + i); }
+        if (video) {
+            ctx.runOnClient(mc -> Selfie.startCall());
+            ctx.waitTicks(40);
+            shot(name + "-selfie");
+            ctx.runOnClient(mc -> { Selfie.stop(); PhoneState.setFocused(true); });
+        }
+        ctx.runOnClient(mc -> PhoneState.setOpen(false));
+        ctx.waitTicks(40);
+        shot(name + "-ile");
+        ctx.runOnClient(mc -> { PhoneState.setOpen(true); PhoneState.setFocused(true); });
+        ctx.waitTicks(PHASE_TICKS / 2);
+        log(name + " : " + stats());
+        barrier(name + "-stop");
+        if (caller) ctx.runOnClient(mc -> Calls.get().hangup());
+        ctx.waitFor(mc -> Calls.get().state() == Calls.State.NONE, 200);
+        ctx.waitTicks(40);
+        ctx.runOnClient(mc -> Calls.get().dismissEnd());
     }
 }

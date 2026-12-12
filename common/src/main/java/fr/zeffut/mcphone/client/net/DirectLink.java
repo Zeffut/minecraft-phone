@@ -69,7 +69,10 @@ public final class DirectLink {
     public int port() { return socket.getLocalPort(); }
 
     /** La liaison directe est-elle active (paquets reçus récemment) ? */
-    public boolean up() { return remote != null && System.currentTimeMillis() - lastHeard < 5000 && !closed; }
+    public boolean up() { return remote != null && System.currentTimeMillis() - lastHeard < 2500 && !closed; }
+
+    /** Rien reçu depuis un moment : la liaison faiblit peut-être (on double la voix par le relais, par sécurité). */
+    public boolean shaky() { return System.currentTimeMillis() - lastHeard > 700; }
 
     /** Adresses de l'autre participant ("ip:port"). */
     public void addRemote(List<String> cands) {
@@ -87,14 +90,41 @@ public final class DirectLink {
         if (!up()) return false;
         int count = Math.max(1, (payload.length + CHUNK - 1) / CHUNK);
         if (count > 255) return false;
-        int id = (frameId = (frameId + 1) & 0xFFFF);
+        int id;
+        synchronized (this) { id = (frameId = (frameId + 1) & 0xFFFF); }
+        java.util.List<byte[]> parts = new java.util.ArrayList<>(count);
         for (int i = 0; i < count; i++) {
             int off = i * CHUNK, len = Math.min(CHUNK, payload.length - off);
             ByteBuffer b = ByteBuffer.allocate(5 + len);
             b.put(type).putShort((short) id).put((byte) i).put((byte) count).put(payload, off, len);
-            raw(b.array(), remote);
+            parts.add(b.array());
+        }
+        if (type == 1 || count <= 2) { for (byte[] p : parts) raw(p, remote); return true; } // son : tout de suite
+        // Vidéo : envoi étalé, pour ne pas noyer la voix (et la box) sous une rafale de paquets.
+        if (pacing.size() > 3) return false; // retard : l'image est sautée, le son passe
+        pacing.add(parts);
+        if (pacer == null) {
+            pacer = new Thread(this::pace, "mcphone-direct-video");
+            pacer.setDaemon(true);
+            pacer.start();
         }
         return true;
+    }
+
+    private final java.util.concurrent.LinkedBlockingQueue<java.util.List<byte[]>> pacing = new java.util.concurrent.LinkedBlockingQueue<>();
+    private Thread pacer;
+
+    private void pace() {
+        try {
+            while (!closed) {
+                java.util.List<byte[]> parts = pacing.poll(1, java.util.concurrent.TimeUnit.SECONDS);
+                if (parts == null) continue;
+                for (int i = 0; i < parts.size(); i++) {
+                    raw(parts.get(i), remote);
+                    if (i % 3 == 2) java.util.concurrent.locks.LockSupport.parkNanos(600_000); // ~5 Mbit/s en pointe
+                }
+            }
+        } catch (InterruptedException ignored) { }
     }
 
     public void close() {
@@ -110,7 +140,7 @@ public final class DirectLink {
             for (InetAddress a : localAddresses()) mine.add(a.getHostAddress() + ":" + socket.getLocalPort());
         } catch (Exception ignored) { }
         // Tests à deux clients sur la même machine (le cloud bloque l'UDP vers Internet) : adresse locale en plus.
-        if (Boolean.getBoolean("mcphone.p2p.loopback") || System.getenv("MCPHONE_P2P_LOOPBACK") != null) mine.add("127.0.0.1:" + socket.getLocalPort());
+        if (Boolean.getBoolean("mcphone.p2p.loopback") || System.getenv("MCPHONE_P2P_LOOPBACK") != null || System.getenv("MCPHONE_DIRECT_LOOPBACK") != null) mine.add("127.0.0.1:" + socket.getLocalPort());
         String pub = stun();
         if (pub != null) mine.add(0, pub);
         onCandidates.accept(mine);
@@ -120,7 +150,7 @@ public final class DirectLink {
         while (!closed) {
             long now = System.currentTimeMillis();
             // Perçage du NAT puis maintien de la liaison.
-            if (now - lastPunch > (remote == null ? 150 : 1500) && now - start < 120_000 || remote != null && now - lastPunch > 1500) {
+            if (now - lastPunch > (remote == null ? 150 : 400) && now - start < 120_000 || now - lastPunch > (remote != null ? 400 : 2000)) {
                 lastPunch = now;
                 byte[] hello = {0};
                 if (remote != null) raw(hello, remote);

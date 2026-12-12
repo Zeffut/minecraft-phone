@@ -80,12 +80,15 @@ export default {
 };
 
 const START_BALANCE = 500;
+const GRACE_MS = 20_000; // délai de reconnexion pendant un appel
 const MAX_AMOUNT = 1_000_000;
 const DAILY_BONUS = 100;
 const MAX_SMS = 1000;
 const MAX_POST = 500;
 const MAX_IMAGE = 200_000; // base64
 const FRAME_AUDIO = 1, FRAME_VIDEO = 2;
+// Quota de trames relayées par joueur : ~25 voix + ~15 vidéo par seconde en temps normal, 60/s de marge.
+const FRAMES_PER_S = 60, FRAME_BURST = 120, BYTES_PER_S = 500_000, BYTES_BURST = 1_000_000;
 // Messages enrichis (0.13) : photos, réactions, lu, en train d'écrire, groupes.
 const FEATURES = ["media", "react", "read", "typing", "group", "p2p", "box", "groupx"];
 // Messagerie pair-à-pair (0.14) : le relais ne fait que la signalisation (dsig), un tunnel de secours sans stockage (tun)
@@ -159,6 +162,7 @@ export class Hub extends DurableObject {
       CREATE TABLE IF NOT EXISTS chat_groups (id TEXT PRIMARY KEY, name TEXT NOT NULL, owner TEXT NOT NULL, ts INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS chat_members (grp TEXT NOT NULL, uuid TEXT NOT NULL, PRIMARY KEY (grp, uuid));
       CREATE INDEX IF NOT EXISTS chat_members_uuid ON chat_members(uuid);
+      CREATE TABLE IF NOT EXISTS grace (uuid TEXT PRIMARY KEY, until INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS parties (id TEXT PRIMARY KEY, host TEXT NOT NULL, state TEXT, cover TEXT, ts INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS party_members (party TEXT NOT NULL, uuid TEXT NOT NULL, state TEXT NOT NULL, inviter TEXT,
         ts INTEGER NOT NULL, PRIMARY KEY (party, uuid));
@@ -174,6 +178,8 @@ export class Hub extends DurableObject {
     `);
     this.migrateFriends();
     this.migrateLedger();
+    // Battement de cœur des clients : « ping » → « pong » sans réveiller l'objet (gratuit).
+    try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong")); } catch (_) {}
     this.dropNotes();
     // Sockets authentifiés par uuid (reconstruit après hibernation).
     this.online = new Map();
@@ -576,10 +582,36 @@ export class Hub extends DurableObject {
       this.online.delete(a.uuid);
       if (a.server && a.phone) this.castServer(a.server, a.uuid, { t: "phone", uuid: a.uuid, on: false });
       this.sql.exec("UPDATE users SET seen = ? WHERE uuid = ?", Date.now(), a.uuid);
-      // Quitte les appels en cours.
-      for (const r of this.roomsOf(a.uuid)) this.leave(r.room, a.uuid, "Déconnecté", r.state === "ringing" ? "offline" : null);
+      // Quitte les appels en cours. Les clients récents (resume) gardent leur place quelques secondes :
+      // une coupure réseau brève (box, Wi-Fi, changement de serveur) ne raccroche plus l'appel.
+      let keep = false;
+      for (const r of this.roomsOf(a.uuid)) {
+        if (a.resume && r.state !== "ringing") keep = true;
+        else this.leave(r.room, a.uuid, "Déconnecté", r.state === "ringing" ? "offline" : null);
+      }
       this.partyLeave(a.uuid, "déconnecté");
+      if (keep) {
+        const until = Date.now() + GRACE_MS;
+        this.sql.exec("INSERT OR REPLACE INTO grace (uuid, until) VALUES (?, ?)", a.uuid, until);
+        this.scheduleGrace();
+      }
     }
+  }
+
+  scheduleGrace() {
+    const next = this.sql.exec("SELECT MIN(until) AS t FROM grace").toArray()[0];
+    if (next && next.t) this.ctx.storage.setAlarm(next.t + 50);
+  }
+
+  /** Fin du délai de reconnexion : ceux qui ne sont pas revenus quittent leurs appels. */
+  async alarm() {
+    const now = Date.now();
+    for (const g of this.sql.exec("SELECT uuid FROM grace WHERE until <= ?", now).toArray()) {
+      this.sql.exec("DELETE FROM grace WHERE uuid = ?", g.uuid);
+      if (this.online.has(g.uuid)) continue;
+      for (const r of this.roomsOf(g.uuid)) this.leave(r.room, g.uuid, "Déconnecté", r.state === "ringing" ? "offline" : null);
+    }
+    this.scheduleGrace();
   }
 
   async auth(ws, att, m) {
@@ -621,13 +653,18 @@ export class Hub extends DurableObject {
       old.serializeAttachment({});
       try { old.close(4000, "Connecté ailleurs"); } catch (_) {}
     }
-    ws.serializeAttachment({ uuid, name });
+    ws.serializeAttachment({ uuid, name, resume: m.resume === true });
     this.online.set(uuid, ws);
     // Écoute en groupe restée ouverte après une coupure : on la quitte proprement.
     this.partyLeave(uuid, "déconnecté");
     this.setKey(uuid, m);
     this.send(ws, { t: "auth_ok", me: this.me(uuid), verified, features: FEATURES });
     this.on_sync(ws, uuid);
+    // Reconnexion : l'appel en cours reprend (état renvoyé à tous ses participants).
+    this.sql.exec("DELETE FROM grace WHERE uuid = ?", uuid);
+    const rooms = this.roomsOf(uuid);
+    if (m.resume === true) for (const r of rooms) this.broadcastRoom(r.room);
+    else for (const r of rooms) this.leave(r.room, uuid, "Déconnecté", r.state === "ringing" ? "offline" : null); // ancien client : il a oublié l'appel
     this.wakeWaiters(uuid);
   }
 
@@ -1495,6 +1532,7 @@ export class Hub extends DurableObject {
     const bytes = new Uint8Array(data);
     if (bytes.length < 2 || bytes.length > 64_000) return;
     if (bytes[0] !== FRAME_AUDIO && bytes[0] !== FRAME_VIDEO) return;
+    if (!this.allowFrame(att.uuid, bytes.length)) return;
     const act = this.activeOf(att.uuid);
     if (!act) return;
     const targets = this.membersOf(act.room).filter(o => o.uuid !== att.uuid && o.state === "active");
@@ -1511,6 +1549,23 @@ export class Hub extends DurableObject {
       const peer = this.online.get(o.uuid);
       if (peer) { try { peer.send(out); } catch (_) {} }
     }
+  }
+
+  /** Quota par joueur sur les trames relayées (seau à jetons) : protège le relais d'un client défaillant ou abusif. */
+  allowFrame(uuid, size) {
+    if (!this.buckets) this.buckets = new Map();
+    const now = Date.now();
+    let b = this.buckets.get(uuid);
+    if (!b) { b = { n: FRAME_BURST, bytes: BYTES_BURST, t: now }; this.buckets.set(uuid, b); }
+    const dt = (now - b.t) / 1000;
+    b.t = now;
+    b.n = Math.min(FRAME_BURST, b.n + dt * FRAMES_PER_S);
+    b.bytes = Math.min(BYTES_BURST, b.bytes + dt * BYTES_PER_S);
+    if (b.n < 1 || b.bytes < size) return false;
+    b.n -= 1;
+    b.bytes -= size;
+    if (this.buckets.size > 5000) this.buckets.clear();
+    return true;
   }
 
   // ---- Messagerie vocale --------------------------------------------------------------------

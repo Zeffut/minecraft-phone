@@ -74,7 +74,35 @@ public final class PhoneNet {
         leftWorldAt = -1;
         if (testOffline) { if (socket != null) disconnect(); return; }
         if (socket == null && status != Status.CONNECTING && now >= nextAttempt) connect();
+        // Battement de cœur : détecte une connexion morte (box qui coupe, Wi-Fi) en quelques secondes au lieu
+        // d'attendre le délai TCP (plusieurs minutes), pour se reconnecter vite.
+        WebSocket ws = socket;
+        if (ws != null && status == Status.ONLINE) {
+            // Ping du protocole WebSocket : gratuit chez Cloudflare (non facturé, ne réveille pas le relais).
+            if (now - lastPing > 8000) {
+                lastPing = now;
+                SENDER.execute(() -> { try { ws.sendPing(ByteBuffer.allocate(0)).get(5, java.util.concurrent.TimeUnit.SECONDS); } catch (Exception e) { dead(ws); } });
+            }
+            if (now - lastHeard > (pongSeen ? 20_000 : 90_000)) dead(ws);
+        }
     }
+
+    private static volatile long lastHeard, lastPing;
+    private static volatile boolean pongSeen;
+
+    /** Tests : simule une coupure réseau (la connexion est coupée net). */
+    public static void testDrop() { WebSocket ws = socket; if (ws != null) dead(ws); }
+
+    /** Connexion morte : on la coupe pour se reconnecter tout de suite. */
+    private static void dead(WebSocket ws) {
+        if (socket != ws) return;
+        PhoneMod.LOG.info("Relais : connexion morte, reconnexion");
+        ws.abort();
+        closed("Connexion perdue");
+    }
+
+    /** Pendant un appel, on se reconnecte tout de suite (l'appel est gardé quelques secondes par le relais). */
+    public static volatile java.util.function.BooleanSupplier urgent = () -> false;
 
     /** Force une nouvelle tentative de connexion tout de suite. */
     public static void retry() {
@@ -86,22 +114,27 @@ public final class PhoneNet {
     private static void connect() {
         status = Status.CONNECTING;
         StringBuilder buf = new StringBuilder();
+        BinAssembler bin = new BinAssembler();
         HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()
                 .newWebSocketBuilder()
                 .buildAsync(URI.create(relayUrl()), new WebSocket.Listener() {
                     @Override
                     public void onOpen(WebSocket ws) {
                         socket = ws;
+                        lastHeard = System.currentTimeMillis();
+                        pongSeen = false;
                         ws.request(1);
                     }
 
                     @Override
                     public CompletionStage<?> onText(WebSocket ws, CharSequence data, boolean last) {
+                        lastHeard = System.currentTimeMillis();
                         buf.append(data);
                         if (last) {
                             String s = buf.toString();
                             buf.setLength(0);
-                            handle(ws, s);
+                            if (s.equals("pong")) pongSeen = true;
+                            else handle(ws, s);
                         }
                         ws.request(1);
                         return null;
@@ -109,9 +142,22 @@ public final class PhoneNet {
 
                     @Override
                     public CompletionStage<?> onBinary(WebSocket ws, ByteBuffer data, boolean last) {
-                        ByteBuffer copy = ByteBuffer.allocate(data.remaining());
-                        copy.put(data).flip();
-                        try { binaryHandler.accept(copy); } catch (Exception e) { PhoneMod.LOG.debug("Trame ignorée", e); }
+                        lastHeard = System.currentTimeMillis();
+                        // Un gros message (image vidéo) peut arriver en plusieurs morceaux : on le recolle avant de le lire.
+                        // (Avant, chaque morceau était lu comme une trame : images corrompues et bruits parasites.)
+                        bin.write(data);
+                        if (last) {
+                            ByteBuffer whole = bin.take();
+                            try { binaryHandler.accept(whole); } catch (Exception e) { PhoneMod.LOG.debug("Trame ignorée", e); }
+                        }
+                        ws.request(1);
+                        return null;
+                    }
+
+                    @Override
+                    public CompletionStage<?> onPong(WebSocket ws, ByteBuffer message) {
+                        lastHeard = System.currentTimeMillis();
+                        pongSeen = true;
                         ws.request(1);
                         return null;
                     }
@@ -133,15 +179,46 @@ public final class PhoneNet {
                 });
     }
 
+    /** Recolle les morceaux d'un message binaire. */
+    private static final class BinAssembler {
+        private ByteBuffer acc = ByteBuffer.allocate(8192);
+
+        void write(ByteBuffer part) {
+            if (acc.remaining() < part.remaining()) {
+                ByteBuffer bigger = ByteBuffer.allocate(Math.max(acc.capacity() * 2, acc.position() + part.remaining()));
+                acc.flip();
+                bigger.put(acc);
+                acc = bigger;
+            }
+            acc.put(part);
+        }
+
+        ByteBuffer take() {
+            acc.flip();
+            ByteBuffer out = ByteBuffer.allocate(acc.remaining());
+            out.put(acc).flip();
+            acc.clear();
+            if (acc.capacity() > 262_144) acc = ByteBuffer.allocate(8192);
+            return out;
+        }
+    }
+
+    private static void closed(String reason) { closed(null, reason); }
+
     private static void closed(WebSocket ws, String reason) {
         // Fermeture tardive d'une ancienne connexion (ex. coupée volontairement) : ne touche pas à la connexion
         // courante, sinon on se reconnecte, le relais coupe la précédente (4000) et ça boucle.
         if (ws != null && socket != ws && (socket != null || status == Status.CONNECTING)) return;
+        if (socket == null && status != Status.ONLINE && status != Status.CONNECTING) return; // déjà traité
         socket = null;
         if (status == Status.ERROR) { /* garde le message d'erreur d'authentification */ }
         else { status = Status.OFFLINE; error = reason; }
         failures++;
-        nextAttempt = System.currentTimeMillis() + Math.min(120_000, 3_000L * (1L << Math.min(5, failures)));
+        long delay = Math.min(120_000, 3_000L * (1L << Math.min(5, failures)));
+        if (failures <= 6 && urgent.getAsBoolean()) delay = failures <= 1 ? 300 : 1500; // en appel : tout de suite
+        nextAttempt = System.currentTimeMillis() + delay;
+        AUDIO_Q.clear();
+        VIDEO_Q.set(null);
         Minecraft.getInstance().execute(() -> Online.get().onDisconnected());
     }
 
@@ -186,10 +263,18 @@ public final class PhoneNet {
         }
         java.util.Map<String, Object> msg = new java.util.HashMap<>();
         msg.put("t", "auth");
-        msg.put("name", user.getName());
-        msg.put("uuid", user.getProfileId().toString().replace("-", ""));
+        String name = user.getName();
+        String uuid = user.getProfileId().toString().replace("-", "");
+        String testName = System.getenv("MCPHONE_NAME"); // tests à plusieurs clients hors ligne
+        if (testName != null && !testName.isBlank() && System.getenv("MCPHONE_OFFLINE") != null) {
+            name = testName;
+            uuid = java.util.UUID.nameUUIDFromBytes(("OfflinePlayer:" + testName).getBytes(java.nio.charset.StandardCharsets.UTF_8)).toString().replace("-", "");
+        }
+        msg.put("name", name);
+        msg.put("uuid", uuid);
+        msg.put("resume", true); // garde l'appel en cours pendant une reconnexion
         // 0.14 : messagerie pair-à-pair, clé publique X25519 pour le chiffrement de bout en bout (ignoré par un ancien relais).
-        E2E.load(user.getProfileId().toString().replace("-", ""));
+        E2E.load(uuid);
         if (E2E.ready()) { msg.put("p2p", 1); msg.put("pk", E2E.publicKey()); }
         // Preuve d'identité sans jeton : certificat de profil signé par Mojang (celui des messages signés du chat)
         // + signature du défi avec la clé privée du joueur. Le relais vérifie les deux sans appeler Mojang.
@@ -220,7 +305,9 @@ public final class PhoneNet {
         if (ws == null) return false;
         String json = msg instanceof JsonObject j ? j.toString() : GSON.toJson(msg);
         SENDER.execute(() -> {
-            try { ws.sendText(json, true).get(); } catch (Exception ignored) { }
+            try { ws.sendText(json, true).get(8, java.util.concurrent.TimeUnit.SECONDS); }
+            catch (java.util.concurrent.TimeoutException e) { dead(ws); }
+            catch (Exception ignored) { }
         });
         return true;
     }
@@ -234,7 +321,7 @@ public final class PhoneNet {
     public static void sendBinary(ByteBuffer data) {
         WebSocket ws = socket;
         if (ws == null || status != Status.ONLINE) return;
-        if (AUDIO_Q.size() > 50) AUDIO_Q.poll(); // connexion bloquée : on garde le son le plus récent
+        while (AUDIO_Q.size() > 5) AUDIO_Q.poll(); // connexion bloquée : un son en retard ne sert à rien, on garde le plus récent
         AUDIO_Q.add(data);
         SENDER.execute(PhoneNet::drainMedia);
     }
@@ -262,7 +349,9 @@ public final class PhoneNet {
             if (!video) videoSending = false;
         }
         if (b == null || ws == null) { videoSending = false; return; }
-        try { ws.sendBinary(b, true).get(); } catch (Exception ignored) {
+        try { ws.sendBinary(b, true).get(8, java.util.concurrent.TimeUnit.SECONDS); }
+        catch (java.util.concurrent.TimeoutException e) { dead(ws); }
+        catch (Exception ignored) {
         } finally { if (video) videoSending = false; }
     }
 }

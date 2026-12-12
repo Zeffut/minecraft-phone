@@ -23,6 +23,7 @@ public final class VideoTextures {
     private static final Map<Integer, BufferedImage> PENDING = new ConcurrentHashMap<>();
     private static final Map<Integer, Tex> TEX = new HashMap<>();
     private static volatile boolean clear;
+    private static final java.util.List<Object[]> RETIRED = new java.util.ArrayList<>();
 
     private VideoTextures() {}
 
@@ -34,7 +35,13 @@ public final class VideoTextures {
     /** Fin d'appel : libère les textures (au prochain rendu). */
     public static void clearAll() { PENDING.clear(); clear = true; }
 
-    public static Identifier id(int slot) { return PhoneMod.id("video_" + slot); }
+    private static int generation;
+
+    /** Texture actuelle de ce participant (une nouvelle à chaque changement de taille, sans trou d'affichage). */
+    public static Identifier id(int slot) {
+        Tex t = TEX.get(slot);
+        return t == null ? PhoneMod.id("video_" + slot) : t.id;
+    }
 
     /** Taille de l'image affichée pour ce participant, ou null s'il n'y en a pas encore. */
     public static int[] size(int slot) {
@@ -47,9 +54,11 @@ public final class VideoTextures {
         var tm = Minecraft.getInstance().getTextureManager();
         if (clear) {
             clear = false;
-            for (int slot : TEX.keySet()) tm.release(id(slot));
+            for (Tex t : TEX.values()) tm.release(t.id);
             TEX.clear();
         }
+        long now = System.currentTimeMillis();
+        RETIRED.removeIf(r -> { if ((long) r[1] > now) return false; tm.release((Identifier) r[0]); return true; });
         if (PENDING.isEmpty()) return;
         for (Integer slot : PENDING.keySet().toArray(new Integer[0])) {
             BufferedImage img = PENDING.remove(slot);
@@ -57,10 +66,13 @@ public final class VideoTextures {
             try {
                 Tex t = TEX.get(slot);
                 if (t == null || t.w != img.getWidth() || t.h != img.getHeight()) {
-                    if (t != null) tm.release(id(slot));
-                    t = new Tex(img.getWidth(), img.getHeight());
-                    tm.register(id(slot), t);
-                    TEX.put(slot, t);
+                    // Nouvelle taille : la nouvelle texture est remplie avant de remplacer l'ancienne (pas de clignotement).
+                    Tex n = new Tex(img.getWidth(), img.getHeight(), PhoneMod.id("video_" + slot + "_" + (++generation)));
+                    tm.register(n.id, n);
+                    n.set(img);
+                    TEX.put(slot, n);
+                    if (t != null) RETIRED.add(new Object[]{t.id, System.currentTimeMillis() + 1000}); // l'écran peut encore la montrer un instant
+                    continue;
                 }
                 t.set(img);
             } catch (Exception e) {
@@ -71,11 +83,13 @@ public final class VideoTextures {
 
     static final class Tex extends DynamicTexture {
         final int w, h;
+        final Identifier id;
 
-        Tex(int w, int h) {
+        Tex(int w, int h, Identifier id) {
             super(() -> "mcphone video", w, h, false);
             this.w = w;
             this.h = h;
+            this.id = id;
             this.sampler = RenderSystem.getSamplerCache().getClampToEdge(FilterMode.LINEAR);
         }
 
