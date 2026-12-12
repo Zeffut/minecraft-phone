@@ -182,7 +182,7 @@ public final class PhoneRenderer {
             fr.zeffut.mcphone.client.ui.PhoneOS os = fr.zeffut.mcphone.client.ui.PhoneOS.get();
             os.frame();
             tex = os.texture();
-            submitLive(poseStack, collector, os.liveRect);
+            submitHoles(poseStack, collector, os.holes);
         } else {
             tex = OTHERS_SCREEN;
         }
@@ -192,28 +192,33 @@ public final class PhoneRenderer {
     private static void submitScreen(PoseStack poseStack, SubmitNodeCollector collector) {
         fr.zeffut.mcphone.client.ui.PhoneOS os = fr.zeffut.mcphone.client.ui.PhoneOS.get();
         os.frame();
-        submitLive(poseStack, collector, os.liveRect);
+        submitHoles(poseStack, collector, os.holes);
         submitScreen(poseStack, collector, os.texture());
     }
 
-    /** Viseur en direct (image du jeu de cette image-ci), sous l'écran percé à cet endroit. */
-    private static void submitLive(PoseStack poseStack, SubmitNodeCollector collector, double[] lr) {
-        if (lr == null || !LiveView.ready()) return;
+    /** Images affichées par la carte graphique (viseur en direct, vidéos FaceTime), sous l'écran percé à cet endroit. */
+    private static void submitHoles(PoseStack poseStack, SubmitNodeCollector collector, java.util.List<fr.zeffut.mcphone.client.ui.PhoneOS.Hole> holes) {
+        if (holes == null || holes.isEmpty()) return;
         final float[] r = screenRect();
         final float z = DEPTH / 2f + SCREEN_LIFT; // entre la façade du téléphone et l'écran (sinon scintillement)
         final float sx = (r[2] - r[0]) / fr.zeffut.mcphone.client.ui.Ui.W, sy = (r[3] - r[1]) / fr.zeffut.mcphone.client.ui.Ui.H;
-        final float x0 = r[0] + (float) lr[0] * sx, x1 = r[0] + (float) (lr[0] + lr[2]) * sx;
-        final float y0 = r[1] + (float) lr[1] * sy, y1 = r[1] + (float) (lr[1] + lr[3]) * sy;
-        // Image du jeu : première ligne en bas (convention OpenGL), d'où v inversé.
-        final float u0 = (float) lr[4], v0 = 1f - (float) lr[5], u1 = (float) lr[6], v1 = 1f - (float) lr[7];
         final int full = LightCoordsUtil.FULL_BRIGHT;
-        // Rendu opaque (avant les couches translucides) : l'écran percé se superpose proprement par-dessus.
-        collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(LiveView.ID), (pose, buf) -> {
-            vertex(buf, pose, x0, y0, z, u0, v0, full, 0, 0, 1);
-            vertex(buf, pose, x0, y1, z, u0, v1, full, 0, 0, 1);
-            vertex(buf, pose, x1, y1, z, u1, v1, full, 0, 0, 1);
-            vertex(buf, pose, x1, y0, z, u1, v0, full, 0, 0, 1);
-        });
+        for (fr.zeffut.mcphone.client.ui.PhoneOS.Hole h : holes) {
+            double[] lr = h.rect();
+            if (h.texture().equals(LiveView.ID) && !LiveView.ready()) continue;
+            final float x0 = r[0] + (float) lr[0] * sx, x1 = r[0] + (float) (lr[0] + lr[2]) * sx;
+            final float y0 = r[1] + (float) lr[1] * sy, y1 = r[1] + (float) (lr[1] + lr[3]) * sy;
+            // Image du jeu : première ligne en bas (convention OpenGL), d'où v inversé.
+            final float u0 = (float) lr[4], u1 = (float) lr[6];
+            final float v0 = h.flipV() ? 1f - (float) lr[5] : (float) lr[5], v1 = h.flipV() ? 1f - (float) lr[7] : (float) lr[7];
+            // Rendu opaque (avant les couches translucides) : l'écran percé se superpose proprement par-dessus.
+            collector.submitCustomGeometry(poseStack, RenderTypes.entitySolid(h.texture()), (pose, buf) -> {
+                vertex(buf, pose, x0, y0, z, u0, v0, full, 0, 0, 1);
+                vertex(buf, pose, x0, y1, z, u0, v1, full, 0, 0, 1);
+                vertex(buf, pose, x1, y1, z, u1, v1, full, 0, 0, 1);
+                vertex(buf, pose, x1, y0, z, u1, v0, full, 0, 0, 1);
+            });
+        }
     }
 
     private static void submitScreen(PoseStack poseStack, SubmitNodeCollector collector, Identifier tex) {

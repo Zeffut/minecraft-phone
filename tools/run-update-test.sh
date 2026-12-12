@@ -16,6 +16,8 @@ cp "fabric/build/libs/mcphone-fabric-0.99.0+mc$MC.jar" "$T/srv/mcphone-fabric-0.
 ./gradlew :fabric:build -x test -q
 cp "fabric/build/libs/mcphone-fabric-$(grep '^mod_version=' gradle.properties | cut -d= -f2)+mc$MC.jar" "$T/mods/"
 OLD=$(ls "$T/mods")
+# Copie désactivée laissée par un launcher type OneClient : le mod doit la retirer au démarrage.
+cp "$T/mods/$OLD" "$T/mods/mcphone-fabric-0.1.0+mc$MC.jar.disabled"
 python3 - "$T/srv" "$MC" <<'PY'
 import json, os, sys
 d, mc = sys.argv[1], sys.argv[2]
@@ -36,5 +38,6 @@ grep -h "mcphone-update\]" fabric/build/run/clientGameTest/logs/latest.log || tr
 for i in $(seq 1 30); do [ -f "$T/mods/mcphone-fabric-0.99.0+mc$MC.jar" ] && break; sleep 1; done
 echo "--- dossier mods après fermeture du jeu :"; ls "$T/mods"
 echo "--- journal :"; cat fabric/build/run/clientGameTest/config/mcphone/update/update.log 2>/dev/null || true
+[ -f fabric/build/run/clientGameTest/config/mcphone/update/swapper/fr/zeffut/mcphone/update/Swapper.class ] && echo "--- programme de remplacement lancé hors du jar : oui"
 echo "--- téléchargé :"; grep -o '"GET [^"]*' "$T/http.log" | sort | uniq
 [ ! -f "$T/mods/$OLD" ] && [ -f "$T/mods/mcphone-fabric-0.99.0+mc$MC.jar" ] && [ "$(ls "$T/mods" | wc -l)" = 1 ] && echo "MISE A JOUR OK" || { echo "ECHEC"; exit 1; }

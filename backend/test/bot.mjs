@@ -30,7 +30,8 @@ function udpOpen(hexKey) {
     try {
       const d = crypto.createDecipheriv("aes-128-gcm", key, msg.subarray(0, 12));
       d.setAuthTag(msg.subarray(msg.length - 16));
-      Buffer.concat([d.update(msg.subarray(12, msg.length - 16)), d.final()]);
+      const plain = Buffer.concat([d.update(msg.subarray(12, msg.length - 16)), d.final()]);
+      if (plain.length > 5) onUdpFragment(plain);
       if (!peerAddr) console.log("[bot] liaison directe établie avec", rinfo.address + ":" + rinfo.port);
       peerAddr = rinfo;
       udpSend(Buffer.from([0]), rinfo);
@@ -49,8 +50,29 @@ function media(frame) {
   }
 }
 
+// Vidéo H.264 (≥ 0.13) : le bot dit qu'il sait la lire et renvoie au joueur ses propres images (écho),
+// ce qui vérifie toute la chaîne encodage → transport → décodage → affichage.
+const frags = new Map();
+function onUdpFragment(p) {
+  const type = p[0], id = (p[1] << 8) | p[2], idx = p[3], count = p[4];
+  if (type !== 2) return;
+  let f = frags.get(id);
+  if (!f) { f = { n: 0, parts: new Array(count) }; frags.set(id, f); if (frags.size > 64) frags.delete(frags.keys().next().value); }
+  if (!f.parts[idx]) { f.parts[idx] = p.subarray(5); f.n++; }
+  if (f.n === count) { frags.delete(id); onVideo(Buffer.concat(f.parts)); }
+}
+function onVideo(v) {
+  if (v.length >= 2 && v[0] === 0 && v[1] === 0x48) { if (!helloSent++) console.log("[bot] le joueur sait lire le H.264"); }
+  else if (v[0] === 1) media(Buffer.concat([Buffer.from([2]), v]));
+}
+let helloSent = 0;
 ws.on("message", (d, bin) => {
-  if (bin) return;
+  if (bin) {
+    if (NAME !== "Steve" || d.length < 2) return;
+    if (d[0] === 2) onVideo(d.subarray(1));
+    else if (d[0] === 4) onVideo(d.subarray(2));
+    return;
+  }
   const m = JSON.parse(d.toString());
   if (m.t === "challenge") send({ t: "auth", name: NAME, uuid: UUID_CHAR.repeat(32) });
   if (m.t === "auth_ok") {
@@ -131,7 +153,8 @@ ws.on("message", (d, bin) => {
         const a = Buffer.alloc(641); a[0] = 1;
         for (let i = 0; i < 640; i++) { const s = Math.round(Math.sin(phase++ * 2 * Math.PI * FREQ / 16000) * 4000); a[i + 1] = ulaw(s); }
         media(a);
-        if (jpg && phase % 3200 < 640) media(Buffer.concat([Buffer.from([2]), jpg]));
+        if (NAME === "Steve") { if (phase % 32000 < 640) media(Buffer.from([2, 0, 0x48, 1])); } // « je lis le H.264 » (écho)
+        else if (jpg && phase % 3200 < 640) media(Buffer.concat([Buffer.from([2]), jpg])); // Alex : ancienne version (JPEG)
       }, 40);
     }
     // Liaison directe seulement à deux.

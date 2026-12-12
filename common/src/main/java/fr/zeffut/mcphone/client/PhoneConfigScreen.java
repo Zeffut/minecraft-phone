@@ -48,6 +48,10 @@ public final class PhoneConfigScreen extends Screen {
         rows.addChild(toggle("Notifications", s().notifications, null, v -> s().notifications = v));
         rows.addChild(toggle("Mode sombre", s().dark, null, v -> s().dark = v));
         rows.addChild(toggle("Heure réelle", s().realTime, "Désactivé : l'horloge suit l'heure du jeu.", v -> s().realTime = v));
+        rows.addChild(toggle("Île à l'écran", s().overlay,
+                "Téléphone rangé : appel, FaceTime ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.",
+                v -> s().overlay = v));
+        rows.addChild(Button.builder(Component.literal("Recentrer l'île"), b -> { s().overlayX = 0.5f; s().overlayY = 0.015f; }).width(W).build());
         rows.addChild(wide(toggle("Appels directs (meilleure qualité)", s().directCalls,
                 "Appels et FaceTime en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence. "
                         + "Ton contact voit ton adresse IP. Si la connexion directe échoue, l'appel passe par le relais.",
@@ -82,6 +86,9 @@ public final class PhoneConfigScreen extends Screen {
             PhoneData.Settings cur = s();
             cur.showToOthers = d.showToOthers;
             cur.chatTouch = d.chatTouch;
+            cur.overlay = d.overlay;
+            cur.overlayX = d.overlayX;
+            cur.overlayY = d.overlayY;
             cur.directCalls = d.directCalls;
             cur.autoUpdate = d.autoUpdate;
             cur.clickSounds = d.clickSounds;

@@ -71,6 +71,9 @@ public final class PhoneData {
         public boolean dnd = false;
         /** Messages : prévenir l'expéditeur quand on a lu ses messages. */
         public boolean readReceipts = true;
+        /** Île sur l'écran de jeu (appel, FaceTime, musique…) quand le téléphone est rangé, et sa position. */
+        public boolean overlay = true;
+        public float overlayX = 0.5f, overlayY = 0.015f;
     }
 
     public static final class Note {

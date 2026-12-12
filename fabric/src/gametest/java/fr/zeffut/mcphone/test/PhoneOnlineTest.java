@@ -107,11 +107,31 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             ctx.waitFor(mc -> Calls.get().state() == Calls.State.ACTIVE, 200);
             ctx.waitTicks(40);
             shot(ctx, "07-facetime-actif");
-            if (ctx.computeOnClient(mc -> Calls.get().remoteFrame() == null)) throw new AssertionError("Pas d'image FaceTime reçue");
+            ctx.waitFor(mc -> Calls.get().remoteFrame() != null, 200);
+            // Vidéo H.264 : le bot sait la lire et nous renvoie nos images (écho).
+            ctx.waitFor(mc -> Calls.get().h264() && Calls.H264_DECODED.get() > 10, 200);
+            System.out.println("[mcphone-online] vidéo H.264 : OK (" + Calls.H264_DECODED.get() + " images, palier " + ctx.computeOnClient(mc -> Calls.get().videoLevel()) + ")");
             ctx.waitFor(mc -> Calls.get().direct(), 100);
+            int h264Before = Calls.H264_DECODED.get();
+            ctx.waitTicks(60);
+            if (Calls.H264_DECODED.get() - h264Before < 10) throw new AssertionError("Vidéo H.264 en direct : trop peu d'images (" + (Calls.H264_DECODED.get() - h264Before) + ")");
+            System.out.println("[mcphone-online] vidéo H.264 en direct : " + (Calls.H264_DECODED.get() - h264Before) + " images en 3 s, palier " + ctx.computeOnClient(mc -> Calls.get().videoLevel()));
+            // Caméra avant (selfie) pendant l'appel.
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.Selfie.startCall());
+            ctx.waitTicks(30);
+            if (!ctx.computeOnClient(mc -> fr.zeffut.mcphone.client.Selfie.inCall())) throw new AssertionError("Caméra avant pendant l'appel");
+            shot(ctx, "07a-facetime-selfie");
+            ctx.runOnClient(mc -> { fr.zeffut.mcphone.client.Selfie.stop(); fr.zeffut.mcphone.client.PhoneState.setFocused(true); });
+            ctx.waitTicks(30);
             System.out.println("[mcphone-online] appel en direct (pair-à-pair) : OK");
             ctx.waitTicks(20);
             shot(ctx, "07b-facetime-direct");
+            // Téléphone rangé : l'île FaceTime (petite vidéo) reste à l'écran.
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.PhoneState.setOpen(false));
+            ctx.waitTicks(30);
+            shot(ctx, "07d-ile-facetime");
+            ctx.runOnClient(mc -> { fr.zeffut.mcphone.client.PhoneState.setOpen(true); fr.zeffut.mcphone.client.PhoneState.setFocused(true); });
+            ctx.waitTicks(30);
 
             // Appel de groupe : on ajoute Alex (2e faux joueur). La liaison directe s'arrête, tout passe par le relais.
             String bot2 = readNumber("/tmp/bot2-number.txt");
@@ -190,6 +210,11 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);
             ctx.waitTicks(15);
             shot(ctx, "09-appel-en-cours");
+            ctx.runOnClient(mc -> fr.zeffut.mcphone.client.PhoneState.setOpen(false));
+            ctx.waitTicks(30);
+            shot(ctx, "09b-ile-appel");
+            ctx.runOnClient(mc -> { fr.zeffut.mcphone.client.PhoneState.setOpen(true); fr.zeffut.mcphone.client.PhoneState.setFocused(true); });
+            ctx.waitTicks(20);
             ctx.runOnClient(mc -> Calls.get().hangup());
             ctx.waitTicks(80);
             open(ctx, "phone");

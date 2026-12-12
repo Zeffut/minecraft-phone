@@ -30,6 +30,7 @@ public final class ChatPhoneInput {
 
     /** @return true si le clic est pour le téléphone (le chat ne le reçoit pas). */
     public static boolean click(Screen screen, double x, double y, int button) {
+        if (button == com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT && PhoneOverlay.click(screen, x, y)) return true;
         if (!active(screen) || button != com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT) return false;
         double[] p = map(screen, x, y);
         if (!inside(p)) return false;
@@ -39,6 +40,7 @@ public final class ChatPhoneInput {
     }
 
     public static boolean release(Screen screen, double x, double y) {
+        if (PhoneOverlay.release(screen, x, y)) return true;
         if (!capturing) return false;
         capturing = false;
         double[] p = map(screen, x, y);
@@ -48,6 +50,7 @@ public final class ChatPhoneInput {
     }
 
     public static boolean drag(Screen screen, double x, double y) {
+        if (PhoneOverlay.drag(x, y)) return true;
         if (!capturing) return false;
         double[] p = map(screen, x, y);
         if (p != null) PhoneOS.get().pointerMove(p[0], p[1]);

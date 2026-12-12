@@ -19,6 +19,8 @@ public final class Selfie {
     private static long flashAt;
     private static boolean saving;
     private static float anim;
+    /** Selfie pendant un FaceTime : pas de photo, on filme son visage. */
+    private static boolean call;
 
     private Selfie() {}
 
@@ -27,10 +29,19 @@ public final class Selfie {
     /** 0..1 : progression de l'entrée en mode selfie (bras tendu, caméra qui s'approche). */
     public static float amount() { return anim; }
 
+    public static boolean inCall() { return active && call; }
+
+    /** Caméra avant pendant un FaceTime. */
+    public static void startCall() {
+        start();
+        if (active) call = true;
+    }
+
     public static void start() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.player == null || active) return;
         active = true;
+        call = false;
         anim = 0f;
         previous = mc.options.getCameraType();
         mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT);
@@ -44,6 +55,7 @@ public final class Selfie {
     public static void stop() {
         if (!active) return;
         active = false;
+        call = false;
         Minecraft mc = Minecraft.getInstance();
         mc.options.setCameraType(previous == null || previous == CameraType.THIRD_PERSON_FRONT ? CameraType.FIRST_PERSON : previous);
         // On revient sur l'appareil photo, en grand.
@@ -57,12 +69,13 @@ public final class Selfie {
         if (mc.player == null || !PhoneState.isOpen() || mc.options.getCameraType() != CameraType.THIRD_PERSON_FRONT
                 || mc.gui.screen() != null && !(mc.gui.screen() instanceof PhoneScreen)) {
             active = false;
+            call = false;
             if (mc.options.getCameraType() == CameraType.THIRD_PERSON_FRONT) mc.options.setCameraType(CameraType.FIRST_PERSON);
         }
     }
 
     public static void shoot() {
-        if (saving) return;
+        if (saving || call) return;
         saving = true;
         flashAt = System.currentTimeMillis();
         PhoneOS.playSound(SoundEvents.SPYGLASS_USE, 1.8f, 0.9f);
@@ -86,6 +99,12 @@ public final class Selfie {
         g.fill(fx + fw, 0, sw, sh, 0x88000000);
         // Déclencheur.
         int cx = sw / 2, cy = sh - 34;
+        if (call) {
+            String h = "FaceTime · caméra avant   ·   Clic droit : retour à l'appel";
+            g.text(mc.font, h, cx - mc.font.width(h) / 2, 22, 0xFFFFFFFF, true);
+            g.text(mc.font, "● EN DIRECT", fx + 8, 8, 0xFF30D158, true);
+            return;
+        }
         g.fill(cx - 15, cy - 15, cx + 15, cy + 15, 0xCCFFFFFF);
         g.fill(cx - 12, cy - 12, cx + 12, cy + 12, 0xFF1C1C1E);
         g.fill(cx - 10, cy - 10, cx + 10, cy + 10, 0xFFFFFFFF);

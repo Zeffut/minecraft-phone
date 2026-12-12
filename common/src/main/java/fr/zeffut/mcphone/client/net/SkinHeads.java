@@ -55,7 +55,7 @@ public final class SkinHeads {
     }
 
     private static Path file(String id) {
-        return Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("mcphone").resolve("heads").resolve(id + ".png");
+        return Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("mcphone").resolve("heads2").resolve(id + ".png"); // heads2 : anciennes têtes noires à refaire
     }
 
     private static void load(String id) {
@@ -80,15 +80,30 @@ public final class SkinHeads {
         }
     }
 
-    private static BufferedImage download(String id) throws Exception {
+    /** Propriété « textures » du profil : d'abord la liste des joueurs du serveur (aucune requête), sinon Mojang. */
+    private static String texturesOf(String id) throws Exception {
+        try {
+            var conn = Minecraft.getInstance().getConnection();
+            java.util.UUID uuid = java.util.UUID.fromString(id.replaceFirst("(\\w{8})(\\w{4})(\\w{4})(\\w{4})(\\w{12})", "$1-$2-$3-$4-$5"));
+            var info = conn == null ? null : conn.getPlayerInfo(uuid);
+            if (info != null) for (var p : info.getProfile().properties().get("textures")) return p.value();
+        } catch (Throwable ignored) { }
         HttpResponse<String> r = HTTP.send(HttpRequest.newBuilder(URI.create("https://sessionserver.mojang.com/session/minecraft/profile/" + id))
                 .timeout(Duration.ofSeconds(10)).build(), HttpResponse.BodyHandlers.ofString());
         if (r.statusCode() != 200 || r.body().isBlank()) return null;
         JsonObject profile = JsonParser.parseString(r.body()).getAsJsonObject();
         for (var e : profile.getAsJsonArray("properties")) {
             JsonObject p = e.getAsJsonObject();
-            if (!"textures".equals(p.get("name").getAsString())) continue;
-            JsonObject tex = JsonParser.parseString(new String(Base64.getDecoder().decode(p.get("value").getAsString()), StandardCharsets.UTF_8))
+            if ("textures".equals(p.get("name").getAsString())) return p.get("value").getAsString();
+        }
+        return null;
+    }
+
+    private static BufferedImage download(String id) throws Exception {
+        String value = texturesOf(id);
+        if (value == null) return null;
+        {
+            JsonObject tex = JsonParser.parseString(new String(Base64.getDecoder().decode(value), StandardCharsets.UTF_8))
                     .getAsJsonObject().getAsJsonObject("textures");
             if (tex == null || !tex.has("SKIN")) return null;
             String url = tex.getAsJsonObject("SKIN").get("url").getAsString();
@@ -98,17 +113,25 @@ public final class SkinHeads {
             if (img.statusCode() != 200) return null;
             return ImageIO.read(new ByteArrayInputStream(img.body()));
         }
-        return null;
     }
 
     /** Visage (8,8) + chapeau (40,8) de la texture de skin. */
     static BufferedImage crop(BufferedImage skin) {
         int s = skin.getWidth() / 64; // skins HD
         BufferedImage out = new BufferedImage(8, 8, BufferedImage.TYPE_INT_ARGB);
+        // Comme le jeu (« Notch transparency hack ») : un calque de chapeau sans aucun pixel transparent est
+        // ignoré. Beaucoup de skins le remplissent de noir opaque, ce qui donnait des têtes toutes noires.
+        boolean useHat = false;
+        if (skin.getHeight() >= 16 * s) {
+            outer:
+            for (int y = 0; y < 16 * s; y++)
+                for (int x = 32 * s; x < 64 * s; x++)
+                    if ((skin.getRGB(x, y) >>> 24) < 128) { useHat = true; break outer; }
+        }
         for (int y = 0; y < 8; y++)
             for (int x = 0; x < 8; x++) {
                 int base = skin.getRGB((8 + x) * s, (8 + y) * s) | 0xFF000000;
-                int hat = skin.getHeight() >= 16 * s ? skin.getRGB((40 + x) * s, (8 + y) * s) : 0;
+                int hat = useHat ? skin.getRGB((40 + x) * s, (8 + y) * s) : 0;
                 int a = hat >>> 24;
                 if (a > 0) {
                     int r = (((hat >> 16) & 255) * a + ((base >> 16) & 255) * (255 - a)) / 255;
