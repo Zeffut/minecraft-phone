@@ -178,6 +178,8 @@ export class Hub extends DurableObject {
     // Sockets authentifiés par uuid (reconstruit après hibernation).
     this.online = new Map();
     this.rates = new Map();
+    // Qui attend le retour de qui (messagerie pair-à-pair) : en mémoire seulement, sinon les clients réessaient d'eux-mêmes.
+    this.waiters = new Map();
     for (const ws of ctx.getWebSockets()) {
       const a = ws.deserializeAttachment();
       if (a && a.uuid) this.online.set(a.uuid, ws);
@@ -626,6 +628,7 @@ export class Hub extends DurableObject {
     this.setKey(uuid, m);
     this.send(ws, { t: "auth_ok", me: this.me(uuid), verified, features: FEATURES });
     this.on_sync(ws, uuid);
+    this.wakeWaiters(uuid);
   }
 
   me(uuid) {
@@ -961,6 +964,15 @@ export class Hub extends DurableObject {
     }
   }
 
+  /** Ce joueur revient : ceux qui avaient quelque chose à lui remettre en direct sont prévenus. */
+  wakeWaiters(uuid) {
+    const w = this.waiters.get(uuid);
+    if (!w) return;
+    this.waiters.delete(uuid);
+    const number = this.user(uuid).number;
+    for (const src of w) if (this.online.has(src) && this.canTalk(uuid, src)) this.sendTo(src, { t: "dsig", from: number, d: { k: "here" } });
+  }
+
   /** Limite de débit en mémoire (perdue à l'hibernation, ce qui est sans importance). */
   rate(uuid, kind, cost, max, windowMs) {
     const k = uuid + ":" + kind, now = Date.now();
@@ -992,7 +1004,14 @@ export class Hub extends DurableObject {
     if (!this.rate(uuid, "sig", 1, 60, 10_000)) return;
     const to = this.peerFor(ws, uuid, m, "dsig");
     if (!to) return;
-    if (!this.online.has(to.uuid)) return this.send(ws, { t: "dsig", from: to.number, d: { k: "off", sid: m.d.sid || null } });
+    if (!this.online.has(to.uuid)) {
+      // On préviendra l'expéditeur quand le destinataire reviendra (il a des messages ou des photos en attente pour lui).
+      if (!this.waiters.has(to.uuid)) this.waiters.set(to.uuid, new Set());
+      const w = this.waiters.get(to.uuid);
+      if (w.size < 200) w.add(uuid);
+      if (this.waiters.size > 20000) this.waiters.clear();
+      return this.send(ws, { t: "dsig", from: to.number, d: { k: "off", sid: m.d.sid || null } });
+    }
     this.sendTo(to.uuid, { t: "dsig", from: this.user(uuid).number, d: m.d });
   }
 

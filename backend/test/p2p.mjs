@@ -63,6 +63,14 @@ check(await e.none("dsig"), "la non-amie ne reçoit rien");
 a.send({ t: "dsig", to: B, d: { k: "x", pad: "y".repeat(3000) } });
 check(await b.none("dsig"), "signalisation trop grosse ignorée");
 
+// ---- Retour d'un ami attendu : prévenu par « here » ----
+await b.close();
+a.send({ t: "dsig", to: B, d: { k: "offer", sid: "s4" } });
+check((await a.wait("dsig", x => x.d.k === "off")).from === B, "destinataire absent : réponse off");
+b = client("Ben" + tag.slice(0, 4), uid("b"), keyB);
+await b.wait("auth_ok");
+check((await a.wait("dsig", x => x.d.k === "here")).from === B, "au retour de Ben, Ana est prévenue (here)");
+
 // ---- Tunnel de secours (sans stockage) ----
 a.send({ t: "tun", to: B, b: "QUJDRA==" });
 check((await b.wait("tun")).b === "QUJDRA==", "tunnel : trame relayée entre amis");
