@@ -71,7 +71,7 @@ for p in sorted(glob.glob(os.path.join(out, "*.wav"))):
 
 try:
     from PIL import Image
-    fs = sorted(glob.glob(os.path.join(out, "duo-*.png")))
+    fs = sorted(glob.glob(os.path.join(out, "*duo-*.png")))
     if fs:
         ims = [Image.open(f).convert("RGB") for f in fs]
         w, h = ims[0].size

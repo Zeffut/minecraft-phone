@@ -43,7 +43,7 @@ public final class PhoneRenderer {
     private static final float SIDE_U = 1008, SIDE_V = 8;
 
     // ---- Pose en main (position finale) -------------------------------------------------------
-    static float POS_X = 0.27f, POS_Y = -0.075f, POS_Z = -0.52f; // assez haut pour rester au-dessus des barres du HUD (armure, faim) même avec des mods de HUD
+    static float POS_X = 0.27f, POS_Y = -0.035f, POS_Z = -0.52f; // assez haut pour rester au-dessus des barres du HUD (armure, faim) même avec des mods de HUD
     static float ROT_X = -4f, ROT_Y = -12f, ROT_Z = -6f;
     /** Pose « regarder de près » : au centre, plus près, bien face à la caméra. */
     static float FOCUS_X = 0.0f, FOCUS_Y = -0.015f, FOCUS_Z = -0.36f;

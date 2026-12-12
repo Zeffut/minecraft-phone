@@ -38,8 +38,8 @@ wait $PA || RA=$?
 wait $PB || RB=$?
 pkill -f "wrangler dev" || true
 
-cp "$A"/fabric/build/run/clientGameTest/screenshots/duo-*.png "$OUT/" 2>/dev/null || true
-cp "$B"/fabric/build/run/clientGameTest/screenshots/duo-*.png "$OUT/" 2>/dev/null || true
+cp "$A"/fabric/build/run/clientGameTest/screenshots/*duo-*.png "$OUT/" 2>/dev/null || true
+cp "$B"/fabric/build/run/clientGameTest/screenshots/*duo-*.png "$OUT/" 2>/dev/null || true
 cp "$SYNC"/*.log "$OUT/" 2>/dev/null || true
 cat "$OUT"/caller.log "$OUT"/callee.log 2>/dev/null
 grep -h "AssertionError\|Exception in\|FAILED" "$OUT/caller.out" "$OUT/callee.out" | head -20 || true
