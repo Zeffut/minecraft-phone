@@ -40,6 +40,9 @@ public final class SkinHeads {
 
     private SkinHeads() {}
 
+    /** Oublie les têtes en mémoire (après « Vider le cache ») : elles seront rechargées. */
+    public static void clearMemory() { CACHE.clear(); PENDING.clear(); }
+
     /** Visage 8x8 (null tant qu'il n'est pas chargé, ou si le joueur n'a pas de skin connu). */
     public static BufferedImage face(String uuid) {
         if (uuid == null || !uuid.matches("[0-9a-fA-F]{32}")) return null;

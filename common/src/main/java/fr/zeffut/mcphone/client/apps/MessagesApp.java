@@ -716,8 +716,12 @@ public final class MessagesApp extends App {
         if (!group && !on.isContact(key)) {
             Ui.fill(g, Ui.alpha(Ui.dark() ? new Color(0x161618) : new Color(0xF6F6F8), 0.94), 0, top, Ui.W, 30, 0);
             Ui.fill(g, Ui.separator(), 0, top + 29.4, Ui.W, 0.6, 0);
-            Ui.text(g, "Ajouter aux contacts", Ui.W / 2.0, top + 19, Ui.font(600, 12), Ui.ACCENT, Ui.Align.CENTER);
-            ctx.button(0, top, Ui.W, 30, () -> PhoneOS.get().<ContactsApp>app("contacts").add(key));
+            boolean friends = on.friendsSupported();
+            Ui.text(g, friends ? "Ajouter en ami" : "Ajouter aux contacts", Ui.W / 2.0, top + 19, Ui.font(600, 12), Ui.ACCENT, Ui.Align.CENTER);
+            ctx.button(0, top, Ui.W, 30, () -> {
+                if (friends && on.askFriend(key)) PhoneOS.get().toast("Demande d'ami envoyée");
+                else PhoneOS.get().<ContactsApp>app("contacts").add(key);
+            });
         }
 
         renderInputBar(g, ctx, t, live);
@@ -767,7 +771,7 @@ public final class MessagesApp extends App {
             }
             double x = mine ? Ui.W - 12 - w : (group ? 40 : 12);
             String receipt = null;
-            if (m == lastMine) {
+            if (m == lastMine || on.isHeld(m)) {
                 receipt = receiptFor(on, key, m);
             }
             items.add(new Item(m, x, y, w, h, lines, mine, runEnd && m.media() == 0, showName, group && !mine && runEnd, null, receipt));
@@ -779,6 +783,7 @@ public final class MessagesApp extends App {
     }
 
     private String receiptFor(Online on, String key, Online.Msg m) {
+        if (on.isHeld(m)) return "En attente d'acceptation";
         if (m.pending()) return "Envoi…";
         if (!Online.isGroupKey(key)) {
             long[] r = on.reads.get(key);
@@ -839,9 +844,17 @@ public final class MessagesApp extends App {
                 if (Media.missing(m.media())) {
                     Ui.glyph(g, "image", Ui.text2(), it.x + it.w / 2 - 12, it.y + it.h / 2 - 20, 24);
                     Ui.text(g, "Photo expirée", it.x + it.w / 2, it.y + it.h / 2 + 18, Ui.font(400, 11), Ui.text2(), Ui.Align.CENTER);
+                } else if (Media.needsTap(m.media())) {
+                    // Téléchargement manuel (Réglages > Stockage) : pastille de téléchargement façon iOS.
+                    double cx = it.x + it.w / 2, cy = it.y + it.h / 2 - 8;
+                    Ui.circle(g, Ui.alpha(Ui.text(), 0.12), cx, cy, 17);
+                    Ui.line(g, Ui.ACCENT, cx, cy - 8, cx, cy + 6, 2.4f);
+                    Ui.line(g, Ui.ACCENT, cx - 6, cy, cx, cy + 6, 2.4f);
+                    Ui.line(g, Ui.ACCENT, cx + 6, cy, cx, cy + 6, 2.4f);
+                    Ui.text(g, "Toucher pour télécharger", cx, it.y + it.h / 2 + 26, Ui.font(400, 10.5f), Ui.text2(), Ui.Align.CENTER);
                 } else spinner(g, it.x + it.w / 2, it.y + it.h / 2, t);
             }
-            if (m.pending()) {
+            if (m.pending() && !on.isHeld(m)) {
                 Ui.fill(g, new Color(0, 0, 0, 70), it.x, it.y, it.w, it.h, 17);
                 spinner(g, it.x + it.w / 2, it.y + it.h / 2, t);
             }
@@ -857,7 +870,7 @@ public final class MessagesApp extends App {
             double ty = it.y + 20.5;
             Font f = Ui.font(400, 14);
             for (String l : it.lines) { Ui.text(g, l, it.x + 12, ty, f, it.mine ? Color.WHITE : Ui.text()); ty += 18; }
-            if (m.pending()) Ui.fill(g, new Color(255, 255, 255, 60), it.x, it.y, it.w, it.h, 17);
+            if (m.pending()) Ui.fill(g, on.isHeld(m) ? Ui.alpha(pageBg(), 0.35) : new Color(255, 255, 255, 60), it.x, it.y, it.w, it.h, 17);
         }
         drawReactions(g, on, it, t);
     }
@@ -976,6 +989,7 @@ public final class MessagesApp extends App {
             viewDragY = 0;
             PhoneOS.get().focus = null;
         } else if (photo && Media.missing(m.media())) Media.retry(m.media());
+        else if (photo && Media.needsTap(m.media())) Media.download(m.media());
     }
 
     // ---- Barre de saisie ----------------------------------------------------------------------------
