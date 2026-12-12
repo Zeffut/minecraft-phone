@@ -68,10 +68,6 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             ctx.waitTicks(10);
             shot(ctx, "03-banque");
 
-            open(ctx, "social");
-            ctx.waitTicks(30);
-            shot(ctx, "04-social");
-
             open(ctx, "messages");
             shot(ctx, "05-liste-messages");
 

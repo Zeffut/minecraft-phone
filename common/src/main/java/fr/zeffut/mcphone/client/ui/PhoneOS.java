@@ -41,7 +41,7 @@ public final class PhoneOS {
     public final List<App> apps = new ArrayList<>();
     private final Map<String, App> byId = new HashMap<>();
     private final List<String> dock = List.of("phone", "messages", "camera", "music");
-    private static final List<String> DEFAULT_GRID = List.of("facetime", "contacts", "gallery", "social", "bank", "gps", "notes", "weather",
+    private static final List<String> DEFAULT_GRID = List.of("facetime", "contacts", "gallery", "bank", "gps", "notes", "weather",
             "calculator", "settings");
     private final List<String> grid = new ArrayList<>(DEFAULT_GRID);
     private final Map<String, Integer> badges = new HashMap<>();
@@ -118,7 +118,6 @@ public final class PhoneOS {
         register(new PhoneApp("facetime", "FaceTime", true));
         register(new ContactsApp());
         register(new GalleryApp());
-        register(new SocialApp());
         register(new BankApp());
         register(new GpsApp());
         register(new NotesApp());
@@ -126,6 +125,7 @@ public final class PhoneOS {
         register(new CalculatorApp());
         register(new SettingsApp());
         List<String> saved = PhoneData.get().settings.homeOrder;
+        if (saved != null) { saved = new ArrayList<>(saved); saved.remove("social"); } // Blocstagram supprimé (0.14.1)
         if (saved != null && saved.size() == DEFAULT_GRID.size() && new HashSet<>(saved).equals(new HashSet<>(DEFAULT_GRID))) {
             grid.clear();
             grid.addAll(saved);
