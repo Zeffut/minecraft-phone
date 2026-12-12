@@ -630,3 +630,44 @@ Un groupe compte %s personnes au plus|グループは最大 %s 人までです
 Tu ne peux ajouter que tes amis : %s|追加できるのは友達だけです：%s
 Message trop long|メッセージが長すぎます
 %s : impossible de fusionner les appels|%s：通話を統合できません
+Micro du téléphone|電話のマイク
+Par défaut|デフォルト
+Le micro des appels est indépendant de Simple Voice Chat : couper ton micro dans Voice Chat ne coupe pas tes appels, et inversement.|通話のマイクは Simple Voice Chat から独立しています。Voice Chat でマイクをミュートしても通話はミュートされず、その逆も同様です。
+Sons|サウンド
+Sonnerie|着信音
+Son des messages|メッセージ音
+Touche un son pour l'écouter.|サウンドをタップして試聴。
+Classique|クラシック
+Cristal|クリスタル
+Marimba|マリンバ
+Rétro|レトロ
+Gouttes|しずく
+Guitare|ギター
+Flûte|フルート
+Harpe|ハープ
+Note|ノート
+Bulle|バブル
+Clochette|ベル
+Pop|ポップ
+Éclat|きらめき
+%s n'accepte pas les appels vidéo en ce moment|%s は現在ビデオ通話を受け付けていません
+Appels audio et vidéo en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.|連絡先とのピアツーピア通話とビデオ通話：映像と音声がはるかに良くなり、遅延も減ります。
+Cette app arrive avec la mise à jour en ligne du téléphone (SMS, appels, appels vidéo…).|この App はスマホのオンラインアップデートで登場します（SMS、通話、ビデオ通話…）。
+Appel vidéo|ビデオ通話
+Appel vidéo entrant|ビデオ通話の着信
+Appel vidéo · caméra avant   ·   Clic droit : retour à l'appel|ビデオ通話 · 前面カメラ   ·   右クリック：通話に戻る
+Appel vidéo…|ビデオ通話…
+Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|ビデオ通話はフレンドからしか受けられません。「なし」にするとフレンドのビデオ通話も拒否します。
+Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|スマホをしまっている間：通話・ビデオ通話・音楽は画面に表示されたままです。チャットを開いている間はドラッグで移動できます。
+vidéo|ビデオ
+Écouté|再生済み
+Messages vocaux : ton ami doit mettre à jour le mod|ボイスメッセージ：友達がMODを更新する必要があります
+Micro occupé par l'appel|マイクは通話で使用中
+Maintiens le micro pour enregistrer|マイクを長押しして録音
+2 minutes maximum|最大2分
+Glisser pour annuler|スライドでキャンセル
+Message vocal introuvable|ボイスメッセージが見つかりません
+Écouter|再生
+Réception du message vocal…|ボイスメッセージを受信中…
+Message audio|オーディオメッセージ
+un message audio|オーディオメッセージ

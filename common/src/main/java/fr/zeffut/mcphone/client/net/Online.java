@@ -484,6 +484,7 @@ public final class Online {
                 case SENT -> { return tr("Envoyé"); }
                 default -> { }
             }
+            if (VoiceNotes.is(m) && Chat.get().heardBy(m.mid())) return tr("Écouté");
             if (!isGroupKey(key)) {
                 long[] r = Chat.get().reads.get(key);
                 if (r != null && r[0] >= m.mid()) return tr("Lu à %s", new java.text.SimpleDateFormat("HH:mm").format(new Date(r[1])));
@@ -753,7 +754,7 @@ public final class Online {
         if (ty != null) ty.remove(msg.src);
         PhoneOS os = PhoneOS.get();
         fr.zeffut.mcphone.client.apps.MessagesApp app = os.app("messages");
-        String body = msg.media != 0 ? tr("Photo") : msg.body;
+        String body = msg.media != 0 ? tr("Photo") : VoiceNotes.is(msg) ? tr("Message audio") : msg.body;
         if (os.current() != app || !key.equals(app.openThread())) {
             os.notify("messages", msg.isGroup() ? title(key) : displayName(msg.src), msg.isGroup() ? displayName(msg.src) + " : " + body : body,
                     () -> { if (app != null) app.openWith(key); });
@@ -769,7 +770,7 @@ public final class Online {
             fr.zeffut.mcphone.client.apps.MessagesApp app = os.app("messages");
             if (app != null) app.reacted(id);
             if (os.current() != app || !keyOf(x).equals(app.openThread()))
-                os.notify("messages", displayName(who), tr("%s « %s »", reactionText(e), x.media != 0 ? tr("une photo") : x.body));
+                os.notify("messages", displayName(who), tr("%s « %s »", reactionText(e), x.media != 0 ? tr("une photo") : VoiceNotes.is(x) ? tr("un message audio") : x.body));
             break;
         }
     }

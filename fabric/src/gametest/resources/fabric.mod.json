@@ -15,6 +15,7 @@
       "fr.zeffut.mcphone.test.PhoneDuoTest",
       "fr.zeffut.mcphone.test.PhoneShowcaseTest",
       "fr.zeffut.mcphone.test.PhoneChatTest",
+      "fr.zeffut.mcphone.test.PhoneVoiceTest",
       "fr.zeffut.mcphone.test.PhoneI18nTest"
     ]
   },

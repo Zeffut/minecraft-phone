@@ -64,6 +64,30 @@ public final class PhoneOS {
     private final Ctx menuCtx = new Ctx();
     private final Ctx scratch = new Ctx();
     private boolean callShown;
+    /** Appel réduit : on utilise le téléphone normalement, l'île (pastille verte) ramène à l'appel. */
+    private boolean callMinimized;
+
+    /** Réduit l'écran d'appel (appel en cours ou sortant), comme le geste d'accueil sur iPhone. */
+    public void minimizeCall() {
+        var st = fr.zeffut.mcphone.client.net.Calls.get().state();
+        if (st == fr.zeffut.mcphone.client.net.Calls.State.ACTIVE || st == fr.zeffut.mcphone.client.net.Calls.State.OUTGOING) {
+            callMinimized = true;
+            haptic();
+        }
+    }
+
+    /** Revient à l'écran d'appel. */
+    public void restoreCall() { callMinimized = false; }
+
+    /** Un appel tourne en arrière-plan (écran d'appel réduit). */
+    public boolean callInBackground() { return callMinimized && fr.zeffut.mcphone.client.net.Calls.get().active(); }
+
+    private void updateCallMinimized() {
+        var c = fr.zeffut.mcphone.client.net.Calls.get();
+        if (!callMinimized) return;
+        if (c.state() == fr.zeffut.mcphone.client.net.Calls.State.INCOMING || c.recording()) callMinimized = false; // nouvel appel : plein écran
+        else if (!c.active()) { callMinimized = false; c.dismissEnd(); } // fin d'appel pendant qu'on était ailleurs
+    }
 
     private BufferedImage image;
     private ScreenTexture texture;
@@ -72,7 +96,8 @@ public final class PhoneOS {
     private double lastTime;
 
     // ---- Pointeur et gestes ------------------------------------------------------------------------
-    private enum Gesture { NONE, PENDING, SCROLL, HOME_BAR, BACK, NOTIF, CONTROL, PANEL_CLOSE, PAGES, SWITCHER_PAN, CARD, SLIDER, ICON_DRAG, APP_DRAG }
+    private enum Gesture { NONE, PENDING, SCROLL, HOME_BAR, BACK, NOTIF, CONTROL, PANEL_CLOSE, PAGES, SWITCHER_PAN, CARD, SLIDER, ICON_DRAG, APP_DRAG, PRESS }
+    private Ctx.Press pressed;
 
     private Gesture gesture = Gesture.NONE;
     private double downX, downY, lastX, lastY, downT, lastMoveT, velX, velY;
@@ -116,7 +141,7 @@ public final class PhoneOS {
         register(new MessagesApp());
         register(new CameraApp());
         register(new MusicApp());
-        register(new PhoneApp("facetime", I18n.N_("FaceTime"), true));
+        register(new PhoneApp("facetime", I18n.N_("Appel vidéo"), true));
         register(new ContactsApp());
         register(new GalleryApp());
         register(new BankApp());
@@ -233,7 +258,8 @@ public final class PhoneOS {
         if (PhoneData.get().settings.dnd) return; // Ne pas déranger : ni bannière ni son
         banners.addLast(new Banner(app, title, body, -1, onTap));
         while (banners.size() > 3) banners.removeFirst();
-        playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.6f, 0.6f);
+        if (app.equals("messages")) fr.zeffut.mcphone.client.Tones.play(fr.zeffut.mcphone.client.Tones.messageTone(), 1f);
+        else playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.6f, 0.6f);
         fr.zeffut.mcphone.client.PhoneHud.notify(app, title, body);
     }
 
@@ -312,6 +338,7 @@ public final class PhoneOS {
                 case SLIDER -> ControlCenter.setSlider(slider, y);
                 case ICON_DRAG -> { dragIconX = x; dragIconY = y; reorderTo(x, y); }
                 case APP_DRAG -> { if (current != null) current.drag(tx, ty); }
+                case PRESS -> { if (pressed != null) pressed.move(x, y); }
                 default -> { }
             }
         }
@@ -322,6 +349,7 @@ public final class PhoneOS {
     /** Premier mouvement franc : on décide de quel geste il s'agit selon l'endroit et la direction. */
     private void decide(double tx, double ty) {
         boolean vertical = Math.abs(ty) > Math.abs(tx);
+        if (callShown && vertical && ty < 0 && downY > Ui.H - 70) { minimizeCall(); gesture = Gesture.NONE; return; }
         if (menuApp != null || callShown) { gesture = Gesture.NONE; return; }
         if (notifTarget > 0 || ctrlTarget > 0) { gesture = vertical && ty < 0 ? Gesture.PANEL_CLOSE : Gesture.NONE; return; }
         if (switcherTarget > 0) {
@@ -355,6 +383,10 @@ public final class PhoneOS {
         if (ctrlTarget > 0 && ctrlAnim > 0.9) {
             int s = ControlCenter.sliderAt(x, y);
             if (s != 0) { slider = s; gesture = Gesture.SLIDER; ControlCenter.setSlider(s, y); return; }
+        }
+        if (current != null && appAnim > 0.6 && menuApp == null && notifTarget == 0 && ctrlTarget == 0 && switcherTarget == 0 && !callShown) {
+            Ctx.Press p = ctx.findPress(x, y);
+            if (p != null) { gesture = Gesture.PRESS; pressed = p; p.down(x, y); return; }
         }
         if (jiggle && current == null && notifTarget == 0 && ctrlTarget == 0 && page == 1) {
             String id = iconAt(x, y);
@@ -401,6 +433,7 @@ public final class PhoneOS {
             }
             case SLIDER -> ControlCenter.sliderReleased(slider);
             case APP_DRAG -> { if (current != null) current.dragEnd(velX, velY); }
+            case PRESS -> { Ctx.Press p = pressed; pressed = null; if (p != null) p.up(x, y, false); }
             case ICON_DRAG -> {
                 if (Math.hypot(x - downX, y - downY) < 6) setJiggle(true); // simple clic : rien
                 dragIcon = null;
@@ -443,6 +476,9 @@ public final class PhoneOS {
             if (a != null) a.run(); else switcherTarget = 0;
             return;
         }
+        // Île (pastille verte) = retour à l'appel en cours
+        if (callInBackground() && y < 42 && x > 70 && x < 210) { click(); callMinimized = false; return; }
+        if (callShown && y > Ui.H - 22 && Math.abs(x - Ui.W / 2.0) < 70) { minimizeCall(); return; }
         // Bannière
         if (!banners.isEmpty() && y < 110 && banners.peekFirst().t0 >= 0) {
             Banner b = banners.removeFirst();
@@ -488,6 +524,7 @@ public final class PhoneOS {
         if (callShown) {
             fr.zeffut.mcphone.client.net.Calls c = fr.zeffut.mcphone.client.net.Calls.get();
             if (key == InputConstants.KEY_RETURN && c.state() == fr.zeffut.mcphone.client.net.Calls.State.INCOMING) { c.answer(); return true; }
+            if (key == InputConstants.KEY_ESCAPE && c.state() != fr.zeffut.mcphone.client.net.Calls.State.INCOMING && c.endReason() == null) { minimizeCall(); return callMinimized; }
             return false;
         }
         if (focus != null && focus.keyPressed(key, mods)) return true;
@@ -533,7 +570,7 @@ public final class PhoneOS {
     public void frame() {
         texture();
         long now = System.nanoTime();
-        boolean live = current != null && (current.id.equals("camera") || CallScreen.visible());
+        boolean live = current != null && current.id.equals("camera") || CallScreen.visible();
         boolean animating = down || gesture != Gesture.NONE || Math.abs(switcherAnim - switcherTarget) > 0.002
                 || Math.abs(notifAnim - notifTarget) > 0.002 || Math.abs(ctrlAnim - ctrlTarget) > 0.002
                 || Math.abs(pageOffset - page) > 0.002 || barDY > 0.5 || backDX > 0.5 || jiggle
@@ -564,9 +601,10 @@ public final class PhoneOS {
     /**
      * Zone de l'écran (en points, après transformations) où une image est affichée par la carte graphique
      * sous l'écran « percé » : viseur en direct (image du jeu) ou vidéo reçue en FaceTime.
-     * rect = x, y, w, h, u0, v0, u1, v1 ; flipV : image du jeu (première ligne en bas).
+     * rect = x, y, w, h, u0, v0, u1, v1 ; flipV : image du jeu (première ligne en bas) ;
+     * round = cadre arrondi propre à l'image (x, y, w, h, rayon, en points d'écran) ou null.
      */
-    public record Hole(Identifier texture, double[] rect, boolean flipV) {}
+    public record Hole(Identifier texture, double[] rect, boolean flipV, double[] round) {}
 
     /** Trous de l'image affichée (remplis par l'app pendant son dessin). */
     public volatile List<Hole> holes = List.of();
@@ -576,26 +614,29 @@ public final class PhoneOS {
      * Demande le viseur en direct dans un rectangle de l'app (repère courant de {@code g}). Le rectangle
      * est « percé » dans l'image de l'écran, et l'image du jeu est dessinée dessous par la carte graphique.
      */
-    public boolean live(Graphics2D g, double x, double y, double w, double h) {
+    public boolean live(Graphics2D g, double x, double y, double w, double h) { return live(g, x, y, w, h, 0); }
+
+    /** Idem, avec des coins arrondis (rayon en points de l'app). */
+    public boolean live(Graphics2D g, double x, double y, double w, double h, double radius) {
         fr.zeffut.mcphone.client.LiveView.want();
         if (!fr.zeffut.mcphone.client.LiveView.ready()) return false;
-        return hole(g, fr.zeffut.mcphone.client.LiveView.ID, fr.zeffut.mcphone.client.LiveView.aspect(), x, y, w, h, true);
+        return hole(g, fr.zeffut.mcphone.client.LiveView.ID, fr.zeffut.mcphone.client.LiveView.aspect(), x, y, w, h, true, radius);
     }
 
     /** Vidéo reçue d'un participant (texture GPU), recadrée pour remplir le rectangle ; false si pas encore d'image. */
     public boolean video(Graphics2D g, int slot, double x, double y, double w, double h) {
         int[] sz = fr.zeffut.mcphone.client.VideoTextures.size(slot);
         if (sz == null) return false;
-        return hole(g, fr.zeffut.mcphone.client.VideoTextures.id(slot), sz[0] / (double) Math.max(1, sz[1]), x, y, w, h, false);
+        return hole(g, fr.zeffut.mcphone.client.VideoTextures.id(slot), sz[0] / (double) Math.max(1, sz[1]), x, y, w, h, false, 0);
     }
 
-    private boolean hole(Graphics2D g, Identifier tex, double a, double x, double y, double w, double h, boolean flipV) {
+    private boolean hole(Graphics2D g, Identifier tex, double a, double x, double y, double w, double h, boolean flipV, double radius) {
         java.awt.geom.Rectangle2D px = g.getTransform().createTransformedShape(new java.awt.geom.Rectangle2D.Double(x, y, w, h)).getBounds2D();
         // L'image est dessinée à l'échelle SCALE : on revient en points d'écran.
         java.awt.geom.Rectangle2D r = new java.awt.geom.Rectangle2D.Double(px.getX() / SCALE, px.getY() / SCALE, px.getWidth() / SCALE, px.getHeight() / SCALE);
         Composite old = g.getComposite();
         g.setComposite(AlphaComposite.Clear);
-        g.fill(new java.awt.geom.Rectangle2D.Double(x, y, w, h));
+        g.fill(radius > 0 ? new RoundRectangle2D.Double(x, y, w, h, radius * 2, radius * 2) : new java.awt.geom.Rectangle2D.Double(x, y, w, h));
         g.setComposite(old);
         // Recadrage « cover » : on garde le centre de l'image.
         double ra = r.getWidth() / Math.max(1e-6, r.getHeight());
@@ -608,7 +649,8 @@ public final class PhoneOS {
         double fu = (u1 - u0) / r.getWidth(), fv = (v1 - v0) / r.getHeight();
         nextHoles.add(new Hole(tex, new double[]{vis.getX(), vis.getY(), vis.getWidth(), vis.getHeight(),
                 u0 + (vis.getX() - r.getX()) * fu, v0 + (vis.getY() - r.getY()) * fv,
-                u0 + (vis.getMaxX() - r.getX()) * fu, v0 + (vis.getMaxY() - r.getY()) * fv}, flipV));
+                u0 + (vis.getMaxX() - r.getX()) * fu, v0 + (vis.getMaxY() - r.getY()) * fv}, flipV,
+                radius > 0 ? new double[]{r.getX(), r.getY(), r.getWidth(), r.getHeight(), radius * r.getWidth() / Math.max(1e-6, w)} : null));
         return true;
     }
 
@@ -657,7 +699,8 @@ public final class PhoneOS {
                 renderSwitcher(g, switcherCtx, switcherAnim);
                 light = true;
             }
-            callShown = CallScreen.visible();
+            updateCallMinimized();
+            callShown = CallScreen.visible() && !callMinimized;
             if (callShown) {
                 callCtx.time = t;
                 callCtx.begin(g);
@@ -688,18 +731,8 @@ public final class PhoneOS {
         } finally {
             g.dispose();
         }
-        if (!nextHoles.isEmpty()) {
-            // Les images dessinées sous l'écran (vidéo, viseur) sont rectangulaires : on bouche les coins arrondis
-            // de l'écran avec la couleur du contour du téléphone, sinon elles dépassent.
-            Graphics2D m = image.createGraphics();
-            m.scale(SCALE, SCALE);
-            java.awt.geom.Area a = new java.awt.geom.Area(new Rectangle2D.Double(0, 0, Ui.W, Ui.H));
-            a.subtract(new java.awt.geom.Area(new RoundRectangle2D.Double(0, 0, Ui.W, Ui.H, CORNER * 2, CORNER * 2)));
-            m.setComposite(AlphaComposite.Src);
-            m.setColor(new Color(28, 28, 30));
-            m.fill(a);
-            m.dispose();
-        }
+        // Les images dessinées sous l'écran (vidéo, viseur) sont découpées selon les coins arrondis par
+        // PhoneRenderer.roundedStrips : les coins restent transparents, comme sur l'accueil.
         texture.upload(image);
         holes = nextHoles;
     }
@@ -1046,8 +1079,15 @@ public final class PhoneOS {
 
     private void renderStatusBar(Graphics2D g, Color c) {
         Ui.text(g, clock(), 44, 27, Ui.font(600, 13), c, Ui.Align.CENTER);
-        // Dynamic Island
-        Ui.fill(g, Color.BLACK, 100, 10, 80, 24, 12);
+        // Dynamic Island (élargie avec une pastille verte quand un appel tourne en arrière-plan)
+        if (callInBackground()) {
+            var c2 = fr.zeffut.mcphone.client.net.Calls.get();
+            Ui.fill(g, Color.BLACK, 84, 10, 112, 24, 12);
+            Ui.glyph(g, c2.video() ? "video" : "call", Ui.GREEN, 94, 15, 14);
+            String d = c2.state() == fr.zeffut.mcphone.client.net.Calls.State.ACTIVE
+                    ? String.format("%d:%02d", c2.seconds() / 60, c2.seconds() % 60) : "···";
+            Ui.text(g, d, 186, 27, Ui.font(600, 12), Ui.GREEN, Ui.Align.RIGHT);
+        } else Ui.fill(g, Color.BLACK, 100, 10, 80, 24, 12);
         // Réseau
         for (int i = 0; i < 4; i++) Ui.fill(g, c, 206 + i * 4.5, 22 - i * 2.4, 3, 4 + i * 2.4, 1);
         // Batterie

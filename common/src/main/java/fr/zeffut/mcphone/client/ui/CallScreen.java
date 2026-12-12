@@ -53,8 +53,8 @@ final class CallScreen {
         }
 
         String status = switch (st) {
-            case OUTGOING -> c.video() ? tr("FaceTime…") : tr("Appel…");
-            case INCOMING -> (c.video() ? tr("FaceTime vidéo") : tr("Appel entrant")) + (group ? " · " + tr("%d personnes", call.others().size() + 1) : "");
+            case OUTGOING -> c.video() ? tr("Appel vidéo…") : tr("Appel…");
+            case INCOMING -> (c.video() ? tr("Appel vidéo") : tr("Appel entrant")) + (group ? " · " + tr("%d personnes", call.others().size() + 1) : "");
             default -> onHoldOnly ? tr("En attente") : String.format("%d:%02d", c.seconds() / 60, c.seconds() % 60) + (c.direct() ? "  ·  HD" : "");
         };
         double topY = c.held() != null && !onHoldOnly ? 40 : 0; // place pour le bandeau « en attente »
@@ -85,7 +85,7 @@ final class CallScreen {
             double vy = 106 + topY;
             Ui.fill(g, new Color(0, 0, 0, 80), Ui.W - 96, vy, 82, 132, 12);
             // Vignette au FPS du jeu (viseur GPU) ; sinon la dernière image envoyée.
-            if (!PhoneOS.get().live(g, Ui.W - 95, vy + 1, 80, 130) && local != null) Ui.drawCover(g, local, Ui.W - 95, vy + 1, 80, 130, 11);
+            if (!PhoneOS.get().live(g, Ui.W - 95, vy + 1, 80, 130, 11) && local != null) Ui.drawCover(g, local, Ui.W - 95, vy + 1, 80, 130, 11);
         }
 
         // Bandeau de l'appel en attente.
@@ -113,8 +113,7 @@ final class CallScreen {
         if (st == Calls.State.ACTIVE) {
             double r1 = by - 166, r2 = by - 86;
             boolean muted = c.voice().muted();
-            boolean svc = c.voice().svcMuted();
-            toggle(g, ctx, muted ? "micoff" : "mic", svc ? tr("Muet (Voice Chat)") : muted ? tr("Micro coupé") : tr("Micro"), 48, r1, muted,
+            toggle(g, ctx, muted ? "micoff" : "mic", muted ? tr("Micro coupé") : tr("Micro"), 48, r1, muted,
                     () -> c.voice().setMuted(!c.voice().muted()));
             if (c.video()) toggle(g, ctx, "video", c.cameraOn() ? tr("Caméra") : tr("Caméra coupée"), Ui.W / 2.0, r1, !c.cameraOn(), c::toggleCamera);
             else toggle(g, ctx, "plus", tr("Ajouter"), Ui.W / 2.0, r1, false, () -> picking = true);
@@ -211,7 +210,7 @@ final class CallScreen {
         String nm = w.title();
         Ui.avatar(g, nm, p == null ? null : p.uuid(), Ui.W / 2.0, y + 44, 26);
         Ui.text(g, Ui.ellipsize(g, nm, Ui.font(600, 17), Ui.W - 60), Ui.W / 2.0, y + 94, Ui.font(600, 17), Color.WHITE, Ui.Align.CENTER);
-        Ui.text(g, (w.video ? tr("FaceTime entrant") : tr("Appel entrant")), Ui.W / 2.0, y + 112, Ui.font(400, 12), new Color(255, 255, 255, 170), Ui.Align.CENTER);
+        Ui.text(g, (w.video ? tr("Appel vidéo entrant") : tr("Appel entrant")), Ui.W / 2.0, y + 112, Ui.font(400, 12), new Color(255, 255, 255, 170), Ui.Align.CENTER);
         double bw = (Ui.W - 24 - 36) / 3.0, bx = 24, byy = y + 130;
         choice(g, ctx, "hangup", tr("Refuser"), bx, byy, bw, Ui.RED, c::decline);
         choice(g, ctx, "pause", tr("Attente + répondre"), bx + bw + 6, byy, bw, Ui.GREEN, c::answer);

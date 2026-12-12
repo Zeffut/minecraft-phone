@@ -156,7 +156,7 @@ public final class PhoneOverlay {
         Ui.avatar(g, name, p == null ? null : p.uuid(), 17, h / 2.0 - 0.5, 11);
         Calls.State st = c.state();
         String sub = switch (st) {
-            case INCOMING -> c.video() ? tr("FaceTime entrant") : tr("Appel entrant");
+            case INCOMING -> c.video() ? tr("Appel vidéo entrant") : tr("Appel entrant");
             case OUTGOING -> tr("Appel…");
             default -> String.format("%d:%02d", c.seconds() / 60, c.seconds() % 60) + (c.voice().muted() ? " · " + tr("micro coupé") : "");
         };

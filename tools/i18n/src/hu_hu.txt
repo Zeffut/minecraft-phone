@@ -630,3 +630,44 @@ Un groupe compte %s personnes au plus|Egy csoportban legfeljebb %s személy lehe
 Tu ne peux ajouter que tes amis : %s|Csak a barátaidat adhatod hozzá: %s
 Message trop long|Túl hosszú üzenet
 %s : impossible de fusionner les appels|%s: a hívások nem egyesíthetők
+Micro du téléphone|Telefon mikrofonja
+Par défaut|Alapértelmezett
+Le micro des appels est indépendant de Simple Voice Chat : couper ton micro dans Voice Chat ne coupe pas tes appels, et inversement.|A hívások mikrofonja független a Simple Voice Chattől: ha a Voice Chatben némítod a mikrofonod, a hívásaid nem némulnak el, és fordítva.
+Sons|Hangok
+Sonnerie|Csengőhang
+Son des messages|Üzenethang
+Touche un son pour l'écouter.|Koppints egy hangra a meghallgatásához.
+Classique|Klasszikus
+Cristal|Kristály
+Marimba|Marimba
+Rétro|Retró
+Gouttes|Cseppek
+Guitare|Gitár
+Flûte|Fuvola
+Harpe|Hárfa
+Note|Hangjegy
+Bulle|Buborék
+Clochette|Csengettyű
+Pop|Pop
+Éclat|Csillanás
+%s n'accepte pas les appels vidéo en ce moment|%s most nem fogad videohívást
+Appels audio et vidéo en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.|Peer-to-peer hívások és videohívások a névjegyeiddel: sokkal jobb kép és hang, kisebb késés.
+Cette app arrive avec la mise à jour en ligne du téléphone (SMS, appels, appels vidéo…).|Ez az app a telefon online frissítésével érkezik (üzenetek, hívások, videohívások…).
+Appel vidéo|Videohívás
+Appel vidéo entrant|Bejövő videohívás
+Appel vidéo · caméra avant   ·   Clic droit : retour à l'appel|Videohívás · előlapi kamera   ·   Jobb klikk: vissza a híváshoz
+Appel vidéo…|Videohívás…
+Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Csak a barátaid videohívhatnak. A „Senki” a videohívásaikat is elutasítja.
+Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Telefon elrakva: a folyamatban lévő hívás, videohívás vagy zene a képernyőn marad. Nyitott chattel húzással áthelyezheted.
+vidéo|videó
+Écouté|Meghallgatva
+Messages vocaux : ton ami doit mettre à jour le mod|Hangüzenetek: a barátodnak frissítenie kell a modot
+Micro occupé par l'appel|A mikrofont a hívás használja
+Maintiens le micro pour enregistrer|Tartsd lenyomva a mikrofont a felvételhez
+2 minutes maximum|Legfeljebb 2 perc
+Glisser pour annuler|Csúsztasd a megszakításhoz
+Message vocal introuvable|Hangüzenet nem található
+Écouter|Lejátszás
+Réception du message vocal…|Hangüzenet fogadása…
+Message audio|Hangüzenet
+un message audio|egy hangüzenet

@@ -61,12 +61,12 @@ public final class Storage {
                     t[0] += f.length();
                     t[1]++;
                 }
-                long[] media = sizeOf(Media.dir()), heads = sizeOf(heads()), th = sizeOf(thumbs());
+                long[] media = sizeOf(Media.dir()), voice = sizeOf(fr.zeffut.mcphone.client.net.VoiceNotes.dir()), heads = sizeOf(heads()), th = sizeOf(thumbs());
                 long json = 0;
                 try { json = Files.size(root().resolve("phone.json")); } catch (Exception ignored) { }
                 List<Part> parts = new ArrayList<>();
                 parts.add(new Part(fr.zeffut.mcphone.client.ui.I18n.N_("Photos"), own[0], (int) own[1], new java.awt.Color(0xFFD60A)));
-                parts.add(new Part(fr.zeffut.mcphone.client.ui.I18n.N_("Médias reçus"), recv[0] + media[0], (int) (recv[1] + media[1]), new java.awt.Color(0x34C759)));
+                parts.add(new Part(fr.zeffut.mcphone.client.ui.I18n.N_("Médias reçus"), recv[0] + media[0] + voice[0], (int) (recv[1] + media[1] + voice[1]), new java.awt.Color(0x34C759)));
                 parts.add(new Part(fr.zeffut.mcphone.client.ui.I18n.N_("Messages"), msgBytes + json, msgCount, new java.awt.Color(0x0A84FF)));
                 parts.add(new Part(fr.zeffut.mcphone.client.ui.I18n.N_("Cache"), heads[0] + th[0], (int) (heads[1] + th[1]), new java.awt.Color(0x8E8E93)));
                 long total = 0;
@@ -158,6 +158,7 @@ public final class Storage {
                 }
                 if (cut > 0) {
                     deleteAll(Media.dir(), cut);
+                    deleteAll(fr.zeffut.mcphone.client.net.VoiceNotes.dir(), cut); // messages vocaux aussi vieux que les messages supprimés
                     File[] photos = Photos.phoneDir().listFiles((d, n) -> n.startsWith("Messages_"));
                     if (photos != null) for (File f : photos) if (f.lastModified() < cut) f.delete();
                     Photos.invalidate();
