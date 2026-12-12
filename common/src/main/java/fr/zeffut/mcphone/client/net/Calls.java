@@ -148,7 +148,7 @@ public final class Calls {
     }
 
     /** Coupure du relais pendant un appel : depuis quand (0 = connecté), et attente de l'état après reconnexion. */
-    private long offlineSince, resyncUntil;
+    private long offlineSince, resyncUntil, lastStateAt;
     private static final long RECONNECT_GRACE = 22_000;
 
     /** Le relais est-il en train de se reconnecter pendant l'appel ? (affiché « Reconnexion… ») */
@@ -443,6 +443,7 @@ public final class Calls {
 
     private void onState(JsonObject m) {
         resyncUntil = 0;
+        lastStateAt = System.currentTimeMillis();
         String id = Online.str(m, "id");
         Call c = calls.get(id);
         boolean isNew = c == null;
@@ -562,8 +563,10 @@ public final class Calls {
             if (offlineSince == 0) offlineSince = now;
             if (pending != null || now - offlineSince > RECONNECT_GRACE) lostConnection();
         } else if (offlineSince > 0) {
+            // Le relais doit nous renvoyer l'état de l'appel (sinon il s'est terminé entre-temps). Il a pu arriver
+            // avant ce tick : dans ce cas, rien à attendre.
+            if (lastStateAt < offlineSince) resyncUntil = now + 6000;
             offlineSince = 0;
-            resyncUntil = now + 6000; // le relais doit nous renvoyer l'état de l'appel, sinon il s'est terminé entre-temps
         }
         if (resyncUntil > 0 && now > resyncUntil) { resyncUntil = 0; if (!calls.isEmpty()) lostConnection(); }
         if (recording && now - recordStart > VOICEMAIL_MAX * 1000L) sendVoicemail();

@@ -86,11 +86,12 @@ public class PhoneDuoTest implements FabricClientGameTest {
             ctx.waitFor(mc -> Online.get().isFriendUuid(peerUuid), 400);
             barrier("contacts");
 
-            phase("1-facetime-relais", peer, true, false);
-            phase("2-audio-relais", peer, false, false);
-            phase("3-audio-direct", peer, false, true);
-            phase("4-facetime-direct", peer, true, true);
-            coupure(peer);
+            String only = System.getenv().getOrDefault("MCPHONE_DUO_PHASES", "12345");
+            if (only.contains("1")) phase("1-facetime-relais", peer, true, false);
+            if (only.contains("2")) phase("2-audio-relais", peer, false, false);
+            if (only.contains("3")) phase("3-audio-direct", peer, false, true);
+            if (only.contains("4")) phase("4-facetime-direct", peer, true, true);
+            if (only.contains("5")) coupure(peer);
             log("FIN");
             barrier("end");
         }

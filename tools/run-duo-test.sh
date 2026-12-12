@@ -23,7 +23,7 @@ for d in "$A" "$B"; do mkdir -p "$d"; rsync -a --delete --exclude .git --exclude
 pkill -f "wrangler dev" || true
 (cd "$A/backend" && npx wrangler dev --var ALLOW_OFFLINE:1 --port 8787 --ip 127.0.0.1 > "$OUT/relay.log" 2>&1 &)
 for i in $(seq 1 40); do sleep 2; curl -s 127.0.0.1:8787/ >/dev/null && break; done
-export MCPHONE_ONLY=duo MCPHONE_DIRECT_LOOPBACK=1 LIBGL_ALWAYS_SOFTWARE=1 MCPHONE_RELAY=ws://127.0.0.1:8787/ws MCPHONE_OFFLINE=1 MCPHONE_DUO_DIR=$SYNC MCPHONE_CHAOS=${DUO_CHAOS:-}
+export MCPHONE_DUO_PHASES=${DUO_PHASES:-12345} MCPHONE_ONLY=duo MCPHONE_DIRECT_LOOPBACK=1 LIBGL_ALWAYS_SOFTWARE=1 MCPHONE_RELAY=ws://127.0.0.1:8787/ws MCPHONE_OFFLINE=1 MCPHONE_DUO_DIR=$SYNC MCPHONE_CHAOS=${DUO_CHAOS:-}
 for d in "$A" "$B"; do rm -rf "$d/fabric/build/run/clientGameTest/screenshots"; done
 
 ( cd "$A" && MCPHONE_DUO=caller MCPHONE_NAME=Caller MCPHONE_FAKE_MIC=440 MCPHONE_RX_WAV="$OUT/caller-entend-{n}.wav" \
