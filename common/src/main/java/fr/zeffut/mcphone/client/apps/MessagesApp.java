@@ -732,7 +732,8 @@ public final class MessagesApp extends App {
         items.clear();
         Font f = Ui.font(400, 14);
         double maxW = Ui.W * 0.70;
-        double y = 12;
+        // Sous le bandeau « Ajouter aux contacts / en ami » (30 points) quand il est affiché.
+        double y = 12 + (!group && !on.isContact(key) ? 30 : 0);
         long prevTs = 0;
         String prevSrc = null;
         Online.Msg lastMine = null;

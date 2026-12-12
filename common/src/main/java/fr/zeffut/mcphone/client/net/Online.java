@@ -567,7 +567,10 @@ public final class Online {
                 error(str(m, "msg"));
                 // Envoi refusé par le relais : la bulle « Envoi… » disparaît.
                 if (sms && !pending.isEmpty()) {
-                    if (local == null || !pending.removeIf(x -> x.local == local)) pending.remove(pending.size() - 1);
+                    if (local == null || !pending.removeIf(x -> x.local == local)) {
+                        // Sans référence : le dernier envoi encore en attente de réponse (pas un message retenu).
+                        for (int i = pending.size() - 1; i >= 0; i--) if (!held.contains(pending.get(i).local)) { pending.remove(i); break; }
+                    }
                 }
             }
             case "kicked" -> error(str(m, "reason"));
