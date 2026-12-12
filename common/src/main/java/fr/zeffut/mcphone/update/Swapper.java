@@ -31,6 +31,10 @@ public final class Swapper {
         Path cwd = a.length > 6 ? Path.of(a[6]) : null;
         // Relance demandée : on lit la ligne de commande du jeu tant qu'il tourne encore.
         Runnable restart = relaunch ? prepareRelaunch(pid, cwd, log) : null;
+        // Mise à jour au lancement : le jeu attend ce signal pour se fermer (« ok ») ou continuer (« fail »).
+        if (a.length > 7 && !a[7].equals("-")) {
+            try { Files.writeString(Path.of(a[7]), restart != null ? "ok" : "fail"); } catch (Exception ignored) { }
+        }
         log(log, "attente de la fermeture du jeu (pid " + pid + ")");
         ProcessHandle.of(pid).ifPresent(p -> {
             try { p.onExit().get(); } catch (Exception ignored) { }

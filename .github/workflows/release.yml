@@ -5,7 +5,7 @@ name: Publier les jars
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main, "claude/project-thread-urzgfc"]
     paths: ["gradle.properties", ".github/workflows/release.yml"]
   workflow_dispatch:
 

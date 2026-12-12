@@ -4,7 +4,7 @@ name: Déployer le relais
 
 on:
   push:
-    branches: [main, "claude/**"]
+    branches: [main, "claude/project-thread-urzgfc"]
     paths: ["backend/**", ".github/workflows/deploy-relay.yml"]
   workflow_dispatch:
 

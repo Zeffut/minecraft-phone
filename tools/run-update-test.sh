@@ -31,7 +31,7 @@ json.dump(rels, open(os.path.join(d, "releases.json"), "w"))
 PY
 (cd "$T/srv" && python3 -m http.server 8765 --bind 127.0.0.1 > "$T/http.log" 2>&1 &)
 sleep 1
-export MCPHONE_UPDATE_URL=http://127.0.0.1:8765/releases.json MCPHONE_UPDATE_SELF="$T/mods/$OLD"
+export MCPHONE_NO_EARLY_UPDATE=1 MCPHONE_UPDATE_URL=http://127.0.0.1:8765/releases.json MCPHONE_UPDATE_SELF="$T/mods/$OLD"
 bash tools/run-visual-test.sh > "$T/game.log" 2>&1 || true
 pkill -f "http.server 8765" || true
 grep -h "mcphone-update\]" fabric/build/run/clientGameTest/logs/latest.log || true
