@@ -641,3 +641,33 @@ Message vocal introuvable|Messaggio vocale non trovato
 Réception du message vocal…|Ricezione del messaggio vocale…
 Message audio|Messaggio audio
 un message audio|un messaggio audio
+Micro du téléphone|Microfono del telefono
+Par défaut|Predefinito
+Le micro des appels est indépendant de Simple Voice Chat : couper ton micro dans Voice Chat ne coupe pas tes appels, et inversement.|Il microfono delle chiamate è indipendente da Simple Voice Chat: disattivare il microfono in Voice Chat non disattiva le chiamate, e viceversa.
+Sons|Suoni
+Sonnerie|Suoneria
+Son des messages|Suono dei messaggi
+Touche un son pour l'écouter.|Tocca un suono per ascoltarlo.
+Classique|Classica
+Cristal|Cristallo
+Marimba|Marimba
+Rétro|Retrò
+Gouttes|Gocce
+Guitare|Chitarra
+Flûte|Flauto
+Harpe|Arpa
+Note|Nota
+Bulle|Bolla
+Clochette|Campanello
+Pop|Pop
+Éclat|Scintilla
+%s n'accepte pas les appels vidéo en ce moment|%s non accetta videochiamate al momento
+Appels audio et vidéo en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.|Chiamate e videochiamate peer-to-peer con i tuoi contatti: immagine e audio molto migliori, meno latenza.
+Cette app arrive avec la mise à jour en ligne du téléphone (SMS, appels, appels vidéo…).|Questa app arriva con l'aggiornamento online del telefono (SMS, chiamate, videochiamate…).
+Appel vidéo|Videochiamata
+Appel vidéo entrant|Videochiamata in arrivo
+Appel vidéo · caméra avant   ·   Clic droit : retour à l'appel|Videochiamata · fotocamera frontale   ·   Clic destro: torna alla chiamata
+Appel vidéo…|Videochiamata…
+Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Solo i tuoi amici possono videochiamarti. «Nessuno» rifiuta anche le loro videochiamate.
+Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Telefono riposto: chiamata, videochiamata o musica in corso restano visibili. Con la chat aperta, trascinala per spostarla.
+vidéo|video

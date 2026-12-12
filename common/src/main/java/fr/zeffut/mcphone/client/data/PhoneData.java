@@ -69,6 +69,10 @@ public final class PhoneData {
         public boolean directCalls = true;
         /** Télécharge et installe tout seul la dernière version du mod (releases GitHub). */
         public boolean autoUpdate = true;
+        /** Micro utilisé en appel (nom OpenAL) ; vide = micro par défaut. Indépendant de Simple Voice Chat. */
+        public String micDevice = "";
+        /** Sonnerie et son des messages (index dans Tones). */
+        public int ringtone = 0, messageTone = 0;
         /** Ne pas déranger : appels refusés automatiquement (sauf favoris), notifications silencieuses. */
         public boolean dnd = false;
         /** Messages : prévenir l'expéditeur quand on a lu ses messages. */

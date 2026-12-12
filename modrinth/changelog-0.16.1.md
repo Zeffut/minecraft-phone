@@ -1,4 +1,4 @@
-# 0.16.0
+# 0.16.1
 
 ## Français
 Première version publiée sur Modrinth.

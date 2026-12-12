@@ -641,3 +641,33 @@ Message vocal introuvable|음성 메시지를 찾을 수 없음
 Réception du message vocal…|음성 메시지 받는 중…
 Message audio|오디오 메시지
 un message audio|오디오 메시지
+Micro du téléphone|휴대폰 마이크
+Par défaut|기본값
+Le micro des appels est indépendant de Simple Voice Chat : couper ton micro dans Voice Chat ne coupe pas tes appels, et inversement.|통화 마이크는 Simple Voice Chat과 별개입니다. Voice Chat에서 마이크를 음소거해도 통화는 음소거되지 않으며, 그 반대도 마찬가지입니다.
+Sons|사운드
+Sonnerie|벨소리
+Son des messages|메시지 알림음
+Touche un son pour l'écouter.|소리를 탭하면 들을 수 있어요.
+Classique|클래식
+Cristal|크리스탈
+Marimba|마림바
+Rétro|레트로
+Gouttes|물방울
+Guitare|기타
+Flûte|플루트
+Harpe|하프
+Note|음표
+Bulle|버블
+Clochette|작은 종
+Pop|팝
+Éclat|반짝임
+%s n'accepte pas les appels vidéo en ce moment|%s 님은 지금 영상 통화를 받지 않습니다
+Appels audio et vidéo en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.|연락처와 P2P 통화 및 영상 통화: 화질과 음질이 훨씬 좋고 지연이 적습니다.
+Cette app arrive avec la mise à jour en ligne du téléphone (SMS, appels, appels vidéo…).|이 앱은 휴대폰 온라인 업데이트와 함께 제공됩니다 (문자, 통화, 영상 통화…).
+Appel vidéo|영상 통화
+Appel vidéo entrant|영상 통화 수신
+Appel vidéo · caméra avant   ·   Clic droit : retour à l'appel|영상 통화 · 전면 카메라   ·   오른쪽 클릭: 통화로 돌아가기
+Appel vidéo…|영상 통화…
+Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|친구만 나에게 영상 통화를 걸 수 있습니다. '없음'은 친구의 영상 통화도 거절합니다.
+Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|휴대폰을 넣어도 진행 중인 통화, 영상 통화, 음악이 화면에 표시됩니다. 채팅을 연 상태에서 드래그해 옮길 수 있습니다.
+vidéo|영상

@@ -50,11 +50,11 @@ public final class PhoneConfigScreen extends Screen {
         rows.addChild(toggle(tr("Mode sombre"), s().dark, null, v -> s().dark = v));
         rows.addChild(toggle(tr("Heure réelle"), s().realTime, tr("Désactivé : l'horloge suit l'heure du jeu."), v -> s().realTime = v));
         rows.addChild(toggle(tr("Île à l'écran"), s().overlay,
-                tr("Téléphone rangé : appel, FaceTime ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer."),
+                tr("Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer."),
                 v -> s().overlay = v));
         rows.addChild(Button.builder(Component.literal(tr("Recentrer l'île")), b -> { s().overlayX = 0.5f; s().overlayY = 0.015f; }).width(W).build());
         rows.addChild(wide(toggle(tr("Appels directs (meilleure qualité)"), s().directCalls,
-                tr("Appels et FaceTime en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.") + " "
+                tr("Appels audio et vidéo en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.") + " "
                         + tr("Ton contact voit ton adresse IP. Si la connexion directe échoue, l'appel passe par le relais."),
                 v -> s().directCalls = v)), 2);
         if (!fr.zeffut.mcphone.update.UpdateManager.storeBuild()) {

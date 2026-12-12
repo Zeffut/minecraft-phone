@@ -641,3 +641,33 @@ Message vocal introuvable|Sprachnachricht nicht gefunden
 Réception du message vocal…|Sprachnachricht wird empfangen…
 Message audio|Audionachricht
 un message audio|eine Audionachricht
+Micro du téléphone|Telefonmikrofon
+Par défaut|Standard
+Le micro des appels est indépendant de Simple Voice Chat : couper ton micro dans Voice Chat ne coupe pas tes appels, et inversement.|Das Anrufmikrofon ist unabhängig von Simple Voice Chat: Wenn du dein Mikro in Voice Chat stummschaltest, bleiben deine Anrufe unberührt, und umgekehrt.
+Sons|Töne
+Sonnerie|Klingelton
+Son des messages|Nachrichtenton
+Touche un son pour l'écouter.|Tippe auf einen Ton, um ihn anzuhören.
+Classique|Klassisch
+Cristal|Kristall
+Marimba|Marimba
+Rétro|Retro
+Gouttes|Tropfen
+Guitare|Gitarre
+Flûte|Flöte
+Harpe|Harfe
+Note|Note
+Bulle|Blase
+Clochette|Glöckchen
+Pop|Pop
+Éclat|Funkeln
+%s n'accepte pas les appels vidéo en ce moment|%s nimmt gerade keine Videoanrufe an
+Appels audio et vidéo en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.|Peer-to-Peer-Anrufe und Videoanrufe mit deinen Kontakten: viel besseres Bild und besserer Ton, weniger Verzögerung.
+Cette app arrive avec la mise à jour en ligne du téléphone (SMS, appels, appels vidéo…).|Diese App kommt mit dem Online-Update des Handys (SMS, Anrufe, Videoanrufe…).
+Appel vidéo|Videoanruf
+Appel vidéo entrant|Eingehender Videoanruf
+Appel vidéo · caméra avant   ·   Clic droit : retour à l'appel|Videoanruf · Frontkamera   ·   Rechtsklick: zurück zum Anruf
+Appel vidéo…|Videoanruf…
+Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Nur deine Freunde können dich per Video anrufen. „Niemand“ lehnt auch ihre Videoanrufe ab.
+Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Handy weggesteckt: Laufende Anrufe, Videoanrufe oder Musik bleiben sichtbar. Bei offenem Chat kannst du sie verschieben.
+vidéo|Video

@@ -641,3 +641,33 @@ Message vocal introuvable|Không tìm thấy tin nhắn thoại
 Réception du message vocal…|Đang nhận tin nhắn thoại…
 Message audio|Tin nhắn âm thanh
 un message audio|một tin nhắn âm thanh
+Micro du téléphone|Micro điện thoại
+Par défaut|Mặc định
+Le micro des appels est indépendant de Simple Voice Chat : couper ton micro dans Voice Chat ne coupe pas tes appels, et inversement.|Micro cuộc gọi độc lập với Simple Voice Chat: tắt micro trong Voice Chat không tắt cuộc gọi của bạn, và ngược lại.
+Sons|Âm thanh
+Sonnerie|Nhạc chuông
+Son des messages|Âm báo tin nhắn
+Touche un son pour l'écouter.|Chạm vào một âm để nghe thử.
+Classique|Cổ điển
+Cristal|Pha lê
+Marimba|Marimba
+Rétro|Retro
+Gouttes|Giọt nước
+Guitare|Guitar
+Flûte|Sáo
+Harpe|Đàn hạc
+Note|Nốt nhạc
+Bulle|Bong bóng
+Clochette|Chuông nhỏ
+Pop|Pop
+Éclat|Lấp lánh
+%s n'accepte pas les appels vidéo en ce moment|%s hiện không nhận cuộc gọi video
+Appels audio et vidéo en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.|Gọi thoại và gọi video ngang hàng với liên hệ: hình ảnh và âm thanh tốt hơn nhiều, ít độ trễ hơn.
+Cette app arrive avec la mise à jour en ligne du téléphone (SMS, appels, appels vidéo…).|Ứng dụng này sẽ có trong bản cập nhật trực tuyến của điện thoại (tin nhắn, cuộc gọi, cuộc gọi video…).
+Appel vidéo|Cuộc gọi video
+Appel vidéo entrant|Cuộc gọi video đến
+Appel vidéo · caméra avant   ·   Clic droit : retour à l'appel|Cuộc gọi video · camera trước   ·   Chuột phải: quay lại cuộc gọi
+Appel vidéo…|Cuộc gọi video…
+Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Chỉ bạn bè mới có thể gọi video cho bạn. “Không ai” cũng từ chối cuộc gọi video của họ.
+Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Đã cất điện thoại: cuộc gọi, cuộc gọi video hoặc nhạc đang chạy vẫn hiển thị trên màn hình. Khi mở chat, hãy kéo để di chuyển.
+vidéo|video
