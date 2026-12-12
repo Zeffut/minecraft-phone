@@ -46,7 +46,7 @@ check(got.msg.body === "Salut Bob !" && got.peer.name === "Alice", "SMS reçu pa
 await a.wait("sms");
 
 a.send({ t: "contact_set", number: okB.me.number, name: "Bobby" });
-const cs = await a.wait("contacts");
+const cs = await a.wait("contacts", m => (m.contacts || []).some(c => c.name === "Bobby"));
 check(cs.contacts.some(c => c.name === "Bobby"), "contact enregistré");
 
 const before = (await (a.send({ t: "bank" }), a.wait("bank"))).me.balance;
