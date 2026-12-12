@@ -42,7 +42,7 @@ import java.util.*;
 /**
  * Captures pour la page Modrinth (MCPHONE_ONLY=showcase, lancé par tools/showcase/run.sh).
  * Rôle A (MCPHONE_SC_ROLE=A) : le joueur filmé, 1920x1080, amis = bots du relais local + le client B.
- * Rôle B : un second VRAI client (« Steve ») qui répond au FaceTime.
+ * Rôle B : un second VRAI client (« Steve ») qui répond à l'appel vidéo.
  */
 public class PhoneShowcaseTest implements FabricClientGameTest {
     static final int W = Integer.parseInt(System.getenv().getOrDefault("MCPHONE_SC_W", "1920"));
@@ -242,7 +242,7 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
         ctx.waitTicks(40);
         ctx.runOnClient(mc -> Online.get().sendText(a, "Check out the sunset view from my base, video call?"));
         mark("B.ready", "1");
-        // Répond au FaceTime, garde la vue jusqu'à la fin.
+        // Répond à l'appel vidéo, garde la vue jusqu'à la fin.
         while (!Files.exists(SC.resolve("A.done"))) {
             ctx.waitFor(mc -> Calls.get().incoming() != null || Files.exists(SC.resolve("A.done")), 24000);
             if (Files.exists(SC.resolve("A.done"))) break;
@@ -478,19 +478,19 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
         step("facetime", () -> {
             open(ctx, "facetime");
             zoom(ctx, true);
-            shot(ctx, "zoom-facetime-recents");
+            shot(ctx, "zoom-appel-video-recents");
             ctx.runOnClient(mc -> Calls.get().call(steve[0], true));
             ctx.waitFor(mc -> Calls.get().state() == Calls.State.ACTIVE, 1200);
             ctx.waitFor(mc -> Calls.get().remoteFrame() != null, 1200);
             ctx.waitTicks(120);
-            shot(ctx, "zoom-facetime");
+            shot(ctx, "zoom-appel-video");
             zoom(ctx, false);
             ctx.waitTicks(20);
-            shot(ctx, "main-facetime");
+            shot(ctx, "main-appel-video");
             ctx.runOnClient(mc -> { mc.player.setYRot(yaw + 160); mc.player.setYHeadRot(yaw + 160); mc.player.setYBodyRot(yaw + 160); mc.player.setXRot(15);
                 mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); });
             ctx.waitTicks(40);
-            shot(ctx, "f5-facetime-face");
+            shot(ctx, "f5-appel-video-face");
             ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
             look(ctx, yaw, pitch);
             ctx.runOnClient(mc -> Calls.get().hangup());

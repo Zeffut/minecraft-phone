@@ -47,7 +47,7 @@ def compose(W, H, title_size, phones, fname, sub=True, phone_h=.74, center=.77):
     if sub:
         d.text((pad, y), "A real smartphone in your player's hand", font=F(600, round(title_size * .42)), fill=(255, 226, 236))
         y += round(title_size * .75)
-        chips = ["Messages", "Calls", "FaceTime", "Camera", "Music", "Bank", "GPS"]
+        chips = ["Messages", "Calls", "Video Call", "Camera", "Music", "Bank", "GPS"]
         x = pad; f = F(600, round(title_size * .26))
         ov = Image.new("RGBA", bg.size, (0, 0, 0, 0)); od = ImageDraw.Draw(ov)
         for c in chips:
