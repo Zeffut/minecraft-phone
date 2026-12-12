@@ -76,10 +76,17 @@ public final class Calls {
     }
 
     private static final Calls INSTANCE = new Calls();
-    // Par le relais : image légère (le plan gratuit Cloudflare a des limites). En direct : bien meilleure.
+    // Ancien format (JPEG image par image), pour parler aux versions ≤ 0.12 : image légère.
     private static final int VIDEO_HEIGHT = 288, VIDEO_HEIGHT_DIRECT = 432, VIDEO_HEIGHT_GROUP = 216;
     private static final long VIDEO_INTERVAL = 140, VIDEO_INTERVAL_DIRECT = 66, VIDEO_INTERVAL_GROUP = 200;
     private static final float QUALITY = 0.55f, QUALITY_DIRECT = 0.72f;
+    /**
+     * H.264 : paliers de qualité {hauteur, intervalle ms, QP}. On descend d'un palier quand la connexion ou le
+     * processeur ne suivent pas (la voix reste prioritaire), on remonte quand tout va bien.
+     */
+    private static final int[][] LEVELS = {
+            {640, 66, 26}, {640, 80, 29}, {560, 90, 30}, {480, 100, 31}, {400, 125, 33}, {320, 160, 35}, {256, 200, 37}};
+    private static final int LEVEL_RELAY = 1, LEVEL_GROUP = 4;
     private static final long RING_TIMEOUT = 40_000;
     public static final int VOICEMAIL_MAX = 30;
 
@@ -94,6 +101,23 @@ public final class Calls {
     private volatile BufferedImage localFrame;
     private long lastVideoSent;
     private volatile boolean encoding;
+    // H.264
+    private VideoCodec.Encoder encoder = new VideoCodec.Encoder();
+    private final Map<Integer, VideoCodec.Decoder> decoders = new ConcurrentHashMap<>();
+    /** Participants (par emplacement) qui savent lire le H.264. */
+    private final Set<Integer> h264Peers = ConcurrentHashMap.newKeySet();
+    private final Map<Integer, Long> lastKeyRequest = new ConcurrentHashMap<>();
+    private long lastHello;
+    private volatile int level = LEVEL_RELAY, bad;
+    private long levelCheck, lastBad;
+    /** Décodage des images reçues, hors du fil réseau (le son n'attend jamais la vidéo) et hors du rendu. */
+    private final java.util.concurrent.ExecutorService videoRx = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+        Thread t = new Thread(r, "mcphone-video-rx");
+        t.setDaemon(true);
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        return t;
+    });
+    private final java.util.concurrent.atomic.AtomicInteger rxBacklog = new java.util.concurrent.atomic.AtomicInteger();
     private String endReason;
     private long endAt;
     private String endName;
@@ -443,12 +467,20 @@ public final class Calls {
         if (!wantDirect || !c.id.equals(directCall)) closeDirect();
         if (wantDirect && direct == null) openDirect(c);
         soloSlot = talking && !c.group() ? c.others().get(0).slot() : -1;
-        if (!talking) { remoteFrames.clear(); camOff.clear(); localFrame = null; }
-        else {
+        if (!talking) {
+            remoteFrames.clear(); camOff.clear(); localFrame = null;
+            decoders.clear(); h264Peers.clear(); lastKeyRequest.clear();
+            encoder = new VideoCodec.Encoder();
+            level = LEVEL_RELAY;
+            fr.zeffut.mcphone.client.VideoTextures.clearAll();
+            if (fr.zeffut.mcphone.client.Selfie.inCall()) fr.zeffut.mcphone.client.Selfie.stop();
+        } else {
             Set<Integer> slots = new HashSet<>();
             for (Member mb : c.others()) slots.add(mb.slot());
             remoteFrames.keySet().retainAll(slots);
             camOff.keySet().retainAll(slots);
+            decoders.keySet().retainAll(slots);
+            h264Peers.retainAll(slots);
         }
     }
 
@@ -498,8 +530,13 @@ public final class Calls {
             showEnd("Connexion perdue", endName);
         }
         if (recording && now - recordStart > VOICEMAIL_MAX * 1000L) sendVoicemail();
+        if (cur != null && cur.connected() && cur.video) {
+            // « Je sais lire le H.264 » : régulièrement, pour les participants qui arrivent.
+            if (now - lastHello > 2000) { lastHello = now; sendMedia(withType((byte) 2, VideoCodec.HELLO)); }
+            adapt(cur, now);
+        }
         if (cur != null && cur.connected() && cur.video && cameraOn) {
-            int h = direct() ? VIDEO_HEIGHT_DIRECT : cur.group() ? VIDEO_HEIGHT_GROUP : VIDEO_HEIGHT;
+            int h = useH264(cur) ? LEVELS[level][0] : direct() ? VIDEO_HEIGHT_DIRECT : cur.group() ? VIDEO_HEIGHT_GROUP : VIDEO_HEIGHT;
             FrameGrabber.wantStream(h, this::onLocalFrame);
         }
     }
@@ -517,6 +554,7 @@ public final class Calls {
         Call c = current();
         if (c == null || !c.connected()) return;
         boolean dir = direct(), group = c.group();
+        if (useH264(c)) { sendH264(img, now, dir); return; }
         long interval = dir ? VIDEO_INTERVAL_DIRECT : group ? VIDEO_INTERVAL_GROUP : VIDEO_INTERVAL;
         if (encoding || now - lastVideoSent < interval) return;
         lastVideoSent = now;
@@ -530,7 +568,7 @@ public final class Calls {
                 byte[] frame = new byte[jpg.length + 1];
                 frame[0] = 2;
                 System.arraycopy(jpg, 0, frame, 1, jpg.length);
-                sendMedia(frame);
+                sendVideo(frame);
             } catch (Exception ignored) {
             } finally {
                 encoding = false;
@@ -538,6 +576,111 @@ public final class Calls {
         }, "mcphone-video");
         t.setDaemon(true);
         t.start();
+    }
+
+    // ---- H.264 ----------------------------------------------------------------------------------------
+
+    /** Images H.264 décodées depuis le début (tests). */
+    public static final java.util.concurrent.atomic.AtomicInteger H264_DECODED = new java.util.concurrent.atomic.AtomicInteger();
+
+    /** L'appel en cours utilise-t-il le H.264 ? */
+    public boolean h264() { Call c = current(); return c != null && useH264(c); }
+
+    public int videoLevel() { return level; }
+
+    /** Tous les autres participants savent-ils lire le H.264 ? (sinon : JPEG, comme avant) */
+    private boolean useH264(Call c) {
+        List<Member> o = c.others();
+        if (o.isEmpty()) return false;
+        for (Member m : o) if (!h264Peers.contains(m.slot())) return false;
+        return true;
+    }
+
+    private void sendH264(BufferedImage img, long now, boolean dir) {
+        int[] lv = LEVELS[level];
+        if (encoding || now - lastVideoSent < lv[1]) return;
+        // Connexion saturée : la précédente image n'est pas encore partie. On saute celle-ci (la voix passe).
+        if (!dir && PhoneNet.videoBusy()) { bad++; return; }
+        lastVideoSent = now;
+        encoding = true;
+        int height = lv[0], qp = lv[2], interval = lv[1];
+        Thread t = new Thread(() -> {
+            try {
+                long t0 = System.nanoTime();
+                encoder.setQp(qp);
+                byte[] frame = encoder.encode(img, height);
+                if ((System.nanoTime() - t0) / 1_000_000 > interval * 0.8) bad++; // le processeur ne suit pas
+                if (!sendVideo(withType((byte) 2, frame))) { bad++; encoder.requestKey(); }
+            } catch (Throwable e) {
+                fr.zeffut.mcphone.PhoneMod.LOG.debug("Encodage vidéo : {}", e.toString());
+            } finally {
+                encoding = false;
+            }
+        }, "mcphone-video");
+        t.setDaemon(true);
+        t.setPriority(Thread.NORM_PRIORITY - 1);
+        t.start();
+    }
+
+    /** Ajuste la qualité toutes les 2 s selon les signes de saturation. */
+    private void adapt(Call c, long now) {
+        if (now - levelCheck < 2000) return;
+        levelCheck = now;
+        int min = c.group() ? LEVEL_GROUP : direct() ? 0 : LEVEL_RELAY;
+        int b = bad;
+        bad = 0;
+        if (b >= 2) { level = Math.min(LEVELS.length - 1, Math.max(level, min) + 1); lastBad = now; }
+        else if (b == 0 && now - lastBad > 6000 && level > min) level--;
+        if (level < min) level = min;
+    }
+
+    private static byte[] withType(byte type, byte[] payload) {
+        byte[] f = new byte[payload.length + 1];
+        f[0] = type;
+        System.arraycopy(payload, 0, f, 1, payload.length);
+        return f;
+    }
+
+    /** Image vidéo : direct si possible, sinon relais (une seule à la fois en attente, la voix passe d'abord). */
+    private boolean sendVideo(byte[] frame) {
+        DirectLink d = direct;
+        if (d != null && d.up() && d.send(frame[0], Arrays.copyOfRange(frame, 1, frame.length))) return true;
+        if (frame.length > 64_000) return false;
+        return PhoneNet.sendVideo(ByteBuffer.wrap(frame));
+    }
+
+    private void onVideo(int slot, byte[] bytes) {
+        if (VideoCodec.isHello(bytes)) { h264Peers.add(slot); return; }
+        if (VideoCodec.isKeyRequest(bytes)) { encoder.requestKey(); bad++; return; }
+        // Trop de retard au décodage : on lâche, et on redemande une image complète.
+        if (rxBacklog.get() > 8) { decoders.remove(slot); requestKey(slot); return; }
+        rxBacklog.incrementAndGet();
+        videoRx.execute(() -> {
+            try {
+                BufferedImage img;
+                if (VideoCodec.isH264(bytes)) {
+                    VideoCodec.Decoder dec = decoders.computeIfAbsent(slot, k -> new VideoCodec.Decoder());
+                    img = dec.decode(bytes);
+                    if (img == null && dec.needKey()) requestKey(slot);
+                    if (img != null) H264_DECODED.incrementAndGet();
+                } else img = ImageIO.read(new ByteArrayInputStream(bytes)); // ancienne version : JPEG
+                if (img != null && voice.running()) {
+                    remoteFrames.put(slot, img);
+                    fr.zeffut.mcphone.client.VideoTextures.submit(slot, img);
+                }
+            } catch (Exception ignored) {
+            } finally {
+                rxBacklog.decrementAndGet();
+            }
+        });
+    }
+
+    private void requestKey(int slot) {
+        long now = System.currentTimeMillis();
+        Long last = lastKeyRequest.get(slot);
+        if (last != null && now - last < 500) return;
+        lastKeyRequest.put(slot, now);
+        sendMedia(withType((byte) 2, VideoCodec.KEY_REQUEST));
     }
 
     // ---- Transport : direct si possible, sinon relais -------------------------------------------------
@@ -597,10 +740,7 @@ public final class Calls {
         else if (type == 2) {
             byte[] bytes = new byte[data.remaining()];
             data.get(bytes);
-            try {
-                BufferedImage img = ImageIO.read(new ByteArrayInputStream(bytes));
-                if (img != null) remoteFrames.put(slot, img);
-            } catch (Exception ignored) { }
+            if (bytes.length > 0) onVideo(slot, bytes);
         }
     }
 

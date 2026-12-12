@@ -121,6 +121,13 @@ final class CallScreen {
             if (held != null) {
                 toggle(g, ctx, "repeat", "Basculer", c.video() ? Ui.W / 2.0 : 48, r2, false, c::swap);
                 toggle(g, ctx, "grid", "Fusionner", Ui.W - 48, r2, false, c::merge);
+            } else if (c.video() && c.cameraOn()) {
+                // Caméra avant (selfie : on se voit, le décor derrière) / arrière (ce qu'on regarde).
+                boolean front = fr.zeffut.mcphone.client.Selfie.active();
+                toggle(g, ctx, "flip", front ? "Caméra avant" : "Caméra arrière", Ui.W / 2.0, r2, front, () -> {
+                    if (fr.zeffut.mcphone.client.Selfie.active()) fr.zeffut.mcphone.client.Selfie.stop();
+                    else fr.zeffut.mcphone.client.Selfie.startCall();
+                });
             }
         }
         button(g, ctx, "hangup", "Raccrocher", Ui.W / 2.0, by, Ui.RED, c::hangup);
@@ -132,6 +139,13 @@ final class CallScreen {
         if (st != Calls.State.ACTIVE) picking = false;
     }
 
+    /** Vidéo d'un participant : par la carte graphique (fluide, sans coût pour le jeu), sinon en Java2D. */
+    private static void cover(Graphics2D g, Map<Integer, BufferedImage> frames, int slot, double x, double y, double w, double h) {
+        if (PhoneOS.get().video(g, slot, x, y, w, h)) return;
+        BufferedImage img = frames.get(slot);
+        if (img != null) Ui.drawCover(g, img, x, y, w, h, 0);
+    }
+
     private static int soloSlot(Calls.Call call) {
         List<Calls.Member> o = call.others();
         return o.isEmpty() ? -1 : o.get(0).slot();
@@ -141,13 +155,13 @@ final class CallScreen {
     private static void grid(Graphics2D g, Calls c, List<Calls.Member> cams) {
         Map<Integer, BufferedImage> frames = c.remoteFrames();
         int n = cams.size();
-        if (n == 1) { Ui.drawCover(g, frames.get(cams.get(0).slot()), 0, 0, Ui.W, Ui.H, 0); return; }
+        if (n == 1) { cover(g, frames, cams.get(0).slot(), 0, 0, Ui.W, Ui.H); return; }
         int cols = n <= 2 ? 1 : 2, rows = (n + cols - 1) / cols;
         double cw = Ui.W / (double) cols, ch = Ui.H / (double) rows;
         for (int i = 0; i < n; i++) {
             Calls.Member m = cams.get(i);
             double x = (i % cols) * cw, y = (i / cols) * ch;
-            Ui.drawCover(g, frames.get(m.slot()), x + 1, y + 1, cw - 2, ch - 2, 0);
+            cover(g, frames, m.slot(), x + 1, y + 1, cw - 2, ch - 2);
             // Contour vert quand il parle, comme sur FaceTime.
             if (c.voice().level(m.slot()) > 0.08) {
                 g.setColor(Ui.GREEN);

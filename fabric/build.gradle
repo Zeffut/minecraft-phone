@@ -37,6 +37,9 @@ dependencies {
     // Décodeur MP3 (app Musique), embarqué dans le jar.
     implementation "javazoom:jlayer:1.0.1"
     include "javazoom:jlayer:1.0.1"
+    // Codec vidéo H.264 du FaceTime (pur Java), embarqué dans le jar du mod.
+    implementation "org.jcodec:jcodec:${jcodec_version}"
+    include "org.jcodec:jcodec:${jcodec_version}"
 }
 
 processResources {

@@ -215,12 +215,44 @@ public final class PhoneNet {
         return true;
     }
 
-    /** Envoie une trame binaire (audio / vidéo d'un appel). */
+    // Trames d'appel : la voix passe toujours avant la vidéo (chaque tâche d'envoi prend d'abord le son en attente).
+    private static final java.util.concurrent.ConcurrentLinkedQueue<ByteBuffer> AUDIO_Q = new java.util.concurrent.ConcurrentLinkedQueue<>();
+    private static final java.util.concurrent.atomic.AtomicReference<ByteBuffer> VIDEO_Q = new java.util.concurrent.atomic.AtomicReference<>();
+    private static volatile boolean videoSending;
+
+    /** Envoie une trame binaire de son d'un appel (prioritaire). */
     public static void sendBinary(ByteBuffer data) {
         WebSocket ws = socket;
         if (ws == null || status != Status.ONLINE) return;
-        SENDER.execute(() -> {
-            try { ws.sendBinary(data, true).get(); } catch (Exception ignored) { }
-        });
+        if (AUDIO_Q.size() > 50) AUDIO_Q.poll(); // connexion bloquée : on garde le son le plus récent
+        AUDIO_Q.add(data);
+        SENDER.execute(PhoneNet::drainMedia);
+    }
+
+    /** Une image vidéo est-elle encore en attente d'envoi ? (signe que la connexion sature) */
+    public static boolean videoBusy() { return videoSending || VIDEO_Q.get() != null; }
+
+    /** Envoie une image vidéo ; false (rien n'est envoyé) si la précédente n'est pas encore partie. */
+    public static boolean sendVideo(ByteBuffer data) {
+        WebSocket ws = socket;
+        if (ws == null || status != Status.ONLINE) return false;
+        if (!VIDEO_Q.compareAndSet(null, data)) return false;
+        SENDER.execute(PhoneNet::drainMedia);
+        return true;
+    }
+
+    private static void drainMedia() {
+        WebSocket ws = socket;
+        ByteBuffer b = AUDIO_Q.poll();
+        boolean video = false;
+        if (b == null) {
+            videoSending = true;
+            b = VIDEO_Q.getAndSet(null);
+            video = b != null;
+            if (!video) videoSending = false;
+        }
+        if (b == null || ws == null) { videoSending = false; return; }
+        try { ws.sendBinary(b, true).get(); } catch (Exception ignored) {
+        } finally { if (video) videoSending = false; }
     }
 }
