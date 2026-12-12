@@ -31,7 +31,7 @@ public final class SettingsApp extends App {
             "Qui peut te faire sonner. Les autres entendent que tu n'acceptes pas leurs appels.");
     private static final Choice VIDEO = new Choice("video", "FaceTime", "friends", L4, N4,
             "Qui peut t'appeler en vidéo.");
-    private static final Choice MONEY = new Choice("money", "Virements reçus", "friends", L4, N4,
+    private static final Choice MONEY = new Choice("money", "Virements", "friends", L4, N4,
             "Qui peut t'envoyer des émeraudes à la MineBanque.");
     private static final Choice ADDS = new Choice("adds", "Demandes d'ami", "all", new String[]{"all", "fof", "nobody"},
             new String[]{"Tout le monde", "Amis d'amis", "Personne"},
@@ -165,7 +165,18 @@ public final class SettingsApp extends App {
 
     private void choiceRow(Graphics2D g, Ctx ctx, String glyph, Color c, Choice ch, boolean last) {
         String v = Online.get().priv(ch.key, ch.def);
-        linkRow(g, ctx, glyph, c, ch.label, ch.name(v), () -> { choice = ch; page = Page.CHOICE; scroll.reset(); }, last);
+        linkRow(g, ctx, glyph, c, ch.label, shortName(v), () -> { choice = ch; page = Page.CHOICE; scroll.reset(); }, last);
+    }
+
+    /** Valeur courte affichée à droite d'une ligne (la page de choix donne le libellé complet). */
+    private static String shortName(String v) {
+        return switch (v) {
+            case "all" -> "Tous";
+            case "fof" -> "Amis d'amis";
+            case "friends" -> "Amis";
+            case "nobody" -> "Personne";
+            default -> v;
+        };
     }
 
     private void privToggle(Graphics2D g, Ctx ctx, String glyph, Color c, String label, String key, boolean def, boolean last) {
@@ -202,8 +213,8 @@ public final class SettingsApp extends App {
             choiceRow(g, ctx, "user", Ui.ACCENT, ADDS, false);
             privToggle(g, ctx, "search", Ui.ACCENT, "Trouvable par pseudo", "findName", true, false);
             privToggle(g, ctx, "search", Ui.ACCENT, "Trouvable par numéro", "findNumber", true, false);
-            privToggle(g, ctx, "globe", Ui.ACCENT, "Visible sur mon serveur", "nearby", true, true);
-            note(g, "« Visible sur mon serveur » : tu apparais dans la liste des joueurs à ajouter quand vous jouez sur le même serveur. Tes amis te trouvent toujours.");
+            privToggle(g, ctx, "globe", Ui.ACCENT, "Visible à proximité", "nearby", true, true);
+            note(g, "« Visible à proximité » : tu apparais dans la liste des joueurs à ajouter quand vous jouez sur le même serveur. Tes amis te trouvent toujours.");
 
             section(g, "Ce que les autres voient", 4);
             choiceRow(g, ctx, "info", Ui.PURPLE, NUMBER, false);
