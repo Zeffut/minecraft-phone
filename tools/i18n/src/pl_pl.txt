@@ -637,3 +637,20 @@ Lecture impossible : %s|Nie można odtworzyć: %s
 %d o|%d B
 %.1f Mo|%.1f MB
 %.2f Go|%.2f GB
+%s ajouté|Dodano: %s
+%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts|%s nie jest twoim znajomym: najpierw wyślij zaproszenie w Kontaktach
+%s retiré|Usunięto: %s
+%s t'a retiré du groupe|%s usunął cię z grupy
+Ajouter des membres|Dodaj członków
+Envoyer un message|Wyślij wiadomość
+Envoyé|Wysłano
+Non distribué|Nie dostarczono
+Nouvel essai|Ponowna próba
+Photo de groupe : tous les membres doivent avoir la dernière version du mod|Zdjęcie grupy: wszyscy członkowie muszą mieć najnowszą wersję moda
+Photo du groupe modifiée|Zmieniono zdjęcie grupy
+Retirer du groupe|Usuń z grupy
+Tous tes amis sont déjà dans le groupe|Wszyscy twoi znajomi są już w grupie
+Un groupe compte %s personnes au plus|Grupa może liczyć najwyżej %s osób
+Tu ne peux ajouter que tes amis : %s|Możesz dodać tylko znajomych: %s
+Message trop long|Wiadomość za długa
+%s : impossible de fusionner les appels|%s: nie można scalić połączeń

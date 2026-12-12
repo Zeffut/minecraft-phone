@@ -13,8 +13,8 @@ Un téléphone façon iPhone (DA « Verre ») tenu dans la main du joueur, pour 
   - **Musique** : tous les disques du jeu en « écouteurs », lecture aléatoire / en boucle, la musique continue téléphone rangé.
   - **Notes**, **Calculette**, **Météo** (temps, heure du jeu, phase de lune), **Réglages** (6 fonds d'écran, mode sombre, heure réelle / du jeu, sons, volume).
 - Apps en ligne, entre tous les joueurs du mod, même s'ils sont dans des mondes ou serveurs différents (via un relais Cloudflare, connexion avec le compte Minecraft) :
-  - **Numéro de téléphone** perso (06…), **Contacts**, **Messages** (SMS), **Téléphone** (appels vocaux, micro du jeu) et **FaceTime** (on voit l'image du jeu de l'autre joueur).
-  - **Blocstagram** (réseau social avec photos et likes), **MineBanque** (solde, bonus quotidien, virements entre joueurs).
+  - **Numéro de téléphone** perso (06…), **Contacts**, **Messages** façon iMessage (photos, réactions, groupes ; pair-à-pair chiffré entre amis, copie chiffrée de bout en bout gardée 7 jours par le relais pour les absents), **Téléphone** (appels vocaux, micro du jeu) et **FaceTime** (on voit l'image du jeu de l'autre joueur).
+  - **MineBanque** (solde, bonus quotidien, virements entre joueurs).
 
 ## Relais en ligne (`backend/`)
 Cloudflare Worker + Durable Object (offre gratuite). Déployé automatiquement par `.github/workflows/deploy-relay.yml` dès que le secret `CLOUDFLARE_API_TOKEN` est présent (account_id dans `backend/wrangler.toml`) dans le repo.

@@ -613,5 +613,22 @@
   "mcphone.t.%.0f Ko": "%.0f KB",
   "mcphone.t.%d o": "%d B",
   "mcphone.t.%.1f Mo": "%.1f MB",
-  "mcphone.t.%.2f Go": "%.2f GB"
+  "mcphone.t.%.2f Go": "%.2f GB",
+  "mcphone.t.%s ajouté": "%s ditambahkan",
+  "mcphone.t.%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts": "%s bukan temanmu: kirim permintaan di Kontak dulu",
+  "mcphone.t.%s retiré": "%s dikeluarkan",
+  "mcphone.t.%s t'a retiré du groupe": "%s mengeluarkanmu dari grup",
+  "mcphone.t.Ajouter des membres": "Tambah anggota",
+  "mcphone.t.Envoyer un message": "Kirim pesan",
+  "mcphone.t.Envoyé": "Terkirim",
+  "mcphone.t.Non distribué": "Tidak terkirim",
+  "mcphone.t.Nouvel essai": "Mencoba lagi",
+  "mcphone.t.Photo de groupe : tous les membres doivent avoir la dernière version du mod": "Foto grup: semua anggota perlu versi mod terbaru",
+  "mcphone.t.Photo du groupe modifiée": "Foto grup diganti",
+  "mcphone.t.Retirer du groupe": "Keluarkan dari grup",
+  "mcphone.t.Tous tes amis sont déjà dans le groupe": "Semua temanmu sudah ada di grup",
+  "mcphone.t.Un groupe compte %s personnes au plus": "Satu grup maksimal %s orang",
+  "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Kamu hanya bisa menambahkan temanmu: %s",
+  "mcphone.t.Message trop long": "Pesan terlalu panjang",
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: panggilan tidak bisa digabung"
 }

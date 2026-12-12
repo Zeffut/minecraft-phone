@@ -613,3 +613,20 @@ Lecture impossible : %s|Oynatılamıyor: %s
 %d o|%d B
 %.1f Mo|%.1f MB
 %.2f Go|%.2f GB
+%s ajouté|%s eklendi
+%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts|%s arkadaşın değil: önce Kişiler'den istek gönder
+%s retiré|%s çıkarıldı
+%s t'a retiré du groupe|%s seni gruptan çıkardı
+Ajouter des membres|Üye ekle
+Envoyer un message|Mesaj gönder
+Envoyé|Gönderildi
+Non distribué|İletilmedi
+Nouvel essai|Yeniden deneniyor
+Photo de groupe : tous les membres doivent avoir la dernière version du mod|Grup fotoğrafı: tüm üyelerin modun en son sürümüne sahip olması gerekir
+Photo du groupe modifiée|Grup fotoğrafı değiştirildi
+Retirer du groupe|Gruptan çıkar
+Tous tes amis sont déjà dans le groupe|Tüm arkadaşların zaten grupta
+Un groupe compte %s personnes au plus|Bir grupta en fazla %s kişi olabilir
+Tu ne peux ajouter que tes amis : %s|Yalnızca arkadaşlarını ekleyebilirsin: %s
+Message trop long|Mesaj çok uzun
+%s : impossible de fusionner les appels|%s: aramalar birleştirilemiyor

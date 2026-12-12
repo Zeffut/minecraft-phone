@@ -613,3 +613,20 @@ Lecture impossible : %s|No se puede reproducir: %s
 %d o|%d B
 %.1f Mo|%.1f MB
 %.2f Go|%.2f GB
+%s ajouté|%s añadido
+%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts|%s no es tu amigo: envíale primero una solicitud en Contactos
+%s retiré|%s eliminado
+%s t'a retiré du groupe|%s te ha eliminado del grupo
+Ajouter des membres|Añadir miembros
+Envoyer un message|Enviar mensaje
+Envoyé|Enviado
+Non distribué|No entregado
+Nouvel essai|Reintentando
+Photo de groupe : tous les membres doivent avoir la dernière version du mod|Foto del grupo: todos los miembros necesitan la última versión del mod
+Photo du groupe modifiée|Foto del grupo cambiada
+Retirer du groupe|Eliminar del grupo
+Tous tes amis sont déjà dans le groupe|Todos tus amigos ya están en el grupo
+Un groupe compte %s personnes au plus|Un grupo tiene como máximo %s personas
+Tu ne peux ajouter que tes amis : %s|Solo puedes añadir a tus amigos: %s
+Message trop long|Mensaje demasiado largo
+%s : impossible de fusionner les appels|%s: no se pueden combinar las llamadas

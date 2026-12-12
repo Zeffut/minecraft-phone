@@ -64,6 +64,9 @@ public final class PhoneNet {
 
     public static void setBinaryHandler(Consumer<ByteBuffer> h) { binaryHandler = h; }
 
+    /** Tests : simule un joueur hors ligne (plus de relais ni de liaison directe) tant que c'est vrai. */
+    public static volatile boolean testOffline;
+
     /** Tick client : se connecte quand le joueur est dans un monde, se déconnecte un peu après en être sorti. */
     public static void tick(Minecraft mc) {
         long now = System.currentTimeMillis();
@@ -73,6 +76,7 @@ public final class PhoneNet {
             return;
         }
         leftWorldAt = -1;
+        if (testOffline) { if (socket != null) disconnect(); return; }
         if (socket == null && status != Status.CONNECTING && now >= nextAttempt) connect();
         // Battement de cœur : détecte une connexion morte (box qui coupe, Wi-Fi) en quelques secondes au lieu
         // d'attendre le délai TCP (plusieurs minutes), pour se reconnecter vite.
@@ -164,17 +168,17 @@ public final class PhoneNet {
 
                     @Override
                     public CompletionStage<?> onClose(WebSocket ws, int code, String reason) {
-                        closed(code == 4000 ? N_("Connecté sur un autre ordinateur") : N_("Connexion fermée"));
+                        closed(ws, code == 4000 ? N_("Connecté sur un autre ordinateur") : N_("Connexion fermée"));
                         return null;
                     }
 
                     @Override
                     public void onError(WebSocket ws, Throwable e) {
-                        closed(N_("Relais injoignable"));
+                        closed(ws, N_("Relais injoignable"));
                     }
                 })
                 .exceptionally(e -> {
-                    closed(N_("Relais injoignable"));
+                    if (status == Status.CONNECTING && socket == null) closed(null, N_("Relais injoignable"));
                     return null;
                 });
     }
@@ -203,7 +207,12 @@ public final class PhoneNet {
         }
     }
 
-    private static void closed(String reason) {
+    private static void closed(String reason) { closed(null, reason); }
+
+    private static void closed(WebSocket ws, String reason) {
+        // Fermeture tardive d'une ancienne connexion (ex. coupée volontairement) : ne touche pas à la connexion
+        // courante, sinon on se reconnecte, le relais coupe la précédente (4000) et ça boucle.
+        if (ws != null && socket != ws && (socket != null || status == Status.CONNECTING)) return;
         if (socket == null && status != Status.ONLINE && status != Status.CONNECTING) return; // déjà traité
         socket = null;
         if (status == Status.ERROR) { /* garde le message d'erreur d'authentification */ }
@@ -268,6 +277,9 @@ public final class PhoneNet {
         msg.put("name", name);
         msg.put("uuid", uuid);
         msg.put("resume", true); // garde l'appel en cours pendant une reconnexion
+        // 0.14 : messagerie pair-à-pair, clé publique X25519 pour le chiffrement de bout en bout (ignoré par un ancien relais).
+        E2E.load(uuid);
+        if (E2E.ready()) { msg.put("p2p", 1); msg.put("pk", E2E.publicKey()); }
         // Preuve d'identité sans jeton : certificat de profil signé par Mojang (celui des messages signés du chat)
         // + signature du défi avec la clé privée du joueur. Le relais vérifie les deux sans appeler Mojang.
         try {

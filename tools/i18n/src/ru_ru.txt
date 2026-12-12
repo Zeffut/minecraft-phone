@@ -635,3 +635,20 @@ Lecture impossible : %s|Не удаётся воспроизвести: %s
 %d o|%d Б
 %.1f Mo|%.1f МБ
 %.2f Go|%.2f ГБ
+%s ajouté|%s добавлен(а)
+%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts|%s не ваш друг: сначала отправьте запрос в Контактах
+%s retiré|%s удалён(а)
+%s t'a retiré du groupe|%s удалил(а) вас из группы
+Ajouter des membres|Добавить участников
+Envoyer un message|Написать сообщение
+Envoyé|Отправлено
+Non distribué|Не доставлено
+Nouvel essai|Повторная попытка
+Photo de groupe : tous les membres doivent avoir la dernière version du mod|Фото группы: всем участникам нужна последняя версия мода
+Photo du groupe modifiée|Фото группы изменено
+Retirer du groupe|Удалить из группы
+Tous tes amis sont déjà dans le groupe|Все ваши друзья уже в группе
+Un groupe compte %s personnes au plus|В группе может быть не больше %s человек
+Tu ne peux ajouter que tes amis : %s|Можно добавлять только друзей: %s
+Message trop long|Сообщение слишком длинное
+%s : impossible de fusionner les appels|%s: невозможно объединить звонки

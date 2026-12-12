@@ -613,5 +613,22 @@
   "mcphone.t.%.0f Ko": "%.0f KB",
   "mcphone.t.%d o": "%d B",
   "mcphone.t.%.1f Mo": "%.1f MB",
-  "mcphone.t.%.2f Go": "%.2f GB"
+  "mcphone.t.%.2f Go": "%.2f GB",
+  "mcphone.t.%s ajouté": "%s añadido",
+  "mcphone.t.%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts": "%s no es tu amigo: envíale primero una solicitud en Contactos",
+  "mcphone.t.%s retiré": "%s eliminado",
+  "mcphone.t.%s t'a retiré du groupe": "%s te ha eliminado del grupo",
+  "mcphone.t.Ajouter des membres": "Añadir miembros",
+  "mcphone.t.Envoyer un message": "Enviar mensaje",
+  "mcphone.t.Envoyé": "Enviado",
+  "mcphone.t.Non distribué": "No entregado",
+  "mcphone.t.Nouvel essai": "Reintentando",
+  "mcphone.t.Photo de groupe : tous les membres doivent avoir la dernière version du mod": "Foto del grupo: todos los miembros necesitan la última versión del mod",
+  "mcphone.t.Photo du groupe modifiée": "Foto del grupo cambiada",
+  "mcphone.t.Retirer du groupe": "Eliminar del grupo",
+  "mcphone.t.Tous tes amis sont déjà dans le groupe": "Todos tus amigos ya están en el grupo",
+  "mcphone.t.Un groupe compte %s personnes au plus": "Un grupo tiene como máximo %s personas",
+  "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Solo puedes añadir a tus amigos: %s",
+  "mcphone.t.Message trop long": "Mensaje demasiado largo",
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: no se pueden combinar las llamadas"
 }

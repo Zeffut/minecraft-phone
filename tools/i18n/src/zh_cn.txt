@@ -613,3 +613,20 @@ Lecture impossible : %s|无法播放：%s
 %d o|%d B
 %.1f Mo|%.1f MB
 %.2f Go|%.2f GB
+%s ajouté|已添加 %s
+%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts|%s 还不是你的好友：请先在通讯录中发送好友请求
+%s retiré|已移除 %s
+%s t'a retiré du groupe|%s 已将你移出群组
+Ajouter des membres|添加成员
+Envoyer un message|发送信息
+Envoyé|已发送
+Non distribué|未送达
+Nouvel essai|正在重试
+Photo de groupe : tous les membres doivent avoir la dernière version du mod|群组照片：所有成员都需要最新版本的模组
+Photo du groupe modifiée|群组照片已更改
+Retirer du groupe|从群组中移除
+Tous tes amis sont déjà dans le groupe|你的所有好友都已在群组中
+Un groupe compte %s personnes au plus|一个群组最多 %s 人
+Tu ne peux ajouter que tes amis : %s|你只能添加好友：%s
+Message trop long|信息过长
+%s : impossible de fusionner les appels|%s：无法合并通话

@@ -17,7 +17,7 @@ import java.nio.file.Path;
 
 /**
  * Test en ligne contre un relais local (MCPHONE_RELAY) et le faux joueur backend/test/bot.mjs :
- * SMS, banque, réseau social, FaceTime sortant, appel entrant. Ignoré si MCPHONE_RELAY n'est pas défini.
+ * SMS, banque, FaceTime sortant, appel entrant. Ignoré si MCPHONE_RELAY n'est pas défini.
  */
 public class PhoneOnlineTest implements FabricClientGameTest {
     private static void shot(ClientGameTestContext ctx, String name) {

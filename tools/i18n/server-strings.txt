@@ -55,3 +55,7 @@ L'hôte
 Tu ne peux inviter que des amis (de toi et de l'hôte)
 12 personnes au maximum
 Cette écoute est terminée
+Un groupe compte %s personnes au plus
+Tu ne peux ajouter que tes amis : %s
+Message trop long
+%s : impossible de fusionner les appels

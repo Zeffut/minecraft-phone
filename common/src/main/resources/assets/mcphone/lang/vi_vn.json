@@ -613,5 +613,22 @@
   "mcphone.t.%.0f Ko": "%.0f KB",
   "mcphone.t.%d o": "%d B",
   "mcphone.t.%.1f Mo": "%.1f MB",
-  "mcphone.t.%.2f Go": "%.2f GB"
+  "mcphone.t.%.2f Go": "%.2f GB",
+  "mcphone.t.%s ajouté": "Đã thêm %s",
+  "mcphone.t.%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts": "%s chưa là bạn bè: hãy gửi lời mời trong Danh bạ trước",
+  "mcphone.t.%s retiré": "Đã xóa %s",
+  "mcphone.t.%s t'a retiré du groupe": "%s đã xóa bạn khỏi nhóm",
+  "mcphone.t.Ajouter des membres": "Thêm thành viên",
+  "mcphone.t.Envoyer un message": "Gửi tin nhắn",
+  "mcphone.t.Envoyé": "Đã gửi",
+  "mcphone.t.Non distribué": "Chưa gửi được",
+  "mcphone.t.Nouvel essai": "Đang thử lại",
+  "mcphone.t.Photo de groupe : tous les membres doivent avoir la dernière version du mod": "Ảnh nhóm: mọi thành viên cần phiên bản mod mới nhất",
+  "mcphone.t.Photo du groupe modifiée": "Đã đổi ảnh nhóm",
+  "mcphone.t.Retirer du groupe": "Xóa khỏi nhóm",
+  "mcphone.t.Tous tes amis sont déjà dans le groupe": "Tất cả bạn bè đã ở trong nhóm",
+  "mcphone.t.Un groupe compte %s personnes au plus": "Một nhóm có tối đa %s người",
+  "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Bạn chỉ có thể thêm bạn bè: %s",
+  "mcphone.t.Message trop long": "Tin nhắn quá dài",
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: không thể gộp cuộc gọi"
 }

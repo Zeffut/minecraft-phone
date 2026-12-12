@@ -613,3 +613,20 @@ Lecture impossible : %s|Kan inte spela: %s
 %d o|%d B
 %.1f Mo|%.1f MB
 %.2f Go|%.2f GB
+%s ajouté|%s tillagd
+%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts|%s är inte din vän: skicka först en förfrågan i Kontakter
+%s retiré|%s borttagen
+%s t'a retiré du groupe|%s tog bort dig från gruppen
+Ajouter des membres|Lägg till medlemmar
+Envoyer un message|Skicka meddelande
+Envoyé|Skickat
+Non distribué|Inte levererat
+Nouvel essai|Försöker igen
+Photo de groupe : tous les membres doivent avoir la dernière version du mod|Gruppbild: alla medlemmar behöver den senaste versionen av modden
+Photo du groupe modifiée|Gruppbild ändrad
+Retirer du groupe|Ta bort från gruppen
+Tous tes amis sont déjà dans le groupe|Alla dina vänner är redan i gruppen
+Un groupe compte %s personnes au plus|En grupp kan ha högst %s personer
+Tu ne peux ajouter que tes amis : %s|Du kan bara lägga till dina vänner: %s
+Message trop long|Meddelandet är för långt
+%s : impossible de fusionner les appels|%s: kan inte slå ihop samtalen

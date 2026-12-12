@@ -635,5 +635,22 @@
   "mcphone.t.%.0f Ko": "%.0f КБ",
   "mcphone.t.%d o": "%d Б",
   "mcphone.t.%.1f Mo": "%.1f МБ",
-  "mcphone.t.%.2f Go": "%.2f ГБ"
+  "mcphone.t.%.2f Go": "%.2f ГБ",
+  "mcphone.t.%s ajouté": "%s додано",
+  "mcphone.t.%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts": "%s не ваш друг: спершу надішліть запит у Контактах",
+  "mcphone.t.%s retiré": "%s вилучено",
+  "mcphone.t.%s t'a retiré du groupe": "%s вилучив(-ла) вас із групи",
+  "mcphone.t.Ajouter des membres": "Додати учасників",
+  "mcphone.t.Envoyer un message": "Написати повідомлення",
+  "mcphone.t.Envoyé": "Надіслано",
+  "mcphone.t.Non distribué": "Не доставлено",
+  "mcphone.t.Nouvel essai": "Повторна спроба",
+  "mcphone.t.Photo de groupe : tous les membres doivent avoir la dernière version du mod": "Фото групи: усім учасникам потрібна найновіша версія мода",
+  "mcphone.t.Photo du groupe modifiée": "Фото групи змінено",
+  "mcphone.t.Retirer du groupe": "Вилучити з групи",
+  "mcphone.t.Tous tes amis sont déjà dans le groupe": "Усі ваші друзі вже в групі",
+  "mcphone.t.Un groupe compte %s personnes au plus": "У групі може бути щонайбільше %s осіб",
+  "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Можна додавати лише друзів: %s",
+  "mcphone.t.Message trop long": "Повідомлення задовге",
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: неможливо об'єднати дзвінки"
 }

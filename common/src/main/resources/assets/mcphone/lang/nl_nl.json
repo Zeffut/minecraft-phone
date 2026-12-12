@@ -613,5 +613,22 @@
   "mcphone.t.%.0f Ko": "%.0f kB",
   "mcphone.t.%d o": "%d B",
   "mcphone.t.%.1f Mo": "%.1f MB",
-  "mcphone.t.%.2f Go": "%.2f GB"
+  "mcphone.t.%.2f Go": "%.2f GB",
+  "mcphone.t.%s ajouté": "%s toegevoegd",
+  "mcphone.t.%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts": "%s is niet je vriend: stuur eerst een verzoek in Contacten",
+  "mcphone.t.%s retiré": "%s verwijderd",
+  "mcphone.t.%s t'a retiré du groupe": "%s heeft je uit de groep verwijderd",
+  "mcphone.t.Ajouter des membres": "Leden toevoegen",
+  "mcphone.t.Envoyer un message": "Bericht sturen",
+  "mcphone.t.Envoyé": "Verstuurd",
+  "mcphone.t.Non distribué": "Niet afgeleverd",
+  "mcphone.t.Nouvel essai": "Opnieuw proberen",
+  "mcphone.t.Photo de groupe : tous les membres doivent avoir la dernière version du mod": "Groepsfoto: alle leden hebben de nieuwste versie van de mod nodig",
+  "mcphone.t.Photo du groupe modifiée": "Groepsfoto gewijzigd",
+  "mcphone.t.Retirer du groupe": "Uit groep verwijderen",
+  "mcphone.t.Tous tes amis sont déjà dans le groupe": "Al je vrienden zitten al in de groep",
+  "mcphone.t.Un groupe compte %s personnes au plus": "Een groep heeft maximaal %s personen",
+  "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Je kunt alleen je vrienden toevoegen: %s",
+  "mcphone.t.Message trop long": "Bericht te lang",
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: gesprekken samenvoegen niet mogelijk"
 }

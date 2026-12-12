@@ -132,6 +132,15 @@ public class PhoneUxTest implements FabricClientGameTest {
             ctx.waitTicks(45);
             shot(ctx, "u08-camera-pano-en-cours");
             ctx.waitTicks(100);
+            // Selfie : loin et en plongée, puis près et de face.
+            ctx.runOnClient(mc -> { PhoneData.get().settings.selfieDistance = 2.6f; PhoneData.get().settings.selfieAngle = 22f; fr.zeffut.mcphone.client.Selfie.start(); });
+            ctx.waitTicks(25);
+            ctx.takeScreenshot("u15-selfie-loin-haut");
+            ctx.runOnClient(mc -> { PhoneData.get().settings.selfieDistance = 1.0f; PhoneData.get().settings.selfieAngle = 0f; });
+            ctx.waitTicks(10);
+            ctx.takeScreenshot("u16-selfie-pres-face");
+            ctx.runOnClient(mc -> { fr.zeffut.mcphone.client.Selfie.stop(); PhoneData.get().settings.selfieDistance = 1.45f; });
+            ctx.waitTicks(20);
             // Retour au mode Photo ; en quittant, le champ de vision revient à la normale.
             ctx.getInput().pressKey(InputConstants.KEY_LEFT);
             ctx.getInput().pressKey(InputConstants.KEY_LEFT);

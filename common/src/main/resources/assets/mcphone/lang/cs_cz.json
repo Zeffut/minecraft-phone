@@ -625,5 +625,22 @@
   "mcphone.t.%.0f Ko": "%.0f kB",
   "mcphone.t.%d o": "%d B",
   "mcphone.t.%.1f Mo": "%.1f MB",
-  "mcphone.t.%.2f Go": "%.2f GB"
+  "mcphone.t.%.2f Go": "%.2f GB",
+  "mcphone.t.%s ajouté": "Přidáno: %s",
+  "mcphone.t.%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts": "%s není tvůj přítel: nejdřív mu pošli žádost v Kontaktech",
+  "mcphone.t.%s retiré": "Odebráno: %s",
+  "mcphone.t.%s t'a retiré du groupe": "%s tě odebral(a) ze skupiny",
+  "mcphone.t.Ajouter des membres": "Přidat členy",
+  "mcphone.t.Envoyer un message": "Poslat zprávu",
+  "mcphone.t.Envoyé": "Odesláno",
+  "mcphone.t.Non distribué": "Nedoručeno",
+  "mcphone.t.Nouvel essai": "Nový pokus",
+  "mcphone.t.Photo de groupe : tous les membres doivent avoir la dernière version du mod": "Fotka skupiny: všichni členové potřebují nejnovější verzi modu",
+  "mcphone.t.Photo du groupe modifiée": "Fotka skupiny změněna",
+  "mcphone.t.Retirer du groupe": "Odebrat ze skupiny",
+  "mcphone.t.Tous tes amis sont déjà dans le groupe": "Všichni tví přátelé už ve skupině jsou",
+  "mcphone.t.Un groupe compte %s personnes au plus": "Skupina může mít nejvýše %s lidí",
+  "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Přidat můžeš jen přátele: %s",
+  "mcphone.t.Message trop long": "Zpráva je příliš dlouhá",
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: hovory nelze sloučit"
 }

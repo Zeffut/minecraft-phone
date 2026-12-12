@@ -101,7 +101,16 @@ public final class Ui {
         });
     }
 
-    public static BufferedImage icon(String app) { return image("icons/" + app); }
+    private static final java.util.Map<String, Boolean> DARK_ICON = new java.util.concurrent.ConcurrentHashMap<>();
+
+    /** Icône d'app ; variante sombre (fond graphite, pictogramme coloré) en thème sombre si elle existe. */
+    public static BufferedImage icon(String app) {
+        if (dark() && DARK_ICON.computeIfAbsent(app, a -> {
+            try (InputStream in = open("textures/phone/ui/icons/dark/" + a + ".png")) { return in != null; }
+            catch (Exception e) { return false; }
+        })) return image("icons/dark/" + app);
+        return image("icons/" + app);
+    }
 
     /** Pictogramme blanc recoloré. */
     public static BufferedImage glyph(String name, Color color) {
