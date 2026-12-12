@@ -118,22 +118,25 @@ public final class PhoneNet {
 
                     @Override
                     public CompletionStage<?> onClose(WebSocket ws, int code, String reason) {
-                        closed(code == 4000 ? "Connecté sur un autre ordinateur" : "Connexion fermée");
+                        closed(ws, code == 4000 ? "Connecté sur un autre ordinateur" : "Connexion fermée");
                         return null;
                     }
 
                     @Override
                     public void onError(WebSocket ws, Throwable e) {
-                        closed("Relais injoignable");
+                        closed(ws, "Relais injoignable");
                     }
                 })
                 .exceptionally(e -> {
-                    closed("Relais injoignable");
+                    if (status == Status.CONNECTING && socket == null) closed(null, "Relais injoignable");
                     return null;
                 });
     }
 
-    private static void closed(String reason) {
+    private static void closed(WebSocket ws, String reason) {
+        // Fermeture tardive d'une ancienne connexion (ex. coupée volontairement) : ne touche pas à la connexion
+        // courante, sinon on se reconnecte, le relais coupe la précédente (4000) et ça boucle.
+        if (ws != null && socket != ws && (socket != null || status == Status.CONNECTING)) return;
         socket = null;
         if (status == Status.ERROR) { /* garde le message d'erreur d'authentification */ }
         else { status = Status.OFFLINE; error = reason; }

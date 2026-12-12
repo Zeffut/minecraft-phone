@@ -301,8 +301,10 @@ public final class Chat {
         Media.put(mid, img);
         store(new Online.Msg(nextId(), me(), grp != null ? "" : key, "[Photo]", ts, mid, grp, 0, 0, mid));
         List<String> to = targets(key);
+        encoding.add(mid);
         Media.encode(img, enc -> {
-            if (enc == null) { on().error("Photo trop lourde"); if (after != null) after.run(); return; }
+            encoding.remove(mid);
+            if (enc == null) { failed.add(mid); touch(); on().error("Photo trop lourde"); if (after != null) after.run(); return; }
             byte[] bytes = Base64.getDecoder().decode(enc.base64());
             Path f = outFile(mid);
             IO.execute(() -> {
@@ -318,6 +320,9 @@ public final class Chat {
             if (after != null) after.run();
         });
     }
+
+    /** Photos en cours de compression (pas encore dans la file) : affichées « Envoi… ». */
+    private final Set<Long> encoding = java.util.concurrent.ConcurrentHashMap.newKeySet();
 
     /** Octets des photos en cours d'envoi (évite de relire le fichier). */
     private final Map<Long, byte[]> pendingBytes = new HashMap<>();
@@ -408,6 +413,7 @@ public final class Chat {
     public Status status(Online.Msg m) {
         if (m.mid() == 0 || !on().mine(m)) return Status.NONE;
         if (failed.contains(m.mid())) return Status.FAILED;
+        if (encoding.contains(m.mid())) return Status.SENDING;
         boolean any = false, waiting = false, sending = false, allBoxed = true;
         for (Out o : outbox) {
             if (o.mid != m.mid() || !("msg".equals(o.kind) || "photo".equals(o.kind))) continue;
@@ -447,7 +453,7 @@ public final class Chat {
         JsonObject j = new JsonObject();
         if (m.media() != 0) {
             Path f = outFile(m.mid());
-            if (!Files.exists(f)) return;
+            if (!Files.exists(f)) { failed.add(m.mid()); return; }
             j.addProperty("k", "photo"); j.addProperty("mid", m.mid()); j.addProperty("ts", m.ts());
             BufferedImage img = Media.image(m.media());
             j.addProperty("w", img == null ? 1 : img.getWidth()); j.addProperty("h", img == null ? 1 : img.getHeight());

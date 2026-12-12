@@ -120,6 +120,7 @@ public class PhoneDuoTest implements FabricClientGameTest {
             mark("ready");
             await(ctx, "A", "ready"); await(ctx, "B", "ready");
             if (trio) await(ctx, "C", "ready");
+            ctx.runOnClient(mc -> PhoneOS.get().clearNotices());
 
             // ---- 0. Écran d'accueil (icônes unifiées), clair puis sombre ----
             if (a) {
@@ -355,7 +356,7 @@ public class PhoneDuoTest implements FabricClientGameTest {
 
             // ---- 8. B : mode sombre avec de vraies conversations ----
             if (b) {
-                ctx.runOnClient(mc -> { PhoneData.get().settings.dark = true; PhoneOS.get().home(); PhoneOS.get().open("messages"); app().back(); });
+                ctx.runOnClient(mc -> { PhoneOS.get().clearNotices(); PhoneData.get().settings.dark = true; PhoneOS.get().home(); PhoneOS.get().open("messages"); app().back(); });
                 ctx.waitTicks(25);
                 shot(ctx, "12-sombre-liste");
                 ctx.runOnClient(mc -> app().openWith(A));

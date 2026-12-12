@@ -240,6 +240,9 @@ public final class PhoneOS {
     /** Petit message en bas de l'écran pendant 2 secondes. */
     public void toast(String text) { toast = text; toastT = time(); }
 
+    /** Efface bannières et toast affichés (tests visuels). */
+    public void clearNotices() { banners.clear(); toast = null; fr.zeffut.mcphone.client.net.Online.get().error(null); }
+
     public static void playSound(SoundEvent sound, float pitch, float volume) {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
     }

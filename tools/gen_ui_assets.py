@@ -1,5 +1,5 @@
 """Génère les images de l'interface du téléphone (DA « Verre ») :
-  - icônes d'apps      : assets/mcphone/textures/phone/ui/icons/<id>.png    (128 x 128)
+  - icônes d'apps      : assets/mcphone/textures/phone/ui/icons/<id>.png et icons/dark/<id>.png (192 x 192)
   - pictogrammes blancs: assets/mcphone/textures/phone/ui/glyphs/<id>.png   (64 x 64, blanc sur transparent)
   - fonds d'écran      : assets/mcphone/textures/phone/ui/wallpapers/<n>.png (560 x 1194)
 Usage : pip install cairosvg pillow && python3 tools/gen_ui_assets.py
@@ -27,13 +27,50 @@ P = {
     'sun': 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',
 }
 
+# Icônes d'apps unifiées (DA « Verre », façon iOS) : même grille 24 (glyphe dans 60 % de l'icône), même forme
+# (super-ellipse aux coins continus), même dégradé vertical (clair en haut), même trait (1,9 / 24), rendu en 192 px.
+# (glyphe, rempli ?, haut du dégradé, bas du dégradé, couleur du glyphe)
 APPS = {
-    'phone': ('tel', '#34C759', '#fff'), 'messages': ('msg', '#34C759', '#fff'), 'camera': ('cam', '#48484A', '#fff'),
-    'music': ('mus', '#FF453A', '#fff'), 'facetime': ('ft', '#30D158', '#fff'), 'contacts': ('ct', '#8E8E93', '#fff'),
-    'gallery': ('gal', '#FF9F0A', '#fff'), 'bank': ('bank', '#5E5CE6', '#fff'),
-    'gps': ('gps', '#0A84FF', '#fff'), 'notes': ('note', '#FFD60A', '#1C1C1E'), 'settings': ('set', '#636366', '#fff'),
-    'calculator': ('calc', '#1C1C1E', '#FF9F0A'), 'weather': ('sun', '#64D2FF', '#fff'),
+    'phone': ('tel', True, '#5BF675', '#0CBD2A', '#fff'),
+    'messages': ('msg', True, '#5BF675', '#0CBD2A', '#fff'),
+    'facetime': ('ft', True, '#5BF675', '#0CBD2A', '#fff'),
+    'camera': ('cam', False, '#E5E5EA', '#A1A1A8', '#1C1C1E'),
+    'music': ('mus', True, '#FF6B7A', '#FA233B', '#fff'),
+    'contacts': ('ct', False, '#D1D1D6', '#8E8E93', '#fff'),
+    'gallery': ('gal', False, '#FFC24D', '#FF8A00', '#fff'),
+    'bank': ('bank', False, '#8E8CFF', '#4B48E0', '#fff'),
+    'gps': ('gps', False, '#5AC8FF', '#0A72E8', '#fff'),
+    'notes': ('note', False, '#FFE680', '#FFC800', '#3A3A3C'),
+    'settings': ('gear', False, '#AEAEB2', '#636366', '#fff'),
+    'calculator': ('calc', False, '#3A3A3C', '#1C1C1E', '#FF9F0A'),
+    'weather': ('wea', True, '#4FB3FF', '#1C6FE8', '#fff'),
 }
+
+
+def gear_path(cx=12, cy=12, r_out=9.2, r_in=7.0, teeth=8, hole=3.0):
+    """Roue dentée (réglages) : dents arrondies, trou central."""
+    import math
+    pts = []
+    n = teeth * 4
+    for i in range(n):
+        a = 2 * math.pi * i / n - math.pi / 2
+        r = r_out if (i % 4) in (1, 2) else r_in
+        pts.append((cx + r * math.cos(a), cy + r * math.sin(a)))
+    d = 'M' + ' L'.join(f'{x:.2f} {y:.2f}' for x, y in pts) + 'Z'
+    return d + f'M{cx + hole} {cy}a{hole} {hole} 0 1 0 {-2 * hole} 0a{hole} {hole} 0 1 0 {2 * hole} 0z'
+
+
+P['gear'] = gear_path()
+P['wea'] = 'M9.5 9.5a3.2 3.2 0 1 1 5.6 2.6M9 4.2v1.3M4.4 8.6h1.3M5.8 5l.9.9M13.2 5l-.9.9M7.5 19.5a3.3 3.3 0 0 1 .3-6.6 4.6 4.6 0 0 1 8.8 1.2 2.7 2.7 0 0 1-.2 5.4z'
+P['ct'] = 'M12 12.2a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2zM5.5 19.8a6.5 6.5 0 0 1 13 0'
+P['calc'] = 'M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5zM8.5 6.5h7v3h-7zM9 13h.01M12 13h.01M15 13h.01M9 16.5h.01M12 16.5h.01M15 16.5h.01'
+P['note'] = 'M7 3.5h10a1.5 1.5 0 0 1 1.5 1.5v14a1.5 1.5 0 0 1-1.5 1.5H7A1.5 1.5 0 0 1 5.5 19V5A1.5 1.5 0 0 1 7 3.5zM9 8.5h6M9 12h6M9 15.5h4'
+P['cam'] = 'M3.5 8.5a1.5 1.5 0 0 1 1.5-1.5h2.5l1.8-2.5h5.4L16.5 7H19a1.5 1.5 0 0 1 1.5 1.5v9A1.5 1.5 0 0 1 19 19H5a1.5 1.5 0 0 1-1.5-1.5zM12 16.3a3.6 3.6 0 1 0 0-7.2 3.6 3.6 0 0 0 0 7.2z'
+P['gal'] = 'M4.5 5h15a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V6a1 1 0 0 1 1-1zM3.5 15.5l4.5-4.5 4 4 2.5-2.5 6 6M15.5 9.6a1.4 1.4 0 1 0 0-.01'
+P['msg'] = 'M12 4.5c4.7 0 8.5 3 8.5 6.8S16.7 18 12 18c-.9 0-1.8-.1-2.6-.3L5 19.6l1.2-3.4C4.5 14.9 3.5 13.2 3.5 11.3 3.5 7.5 7.3 4.5 12 4.5z'
+P['ft'] = 'M3.5 8a1.5 1.5 0 0 1 1.5-1.5h8.5A1.5 1.5 0 0 1 15 8v8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 16zM16 10.3l4.5-2.6v8.6L16 13.7z'
+P['mus'] = 'M9.5 17.5V6.2l9-1.7v11M9.5 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM18.5 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z'
+P['bank'] = 'M3.5 9.5L12 4.5l8.5 5zM5.5 11.5v6M9.8 11.5v6M14.2 11.5v6M18.5 11.5v6M3.5 20h17'
 
 # Pictogrammes de l'interface (viewBox 24, trait).
 G = {
@@ -101,17 +138,47 @@ G = {
 }
 
 
-def svg_icon(d, bg, fg, size=128):
-    r = size * 0.225
-    s = size * 0.56 / 24
-    off = size * 0.22
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}">'
-            f'<defs><linearGradient id="sh" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.22"/>'
-            f'<stop offset="1" stop-color="#000" stop-opacity="0.06"/></linearGradient></defs>'
-            f'<rect width="{size}" height="{size}" rx="{r}" fill="{bg}"/>'
-            f'<rect width="{size}" height="{size}" rx="{r}" fill="url(#sh)"/>'
-            f'<g transform="translate({off},{off}) scale({s})"><path d="{d}" fill="none" stroke="{fg}" '
-            f'stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></g></svg>')
+def squircle(size, n=5.0, steps=160):
+    """Contour d'icône iOS (super-ellipse |x|^n + |y|^n = 1) : coins continus, plus doux qu'un rectangle arrondi."""
+    import math
+    h = size / 2
+    pts = []
+    for i in range(steps):
+        t = 2 * math.pi * i / steps
+        c, s_ = math.cos(t), math.sin(t)
+        x = h + h * math.copysign(abs(c) ** (2 / n), c)
+        y = h + h * math.copysign(abs(s_) ** (2 / n), s_)
+        pts.append(f'{x:.2f} {y:.2f}')
+    return 'M' + ' L'.join(pts) + 'Z'
+
+
+def svg_icon(d, filled, top, bottom, fg, size=192, dark=False):
+    """Icône d'app. Sombre (façon iOS 18) : fond presque noir, glyphe aux couleurs de l'app."""
+    shape = squircle(size)
+    s = size * 0.6 / 24
+    off = size * 0.2
+    sw = 1.9
+    if dark:
+        bg = ('<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3A3C"/>'
+              '<stop offset="1" stop-color="#161618"/></linearGradient>'
+              f'<linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>')
+        ink = 'url(#fg)' if top.lower() not in ('#3a3a3c', '#e5e5ea', '#d1d1d6', '#aeaeb2') else ('#FF9F0A' if fg == '#FF9F0A' else '#E5E5EA')
+    else:
+        bg = (f'<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/>'
+              f'<stop offset="1" stop-color="{bottom}"/></linearGradient>')
+        ink = fg
+    gloss = ('<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.28"/>'
+             '<stop offset="0.5" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#000" stop-opacity="0.06"/></linearGradient>')
+    fill = ink if filled else 'none'
+    glyph = (f'<g transform="translate({off},{off}) scale({s})"><path d="{d}" fill="{fill}" fill-rule="evenodd" stroke="{ink}" '
+             f'stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"/></g>')
+    shadow = (f'<g transform="translate({off},{off + size * 0.012}) scale({s})" opacity="0.18"><path d="{d}" fill="{"#000" if filled else "none"}" '
+              f'fill-rule="evenodd" stroke="#000" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"/></g>') if not dark else ''
+    rim = f'<path d="{shape}" fill="none" stroke="#fff" stroke-opacity="{0.10 if dark else 0.18}" stroke-width="{size * 0.012}"/>'
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{size}" height="{size}"><defs>{bg}{gloss}'
+            f'<clipPath id="c"><path d="{shape}"/></clipPath></defs>'
+            f'<g clip-path="url(#c)"><rect width="{size}" height="{size}" fill="url(#bg)"/>'
+            f'<rect width="{size}" height="{size}" fill="url(#gl)"/>{shadow}{glyph}</g>{rim}</svg>')
 
 
 def svg_glyph(d, size=64, filled=False):
@@ -180,8 +247,9 @@ def save(img, *parts):
     img.save(path, optimize=True)
 
 
-for app, (ic, bg, fg) in APPS.items():
-    save(png(svg_icon(P[ic], bg, fg), 128, 128), 'icons', app + '.png')
+for app, (ic, filled, top, bottom, fg) in APPS.items():
+    save(png(svg_icon(P[ic], filled, top, bottom, fg), 192, 192, 3), 'icons', app + '.png')
+    save(png(svg_icon(P[ic], filled, top, bottom, fg, dark=True), 192, 192, 3), 'icons', 'dark', app + '.png')
 for name, d in G.items():
     save(png(svg_glyph(d, filled=name in FILLED), 64, 64), 'glyphs', name + '.png')
 for i, body in enumerate(WALLS):
