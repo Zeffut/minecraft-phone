@@ -83,6 +83,15 @@ public class PhoneI18nTest implements FabricClientGameTest {
                 save(ctx, dir, "01-notification");
                 for (int i = 0; i < APPS.length; i++) {
                     String app = APPS[i];
+                    if (app.equals("contacts")) ctx.runOnClient(mc -> {
+                        // Rendu seulement : demandes d'ami et fiche reçues, pour vérifier la place des textes à côté des boutons.
+                        var on = fr.zeffut.mcphone.client.net.Online.get();
+                        on.incoming.clear();
+                        on.incoming.add(new fr.zeffut.mcphone.client.net.Online.Request(new fr.zeffut.mcphone.client.net.Online.Person("00000000-0000-0000-0000-00000000000a", "Alex", "0611111111", true), null, 0));
+                        on.incoming.add(new fr.zeffut.mcphone.client.net.Online.Request(new fr.zeffut.mcphone.client.net.Online.Person("00000000-0000-0000-0000-00000000000b", "Kai_the_Builder", "0622222222", true), "On joue ensemble ?", 0));
+                        on.shares.clear();
+                        on.shares.add(new fr.zeffut.mcphone.client.net.Online.Person("00000000-0000-0000-0000-00000000000c", "Noor", "0633333333", true));
+                    });
                     ctx.runOnClient(mc -> PhoneOS.get().open(app));
                     ctx.waitTicks(app.equals("camera") || app.equals("gps") ? 20 : 10);
                     save(ctx, dir, String.format("%02d-%s", i + 2, app));

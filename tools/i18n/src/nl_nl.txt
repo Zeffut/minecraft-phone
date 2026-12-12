@@ -590,7 +590,7 @@ key.mcphone.focus|Telefoon van dichtbij bekijken
 586|nodigt je uit om samen te luisteren
 587|telefoon
 588|een foto
-589|wil je vriend worden
+589|stuurt een verzoek
 590|‘Zichtbaar in de buurt’: je verschijnt in de lijst met spelers om toe te voegen als je op dezelfde server speelt. Je vrienden kunnen je altijd vinden.
 591|Aan %s
 592|Over

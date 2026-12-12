@@ -614,7 +614,7 @@ key.mcphone.focus|Obejrzyj telefon z bliska
 586|zaprasza cię do wspólnego słuchania
 587|telefon
 588|zdjęcie
-589|chce zostać twoim znajomym
+589|zaprasza do znajomych
 590|„Widoczny w pobliżu”: pojawiasz się na liście graczy do dodania, gdy gracie na tym samym serwerze. Znajomi zawsze cię znajdą.
 591|Do %s
 592|Informacje

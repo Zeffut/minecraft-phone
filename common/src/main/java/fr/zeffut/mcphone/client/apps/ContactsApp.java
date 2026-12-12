@@ -168,10 +168,11 @@ public final class ContactsApp extends App {
             double glow = age < 8 ? 0.10 + 0.06 * Math.sin(age * 5) : 0.10;
             Ui.fill(g, Ui.alpha(Ui.ACCENT, glow), 12, y, Ui.W - 24, h, 14);
             Ui.avatar(g, p.name(), p.uuid(), 38, y + 29, 16);
-            Ui.text(g, Ui.ellipsize(g, p.name(), Ui.font(600, 14), 96), 62, y + 25, Ui.font(600, 14), Ui.text());
-            Ui.text(g, tr("veut être ton ami"), 62, y + 41, Ui.font(400, 11), Ui.text2());
+            double aw = pillW(g, tr("Accepter"), 80), ax = Ui.W - 56 - aw, tw = ax - 68;
+            Ui.text(g, Ui.ellipsize(g, p.name(), Ui.font(600, 14), Math.min(96, tw)), 62, y + 25, Ui.font(600, 14), Ui.text());
+            fitText(g, tr("veut être ton ami"), 62, y + 41, tw);
             if (note) Ui.text(g, Ui.ellipsize(g, "« " + r.note() + " »", Ui.font(400, 12), Ui.W - 74), 24, y + 64, Ui.font(400, 12), Ui.text());
-            pill(g, ctx, tr("Accepter"), Ui.W - 136, y + 15, 80, 28, Ui.ACCENT, Color.WHITE, () -> {
+            pill(g, ctx, tr("Accepter"), ax, y + 15, aw, 28, Ui.ACCENT, Color.WHITE, () -> {
                 Online.friendAction("friend_accept", p.uuid());
                 PhoneOS.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.6f, 0.4f);
             });
@@ -185,9 +186,10 @@ public final class ContactsApp extends App {
         for (Online.Person p : new ArrayList<>(on.shares)) {
             Ui.fill(g, Ui.alpha(Ui.ACCENT, 0.10), 12, y, Ui.W - 24, 54, 12);
             Ui.avatar(g, p.name(), p.uuid(), 38, y + 27, 15);
-            Ui.text(g, Ui.ellipsize(g, p.name(), Ui.font(600, 13), 100), 62, y + 23, Ui.font(600, 13), Ui.text());
-            Ui.text(g, tr("t'envoie sa fiche"), 62, y + 39, Ui.font(400, 11), Ui.text2());
-            pill(g, ctx, tr("Ajouter"), Ui.W - 124, y + 13, 70, 28, Ui.ACCENT, Color.WHITE, () -> addPerson(p));
+            double pw = pillW(g, tr("Ajouter"), 70), px = Ui.W - 54 - pw, sw = px - 68;
+            Ui.text(g, Ui.ellipsize(g, p.name(), Ui.font(600, 13), Math.min(100, sw)), 62, y + 23, Ui.font(600, 13), Ui.text());
+            fitText(g, tr("t'envoie sa fiche"), 62, y + 39, sw);
+            pill(g, ctx, tr("Ajouter"), px, y + 13, pw, 28, Ui.ACCENT, Color.WHITE, () -> addPerson(p));
             Ui.glyph(g, "close", Ui.text2(), Ui.W - 46, y + 18, 18);
             ctx.button(Ui.W - 52, y + 8, 36, 38, () -> on.shares.remove(p));
             y += 62;
@@ -505,5 +507,21 @@ public final class ContactsApp extends App {
             if (armed) { confirm = null; action.run(); }
             else { confirm = key; confirmAt = System.currentTimeMillis(); }
         });
+    }
+
+    /** Largeur d'une pastille : élargie pour les traductions longues, le bord droit restant fixe (bouton ✕ à côté). */
+    private static double pillW(java.awt.Graphics2D g, String label, double min) {
+        return Math.min(110, Math.max(min, Ui.width(g, label, Ui.font(600, 14)) + 24));
+    }
+
+    /** Sous-titre gris : rétrécit puis coupe avec « … » pour ne pas passer sous les boutons. */
+    private static void fitText(java.awt.Graphics2D g, String s, double x, double y, double maxW) {
+        java.awt.Font f = Ui.font(400, 11);
+        if (Ui.width(g, s, f) <= maxW) { Ui.text(g, s, x, y, f, Ui.text2()); return; }
+        // Trop long : deux lignes plus petites sous le nom.
+        f = Ui.font(400, 10);
+        java.util.List<String> lines = Ui.wrap(g, s, f, maxW);
+        Ui.text(g, Ui.ellipsize(g, lines.get(0), f, maxW), x, y - 2, f, Ui.text2());
+        if (lines.size() > 1) Ui.text(g, Ui.ellipsize(g, String.join(" ", lines.subList(1, lines.size())), f, maxW), x, y + 10, f, Ui.text2());
     }
 }

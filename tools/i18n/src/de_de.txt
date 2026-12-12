@@ -590,7 +590,7 @@ key.mcphone.focus|Handy aus der Nähe ansehen
 586|lädt dich zum gemeinsamen Hören ein
 587|Handy
 588|ein Foto
-589|möchte dein Freund sein
+589|fragt dich an
 590|„In der Nähe sichtbar“: Du erscheinst in der Liste der Spieler zum Hinzufügen, wenn ihr auf demselben Server spielt. Deine Freunde finden dich immer.
 591|An %s
 592|Über
