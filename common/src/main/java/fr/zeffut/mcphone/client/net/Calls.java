@@ -761,7 +761,7 @@ public final class Calls {
         if (c.key == null || c.key.length() != 32 || !PhoneData.get().settings.directCalls) return;
         Online.Person peer = c.main();
         // Seulement avec un contact : l'autre voit ton adresse IP.
-        if (peer == null || !Online.get().isContact(peer.number())) return;
+        if (peer == null || !(Online.get().isContact(peer.number()) || Online.get().isFriendUuid(peer.uuid()))) return;
         String callId = c.id;
         directCall = callId;
         direct = DirectLink.open(c.key, (type, data) -> onMedia(type, soloSlot, data), cands -> Minecraft.getInstance().execute(() -> {

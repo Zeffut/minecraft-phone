@@ -79,15 +79,27 @@ public final class UpdateManager {
         };
     }
 
-    /** Tick client : lance la vérification une fois, quelques secondes après le démarrage. */
+    /** Tick client : vérification dès le démarrage du jeu, puis proposition de redémarrer depuis l'écran titre. */
     public static void tick() {
-        if (started) return;
-        long now = System.currentTimeMillis();
-        if (firstTick == 0) firstTick = now;
-        if (now - firstTick < 4000) return;
-        started = true;
-        check();
+        if (!started) { started = true; check(); }
+        if (status == Status.READY && !prompted) {
+            Minecraft mc = Minecraft.getInstance();
+            if (mc.gui.screen() instanceof net.minecraft.client.gui.screens.TitleScreen title && mc.level == null) {
+                prompted = true;
+                mc.gui.setScreen(new net.minecraft.client.gui.screens.ConfirmScreen(yes -> {
+                    if (yes) { relaunch = true; mc.stop(); }
+                    else mc.gui.setScreen(title);
+                }, net.minecraft.network.chat.Component.literal("Minecraft Phone " + latest + " est prête"),
+                        net.minecraft.network.chat.Component.literal("Redémarrer maintenant pour l'installer ? Le jeu se ferme et se relance tout seul."
+                                + " (Sinon, elle s'installera quand tu fermeras le jeu.)"),
+                        net.minecraft.network.chat.Component.literal("Redémarrer maintenant"),
+                        net.minecraft.network.chat.Component.literal("Plus tard")));
+            }
+        }
     }
+
+    private static boolean prompted;
+    private static volatile boolean relaunch;
 
     /**
      * Ménage au démarrage :
@@ -274,7 +286,8 @@ public final class UpdateManager {
                 PhoneMod.LOG.warn("Copie du programme de mise à jour impossible, lancement depuis le jar", e);
             }
             new ProcessBuilder(java, "-cp", cp, Swapper.class.getName(),
-                    String.valueOf(ProcessHandle.current().pid()), jar.toString(), fresh.toString(), dest.toString(), log.toString())
+                    String.valueOf(ProcessHandle.current().pid()), jar.toString(), fresh.toString(), dest.toString(), log.toString(),
+                    relaunch ? "relaunch" : "-", System.getProperty("user.dir"))
                     .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start();
             Swapper.log(log, "jeu fermé, remplacement de " + jar.getFileName() + " par " + pendingName);
         } catch (Exception e) {

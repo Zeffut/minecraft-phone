@@ -74,11 +74,12 @@ public final class PhoneNet {
         // d'attendre le délai TCP (plusieurs minutes), pour se reconnecter vite.
         WebSocket ws = socket;
         if (ws != null && status == Status.ONLINE) {
-            if (now - lastPing > 5000) {
+            // Ping du protocole WebSocket : gratuit chez Cloudflare (non facturé, ne réveille pas le relais).
+            if (now - lastPing > 8000) {
                 lastPing = now;
-                SENDER.execute(() -> { try { ws.sendText("ping", true).get(5, java.util.concurrent.TimeUnit.SECONDS); } catch (Exception e) { dead(ws); } });
+                SENDER.execute(() -> { try { ws.sendPing(ByteBuffer.allocate(0)).get(5, java.util.concurrent.TimeUnit.SECONDS); } catch (Exception e) { dead(ws); } });
             }
-            if (now - lastHeard > (pongSeen ? 16_000 : 60_000)) dead(ws);
+            if (now - lastHeard > (pongSeen ? 20_000 : 90_000)) dead(ws);
         }
     }
 
@@ -106,6 +107,7 @@ public final class PhoneNet {
     private static void connect() {
         status = Status.CONNECTING;
         StringBuilder buf = new StringBuilder();
+        BinAssembler bin = new BinAssembler();
         HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(10)).build()
                 .newWebSocketBuilder()
                 .buildAsync(URI.create(relayUrl()), new WebSocket.Listener() {
@@ -134,9 +136,21 @@ public final class PhoneNet {
                     @Override
                     public CompletionStage<?> onBinary(WebSocket ws, ByteBuffer data, boolean last) {
                         lastHeard = System.currentTimeMillis();
-                        ByteBuffer copy = ByteBuffer.allocate(data.remaining());
-                        copy.put(data).flip();
-                        try { binaryHandler.accept(copy); } catch (Exception e) { PhoneMod.LOG.debug("Trame ignorée", e); }
+                        // Un gros message (image vidéo) peut arriver en plusieurs morceaux : on le recolle avant de le lire.
+                        // (Avant, chaque morceau était lu comme une trame : images corrompues et bruits parasites.)
+                        bin.write(data);
+                        if (last) {
+                            ByteBuffer whole = bin.take();
+                            try { binaryHandler.accept(whole); } catch (Exception e) { PhoneMod.LOG.debug("Trame ignorée", e); }
+                        }
+                        ws.request(1);
+                        return null;
+                    }
+
+                    @Override
+                    public CompletionStage<?> onPong(WebSocket ws, ByteBuffer message) {
+                        lastHeard = System.currentTimeMillis();
+                        pongSeen = true;
                         ws.request(1);
                         return null;
                     }
@@ -156,6 +170,30 @@ public final class PhoneNet {
                     closed("Relais injoignable");
                     return null;
                 });
+    }
+
+    /** Recolle les morceaux d'un message binaire. */
+    private static final class BinAssembler {
+        private ByteBuffer acc = ByteBuffer.allocate(8192);
+
+        void write(ByteBuffer part) {
+            if (acc.remaining() < part.remaining()) {
+                ByteBuffer bigger = ByteBuffer.allocate(Math.max(acc.capacity() * 2, acc.position() + part.remaining()));
+                acc.flip();
+                bigger.put(acc);
+                acc = bigger;
+            }
+            acc.put(part);
+        }
+
+        ByteBuffer take() {
+            acc.flip();
+            ByteBuffer out = ByteBuffer.allocate(acc.remaining());
+            out.put(acc).flip();
+            acc.clear();
+            if (acc.capacity() > 262_144) acc = ByteBuffer.allocate(8192);
+            return out;
+        }
     }
 
     private static void closed(String reason) {

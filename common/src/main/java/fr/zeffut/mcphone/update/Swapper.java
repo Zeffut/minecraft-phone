@@ -27,10 +27,68 @@ public final class Swapper {
         Path old = Path.of(a[1]), fresh = Path.of(a[2]), dest = Path.of(a[3]);
         Path log = a.length > 4 ? Path.of(a[4]) : null;
         Path part = dest.resolveSibling(dest.getFileName() + ".part");
+        boolean relaunch = a.length > 5 && a[5].equals("relaunch");
+        Path cwd = a.length > 6 ? Path.of(a[6]) : null;
+        // Relance demandée : on lit la ligne de commande du jeu tant qu'il tourne encore.
+        Runnable restart = relaunch ? prepareRelaunch(pid, cwd, log) : null;
         log(log, "attente de la fermeture du jeu (pid " + pid + ")");
         ProcessHandle.of(pid).ifPresent(p -> {
             try { p.onExit().get(); } catch (Exception ignored) { }
         });
+        try { swap(old, fresh, dest, part, log); }
+        finally {
+            if (restart != null) {
+                try { restart.run(); log(log, "jeu relancé"); } catch (Exception e) { log(log, "relance impossible : " + e); }
+            }
+        }
+    }
+
+    /** Prépare la relance du jeu à l'identique (même commande, même dossier). Windows et Linux ; ailleurs, rien. */
+    static Runnable prepareRelaunch(long pid, Path cwd, Path log) {
+        String os = System.getProperty("os.name", "").toLowerCase();
+        try {
+            if (os.contains("win")) {
+                String q = "[Console]::OutputEncoding=[Text.Encoding]::UTF8; $p=Get-CimInstance Win32_Process -Filter 'ProcessId=" + pid + "';"
+                        + " $p.ExecutablePath; $p.CommandLine";
+                Process pr = new ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-Command", q).redirectErrorStream(true).start();
+                String[] out = new String(pr.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).split("\\r?\\n", 2);
+                pr.waitFor();
+                if (out.length < 2) { log(log, "ligne de commande du jeu introuvable"); return null; }
+                String exe = out[0].trim(), cmd = out[1].trim();
+                // On retire le programme (premier élément, entre guillemets ou non) : il reste les arguments tels quels.
+                String args = cmd.startsWith("\"") ? cmd.substring(cmd.indexOf('"', 1) + 1) : cmd.contains(" ") ? cmd.substring(cmd.indexOf(' ')) : "";
+                Path ps1 = Files.createTempFile("mcphone-relance", ".ps1");
+                String dir = cwd != null ? cwd.toString() : ".";
+                Files.writeString(ps1, "Start-Process -FilePath '" + exe.replace("'", "''") + "' -ArgumentList '" + args.trim().replace("'", "''")
+                        + "' -WorkingDirectory '" + dir.replace("'", "''") + "'\r\n", java.nio.charset.StandardCharsets.UTF_8);
+                return () -> {
+                    try {
+                        new ProcessBuilder("powershell", "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File", ps1.toString())
+                                .redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor();
+                    } catch (Exception e) { throw new RuntimeException(e); }
+                };
+            }
+            if (os.contains("linux")) {
+                byte[] raw = Files.readAllBytes(Path.of("/proc/" + pid + "/cmdline"));
+                java.util.List<String> args = new java.util.ArrayList<>();
+                int start = 0;
+                for (int i = 0; i < raw.length; i++) if (raw[i] == 0) { args.add(new String(raw, start, i - start, java.nio.charset.StandardCharsets.UTF_8)); start = i + 1; }
+                if (args.isEmpty()) return null;
+                return () -> {
+                    try {
+                        ProcessBuilder b = new ProcessBuilder(args).redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD);
+                        if (cwd != null) b.directory(cwd.toFile());
+                        b.start();
+                    } catch (Exception e) { throw new RuntimeException(e); }
+                };
+            }
+        } catch (Exception e) {
+            log(log, "préparation de la relance impossible : " + e);
+        }
+        return null;
+    }
+
+    private static void swap(Path old, Path fresh, Path dest, Path part, Path log) throws Exception {
         long until = System.currentTimeMillis() + 180_000;
         boolean copied = false;
         Exception last = null;

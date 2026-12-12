@@ -11,18 +11,19 @@ A=/tmp/duoA
 B=/tmp/duoB
 rm -rf "$OUT" "$SYNC"; mkdir -p "$OUT" "$SYNC"
 
-pkill -f "wrangler dev" || true
-(cd backend && npx wrangler dev --var ALLOW_OFFLINE:1 --port 8787 --ip 127.0.0.1 > "$OUT/relay.log" 2>&1 &)
-for i in $(seq 1 40); do sleep 2; curl -s 127.0.0.1:8787/ >/dev/null && break; done
 
 if [ -z "$DUO_SKIP_BUILD" ]; then
   ./gradlew :fabric:compileGametestJava --no-daemon -q > "$OUT/build.log" 2>&1 || { tail -30 "$OUT/build.log"; exit 1; }
 fi
 # Deuxième copie du projet : chaque client a son propre dossier de jeu (et Gradle ses verrous).
 # Deux copies du projet : chaque client a son propre dossier de jeu (et Gradle ses verrous) ; on peut continuer à coder pendant le test.
-for d in "$A" "$B"; do mkdir -p "$d"; rsync -a --delete --exclude .git --exclude 'fabric/build/run' --exclude 'neoforge/build' --exclude '/build/' "$ROOT/" "$d/"; done
+for d in "$A" "$B"; do mkdir -p "$d"; rsync -a --delete --exclude .git --exclude 'fabric/build/run' --exclude 'neoforge/build' --exclude '/build/' --exclude 'backend/.wrangler' "$ROOT/" "$d/"; done
 
-export MCPHONE_DIRECT_LOOPBACK=1 LIBGL_ALWAYS_SOFTWARE=1 MCPHONE_RELAY=ws://127.0.0.1:8787/ws MCPHONE_OFFLINE=1 MCPHONE_DUO_DIR=$SYNC MCPHONE_CHAOS=${DUO_CHAOS:-}
+# Relais lancé depuis la copie A (wrangler recharge à chaque modification du fichier : on peut coder pendant le test).
+pkill -f "wrangler dev" || true
+(cd "$A/backend" && npx wrangler dev --var ALLOW_OFFLINE:1 --port 8787 --ip 127.0.0.1 > "$OUT/relay.log" 2>&1 &)
+for i in $(seq 1 40); do sleep 2; curl -s 127.0.0.1:8787/ >/dev/null && break; done
+export MCPHONE_ONLY=duo MCPHONE_DIRECT_LOOPBACK=1 LIBGL_ALWAYS_SOFTWARE=1 MCPHONE_RELAY=ws://127.0.0.1:8787/ws MCPHONE_OFFLINE=1 MCPHONE_DUO_DIR=$SYNC MCPHONE_CHAOS=${DUO_CHAOS:-}
 for d in "$A" "$B"; do rm -rf "$d/fabric/build/run/clientGameTest/screenshots"; done
 
 ( cd "$A" && MCPHONE_DUO=caller MCPHONE_NAME=Caller MCPHONE_FAKE_MIC=440 MCPHONE_RX_WAV="$OUT/caller-entend-{n}.wav" \

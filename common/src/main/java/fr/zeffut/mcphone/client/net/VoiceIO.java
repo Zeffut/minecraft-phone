@@ -15,6 +15,7 @@ import javax.sound.sampled.SourceDataLine;
 import java.nio.ByteBuffer;
 import java.nio.ByteOrder;
 import java.nio.ShortBuffer;
+import java.util.Arrays;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.ConcurrentHashMap;
@@ -47,6 +48,8 @@ public final class VoiceIO {
     private static final int HANGOVER = 8; // 320 ms
     /** Marqueur des trames Opus : [type 1]['O'][séquence u16][paquet Opus]. Jamais 640 ou 960 octets (tailles µ-law). */
     static final byte OPUS = 'O';
+    /** Plusieurs trames Opus dans un seul message (par le relais : deux fois moins de messages, donc de coût). */
+    static final byte PACKED = 'P';
     private static final int OPUS_MAX = 500;
     /** Niveau maintenu dans la carte son (ms) : marge contre les pauses du jeu (ramasse-miettes). */
     private static final int LINE_LEAD_MS = 80;
@@ -75,6 +78,8 @@ public final class VoiceIO {
         boolean starved = true;
         long firstWait;
         int target = MIN_TARGET;
+        int minTarget = MIN_TARGET; // 3 quand les trames arrivent groupées par deux (relais)
+        long lastPacked;
         long lastGrow;
         int missing; // trames masquées d'affilée
         int legacySeq;
@@ -157,6 +162,7 @@ public final class VoiceIO {
         if (n == 0) return;
         Peer p = peers.computeIfAbsent(slot, k -> new Peer());
         int pos = data.position();
+        if (n >= 6 && n != FRAME && n != FRAME_LOW && data.get(pos) == PACKED) { unpack(slot, data, pos, n); return; }
         boolean opus = n >= 4 && n != FRAME && n != FRAME_LOW && data.get(pos) == OPUS;
         if (!opus && n != FRAME && n != FRAME_LOW) {
             if (!warnedOdd) { warnedOdd = true; PhoneMod.LOG.info("Trame audio inattendue ignorée ({} octets, premier {})", n, data.get(pos)); }
@@ -192,6 +198,29 @@ public final class VoiceIO {
             if (seq > p.highest) p.highest = seq;
             if (p.starved && p.buf.size() == 1) p.firstWait = System.currentTimeMillis();
             while (p.buf.size() > 40) p.buf.pollFirstEntry();
+        }
+    }
+
+    /** Paquet groupé (relais) : [‘P’][séquence u16][nombre][taille u16 + Opus]… → trames Opus séparées. */
+    private void unpack(int slot, ByteBuffer data, int pos, int n) {
+        Peer peer = peers.computeIfAbsent(slot, k -> new Peer());
+        synchronized (peer) {
+            peer.lastPacked = System.currentTimeMillis();
+            if (peer.minTarget < 3) { peer.minTarget = 3; peer.target = Math.max(peer.target, 3); }
+        }
+        int seq = ((data.get(pos + 1) & 0xFF) << 8) | (data.get(pos + 2) & 0xFF);
+        int count = data.get(pos + 3) & 0xFF, off = pos + 4, end = pos + n;
+        for (int i = 0; i < count && off + 2 <= end; i++) {
+            int len = ((data.get(off) & 0xFF) << 8) | (data.get(off + 1) & 0xFF);
+            off += 2;
+            if (len <= 0 || off + len > end) return;
+            ByteBuffer one = ByteBuffer.allocate(len + 3);
+            int s = (seq + i) & 0xFFFF;
+            one.put(OPUS).put((byte) (s >> 8)).put((byte) s);
+            for (int k = 0; k < len; k++) one.put(data.get(off + k));
+            one.flip();
+            off += len;
+            play(slot, one);
         }
     }
 
@@ -242,7 +271,8 @@ public final class VoiceIO {
                 pcm = decode(p, k.opus, k.pcm, false);
                 p.missing = 0;
                 statPlayed.incrementAndGet();
-                if (p.target > MIN_TARGET && now - p.lastGrow > 15_000) { p.target--; p.lastGrow = now; }
+                if (p.minTarget > MIN_TARGET && now - p.lastPacked > 3000) p.minTarget = MIN_TARGET; // repassé en direct
+                if (p.target > p.minTarget && now - p.lastGrow > 15_000) { p.target--; p.lastGrow = now; }
             } else {
                 // Trame absente. Les suivantes sont là : perte → on la reconstitue (correction d'erreurs Opus
                 // depuis le paquet suivant, sinon masquage). Rien derrière : fin de phrase, ou retard.
@@ -422,6 +452,22 @@ public final class VoiceIO {
                     byte[] buf = new byte[OPUS_MAX];
                     int len = enc.encode(pcm, 0, FRAME, buf, 0, OPUS_MAX);
                     if (len <= 0) return;
+                    if (!direct) { // relais : deux trames par message
+                        if (held == null) { held = Arrays.copyOf(buf, len); heldSeq = seq++ & 0xFFFF; return; }
+                        byte[] a = held;
+                        held = null;
+                        byte[] out = new byte[1 + 4 + 2 + a.length + 2 + len];
+                        out[0] = 1; out[1] = PACKED; out[2] = (byte) (heldSeq >> 8); out[3] = (byte) heldSeq; out[4] = 2;
+                        out[5] = (byte) (a.length >> 8); out[6] = (byte) a.length;
+                        System.arraycopy(a, 0, out, 7, a.length);
+                        int o = 7 + a.length;
+                        out[o] = (byte) (len >> 8); out[o + 1] = (byte) len;
+                        System.arraycopy(buf, 0, out, o + 2, len);
+                        seq++;
+                        onFrame.accept(out);
+                        return;
+                    }
+                    flush();
                     int s = seq++ & 0xFFFF;
                     byte[] out = new byte[len + 4];
                     out[0] = 1; // trame audio
@@ -440,6 +486,20 @@ public final class VoiceIO {
             byte[] out = new byte[send.length + 1];
             out[0] = 1;
             for (int i = 0; i < send.length; i++) out[i + 1] = ulawEncode(send[i]);
+            onFrame.accept(out);
+        }
+
+        byte[] held;
+        int heldSeq;
+
+        /** Fin de phrase : la trame mise de côté part seule. */
+        void flush() {
+            byte[] a = held;
+            if (a == null) return;
+            held = null;
+            byte[] out = new byte[a.length + 4];
+            out[0] = 1; out[1] = OPUS; out[2] = (byte) (heldSeq >> 8); out[3] = (byte) heldSeq;
+            System.arraycopy(a, 0, out, 4, a.length);
             onFrame.accept(out);
         }
 
@@ -514,10 +574,10 @@ public final class VoiceIO {
                 double rms = Math.sqrt(sum / FRAME) / 32768.0;
                 level = (float) Math.min(1, rms * 6);
                 if (gate) {
-                    if (muted || SvcBridge.muted()) { hold = 0; continue; }
+                    if (muted || SvcBridge.muted()) { hold = 0; sender.flush(); continue; }
                     if (rms >= GATE_OPEN || (hold > 0 && rms >= GATE_HOLD)) hold = HANGOVER;
                     else if (hold > 0) hold--;
-                    if (hold == 0) continue; // silence
+                    if (hold == 0) { sender.flush(); continue; } // silence
                 }
                 short[] out = pcm.clone();
                 cleaner.process(out, rms >= GATE_OPEN);
@@ -551,7 +611,7 @@ public final class VoiceIO {
                     pcm[i] = (short) (Math.sin(phase) * 9000 * env);
                 }
                 level = talking ? 0.5f : 0;
-                if (!talking || muted) continue;
+                if (!talking || muted) { sender.flush(); continue; }
                 sender.send(pcm);
             }
         } catch (InterruptedException ignored) { }

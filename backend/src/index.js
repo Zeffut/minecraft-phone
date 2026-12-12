@@ -87,6 +87,8 @@ const MAX_SMS = 1000;
 const MAX_POST = 500;
 const MAX_IMAGE = 200_000; // base64
 const FRAME_AUDIO = 1, FRAME_VIDEO = 2;
+// Quota de trames relayées par joueur : ~25 voix + ~15 vidéo par seconde en temps normal, 60/s de marge.
+const FRAMES_PER_S = 60, FRAME_BURST = 120, BYTES_PER_S = 500_000, BYTES_BURST = 1_000_000;
 // Messages enrichis (0.13) : photos, réactions, lu, en train d'écrire, groupes.
 const FEATURES = ["media", "react", "read", "typing", "group"];
 const MAX_MEDIA = 400_000; // base64 (~300 Ko de JPEG)
@@ -1286,6 +1288,7 @@ export class Hub extends DurableObject {
     const bytes = new Uint8Array(data);
     if (bytes.length < 2 || bytes.length > 64_000) return;
     if (bytes[0] !== FRAME_AUDIO && bytes[0] !== FRAME_VIDEO) return;
+    if (!this.allowFrame(att.uuid, bytes.length)) return;
     const act = this.activeOf(att.uuid);
     if (!act) return;
     const targets = this.membersOf(act.room).filter(o => o.uuid !== att.uuid && o.state === "active");
@@ -1302,6 +1305,23 @@ export class Hub extends DurableObject {
       const peer = this.online.get(o.uuid);
       if (peer) { try { peer.send(out); } catch (_) {} }
     }
+  }
+
+  /** Quota par joueur sur les trames relayées (seau à jetons) : protège le relais d'un client défaillant ou abusif. */
+  allowFrame(uuid, size) {
+    if (!this.buckets) this.buckets = new Map();
+    const now = Date.now();
+    let b = this.buckets.get(uuid);
+    if (!b) { b = { n: FRAME_BURST, bytes: BYTES_BURST, t: now }; this.buckets.set(uuid, b); }
+    const dt = (now - b.t) / 1000;
+    b.t = now;
+    b.n = Math.min(FRAME_BURST, b.n + dt * FRAMES_PER_S);
+    b.bytes = Math.min(BYTES_BURST, b.bytes + dt * BYTES_PER_S);
+    if (b.n < 1 || b.bytes < size) return false;
+    b.n -= 1;
+    b.bytes -= size;
+    if (this.buckets.size > 5000) this.buckets.clear();
+    return true;
   }
 
   // ---- Messagerie vocale --------------------------------------------------------------------

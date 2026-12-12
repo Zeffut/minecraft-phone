@@ -70,14 +70,20 @@ public class PhoneDuoTest implements FabricClientGameTest {
             world.getServer().runCommand("execute as @p at @p run fill ^-3 ^ ^4 ^3 ^4 ^4 " + wool);
             world.getServer().runCommand("execute as @p at @p run fill ^-1 ^1 ^3 ^1 ^2 ^3 " + (caller ? "gold_block" : "diamond_block"));
             ctx.waitFor(mc -> PhoneNet.online() && Online.get().synced, 600);
-            String me = ctx.computeOnClient(mc -> Online.get().me.number());
+            String me = ctx.computeOnClient(mc -> Online.get().me.number() + " " + Online.get().me.uuid());
             try { Files.writeString(dir.resolve(role + ".num"), me); } catch (Exception e) { throw new AssertionError(e); }
             barrier("ready");
-            String peer;
-            try { peer = Files.readString(dir.resolve(other + ".num")).trim(); } catch (Exception e) { throw new AssertionError(e); }
+            String[] o;
+            try { o = Files.readString(dir.resolve(other + ".num")).trim().split(" "); } catch (Exception e) { throw new AssertionError(e); }
+            String peer = o[0], peerUuid = o[1];
             log("connecté : moi " + me + ", l'autre " + peer);
-            ctx.runOnClient(mc -> PhoneNet.send(Map.of("t", "contact_set", "number", peer, "name", caller ? "Callee" : "Caller")));
-            ctx.waitFor(mc -> Online.get().isContact(peer), 200);
+            // Amis (les appels d'inconnus sont filtrés par défaut).
+            if (caller) ctx.runOnClient(mc -> PhoneNet.send(Map.of("t", "friend_req", "uuid", peerUuid)));
+            else {
+                ctx.waitFor(mc -> Online.get().incomingFrom(peerUuid) != null || Online.get().isFriendUuid(peerUuid), 400);
+                ctx.runOnClient(mc -> { if (!Online.get().isFriendUuid(peerUuid)) Online.friendAction("friend_accept", peerUuid); });
+            }
+            ctx.waitFor(mc -> Online.get().isFriendUuid(peerUuid), 400);
             barrier("contacts");
 
             phase("1-facetime-relais", peer, true, false);
