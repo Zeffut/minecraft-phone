@@ -108,9 +108,11 @@ public final class Selfie {
         g.fill(cx - 15, cy - 15, cx + 15, cy + 15, 0xCCFFFFFF);
         g.fill(cx - 12, cy - 12, cx + 12, cy + 12, 0xFF1C1C1E);
         g.fill(cx - 10, cy - 10, cx + 10, cy + 10, 0xFFFFFFFF);
-        String help = "Clic gauche : photo   ·   Clic droit : retour";
+        String help = "Clic gauche : photo   ·   Molette : distance   ·   Clic droit : retour";
         g.text(mc.font, help, cx - mc.font.width(help) / 2, 22, 0xFFFFFFFF, true);
         g.text(mc.font, "SELFIE", fx + 8, 8, 0xFFFFD60A, true);
+        String dist = String.format(java.util.Locale.FRANCE, "%.1f m", CameraLens.selfieDistance());
+        g.text(mc.font, dist, fx + fw - 8 - mc.font.width(dist), 8, 0xFFFFFFFF, true);
         long since = System.currentTimeMillis() - flashAt;
         if (since < 250) {
             int a = (int) (230 * (1 - since / 250.0));

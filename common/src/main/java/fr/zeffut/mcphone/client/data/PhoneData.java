@@ -33,6 +33,8 @@ public final class PhoneData {
     public List<String> favoritePhotos = new ArrayList<>();
     /** Conversations supprimées : clé -> dernier id masqué (elles réapparaissent avec un nouveau message). */
     public Map<String, Long> hiddenThreads = new HashMap<>();
+    /** Photos de messages déjà rangées dans la galerie (ids du relais) : on ne les y remet pas si elles en sont supprimées. */
+    public Set<Long> galleryMedia = new HashSet<>();
 
     public static final class CallLog {
         public String number;
@@ -76,6 +78,15 @@ public final class PhoneData {
         /** Migrations des touches par défaut déjà faites. */
         public int keysVersion = 0;
         public float overlayX = 0.5f, overlayY = 0.015f;
+        /** Appareil photo : distance (blocs) et angle (degrés) du selfie, grille, format 16:9. */
+        public float selfieDistance = 1.45f, selfieAngle = 0f;
+        public boolean cameraGrid = true, wide = false;
+        /** Stockage : qualité des photos (0 = efficace, 1 = haute, 2 = maximale). */
+        public int photoQuality = 1;
+        /** Suppression auto des anciens médias et messages : 0 = jamais, 30 = 30 jours, 365 = 1 an. */
+        public int keepDays = 0;
+        /** Télécharger tout seul les photos reçues (sinon « Toucher pour télécharger »). */
+        public boolean autoDownload = true;
     }
 
     public static final class Note {
@@ -132,6 +143,7 @@ public final class PhoneData {
         if (instance.favorites == null) instance.favorites = new ArrayList<>();
         if (instance.favoritePhotos == null) instance.favoritePhotos = new ArrayList<>();
         if (instance.hiddenThreads == null) instance.hiddenThreads = new HashMap<>();
+        if (instance.galleryMedia == null) instance.galleryMedia = new HashSet<>();
     }
 
     /** Marque les données comme modifiées ; elles sont écrites peu après (voir {@link #tick()}). */
@@ -140,6 +152,7 @@ public final class PhoneData {
     }
 
     public static void tick() {
+        Storage.autoClean(false);
         if (dirtySince >= 0 && System.currentTimeMillis() - dirtySince > 1500) flush();
     }
 

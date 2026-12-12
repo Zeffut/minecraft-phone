@@ -86,6 +86,9 @@ public final class PhoneNet {
     private static volatile long lastHeard, lastPing;
     private static volatile boolean pongSeen;
 
+    /** Tests : simule une coupure réseau (la connexion est coupée net). */
+    public static void testDrop() { WebSocket ws = socket; if (ws != null) dead(ws); }
+
     /** Connexion morte : on la coupe pour se reconnecter tout de suite. */
     private static void dead(WebSocket ws) {
         if (socket != ws) return;

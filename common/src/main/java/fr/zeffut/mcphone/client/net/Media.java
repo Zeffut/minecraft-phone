@@ -33,6 +33,9 @@ public final class Media {
     private static final Map<Long, BufferedImage> IMAGES = new ConcurrentHashMap<>();
     private static final Set<Long> REQUESTED = ConcurrentHashMap.newKeySet();
     private static final Set<Long> MISSING = ConcurrentHashMap.newKeySet();
+    /** Photos reçues pas encore téléchargées (téléchargement auto désactivé) : « Toucher pour télécharger ». */
+    private static final Set<Long> MANUAL = ConcurrentHashMap.newKeySet();
+    private static final Set<Long> FORCED = ConcurrentHashMap.newKeySet();
     private static final ExecutorService IO = Executors.newSingleThreadExecutor(r -> {
         Thread t = new Thread(r, "mcphone-media");
         t.setDaemon(true);
@@ -43,9 +46,15 @@ public final class Media {
 
     private Media() {}
 
-    private static Path dir() {
+    public static Path dir() {
         return Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("mcphone").resolve("media");
     }
+
+    /** Copie rangée dans la galerie d'une photo reçue (évite de la garder deux fois). */
+    private static Path galleryFile(long id) { return Photos.phoneDir().toPath().resolve("Messages_" + id + ".jpg"); }
+
+    /** Vide le cache des photos de messages en mémoire (après « Vider le cache »). */
+    public static void clearMemory() { IMAGES.keySet().removeIf(k -> k > 0); REQUESTED.clear(); MANUAL.clear(); }
 
     static void put(long id, BufferedImage img) { IMAGES.put(id, img); }
 
@@ -58,19 +67,39 @@ public final class Media {
         if (img != null || id < 0) return img;
         if (REQUESTED.add(id)) {
             IO.execute(() -> {
-                Path f = dir().resolve(id + ".jpg");
-                try {
-                    if (Files.exists(f)) {
-                        BufferedImage b = ImageIO.read(f.toFile());
-                        if (b != null) { IMAGES.put(id, b); return; }
+                for (Path f : new Path[]{dir().resolve(id + ".jpg"), galleryFile(id)}) {
+                    try {
+                        if (Files.exists(f)) {
+                            BufferedImage b = ImageIO.read(f.toFile());
+                            if (b != null) { IMAGES.put(id, b); return; }
+                        }
+                    } catch (Exception e) {
+                        PhoneMod.LOG.debug("Photo {} illisible", f, e);
                     }
-                } catch (Exception e) {
-                    PhoneMod.LOG.debug("Photo {} illisible", f, e);
                 }
-                Minecraft.getInstance().execute(() -> PhoneNet.send(Map.of("t", "media_get", "id", id)));
+                Minecraft.getInstance().execute(() -> {
+                    if (!fr.zeffut.mcphone.client.data.PhoneData.get().settings.autoDownload && !FORCED.contains(id) && !sentByMe(id)) MANUAL.add(id);
+                    else PhoneNet.send(Map.of("t", "media_get", "id", id));
+                });
             });
         }
         return null;
+    }
+
+    private static boolean sentByMe(long id) {
+        Online on = Online.get();
+        for (Online.Msg x : on.messages) if (x.media() == id) return on.mine(x);
+        return false;
+    }
+
+    /** Photo reçue en attente d'un toucher pour être téléchargée. */
+    public static boolean needsTap(long id) { return MANUAL.contains(id); }
+
+    /** Télécharge maintenant une photo reçue (toucher sur la bulle). */
+    public static void download(long id) {
+        MANUAL.remove(id);
+        FORCED.add(id);
+        PhoneNet.send(Map.of("t", "media_get", "id", id));
     }
 
     /** La photo n'existe plus sur le relais (purgée après 30 jours). */
@@ -86,17 +115,23 @@ public final class Media {
         String b64 = m.get("data").getAsString();
         boolean mine = false;
         for (Online.Msg x : on.messages) if (x.media() == id) { mine = on.mine(x); break; }
-        boolean toGallery = !mine;
+        // Rangée une seule fois dans la galerie (décidé ici, sur le thread du jeu).
+        boolean toGallery = !mine && fr.zeffut.mcphone.client.data.PhoneData.get().galleryMedia.add(id);
+        if (toGallery) fr.zeffut.mcphone.client.data.PhoneData.save();
         IO.execute(() -> {
             try {
                 byte[] bytes = Base64.getDecoder().decode(b64);
                 BufferedImage img = ImageIO.read(new ByteArrayInputStream(bytes));
                 if (img == null) { MISSING.add(id); return; }
                 IMAGES.put(id, img);
-                Files.createDirectories(dir());
-                Files.write(dir().resolve(id + ".jpg"), bytes);
-                // Photo reçue : rangée dans la galerie (une seule fois, au premier téléchargement).
-                if (toGallery) Photos.saveBytes(bytes, "Messages_" + id + ".jpg");
+                // Photo reçue : rangée une seule fois dans la galerie, qui sert aussi de cache (pas de doublon).
+                // Si elle a été supprimée de la galerie, elle reste seulement dans le cache des messages.
+                if (toGallery) {
+                    Photos.saveBytes(bytes, "Messages_" + id + ".jpg");
+                } else {
+                    Files.createDirectories(dir());
+                    Files.write(dir().resolve(id + ".jpg"), bytes);
+                }
             } catch (Exception e) {
                 PhoneMod.LOG.debug("Photo {} non enregistrée", id, e);
             }

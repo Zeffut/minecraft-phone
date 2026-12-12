@@ -97,17 +97,18 @@ const MEDIA_FALLBACK = "[Photo]"; // texte vu par les anciennes versions du mod
 const REACTIONS = ["heart", "like", "dislike", "haha", "emph", "question"];
 const MAX_GROUP = 10;
 
-// Confidentialité. Niveaux : all (tout le monde), fof (amis d'amis), friends (amis), nobody (personne).
-// Joueurs qui n'ont jamais réglé (anciennes versions du mod) : tout reste ouvert comme avant.
-const PRIVACY_LEGACY = Object.freeze({ sms: "all", calls: "all", video: "all", adds: "all", money: "all", online: "all",
-  number: "all", phone: "all", reads: true, findName: true, findNumber: true, nearby: true });
-// Nouvelles versions : anti-spam par défaut (les inconnus passent par une demande d'ami).
+// Règle de sécurité (Zeffut) : on ne communique JAMAIS avec quelqu'un qui n'est pas un ami réciproque
+// (SMS, photos, réactions, « écrit… », lus, appels, FaceTime, messages vocaux, virements, groupes, écoute en groupe, P2P).
+// C'est imposé ici, pour toutes les versions du mod. Les réglages ne font qu'ajouter des restrictions entre amis :
+// friends (mes amis) ou nobody (personne). Pour les demandes d'ami : all / fof (amis d'amis) / nobody.
 const PRIVACY_DEFAULTS = Object.freeze({ sms: "friends", calls: "friends", video: "friends", adds: "all", money: "friends", online: "friends",
   number: "all", phone: "all", reads: true, findName: true, findNumber: true, nearby: true });
-const LEVELS = ["all", "fof", "friends", "nobody"];
-const PRIVACY_CHOICES = { sms: ["all", "fof", "friends"], calls: LEVELS, video: LEVELS, adds: ["all", "fof", "nobody"],
-  money: LEVELS, online: LEVELS, number: ["all", "friends"], phone: ["all", "friends", "nobody"],
+const AMONG_FRIENDS = ["friends", "nobody"];
+const PRIVACY_CHOICES = { sms: AMONG_FRIENDS, calls: AMONG_FRIENDS, video: AMONG_FRIENDS, adds: ["all", "fof", "nobody"],
+  money: AMONG_FRIENDS, online: AMONG_FRIENDS, number: ["all", "friends"], phone: ["all", "friends", "nobody"],
   reads: "bool", findName: "bool", findNumber: "bool", nearby: "bool" };
+/** Réglages qui ne peuvent JAMAIS s'ouvrir au-delà des amis (les anciennes valeurs all / fof valent « mes amis »). */
+const FRIENDS_ONLY = new Set(["sms", "calls", "video", "money", "online"]);
 
 export class Hub extends DurableObject {
   constructor(ctx, env) {
@@ -162,6 +163,7 @@ export class Hub extends DurableObject {
     this.migrateLedger();
     // Battement de cœur des clients : « ping » → « pong » sans réveiller l'objet (gratuit).
     try { ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair("ping", "pong")); } catch (_) {}
+    this.dropNotes();
     // Sockets authentifiés par uuid (reconstruit après hibernation).
     this.online = new Map();
     for (const ws of ctx.getWebSockets()) {
@@ -225,9 +227,17 @@ export class Hub extends DurableObject {
 
   priv(uuid) {
     const r = this.sql.exec("SELECT data FROM privacy WHERE uuid = ?", uuid).toArray()[0];
-    if (!r) return PRIVACY_LEGACY;
-    try { return { ...PRIVACY_DEFAULTS, ...JSON.parse(r.data) }; } catch (_) { return PRIVACY_DEFAULTS; }
+    let p = PRIVACY_DEFAULTS;
+    if (r) try { p = { ...PRIVACY_DEFAULTS, ...JSON.parse(r.data) }; } catch (_) {}
+    for (const k of FRIENDS_ONLY) if (p[k] !== "nobody") p = { ...p, [k]: "friends" };
+    return p;
   }
+
+  /** Peuvent-ils communiquer ? Seulement entre amis réciproques (jamais en cas de blocage). */
+  canTalk(a, b) { return a === b || (this.isFriend(a, b) && this.isFriend(b, a) && !this.blocked(a, b)); }
+
+  /** Pour une communication : amis réciproques ET réglage de `owner` (friends / nobody) qui l'autorise. */
+  talk(owner, other, level) { return owner === other || (this.canTalk(owner, other) && level !== "nobody"); }
 
   /** `owner` autorise-t-il `other` pour ce niveau (all / fof / friends / nobody) ? Jamais en cas de blocage. */
   allowed(owner, other, level) {
@@ -294,6 +304,13 @@ export class Hub extends DurableObject {
     return { ok: !!u && r.net === u.balance, balance: u ? u.balance : 0, ledger: r.net };
   }
 
+  /** Une seule fois : efface les messages joints aux demandes d'ami (règle « amis seulement », 2026-12-12). */
+  dropNotes() {
+    if (this.sql.exec("SELECT 1 FROM meta WHERE k = 'notes_v2'").toArray().length) return;
+    this.sql.exec("UPDATE links SET note = NULL WHERE note IS NOT NULL");
+    this.sql.exec("INSERT INTO meta (k, v) VALUES ('notes_v2', ?)", String(Date.now()));
+  }
+
   /** Une seule fois : les contacts réciproques deviennent amis, les contacts à sens unique des demandes. */
   migrateFriends() {
     if (this.sql.exec("SELECT 1 FROM meta WHERE k = 'friends_v1'").toArray().length) return;
@@ -328,7 +345,7 @@ export class Hub extends DurableObject {
         else if (r.kind === "block") blocked.push({ ...this.pub(u, uuid, true), ts: r.ts });
       } else if (r.kind === "req") {
         const u = this.user(r.a);
-        if (u) incoming.push({ ...this.pub(u, uuid, true), note: r.note || null, ts: r.ts });
+        if (u) incoming.push({ ...this.pub(u, uuid, true), note: null, ts: r.ts });
       }
     }
     friends.sort((x, y) => (x.nick || x.name).localeCompare(y.nick || y.name, "fr", { sensitivity: "base" }));
@@ -371,7 +388,7 @@ export class Hub extends DurableObject {
     const pending = this.sql.exec("SELECT COUNT(*) AS n FROM links WHERE a = ? AND kind = 'req'", uuid).one().n;
     if (pending >= 30) return "Trop de demandes en attente : annule-en quelques-unes";
     const ts = Date.now();
-    note = note ? String(note).slice(0, MAX_SMS).trim() || null : null;
+    note = null; // Une demande d'ami reste une simple demande (pas de message joint).
     this.sql.exec("INSERT OR REPLACE INTO links (a, b, kind, note, ts) VALUES (?, ?, 'req', ?, ?)", uuid, to.uuid, note, ts);
     this.ensureContact(uuid, to);
     this.sendTo(to.uuid, { t: "friend_event", kind: "request", peer: this.pub(this.user(uuid), to.uuid, true), note });
@@ -388,7 +405,7 @@ export class Hub extends DurableObject {
     const uf = this.user(from), ut = this.user(to);
     this.ensureContact(from, ut);
     this.ensureContact(to, uf);
-    if (req && req.note) {
+    if (false && req && req.note) {
       const id = this.sql.exec("INSERT INTO messages (src, dst, body, ts) VALUES (?, ?, ?, ?) RETURNING id", from, to, req.note, req.ts).one().id;
       const msg = { id, src: uf.number, dst: ut.number, body: req.note, ts: req.ts };
       this.sendTo(from, { t: "sms", msg, peer: this.pub(ut, from) });
@@ -398,7 +415,16 @@ export class Hub extends DurableObject {
     this.socialChanged(from, to);
   }
 
+  /** Plus amis : on coupe tout ce qu'ils partagent encore (appels, écoute en groupe). */
+  separate(a, b) {
+    const mine = new Set(this.roomsOf(a).map(r => r.room));
+    for (const r of this.roomsOf(b)) if (mine.has(r.room)) this.leave(r.room, a, "Appel terminé", r.state === "ringing" ? "decline" : null);
+    const pa = this.partyOf ? this.partyOf(a) : null, pb = this.partyOf ? this.partyOf(b) : null;
+    if (pa && pb && pa.id === pb.id) this.partyLeave(pa.host === a ? b : a, "plus amis");
+  }
+
   unfriend(a, b) {
+    this.separate(a, b);
     this.sql.exec("DELETE FROM links WHERE ((a = ? AND b = ?) OR (a = ? AND b = ?)) AND kind != 'block'", a, b, b, a);
     const ua = this.user(a), ub = this.user(b);
     if (ub) this.sql.exec("DELETE FROM contacts WHERE owner = ? AND number = ?", a, ub.number);
@@ -711,16 +737,11 @@ export class Hub extends DurableObject {
     if (!body) return;
     if (!to) return this.send(ws, { t: "error", msg: "Ce numéro n'existe pas", ref: "sms" });
     const me = this.user(uuid);
-    if (to.uuid !== uuid && this.blocked(uuid, to.uuid)) return this.send(ws, { t: "error", msg: "Message non distribué", ref: "sms" });
-    // Anti-spam : un inconnu (selon les réglages du destinataire) passe par une demande d'ami avec son message,
-    // sauf s'il répond à quelqu'un qui lui a écrit le premier.
-    if (to.uuid !== uuid && !this.allowed(to.uuid, uuid, this.priv(to.uuid).sms)
-        && !this.sql.exec("SELECT 1 FROM messages WHERE src = ? AND dst = ? LIMIT 1", to.uuid, uuid).toArray().length) {
-      const err = this.ask(uuid, to, body);
-      const msg = err ? to.name + " n'accepte que les messages de ses amis. " + err
-        : this.isFriend(uuid, to.uuid) ? null
-        : to.name + " n'accepte que les messages de ses amis : ton message part avec une demande d'ami.";
-      if (msg) return this.send(ws, { t: "error", msg, ref: "sms", held: !err, peer: this.pub(to, uuid, true), local: m.local });
+    if (to.uuid !== uuid && !this.talk(to.uuid, uuid, this.priv(to.uuid).sms)) {
+      const msg = this.blocked(uuid, to.uuid) ? "Message non distribué"
+        : !this.canTalk(uuid, to.uuid) ? "Tu ne peux écrire qu'à tes amis. Envoie d'abord une demande d'ami à " + to.name + "."
+        : to.name + " ne reçoit pas de messages en ce moment";
+      return this.send(ws, { t: "error", msg, ref: "sms", notFriend: !this.canTalk(uuid, to.uuid), peer: this.pub(to, uuid, true), local: m.local });
     }
     const ts = Date.now();
     const id = this.sql.exec("INSERT INTO messages (src, dst, body, ts) VALUES (?, ?, ?, ?) RETURNING id", uuid, to.uuid, body, ts).one().id;
@@ -789,16 +810,26 @@ export class Hub extends DurableObject {
     const nums = Array.isArray(m.members) ? m.members.slice(0, MAX_GROUP) : [];
     const all = [...new Map(nums.map(n => this.byNumber(n)).filter(u => u && u.uuid !== uuid).map(u => [u.uuid, u])).values()];
     // Anti-spam : on ne met dans un groupe que des joueurs qui acceptent nos messages.
-    const users = all.filter(u => this.allowed(u.uuid, uuid, this.priv(u.uuid).sms));
-    const refused = all.filter(u => !users.includes(u));
-    if (users.length < 1) return this.send(ws, { t: "error", msg: refused.length ? refused.map(u => u.name).join(", ") + " n'accepte que les messages de ses amis" : "Ajoute au moins un destinataire", ref: "group" });
-    if (refused.length) this.send(ws, { t: "error", msg: "Pas ajouté (messages réservés aux amis) : " + refused.map(u => u.name).join(", "), ref: "group" });
+    // Un groupe ne réunit que des amis réciproques : chacun doit être ami avec tous les autres.
+    const users = all.filter(u => this.talk(u.uuid, uuid, this.priv(u.uuid).sms));
+    if (users.length < all.length) return this.send(ws, { t: "error", msg: "Tu ne peux mettre dans un groupe que tes amis : " + all.filter(u => !users.includes(u)).map(u => u.name).join(", "), ref: "group" });
+    if (users.length < 1) return this.send(ws, { t: "error", msg: "Ajoute au moins un destinataire", ref: "group" });
+    const strangers = this.strangers(users.map(u => u.uuid));
+    if (strangers) return this.send(ws, { t: "error", msg: strangers + " : tout le monde doit être ami avec tout le monde dans un groupe", ref: "group" });
     const id = randomHex(8);
     const name = String(m.name || "").trim().slice(0, 32);
     this.sql.exec("INSERT INTO chat_groups (id, name, owner, ts) VALUES (?, ?, ?, ?)", id, name, uuid, Date.now());
     for (const u of [this.user(uuid), ...users]) this.sql.exec("INSERT OR IGNORE INTO chat_members (grp, uuid) VALUES (?, ?)", id, u.uuid);
     this.sendGroup(id, {});
     this.send(ws, { t: "group_made", id, ref: m.ref || null });
+  }
+
+  /** Dans cette liste, deux joueurs qui ne sont pas amis réciproques ? Renvoie « A et B », sinon null. */
+  strangers(uuids) {
+    for (let i = 0; i < uuids.length; i++) for (let k = i + 1; k < uuids.length; k++) {
+      if (!this.canTalk(uuids[i], uuids[k])) return this.user(uuids[i]).name + " et " + this.user(uuids[k]).name + " ne sont pas amis";
+    }
+    return null;
   }
 
   on_group_set(ws, uuid, m) {
@@ -830,7 +861,7 @@ export class Hub extends DurableObject {
     const ts = Date.now();
     let gid = 0, first = null;
     for (const u of members) {
-      if (u === uuid || this.blocked(uuid, u)) continue;
+      if (u === uuid || !this.talk(u, uuid, this.priv(u).sms)) continue;
       const id = this.sql.exec("INSERT INTO messages (src, dst, body, ts) VALUES (?, ?, ?, ?) RETURNING id", uuid, u, body, ts).one().id;
       if (!gid) gid = id;
       this.sql.exec("INSERT INTO msg_extra (id, media, grp, gid) VALUES (?, ?, ?, ?)", id, media, grp, gid);
@@ -859,7 +890,7 @@ export class Hub extends DurableObject {
       id, uuid, emoji, Date.now());
     else this.sql.exec("DELETE FROM reactions WHERE msg = ? AND uuid = ?", id, uuid);
     const number = this.user(uuid).number;
-    for (const u of new Set(parties)) this.sendTo(u, { t: "react", id, number, emoji });
+    for (const u of new Set(parties)) if (u === uuid || this.canTalk(uuid, u)) this.sendTo(u, { t: "react", id, number, emoji });
   }
 
   reactionsFor(messages) {
@@ -877,7 +908,7 @@ export class Hub extends DurableObject {
   readsFor(uuid) {
     // Seulement ceux qui partagent leurs accusés de lecture (réglage de confidentialité « reads »).
     return this.sql.exec(`SELECT u.uuid, u.number AS by, r.upto AS upTo, r.ts FROM msg_reads r JOIN users u ON u.uuid = r.reader
-      WHERE r.peer = ?`, uuid).toArray().filter(r => this.priv(r.uuid).reads !== false && !this.blocked(uuid, r.uuid))
+      WHERE r.peer = ?`, uuid).toArray().filter(r => this.priv(r.uuid).reads !== false && this.canTalk(uuid, r.uuid))
       .map(({ uuid: _, ...r }) => r);
   }
 
@@ -888,7 +919,7 @@ export class Hub extends DurableObject {
     const ts = Date.now();
     this.sql.exec(`INSERT INTO msg_reads (reader, peer, upto, ts) VALUES (?, ?, ?, ?)
       ON CONFLICT(reader, peer) DO UPDATE SET upto = MAX(upto, excluded.upto), ts = excluded.ts`, uuid, peer.uuid, upTo, ts);
-    if (this.priv(uuid).reads !== false && !this.blocked(uuid, peer.uuid)) this.sendTo(peer.uuid, { t: "read", by: this.user(uuid).number, upTo, ts });
+    if (this.priv(uuid).reads !== false && this.canTalk(uuid, peer.uuid)) this.sendTo(peer.uuid, { t: "read", by: this.user(uuid).number, upTo, ts });
   }
 
   on_typing(ws, uuid, m) {
@@ -897,11 +928,11 @@ export class Hub extends DurableObject {
       const grp = String(m.grp);
       const members = this.memberUuids(grp);
       if (!members.includes(uuid)) return;
-      for (const u of members) if (u !== uuid) this.sendTo(u, { t: "typing", from: number, grp, on });
+      for (const u of members) if (u !== uuid && this.canTalk(uuid, u)) this.sendTo(u, { t: "typing", from: number, grp, on });
       return;
     }
     const to = this.byNumber(m.to);
-    if (to && to.uuid !== uuid && !this.blocked(uuid, to.uuid)) this.sendTo(to.uuid, { t: "typing", from: number, on });
+    if (to && to.uuid !== uuid && this.canTalk(uuid, to.uuid)) this.sendTo(to.uuid, { t: "typing", from: number, on });
   }
 
   on_contact_set(ws, uuid, m) {
@@ -1047,7 +1078,8 @@ export class Hub extends DurableObject {
     if (to.uuid === uuid) return fail("Impossible de se payer soi-même");
     if (!Number.isSafeInteger(amount) || amount <= 0 || amount > MAX_AMOUNT) return fail("Montant invalide");
     if (this.blocked(uuid, to.uuid)) return fail("Virement impossible vers ce joueur");
-    if (!this.allowed(to.uuid, uuid, this.priv(to.uuid).money)) return fail(to.name + " n'accepte que les virements de ses amis");
+    if (!this.canTalk(uuid, to.uuid)) return fail("Tu ne peux envoyer de l'argent qu'à tes amis");
+    if (!this.talk(to.uuid, uuid, this.priv(to.uuid).money)) return fail(to.name + " ne reçoit pas de virements en ce moment");
     // Limites anti-abus (ignorées pour un rejeu idempotent) : 12 virements par minute, 200 par jour.
     const dupe = ref && this.sql.exec("SELECT 1 FROM txs WHERE src = ? AND ref = ?", uuid, ref).toArray().length;
     if (!dupe) {
@@ -1165,13 +1197,10 @@ export class Hub extends DurableObject {
   /** Raison si `to` n'accepte pas d'appel de `uuid` (blocage, réglages de confidentialité), sinon null. */
   callRefusal(uuid, to, video) {
     if (this.blocked(uuid, to.uuid)) return to.name + " n'est pas disponible";
+    if (!this.canTalk(uuid, to.uuid)) return "Tu ne peux appeler que tes amis. Envoie d'abord une demande d'ami à " + to.name + ".";
     const p = this.priv(to.uuid);
-    if (this.allowed(to.uuid, uuid, video ? p.video : p.calls)) return null;
-    const lvl = video ? p.video : p.calls;
-    const what = video ? "les FaceTime" : "les appels";
-    return lvl === "nobody" ? to.name + " n'accepte pas " + what
-      : lvl === "fof" ? to.name + " n'accepte que " + what + " des amis de ses amis"
-      : to.name + " n'accepte que " + what + " de ses amis";
+    if (this.talk(to.uuid, uuid, video ? p.video : p.calls)) return null;
+    return to.name + " n'accepte pas " + (video ? "les FaceTime" : "les appels") + " en ce moment";
   }
 
   missedText(to, why) {
@@ -1207,6 +1236,9 @@ export class Hub extends DurableObject {
     if (this.membersOf(act.room).length >= 6) return this.send(ws, { t: "error", msg: "6 participants au maximum" });
     const refused = this.callRefusal(uuid, to, !!this.room(act.room).video);
     if (refused) return this.send(ws, { t: "error", msg: refused });
+    // Appel de groupe : le nouveau doit être ami avec chacun des participants.
+    const strangers = this.strangers([...this.membersOf(act.room).map(x => x.uuid), to.uuid]);
+    if (strangers) return this.send(ws, { t: "error", msg: strangers + " : dans un appel de groupe, tout le monde doit être ami" });
     const why = this.ringable(to);
     if (why) return this.send(ws, { t: "error", msg: this.missedText(to, why) });
     this.addMember(act.room, to.uuid, "ringing", uuid);
@@ -1252,6 +1284,8 @@ export class Hub extends DurableObject {
     if (!act || !held) return;
     const others = this.membersOf(held.room).filter(x => x.uuid !== uuid);
     if (this.membersOf(act.room).length + others.length > 6) return this.send(ws, { t: "error", msg: "6 participants au maximum" });
+    const strangers = this.strangers([...new Set([...this.membersOf(act.room), ...others].map(x => x.uuid))]);
+    if (strangers) return this.send(ws, { t: "error", msg: strangers + " : impossible de fusionner les appels" });
     this.sql.exec("DELETE FROM members WHERE room = ?", held.room);
     this.sql.exec("DELETE FROM rooms WHERE id = ?", held.room);
     for (const o of others) {
@@ -1276,7 +1310,7 @@ export class Hub extends DurableObject {
     const act = this.activeOf(uuid);
     if (!act || !Array.isArray(m.cands)) return;
     const others = this.membersOf(act.room).filter(o => o.uuid !== uuid);
-    if (others.length !== 1 || others[0].state !== "active") return;
+    if (others.length !== 1 || others[0].state !== "active" || !this.canTalk(uuid, others[0].uuid)) return;
     const cands = m.cands.filter(x => typeof x === "string" && /^[0-9a-fA-F.:\[\]]{3,60}:[0-9]{1,5}$/.test(x)).slice(0, 8);
     this.sendTo(others[0].uuid, { t: "p2p", id: act.room, cands });
   }
@@ -1414,6 +1448,9 @@ export class Hub extends DurableObject {
     const to = this.byNumber(m.to);
     if (!p || !to || to.uuid === uuid) return;
     if (!this.online.has(to.uuid)) return this.send(ws, { t: "error", msg: to.name + " n'est pas connecté", ref: "party" });
+    if (!this.canTalk(uuid, to.uuid) || !this.canTalk(p.host, to.uuid)) {
+      return this.send(ws, { t: "error", msg: "Tu ne peux inviter que des amis (de toi et de l'hôte)", ref: "party" });
+    }
     const cur = this.sql.exec("SELECT state FROM party_members WHERE party = ? AND uuid = ?", p.id, to.uuid).toArray()[0];
     if (cur && cur.state === "in") return;
     if (this.partyMembers(p.id).length >= 12) return this.send(ws, { t: "error", msg: "12 personnes au maximum", ref: "party" });

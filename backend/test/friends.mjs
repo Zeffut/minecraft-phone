@@ -48,55 +48,92 @@ const mk = async (name, ch) => {
 };
 
 const a = await mk("Ann", "a"), b = await mk("Ben", "b"), c = await mk("Cat", "c"), d = await mk("Dan", "d");
-check(a.privacyWasSet === false, "nouveau joueur : réglages par défaut ouverts (anciennes versions)");
+for (const x of [a, b, c]) { x.send({ t: "privacy_set", privacy: {} }); const p = await x.wait("privacy"); check(p.set && p.privacy.calls === "friends", x.name + " : réglages par défaut"); }
+// D = ancienne version (aucun réglage) : la règle « amis seulement » s'applique quand même.
 
-// Une nouvelle version active les réglages anti-spam.
-for (const x of [a, b, c]) { x.send({ t: "privacy_set", privacy: {} }); const p = await x.wait("privacy"); check(p.set && p.privacy.calls === "friends", x.name + " : anti-spam par défaut"); }
-
-// SMS d'un inconnu -> demande d'ami avec le message
+// SMS / appel / FaceTime / virement / vocal à un non-ami : refusés, aucune demande créée, rien n'arrive.
 a.drain(); b.drain();
 a.send({ t: "sms", to: b.me.number, body: "Salut, c'est Ann !" });
-const held = await a.wait("error", m => m.ref === "sms");
-check(held.held === true, "SMS d'inconnu retenu : " + held.msg);
-const req = await b.wait("friend_event", m => m.kind === "request");
-check(req.note === "Salut, c'est Ann !" && req.peer.uuid === a.uuid, "Ben reçoit la demande avec le message");
-const sb = await b.wait("social", m => m.incoming.length === 1);
-check(sb.incoming[0].note === "Salut, c'est Ann !", "demande listée chez Ben");
-check(await b.none("sms"), "le SMS n'est pas remis tant que la demande n'est pas acceptée");
-
-// Appel d'un inconnu refusé
+const e1 = await a.wait("error", m => m.ref === "sms");
+check(e1.notFriend && /qu'à tes amis/.test(e1.msg), "SMS à un non-ami refusé : " + e1.msg);
+check(await b.none("sms") && await b.none("friend_event"), "rien n'arrive chez Ben, pas de demande déguisée");
+d.send({ t: "sms", to: c.me.number, body: "spam" });
+check((await d.wait("error", m => m.ref === "sms")).notFriend, "ancienne version : SMS à un non-ami refusé aussi");
 c.send({ t: "call", to: b.me.number, video: false });
-const ce = await c.wait("call_end");
-check(/amis/.test(ce.reason), "appel d'un inconnu refusé : " + ce.reason);
+check(/que tes amis/.test((await c.wait("call_end")).reason), "appel d'un non-ami refusé");
 c.send({ t: "call", to: b.me.number, video: true });
-check(/FaceTime/.test((await c.wait("call_end")).reason), "FaceTime d'un inconnu refusé");
+check(/que tes amis/.test((await c.wait("call_end")).reason), "FaceTime d'un non-ami refusé");
+d.send({ t: "pay", to: b.me.number, amount: 1, ref: "z" + rnd() + rnd() });
+check(/qu'à tes amis/.test((await d.wait("error", m => m.ref === "pay")).msg), "virement à un non-ami refusé");
+d.send({ t: "voicemail", to: b.me.number, secs: 2, data: "A".repeat(200) });
+check((await d.wait("error", m => m.ref === "voicemail")), "message vocal à un non-ami refusé");
+d.send({ t: "typing", to: b.me.number, on: true });
+check(await b.none("typing"), "« écrit… » d'un non-ami non transmis");
 
-// Acceptation -> amis, le message est remis
+// Demande d'ami : un message joint est ignoré.
+a.send({ t: "friend_req", uuid: b.uuid, note: "coucou" });
+const req = await b.wait("friend_event", m => m.kind === "request");
+check(req.peer.uuid === a.uuid && !req.note, "demande d'ami simple (message joint ignoré)");
+const sb = await b.wait("social", m => m.incoming.length === 1);
+check(!sb.incoming[0].note, "demande listée sans message");
+a.send({ t: "sms", to: b.me.number, body: "et là ?" });
+check((await a.wait("error", m => m.ref === "sms")).notFriend, "demande en attente : toujours pas de SMS");
+
+// Acceptation -> amis réciproques
 b.send({ t: "friend_accept", uuid: a.uuid });
-const smsB = await b.wait("sms");
-check(smsB.msg.body === "Salut, c'est Ann !" && smsB.quiet, "message remis à l'acceptation");
 const acc = await a.wait("friend_event", m => m.kind === "accepted");
 check(acc.peer.uuid === b.uuid, "Ann est prévenue que Ben a accepté");
 const sa = await a.wait("social", m => m.friends.some(f => f.uuid === b.uuid));
 check(sa.friends.length === 1 && sa.outgoing.length === 0, "amis des deux côtés");
+check(await b.none("sms"), "aucun ancien message remis à l'acceptation");
 check((await a.wait("contacts", m => m.contacts.some(x => x.number === b.me.number))), "compat : Ben apparaît dans les contacts (anciennes versions)");
 
 // Entre amis : SMS et appel passent
 a.send({ t: "sms", to: b.me.number, body: "Tu viens ?" });
-check((await b.wait("sms", m => m.msg.body === "Tu viens ?")), "SMS entre amis");
+const smsB = await b.wait("sms", m => m.msg.body === "Tu viens ?");
+check(smsB, "SMS entre amis");
 a.send({ t: "call", to: b.me.number, video: false });
 const st = await b.wait("call_state");
 check(st.me === "ringing", "appel entre amis : ça sonne");
 b.send({ t: "hangup", id: st.id, why: "decline" });
 await a.wait("call_end");
+// Réglage « personne » entre amis
+b.send({ t: "privacy_set", privacy: { calls: "nobody", sms: "all" } });
+const pb = (await b.wait("privacy")).privacy;
+check(pb.calls === "nobody" && pb.sms === "friends", "réglages : « personne » accepté, « tout le monde » impossible");
+a.send({ t: "call", to: b.me.number, video: false });
+check(/en ce moment/.test((await a.wait("call_end")).reason), "Ben n'accepte plus d'appels, même d'amis");
+b.send({ t: "privacy_set", privacy: { calls: "friends" } });
+await b.wait("privacy");
 
-// Réponse autorisée à quelqu'un qui a écrit le premier : D (ancienne version, réglages ouverts) écrit à C
-d.send({ t: "sms", to: c.me.number, body: "yo" });
-check((await d.wait("error", m => m.ref === "sms")).held, "C filtre l'inconnu D");
-c.send({ t: "sms", to: d.me.number, body: "re" });
-check((await d.wait("sms", m => m.msg.body === "re")), "D (réglages ouverts) reçoit le SMS de C");
-d.send({ t: "sms", to: c.me.number, body: "merci" });
-check((await c.wait("sms", m => m.msg.body === "merci")), "D peut répondre à C qui lui a écrit");
+// Groupe : seulement des amis, tous amis entre eux
+c.send({ t: "friend_req", uuid: a.uuid });
+await a.wait("friend_event", m => m.kind === "request" && m.peer.uuid === c.uuid);
+a.send({ t: "friend_accept", uuid: c.uuid });
+await c.wait("friend_event", m => m.kind === "accepted");
+a.send({ t: "group_new", members: [b.me.number, c.me.number], name: "Équipe" });
+check(/pas amis/.test((await a.wait("error", m => m.ref === "group")).msg), "groupe refusé : Ben et Cat ne sont pas amis");
+a.send({ t: "group_new", members: [d.me.number], name: "x" });
+check(/que tes amis/.test((await a.wait("error", m => m.ref === "group")).msg), "groupe refusé avec un non-ami");
+// Appel de groupe : Cat ne peut pas rejoindre un appel Ann-Ben
+a.send({ t: "call", to: b.me.number });
+const st2 = await b.wait("call_state", m => m.me === "ringing");
+b.send({ t: "answer", id: st2.id });
+await a.wait("call_state", m => m.members.every(x => x.state === "active"));
+a.send({ t: "add", to: c.me.number });
+check(/pas amis/.test((await a.wait("error")).msg), "appel de groupe : Cat refusée (pas amie de Ben)");
+// Plus amis pendant l'appel : il s'arrête
+b.send({ t: "friend_del", uuid: a.uuid });
+check((await a.wait("call_end")), "retirer un ami coupe l'appel en cours");
+await b.wait("social", m => m.friends.length === 0);
+b.send({ t: "friend_req", uuid: a.uuid });
+await a.wait("friend_event", m => m.kind === "request");
+a.send({ t: "friend_accept", uuid: b.uuid });
+await b.wait("friend_event", m => m.kind === "accepted");
+
+// Refus : pas de nouvelle demande avant 24 h
+d.send({ t: "friend_req", uuid: c.uuid });
+await c.wait("social", m => m.incoming.length === 1);
 c.send({ t: "friend_decline", uuid: d.uuid });
 await c.wait("social", m => m.incoming.length === 0);
 d.send({ t: "friend_req", uuid: c.uuid });
@@ -154,8 +191,8 @@ check(await a.none("read"), "accusés de lecture désactivés : rien n'est trans
 // Virement à un non-ami refusé (réglage par défaut), à un ami accepté
 const bal = async x => { x.send({ t: "bank" }); return (await x.wait("bank", m => !m.sent && !m.received)).me.balance; };
 const a0 = await bal(a), b0 = await bal(b);
-c.send({ t: "pay", to: a.me.number, amount: 5 });
-check(/amis/.test((await c.wait("error", m => m.ref === "pay")).msg), "virement d'un non-ami refusé");
+d.send({ t: "pay", to: a.me.number, amount: 5 });
+check(/amis/.test((await d.wait("error", m => m.ref === "pay")).msg), "virement d'un non-ami refusé");
 for (const bad of [0, -5, 1.5, "10", 1e12, NaN]) {
   a.send({ t: "pay", to: b.me.number, amount: bad, ref: "bad" + rnd() });
   check((await a.wait("error", m => m.ref === "pay")).msg === "Montant invalide", "montant refusé : " + JSON.stringify(bad));

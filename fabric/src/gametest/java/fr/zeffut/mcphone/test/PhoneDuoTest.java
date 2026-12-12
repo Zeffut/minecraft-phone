@@ -90,9 +90,42 @@ public class PhoneDuoTest implements FabricClientGameTest {
             phase("2-audio-relais", peer, false, false);
             phase("3-audio-direct", peer, false, true);
             phase("4-facetime-direct", peer, true, true);
+            coupure(peer);
             log("FIN");
             barrier("end");
         }
+    }
+
+    /** Coupure du relais en plein appel (par l'appelant) : l'appel doit continuer des deux côtés. */
+    private void coupure(String peer) {
+        boolean caller = role.equals("caller");
+        ctx.runOnClient(mc -> { PhoneData.get().settings.directCalls = false; Calls.get().resetVoiceStats(); });
+        barrier("5-start");
+        if (caller) ctx.runOnClient(mc -> Calls.get().call(peer, false));
+        else {
+            ctx.waitFor(mc -> Calls.get().state() == Calls.State.INCOMING, 400);
+            ctx.runOnClient(mc -> Calls.get().answer());
+        }
+        ctx.waitFor(mc -> Calls.get().state() == Calls.State.ACTIVE, 400);
+        ctx.waitTicks(100);
+        barrier("5-drop");
+        if (caller) {
+            ctx.runOnClient(mc -> PhoneNet.testDrop());
+            ctx.waitTicks(10);
+            shot("5-reconnexion");
+            log("coupure : en ligne=" + ctx.computeOnClient(mc -> PhoneNet.online()) + " reconnexion=" + ctx.computeOnClient(mc -> Calls.get().reconnecting()));
+        }
+        ctx.waitTicks(200);
+        int before = ctx.computeOnClient(mc -> Calls.get().voiceStats()[0]);
+        ctx.waitTicks(100);
+        int after = ctx.computeOnClient(mc -> Calls.get().voiceStats()[0]);
+        log("5-coupure : " + stats() + " ; voix après la coupure : " + (after - before) + " trames en 5 s");
+        if (ctx.computeOnClient(mc -> Calls.get().state()) != Calls.State.ACTIVE) throw new AssertionError("L'appel n'a pas survécu à la coupure du relais");
+        if (after - before < 60) throw new AssertionError("Plus de voix après la coupure");
+        barrier("5-stop");
+        if (caller) ctx.runOnClient(mc -> Calls.get().hangup());
+        ctx.waitFor(mc -> Calls.get().state() == Calls.State.NONE, 200);
+        ctx.waitTicks(40);
     }
 
     private void phase(String name, String peer, boolean video, boolean direct) {

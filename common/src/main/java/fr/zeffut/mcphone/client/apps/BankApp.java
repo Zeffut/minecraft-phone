@@ -249,7 +249,8 @@ public final class BankApp extends App {
         Shape clip = g.getClip();
         g.clip(new Rectangle.Double(0, y, Ui.W, Ui.H - y));
         g.translate(0, -scroll.offset());
-        // Autre numéro
+        // Autre numéro (seulement avec un ancien relais : sinon, l'argent ne va qu'aux amis)
+        if (!on.socialSeen) {
         Ui.fill(g, Ui.card(), 12, y + 4, Ui.W - 24, 44, 12);
         if (manual) {
             to.draw(g, ctx, 26, y + 17, Ui.W - 110, 20, Ui.font(400, 15), Ui.text());
@@ -260,11 +261,12 @@ public final class BankApp extends App {
             ctx.button(12, y + 4, Ui.W - 24, 44, () -> { manual = true; to.set(""); to.focus(); });
         }
         y += 60;
+        }
         List<Online.Person> friends = friends();
         Ui.text(g, "AMIS", 20, y + 8, Ui.font(400, 11), Ui.text2());
         y += 16;
         if (friends.isEmpty()) {
-            for (String l : Ui.wrap(g, "Ajoute des amis dans Contacts pour leur envoyer des émeraudes en un geste.", Ui.font(400, 12), Ui.W - 40)) {
+            for (String l : Ui.wrap(g, "Tu ne peux envoyer des émeraudes qu'à tes amis. Ajoute-les dans Contacts.", Ui.font(400, 12), Ui.W - 40)) {
                 Ui.text(g, l, 20, y + 16, Ui.font(400, 12), Ui.text2());
                 y += 16;
             }

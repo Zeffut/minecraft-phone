@@ -132,6 +132,9 @@ public final class PhoneOS {
         }
     }
 
+    /** L'OS s'il existe déjà (sans le créer). */
+    public static PhoneOS peek() { return instance; }
+
     public static PhoneOS get() {
         if (instance == null) instance = new PhoneOS();
         return instance;

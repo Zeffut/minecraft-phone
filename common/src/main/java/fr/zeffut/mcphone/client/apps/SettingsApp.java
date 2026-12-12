@@ -11,7 +11,7 @@ import java.util.function.Supplier;
 
 /** Réglages : apparence, fond d'écran, heure, sons, confidentialité, à propos. */
 public final class SettingsApp extends App {
-    private enum Page { MAIN, WALLPAPER, ABOUT, PRIVACY, CHOICE, BLOCKED }
+    private enum Page { MAIN, WALLPAPER, ABOUT, PRIVACY, CHOICE, BLOCKED, STORAGE }
     private Page page = Page.MAIN;
 
     /** Un réglage à choix multiple : clé côté relais, libellé, valeurs possibles et leurs noms, explication. */
@@ -22,25 +22,25 @@ public final class SettingsApp extends App {
         }
     }
 
-    private static final String[] L4 = {"all", "fof", "friends", "nobody"};
-    private static final String[] N4 = {"Tout le monde", "Amis d'amis", "Mes amis", "Personne"};
-    private static final Choice SMS = new Choice("sms", "Messages", "friends", new String[]{"all", "fof", "friends"},
-            new String[]{"Tout le monde", "Amis d'amis", "Mes amis"},
-            "Les autres ne peuvent pas t'écrire directement : leur premier message arrive avec une demande d'ami, que tu acceptes ou non. Tu peux toujours répondre à quelqu'un qui t'a écrit.");
-    private static final Choice CALLS = new Choice("calls", "Appels", "friends", L4, N4,
-            "Qui peut te faire sonner. Les autres entendent que tu n'acceptes pas leurs appels.");
-    private static final Choice VIDEO = new Choice("video", "FaceTime", "friends", L4, N4,
-            "Qui peut t'appeler en vidéo.");
-    private static final Choice MONEY = new Choice("money", "Virements", "friends", L4, N4,
-            "Qui peut t'envoyer des émeraudes à la MineBanque.");
+    // Règle de base : seuls les amis réciproques peuvent communiquer. Ces réglages ne font qu'ajouter des restrictions.
+    private static final String[] LF = {"friends", "nobody"};
+    private static final String[] NF = {"Mes amis", "Personne"};
+    private static final Choice SMS = new Choice("sms", "Messages", "friends", LF, NF,
+            "Seuls tes amis peuvent t'écrire, c'est la règle. « Personne » coupe aussi les messages de tes amis.");
+    private static final Choice CALLS = new Choice("calls", "Appels", "friends", LF, NF,
+            "Seuls tes amis peuvent t'appeler. « Personne » refuse aussi leurs appels.");
+    private static final Choice VIDEO = new Choice("video", "FaceTime", "friends", LF, NF,
+            "Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs FaceTime.");
+    private static final Choice MONEY = new Choice("money", "Virements", "friends", LF, NF,
+            "Seuls tes amis peuvent t'envoyer des émeraudes. « Personne » refuse tous les virements.");
     private static final Choice ADDS = new Choice("adds", "Demandes d'ami", "all", new String[]{"all", "fof", "nobody"},
             new String[]{"Tout le monde", "Amis d'amis", "Personne"},
             "Qui peut t'envoyer une demande d'ami. Avec « Personne », c'est toi qui fais les demandes.");
-    private static final Choice ONLINE = new Choice("online", "Statut en ligne", "friends", L4, N4,
-            "Qui voit le point vert quand tu es connecté.");
+    private static final Choice ONLINE = new Choice("online", "Statut en ligne", "friends", LF, NF,
+            "Qui voit le point vert quand tu es connecté. Jamais les inconnus.");
     private static final Choice NUMBER = new Choice("number", "Mon numéro", "all", new String[]{"all", "friends"},
             new String[]{"Tout le monde", "Mes amis"},
-            "Avec « Mes amis », ton numéro est masqué dans les recherches, les demandes et la liste des joueurs du serveur, et on ne peut plus te trouver en le tapant. Les gens que tu appelles ou à qui tu écris le voient toujours.");
+            "Avec « Mes amis », ton numéro est masqué dans les recherches, les demandes et la liste des joueurs du serveur, et on ne peut plus te trouver en le tapant.");
     private static final Choice PHONE = new Choice("phone", "Téléphone en main", "all", new String[]{"all", "friends", "nobody"},
             new String[]{"Tout le monde", "Mes amis", "Personne"},
             "Qui, sur ton serveur, voit le téléphone dans ta main quand tu le sors.");
@@ -49,6 +49,14 @@ public final class SettingsApp extends App {
     public SettingsApp() { super("settings", "Réglages"); }
 
     @Override public void onOpen() { page = Page.MAIN; }
+
+    /** Ouvre directement Réglages > Stockage. */
+    public void openStorage() {
+        PhoneOS.get().open(id);
+        page = Page.STORAGE;
+        scroll.reset();
+        fr.zeffut.mcphone.client.data.Storage.scan();
+    }
 
     @Override
     public boolean back() {
@@ -67,6 +75,7 @@ public final class SettingsApp extends App {
             case PRIVACY -> renderPrivacy(g, ctx);
             case CHOICE -> renderChoice(g, ctx);
             case BLOCKED -> renderBlocked(g, ctx);
+            case STORAGE -> renderStorage(g, ctx);
         }
     }
 
@@ -132,7 +141,11 @@ public final class SettingsApp extends App {
         linkRow(g, ctx, "wallpaper", Ui.ACCENT, "Fond d'écran", wallpaperName(), () -> { page = Page.WALLPAPER; scroll.reset(); }, false);
         toggleRow(g, ctx, "moon", new Color(0x5E5CE6), "Mode sombre", () -> s.dark, v -> s.dark = v, true);
 
-        section(g, "Général", 3);
+        section(g, "Général", 4);
+        fr.zeffut.mcphone.client.data.Storage.Usage u = fr.zeffut.mcphone.client.data.Storage.last();
+        if (u == null) fr.zeffut.mcphone.client.data.Storage.scan();
+        linkRow(g, ctx, "grid", new Color(0x8E8E93), "Stockage", u == null ? "" : fr.zeffut.mcphone.client.data.Storage.format(u.total()),
+                () -> { page = Page.STORAGE; scroll.reset(); fr.zeffut.mcphone.client.data.Storage.scan(); }, false);
         toggleRow(g, ctx, "clock", new Color(0x8E8E93), "Heure réelle", () -> s.realTime, v -> s.realTime = v, false);
         toggleRow(g, ctx, "bell", Ui.RED, "Notifications", () -> s.notifications, v -> s.notifications = v, false);
         toggleRow(g, ctx, "speaker", Ui.PINK, "Sons des touches", () -> s.clickSounds, v -> s.clickSounds = v, true);
@@ -207,7 +220,7 @@ public final class SettingsApp extends App {
             choiceRow(g, ctx, "call", Ui.GREEN, CALLS, false);
             choiceRow(g, ctx, "video", Ui.GREEN, VIDEO, false);
             choiceRow(g, ctx, "money", new Color(0x30A14E), MONEY, true);
-            note(g, "Anti-spam : par défaut, seuls tes amis t'appellent et t'écrivent directement.");
+            note(g, "Sécurité : personne ne peut te joindre sans être ton ami des deux côtés (demande acceptée). Ici, tu peux restreindre encore.");
 
             section(g, "Amis", 4);
             choiceRow(g, ctx, "user", Ui.ACCENT, ADDS, false);
@@ -227,7 +240,7 @@ public final class SettingsApp extends App {
             section(g, "Appels", 2);
             toggleRow(g, ctx, "bolt", Ui.ORANGE, "Appels directs (HD)", () -> s.directCalls, v -> s.directCalls = v, false);
             toggleRow(g, ctx, "moon", new Color(0x5E5CE6), "Ne pas déranger", () -> s.dnd, v -> s.dnd = v, true);
-            note(g, "Appels directs : avec tes amis, l'appel passe d'ordinateur à ordinateur (meilleure qualité) ; ton ami peut alors voir ton adresse IP. Désactive-le pour tout faire passer par le relais.");
+            note(g, "Appels directs : l'appel avec un ami passe d'ordinateur à ordinateur (meilleure qualité) ; ton ami peut alors voir ton adresse IP. Désactive-le pour tout faire passer par le relais.");
 
             section(g, null, 1);
             linkRow(g, ctx, "block", Ui.RED, "Joueurs bloqués", on.blocked.isEmpty() ? "Aucun" : String.valueOf(on.blocked.size()),
@@ -321,6 +334,135 @@ public final class SettingsApp extends App {
         g.translate(0, scroll.offset());
         g.setClip(clip);
         scroll.setMax(yy + 40, Ui.H);
+    }
+
+    /** Contrôle segmenté façon iOS (dans une carte de 44 de haut). */
+    private void segmented(Graphics2D g, Ctx ctx, String[] labels, int sel, java.util.function.IntConsumer pick) {
+        double x0 = 20, w = Ui.W - 40, h = 30, y = rowY + 7;
+        Ui.fill(g, Ui.dark() ? new Color(0x2C2C2E) : new Color(0xEEEEF0), x0, y, w, h, 9);
+        double cw = w / labels.length;
+        if (sel >= 0) {
+            Ui.fill(g, new Color(0, 0, 0, Ui.dark() ? 60 : 18), x0 + sel * cw + 2, y + 2.6, cw - 4, h - 4, 7.5);
+            Ui.fill(g, Ui.dark() ? new Color(0x636366) : Color.WHITE, x0 + sel * cw + 2, y + 2, cw - 4, h - 4, 7.5);
+        }
+        for (int i = 0; i < labels.length; i++) {
+            if (i > 0 && i != sel && i - 1 != sel) Ui.fill(g, Ui.separator(), x0 + i * cw, y + 8, 0.8, h - 16, 0);
+            Ui.text(g, labels[i], x0 + i * cw + cw / 2, y + 19.5, Ui.font(i == sel ? 600 : 500, 12), Ui.text(), Ui.Align.CENTER);
+            int idx = i;
+            ctx.button(x0 + i * cw, rowY, cw, 44, () -> { pick.accept(idx); PhoneData.save(); PhoneOS.get().click(); });
+        }
+        rowY += 44;
+    }
+
+    private void footer(Graphics2D g, String text) {
+        rowY += 6;
+        for (String l : Ui.wrap(g, text, Ui.font(400, 11), Ui.W - 56)) {
+            Ui.text(g, l, 28, rowY + 10, Ui.font(400, 11), Ui.text2());
+            rowY += 14;
+        }
+    }
+
+    private double cacheFreedT0 = -10;
+
+    private void renderStorage(Graphics2D g, Ctx ctx) {
+        PhoneData.Settings s = PhoneData.get().settings;
+        fr.zeffut.mcphone.client.data.Storage.Usage u = fr.zeffut.mcphone.client.data.Storage.last();
+        Shape clip = g.getClip();
+        g.clip(new Rectangle.Double(0, 40, Ui.W, Ui.H - 40));
+        g.translate(0, -scroll.offset());
+        rowY = header(g, ctx, "Stockage", "Réglages", () -> { page = Page.MAIN; scroll.reset(); }) - 10;
+
+        // Barre d'espace utilisé, comme Réglages > Général > Stockage de l'iPhone.
+        rowY += 10;
+        Ui.fill(g, Ui.card(), 12, rowY, Ui.W - 24, 118, 12);
+        Ui.text(g, "MinePhone", 26, rowY + 26, Ui.font(600, 15), Ui.text());
+        String used = u == null ? "Calcul…" : fr.zeffut.mcphone.client.data.Storage.format(u.total()) + " utilisés";
+        Ui.text(g, used, Ui.W - 26, rowY + 26, Ui.font(400, 12.5f), Ui.text2(), Ui.Align.RIGHT);
+        double bx = 26, bw = Ui.W - 52, by = rowY + 40, bh = 18;
+        Ui.fill(g, Ui.card2(), bx, by, bw, bh, 5);
+        if (u != null && u.total() > 0) {
+            Shape c0 = g.getClip();
+            g.clip(new java.awt.geom.RoundRectangle2D.Double(bx, by, bw, bh, 10, 10));
+            // L'échelle garde chaque catégorie visible (au moins un trait), le reste en gris.
+            double scale = bw * 0.92 / u.total(), x = bx;
+            for (var p : u.parts()) {
+                if (p.bytes() <= 0) continue;
+                double w = Math.max(3, p.bytes() * scale);
+                Ui.fill(g, p.color(), x, by, w, bh, 0);
+                Ui.fill(g, Ui.card(), x + w - 0.8, by, 0.8, bh, 0);
+                x += w;
+            }
+            g.setClip(c0);
+        }
+        double lx = 26, ly = by + bh + 20;
+        Font lf = Ui.font(400, 10.5f);
+        if (u != null) for (var p : u.parts()) {
+            double pw = 12 + Ui.width(g, p.name(), lf);
+            if (lx + pw > Ui.W - 24) { lx = 26; ly += 15; }
+            Ui.circle(g, p.color(), lx + 4, ly - 4, 4);
+            Ui.text(g, p.name(), lx + 12, ly, lf, Ui.text2());
+            lx += pw + 10;
+        }
+        rowY += 118;
+        if (u != null && u.free() > 0) footer(g, "Espace libre sur l'ordinateur : " + fr.zeffut.mcphone.client.data.Storage.format(u.free()) + ".");
+
+        // Détail par catégorie
+        section(g, null, 4);
+        String[] glyphs = {"photos", "image", "comment", "grid"};
+        Color[] colors = {new Color(0xFF9F0A), Ui.GREEN, Ui.ACCENT, new Color(0x8E8E93)};
+        for (int i = 0; i < 4; i++) {
+            var p = u == null ? null : u.parts().get(i);
+            String name = p == null ? new String[]{"Photos", "Médias reçus", "Messages", "Cache"}[i] : p.name();
+            iconBox(g, glyphs[i], colors[i], rowY);
+            Ui.text(g, name, 58, rowY + 21, Ui.font(400, 14), Ui.text());
+            if (p != null) {
+                String sub = i == 2 ? p.files() + (p.files() > 1 ? " messages" : " message") : p.files() + (p.files() > 1 ? " fichiers" : " fichier");
+                Ui.text(g, sub, 58, rowY + 35, Ui.font(400, 10.5f), Ui.text2());
+                Ui.text(g, fr.zeffut.mcphone.client.data.Storage.format(p.bytes()), Ui.W - 26, rowY + 27, Ui.font(400, 13), Ui.text2(), Ui.Align.RIGHT);
+            }
+            if (i == 0) ctx.button(12, rowY, Ui.W - 24, 44, () -> PhoneOS.get().open("gallery"));
+            separator(g, i == 3);
+            rowY += 44;
+        }
+        section(g, null, 1);
+        boolean freed = PhoneOS.get().time() - cacheFreedT0 < 2.5;
+        Ui.text(g, freed ? "Cache vidé" : "Vider le cache", Ui.W / 2.0, rowY + 27, Ui.font(400, 14), freed ? Ui.text2() : Ui.RED, Ui.Align.CENTER);
+        ctx.button(12, rowY, Ui.W - 24, 44, () -> fr.zeffut.mcphone.client.data.Storage.clearCache(n -> {
+            cacheFreedT0 = PhoneOS.get().time();
+            PhoneOS.get().toast(fr.zeffut.mcphone.client.data.Storage.format(n) + " libérés");
+        }));
+        rowY += 44;
+        footer(g, "Têtes de skin, vignettes et photos de messages déjà vues : elles seront retéléchargées au besoin.");
+
+        // Qualité des photos
+        section(g, "Appareil photo", 1);
+        segmented(g, ctx, new String[]{"Efficace", "Haute", "Maximale"}, Math.max(0, Math.min(2, s.photoQuality)), v -> s.photoQuality = v);
+        footer(g, switch (Math.max(0, Math.min(2, s.photoQuality))) {
+            case 0 -> "JPEG 1600 px : environ 250 Ko par photo.";
+            case 1 -> "JPEG 2560 px : environ 700 Ko par photo.";
+            default -> "PNG sans perte en pleine définition : plusieurs Mo par photo.";
+        });
+
+        // Historique des messages
+        section(g, "Conserver les messages et médias", 1);
+        int keep = s.keepDays <= 0 ? 0 : s.keepDays <= 30 ? 2 : 1;
+        segmented(g, ctx, new String[]{"Toujours", "1 an", "30 jours"}, keep, v -> {
+            s.keepDays = v == 0 ? 0 : v == 1 ? 365 : 30;
+            fr.zeffut.mcphone.client.net.Online.get().dropOld();
+            fr.zeffut.mcphone.client.data.Storage.autoClean(true);
+            fr.zeffut.mcphone.client.data.Storage.scan();
+        });
+        footer(g, "Les messages et photos reçues plus anciens sont supprimés automatiquement de ce téléphone.");
+
+        section(g, "Messages", 1);
+        toggleRow(g, ctx, "image", Ui.GREEN, "Télécharger les photos", () -> s.autoDownload, v -> s.autoDownload = v, true);
+        footer(g, s.autoDownload ? "Les photos reçues sont téléchargées automatiquement."
+                : "Les photos reçues s'affichent avec « Toucher pour télécharger ».");
+
+        double contentH = rowY + 40;
+        g.translate(0, scroll.offset());
+        g.setClip(clip);
+        scroll.setMax(contentH, Ui.H);
     }
 
     private void renderAbout(Graphics2D g, Ctx ctx) {

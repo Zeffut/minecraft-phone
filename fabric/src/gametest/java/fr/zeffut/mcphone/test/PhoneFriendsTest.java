@@ -69,11 +69,15 @@ public class PhoneFriendsTest implements FabricClientGameTest {
             ctx.waitTicks(15);
 
             if (a) {
-                // 1) Ann écrit à Ben, qui ne la connaît pas : le message part avec une demande d'ami.
-                ctx.runOnClient(mc -> PhoneNet.send(Map.of("t", "sms", "to", otherNum, "body", "Salut Ben, c'est Ann ! On fait équipe ?")));
-                ctx.waitFor(mc -> Online.get().outgoingTo(otherUuid), 200);
+                // 1) Ann écrit à Ben, qui n'est pas son ami : refusé (règle « amis seulement »).
+                ctx.runOnClient(mc -> PhoneNet.send(Map.of("t", "sms", "to", otherNum, "body", "Salut Ben, c'est Ann !")));
                 ctx.waitFor(mc -> Online.get().recentError() != null, 100);
-                log(role, "SMS retenu : " + ctx.computeOnClient(mc -> Online.get().recentError()));
+                String err = ctx.computeOnClient(mc -> Online.get().recentError());
+                log(role, "SMS refusé : " + err);
+                if (!err.contains("qu'à tes amis")) throw new AssertionError("SMS à un non-ami : " + err);
+                // Puis demande d'ami, comme dans Contacts.
+                ctx.runOnClient(mc -> Online.requestFriend(new Online.Person(otherUuid, "Ben", otherNum, false)));
+                ctx.waitFor(mc -> Online.get().outgoingTo(otherUuid), 200);
                 ctx.runOnClient(mc -> PhoneOS.get().open("contacts"));
                 ctx.waitTicks(20);
                 shot(ctx, role, "01-demande-envoyee");
@@ -82,7 +86,7 @@ public class PhoneFriendsTest implements FabricClientGameTest {
                 ctx.waitFor(mc -> Calls.get().endReason() != null, 200);
                 String why = ctx.computeOnClient(mc -> Calls.get().endReason());
                 log(role, "appel avant amitié : " + why);
-                if (!why.contains("amis")) throw new AssertionError("Appel d'un inconnu aurait dû être refusé : " + why);
+                if (!why.contains("que tes amis")) throw new AssertionError("Appel d'un inconnu aurait dû être refusé : " + why);
                 ctx.waitTicks(5);
                 shot(ctx, role, "02-appel-refuse");
                 ctx.runOnClient(mc -> Calls.get().dismissEnd());
@@ -90,16 +94,14 @@ public class PhoneFriendsTest implements FabricClientGameTest {
             } else {
                 // 2) Ben reçoit la demande (avec le message) et l'accepte.
                 ctx.waitFor(mc -> Online.get().incomingFrom(otherUuid) != null, 600);
-                String note = ctx.computeOnClient(mc -> Online.get().incomingFrom(otherUuid).note());
-                if (!note.contains("On fait équipe")) throw new AssertionError("Message joint absent : " + note);
+                if (ctx.computeOnClient(mc -> Online.get().messages.stream().anyMatch(m -> m.body().contains("Salut Ben")))) throw new AssertionError("Le SMS d'un non-ami est arrivé");
                 ctx.runOnClient(mc -> PhoneOS.get().open("contacts"));
                 ctx.waitTicks(20);
                 shot(ctx, role, "01-demande-recue");
                 await(ctx, "A.sent");
                 ctx.runOnClient(mc -> Online.friendAction("friend_accept", otherUuid));
                 ctx.waitFor(mc -> Online.get().isFriendUuid(otherUuid), 200);
-                ctx.waitFor(mc -> Online.get().messages.stream().anyMatch(m -> m.body().contains("On fait équipe")), 200);
-                log(role, "ami accepté, message remis");
+                log(role, "ami accepté");
                 ctx.waitTicks(20);
                 shot(ctx, role, "02-amis");
                 mark("B.accepted", "1");
@@ -108,6 +110,8 @@ public class PhoneFriendsTest implements FabricClientGameTest {
             if (a) {
                 await(ctx, "B.accepted");
                 ctx.waitFor(mc -> Online.get().isFriendUuid(otherUuid), 200);
+                // Amis : le SMS passe maintenant.
+                ctx.runOnClient(mc -> PhoneNet.send(Map.of("t", "sms", "to", otherNum, "body", "On fait équipe ?")));
                 ctx.runOnClient(mc -> PhoneOS.get().open("contacts"));
                 ctx.waitTicks(30);
                 shot(ctx, role, "03-liste-amis");
@@ -136,6 +140,8 @@ public class PhoneFriendsTest implements FabricClientGameTest {
                 mark("A.paid", String.valueOf(before));
             } else {
                 await(ctx, "A.paid");
+                ctx.waitFor(mc -> Online.get().messages.stream().anyMatch(m -> m.body().contains("On fait équipe")), 200);
+                log(role, "SMS d'un ami reçu");
                 ctx.waitFor(mc -> Online.get().txs.stream().filter(t -> t.incoming() && !t.srcNumber().isEmpty()).count() >= 2, 200);
                 ctx.runOnClient(mc -> PhoneOS.get().open("bank"));
                 ctx.waitTicks(20);

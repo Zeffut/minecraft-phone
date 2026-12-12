@@ -67,8 +67,21 @@ public final class Photos {
         if (LOADING.add(lk)) {
             IO.execute(() -> {
                 try {
+                    // Vignettes : gardées compressées (JPEG ~10 Ko) sur le disque, pour ne pas relire les grandes photos.
+                    File tf = max <= 200 ? new File(Storage.thumbs().toFile(), Integer.toHexString(key.hashCode()) + "_" + f.length() + ".jpg") : null;
+                    if (tf != null && tf.exists()) {
+                        BufferedImage t = ImageIO.read(tf);
+                        if (t != null) { map.put(key, t); return; }
+                    }
                     BufferedImage src = ImageIO.read(f);
-                    if (src != null) map.put(key, scale(src, max));
+                    if (src != null) {
+                        BufferedImage sc = scale(src, max);
+                        map.put(key, sc);
+                        if (tf != null) {
+                            tf.getParentFile().mkdirs();
+                            java.nio.file.Files.write(tf.toPath(), fr.zeffut.mcphone.client.net.Media.jpeg(sc, 0.75f));
+                        }
+                    }
                 } catch (Exception e) {
                     PhoneMod.LOG.debug("Lecture de {} impossible", f, e);
                 } finally {
@@ -92,16 +105,23 @@ public final class Photos {
         return out;
     }
 
+    /** Exécute une tâche lourde (effet de photo…) sur le fil des photos. */
+    public static void background(Runnable r) { IO.execute(r); }
+
     /** Enregistre une photo en tâche de fond ; callback avec le fichier (ou null). */
     public static void save(BufferedImage img, java.util.function.Consumer<File> done) {
         IO.execute(() -> {
             File dir = phoneDir();
             dir.mkdirs();
+            // Qualité (Réglages > Stockage) : efficace = JPEG 1600 px, haute = JPEG 2560 px, maximale = PNG sans perte.
+            int q = PhoneData.get().settings.photoQuality;
+            String ext = q >= 2 ? ".png" : ".jpg";
             String name = new SimpleDateFormat("yyyy-MM-dd_HH.mm.ss").format(new Date());
-            File f = new File(dir, name + ".png");
-            for (int i = 2; f.exists(); i++) f = new File(dir, name + "_" + i + ".png");
+            File f = new File(dir, name + ext);
+            for (int i = 2; f.exists(); i++) f = new File(dir, name + "_" + i + ext);
             try {
-                ImageIO.write(img, "png", f);
+                if (q >= 2) ImageIO.write(img, "png", f);
+                else java.nio.file.Files.write(f.toPath(), fr.zeffut.mcphone.client.net.Media.jpeg(scale(img, q == 0 ? 1600 : 2560), q == 0 ? 0.82f : 0.92f));
                 invalidate();
                 File ff = f;
                 Minecraft.getInstance().execute(() -> done.accept(ff));
