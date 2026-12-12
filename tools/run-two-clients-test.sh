@@ -17,6 +17,8 @@ OUT=build/duo
 rm -rf "$SYNC" "$OUT" /tmp/mcduo-run
 mkdir -p "$SYNC" "$OUT" /tmp/mcduo-run/A /tmp/mcduo-run/B /tmp/mcduo-run/C
 [ "$TRIO" = 1 ] && touch "$SYNC/trio"
+# Écrans virtuels restés d'un lancement interrompu (sinon « Xvfb failed to start »).
+for d in 101 102 103; do pkill -f "Xvfb :$d " 2>/dev/null || true; rm -f /tmp/.X$d-lock /tmp/.X11-unix/X$d; done
 
 # 1. Classes du mod et du test, configuration de lancement (fichier d'arguments de Loom).
 ./gradlew :fabric:classes :fabric:gametestClasses :fabric:configureClientLaunch -q --no-daemon > "$OUT/gradle.log" 2>&1 || { tail -30 "$OUT/gradle.log"; exit 1; }

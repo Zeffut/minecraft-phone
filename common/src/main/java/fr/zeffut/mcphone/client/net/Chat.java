@@ -403,7 +403,8 @@ public final class Chat {
         touch();
         GroupPhotos.put(grp, bytes);
         Path f = groupPhotoFile(grp);
-        IO.execute(() -> { try { Files.createDirectories(f.getParent()); Files.write(f, bytes); } catch (Exception ignored) { } });
+        // Écrit tout de suite (quelques dizaines de Ko) : queueGroupPhoto lit ce fichier juste après.
+        try { Files.createDirectories(f.getParent()); Files.write(f, bytes); } catch (Exception e) { PhoneMod.LOG.warn("Photo du groupe non enregistrée", e); }
     }
 
     // ---- État des envois (affichage) ----------------------------------------------------------------------
