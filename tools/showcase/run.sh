@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Captures Modrinth : relais local (wrangler dev, base neuve) + bots amis + 2 VRAIS clients Fabric sous Xvfb
-# (A = joueur filmé en 1920x1080, B = « Steve » pour le FaceTime). Résultats dans build/showcase/.
+# (A = joueur filmé en 1920x1080, B = « Steve » pour l'appel vidéo). Résultats dans build/showcase/.
 set -e
 cd "$(dirname "$0")/../.."
 ROOT=$PWD

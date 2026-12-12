@@ -1,6 +1,6 @@
 # Minecraft Phone
 
-**Un vrai smartphone dans la main de ton joueur.** Sors-le d'une touche, il apparaît dans ta main avec une animation, et tu continues de voir ton monde autour. Clic droit pour le regarder de près. Messages, appels, FaceTime, photos, musique, banque… tout fonctionne en jeu, en solo comme sur n'importe quel serveur.
+**Un vrai smartphone dans la main de ton joueur.** Sors-le d'une touche, il apparaît dans ta main avec une animation, et tu continues de voir ton monde autour. Clic droit pour le regarder de près. Messages, appels, appels vidéo, photos, musique, banque… tout fonctionne en jeu, en solo comme sur n'importe quel serveur.
 
 ![Le téléphone en main au coucher du soleil](https://raw.githubusercontent.com/Zeffut/minecraft-phone/main/modrinth/visuel-principal-1920x1080.png)
 
@@ -14,9 +14,9 @@ Rien à installer sur le serveur. Le mod marche en solo, sur tous les serveurs, 
 - Conversations et groupes, photos prises en jeu, réactions, accusés de lecture et « écrit… »
 - Balaye une conversation pour la supprimer ou la marquer non lue
 
-**Téléphone et FaceTime**
+**Téléphone et appels vidéo**
 - Appels vocaux, appels de groupe, double appel et messagerie vocale
-- FaceTime : tu vois ce que voit ton ami en jeu, en direct
+- Appel vidéo : tu vois ce que voit ton ami en jeu, en direct
 - Appels directs entre amis quand c'est possible, pour une meilleure qualité
 
 **Amis**

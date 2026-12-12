@@ -10,8 +10,8 @@ Tout est prêt à copier-coller dans le formulaire Modrinth (modrinth.com > Cré
 | URL (slug) | `minecraft-phone` |
 | Type | Mod |
 | Visibilité | Publique (ou Brouillon pour relire avant) |
-| Résumé (FR) | Un vrai smartphone dans la main de ton joueur : messages, appels, FaceTime, photos, musique, banque. 100 % client. |
-| Résumé (EN, conseillé) | A real smartphone in your player's hand: messages, calls, FaceTime, photos, music, banking. 100% client-side. |
+| Résumé (FR) | Un vrai smartphone dans la main de ton joueur : messages, appels, appels vidéo, photos, musique, banque. 100 % client. |
+| Résumé (EN, conseillé) | A real smartphone in your player's hand: messages, calls, video calls, photos, music, banking. 100% client-side. |
 
 Le résumé est limité à 256 caractères ; les deux versions passent.
 
@@ -48,7 +48,7 @@ Le résumé est limité à 256 caractères ; les deux versions passent.
 | 1 | 01-visuel-principal-1920x1080.jpg | Minecraft Phone | A real smartphone in your player's hand (featured image) |
 | 2 | 02-hero-coucher-de-soleil.jpg | In your hand | Take out your phone at sunset, the world keeps going around you |
 | 3 | 03-main-messages-conversation.jpg | Messages | Photos taken in game, reactions and read receipts |
-| 4 | 04-main-facetime.jpg | FaceTime | See what your friend sees in their game, live |
+| 4 | 04-main-facetime.jpg | Video Call | See what your friend sees in their game, live |
 | 5 | 05-zoom-messages-groupe.jpg | Group chats | Group conversations with typing indicator and reactions |
 | 6 | 06-zoom-amis.jpg | Friends | Friend requests, skin heads, online status |
 | 7 | 07-main-appareil-photo.jpg | Camera | Live viewfinder, zoom, Portrait and Pano |
