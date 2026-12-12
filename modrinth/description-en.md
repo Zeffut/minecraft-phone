@@ -12,6 +12,7 @@ Nothing to install on the server. The mod works in singleplayer, on every server
 
 **Messages**
 - Chats and groups, photos taken in game, reactions, read receipts and typing indicator
+- Voice messages: hold the mic to talk
 - Swipe a conversation to delete it or mark it unread
 
 **Phone and video calls**

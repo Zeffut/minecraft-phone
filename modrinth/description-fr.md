@@ -12,6 +12,7 @@ Rien à installer sur le serveur. Le mod marche en solo, sur tous les serveurs, 
 
 **Messages**
 - Conversations et groupes, photos prises en jeu, réactions, accusés de lecture et « écrit… »
+- Messages vocaux : maintiens le micro pour parler
 - Balaye une conversation pour la supprimer ou la marquer non lue
 
 **Téléphone et appels vidéo**

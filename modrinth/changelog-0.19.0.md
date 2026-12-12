@@ -1,9 +1,12 @@
-# 0.16.1
+# 0.19.0
 
 ## Français
 Première version publiée sur Modrinth.
 - Le téléphone parle 20 langues et suit la langue de Minecraft
 - Messages pair-à-pair chiffrés de bout en bout, groupes complets (photo, ajout et retrait de membres)
+- Messages vocaux : maintenir le micro, glisser pour annuler, verrouiller
+- Micro des appels indépendant de Voice Chat (choix du micro), sonneries et son des messages au choix
+- Téléphone utilisable pendant un appel, pastille verte pour y revenir
 - Messages refaits : photos, réactions, accusés de lecture, « écrit… », groupes
 - Amis : demandes à accepter, blocage, page Confidentialité. On ne communique qu'entre amis réciproques
 - MineBanque : virements entre amis, bonus quotidien
@@ -18,6 +21,9 @@ Première version publiée sur Modrinth.
 First release on Modrinth.
 - The phone speaks 20 languages and follows your Minecraft language
 - End-to-end encrypted peer-to-peer messages, full group chats (photo, adding and removing members)
+- Voice messages: hold the mic, slide to cancel, lock
+- Call microphone independent from Voice Chat (pick your mic), choice of ringtones and message sounds
+- Use your phone during a call, green pill to get back to it
 - Messages rebuilt: photos, reactions, read receipts, typing indicator, groups
 - Friends: requests to accept, blocking, Privacy page. Only mutual friends can communicate
 - MineBank: transfers between friends, daily bonus
