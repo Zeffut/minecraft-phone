@@ -1,0 +1,632 @@
+key.category.mcphone.phone|Ponsel
+key.mcphone.toggle|Keluarkan / simpan ponsel
+key.mcphone.focus|Lihat ponsel dari dekat
+0|%d PERMINTAAN PERTEMANAN
+1|%d PERMINTAAN PERTEMANAN
+2|%d ORANG
+3|%d blok
+4|%d blok
+5|%d file
+6|%d file
+7|%d pesan
+8|%d pesan
+9|%d mnt %d dtk
+10|%d catatan
+11|%d catatan
+12|%d pesan baru
+13|%d pesan baru
+14|%d orang ikut mendengarkan
+15|%d orang mendengarkan
+16|%d orang
+17|%d orang ikut mendengarkan
+18|%d orang mendengarkan
+19|%d foto
+20|%d foto
+21|%d lagu
+22|%d lagu ditambahkan ke musikmu
+23|%d lagu
+24|%d lagu ditambahkan ke musikmu
+25|%d lagu
+26|%d lagu
+27|%s: dalam panggilan grup, semua harus berteman
+28|%s: keluarkan ponselmu (%s)
+29|%s: dalam grup, semua harus berteman satu sama lain
+30|%s menghentikan sesi dengar bersama
+31|%s harus menerimanya agar kalian berteman.
+32|%s dikirim ke %s
+33|%s diblokir
+34|%s sedang dalam panggilan lain
+35|%s dan %d lainnya
+36|%s dan %s
+37|%s dikosongkan
+38|%s tidak menerima permintaan pertemanan
+39|%s sedang tidak menerima FaceTime
+40|%s sedang tidak menerima panggilan
+41|%s tidak online
+42|%s tidak tersedia
+43|%s sedang tidak memutar apa pun
+44|%s sedang tidak menerima pesan
+45|%s sedang tidak menerima transfer
+46|%s terpakai
+47|%s “%s”
+48|%s mendengarkan bersamamu
+49|%s sedang mengetik…
+50|+ %d lainnya
+51|+%d zm dari %s
+52|1 tahun
+53|1 foto dipilih
+54|Maksimal 12 orang
+55|30 hari
+56|Maksimal 6 peserta
+57|Menyukai sekali
+58|Menyukai
+59|Menertawakan
+60|Bereaksi pada
+61|Menekankan
+62|TEMAN
+63|Terima
+64|Tanda dibaca
+65|Tanda dibaca nonaktif: lawan bicaramu tidak tahu kapan kamu membaca pesan mereka.
+66|Aktif · favorit diizinkan
+67|Suka sekali
+68|Alamat relay online (kosong = relay resmi)
+69|Tambahkan setidaknya satu penerima
+70|Tambahkan kontak untuk melakukan panggilan video.
+71|Tambahkan kontak untuk mengundang mereka.
+72|Tambahkan lagumu sendiri
+73|Tambah penerima
+74|Tambah
+75|Tambah ke kontak
+76|Tambah ke favorit
+77|Tambah teman
+78|Tambah nomor
+79|Tambah ke panggilan
+80|Ditambahkan ke favorit
+81|Teman
+82|Teman dari teman
+83|Hanya teman
+84|Sudut
+85|Batal
+86|Panggil
+87|Tampilan
+88|Panggilan masuk
+89|Panggilan tak terjawab
+90|Panggilan ditolak
+91|Panggilan berakhir
+92|Panggilan
+93|Panggilan langsung (HD)
+94|Panggilan langsung (kualitas lebih baik)
+95|Panggilan langsung: panggilan dengan teman langsung dari komputer ke komputer (kualitas lebih baik); temanmu bisa melihat alamat IP-mu. Nonaktifkan agar semuanya lewat relay.
+96|Panggilan dan FaceTime peer-to-peer dengan kontakmu: gambar dan suara jauh lebih baik, latensi lebih rendah.
+97|Memanggil…
+98|Tekan lama pesan untuk menghapusnya.
+99|Berhenti
+100|Tips: di Galeri, buka foto lalu ketuk “Wallpaper” untuk memakainya di sini.
+101|Tahan
+102|Tahan & terima
+103|Saat dijalankan, mengunduh versi mod terbaru (GitHub) dan memasangnya saat kamu menutup game.
+104|Tidak ada
+105|Tidak ada panggilan terbaru.
+106|Tidak ada kontak lain.
+107|Tidak ada kontak
+108|Tidak ada favorit
+109|Pemain tidak ditemukan. Ia harus pernah membuka ponselnya setidaknya sekali.
+110|Tidak ada pesan
+111|Tidak ada hasil
+112|Tidak ada aplikasi terbaru
+113|Tidak ada percakapan
+114|Tidak ada yang diputar
+115|Tidak ada catatan
+116|Tidak ada notifikasi
+117|Tidak ada transaksi.
+118|Tidak ada foto
+119|Belum ada foto
+120|Hari ini %s
+121|Fajar
+122|Dimensi lain
+123|Nomor lain
+124|Bersama %s
+125|Bersamamu
+126|Dengan “Temanku”, nomormu disembunyikan di pencarian, permintaan, dan daftar pemain server, dan tak ada yang bisa menemukanmu dengan mengetiknya.
+127|Bank
+128|Rendah
+129|Tukar
+130|Pustaka
+131|Pustaka Aplikasi
+132|Selamat datang di MineBank
+133|Blokir %s
+134|Diblokir
+135|Bonus besok
+136|Bonus hari ini
+137|Bonus hari ini sudah diambil
+138|Bonus harian
+139|Lengan
+140|Tuan rumah memilih musik
+141|Itu kamu!
+142|PERSEGI
+143|LANGIT
+144|KONTAK
+145|Cache
+146|Cache dihapus
+147|Kalkulator
+148|Menghitung…
+149|Kamera
+150|Kamera belakang
+151|Kamera depan
+152|Kamera mati
+153|Panas membara
+154|Tangkapan layar
+155|Pemain ini tidak online
+156|Nomor ini tidak ada
+157|Yang dilihat orang lain
+158|Aplikasi ini hadir dengan pembaruan online ponsel (pesan, panggilan, FaceTime…).
+159|Sesi dengar bersama ini telah berakhir
+160|Memuat…
+161|Chat terbuka: klik dan seret langsung di ponsel, meski ukurannya kecil.
+162|Cari di YouTube
+163|Pilih jumlah
+164|Langit
+165|Langit cerah
+166|Papan tombol
+167|Klik kiri: foto   ·   Gulir: jarak   ·   Klik kanan: kembali
+168|Akun Minecraft
+169|Akun Minecraft belum diverifikasi (%s)
+170|Privasi
+171|Sambungkan ke jaringan ponsel untuk memilih siapa yang bisa menghubungimu. Pilihanmu disimpan online dan mengikutimu di semua PC.
+172|Masuk di tempat lain
+173|Masuk di komputer lain
+174|Menghubungkan ke PC…
+175|Menghubungkan ke jaringan ponsel.
+176|Koneksi ditutup
+177|Koneksi terputus
+178|Menghubungkan…
+179|Simpan pesan dan media
+180|Kontak
+181|Kontrol musik Windows tidak tersedia (PowerShell).
+182|Kontrol musik Windows tidak tersedia.
+183|Percakapan grup (%d orang)
+184|Salin
+185|Disalin
+186|Membuat…
+187|PERMINTAAN TERKIRIM
+188|Permintaan pertemanan terkirim
+189|Permintaan terkirim
+190|Permintaan pertemanan
+191|Sabit akhir
+192|Kuartal akhir
+193|Penerima tidak ditemukan
+194|Album
+195|Jarak
+196|Terkirim
+197|Panggilan tunggu
+198|Pelan-pelan! Terlalu banyak transfer sekaligus, coba lagi sebentar lagi
+199|Buka blokir pemain ini dulu
+200|Buka blokir
+201|Terputus
+202|Mati
+203|Mati: jam mengikuti waktu dalam game.
+204|Gurun
+205|EEEE, d MMMM
+206|EFEK KEDALAMAN
+207|KIRIM KE TEMAN
+208|Hapus
+209|Hemat
+210|Ditahan
+211|Menunggu diterima
+212|Menunggu tuan rumah
+213|Menunggu gambar…
+214|Sedang diputar
+215|Online
+216|Dijeda
+217|Main sendiri, tak ada orang di sekitar. Cari teman lewat nama pengguna di atas.
+218|Mendengarkan bersama %s
+219|Bersama
+220|Cerah
+221|Masuk
+222|Enter untuk menambahkan %s
+223|Mengirim…
+224|Kirim
+225|Kirim %s
+226|Kirim ke…
+227|Terkirim!
+228|Terkirim
+229|Kesalahan
+230|Kesalahan relay: %s
+231|Ruang kosong di komputer ini: %s.
+232|Coba nama lain.
+233|Timur
+234|FAVORIT
+235|Waterpas
+236|FaceTime
+237|FaceTime masuk
+238|Video FaceTime
+239|FaceTime · kamera depan   ·   Klik kanan: kembali ke panggilan
+240|FaceTime…
+241|Favorit
+242|Tutup
+243|Kartu terkirim
+244|File MP3 tidak terbaca
+245|File MP3 kosong
+246|File OGG tidak terbaca (kesalahan %s)
+247|File terlalu besar untuk dibagikan
+248|Akhiri & terima
+249|Lampu kilat
+250|Lampu kilat nyala
+251|Lampu kilat mati
+252|Wallpaper
+253|Wallpaper diganti
+254|Format
+255|Format audio tidak didukung
+256|Format yang didukung: MP3, OGG, WAV
+257|Gabungkan
+258|GPS
+259|Galeri
+260|Cembung awal
+261|Cembung akhir
+262|Seret file MP3 / OGG ke jendela game (ponsel diperbesar), atau taruh di folder.
+263|Kisi
+264|Grup
+265|Grup (%d)
+266|Grup diganti nama
+267|Umum
+268|HA
+269|Atas
+270|Speaker
+271|Tinggi
+272|Waktu game %s
+273|Waktu game: %s · Hari %d
+274|Waktu nyata
+275|Kemarin
+276|Kemarin %s
+277|Offline
+278|Offline: tidak bisa menelepon
+279|Di sini
+280|Tidak bisa mengirim permintaan ke pemain ini
+281|Tidak bisa membaca musik PC.
+282|Kamu tidak bisa membayar dirimu sendiri
+283|Tidak dikenal
+284|Tidak tersedia
+285|Info
+286|Pasang “playerctl” untuk mengontrol musik PC.
+287|Undang temanmu: mereka mendengar musik yang sama denganmu, di saat yang sama, di mana pun mereka berada.
+288|Undang
+289|Diundang
+290|PEMAIN YANG KAMU LIHAT
+291|JPEG 1600 px: sekitar 250 KB per foto.
+292|JPEG 2560 px: sekitar 700 KB per foto.
+293|Pemain
+294|Pemain %s
+295|Pemain tidak ditemukan
+296|Pemain yang diblokir
+297|Uang langsung terkirim. Relay memeriksa setiap transfer: tidak pernah terkirim dua kali, meski koneksi terputus.
+298|Tuan rumah
+299|BULAN
+300|Jalankan Spotify, Deezer, YouTube, atau pemutar apa pun: kamu bisa mengontrolnya dari sini.
+301|Putar lagu atau musik PC-mu
+302|Mulai dengar bersama
+303|Bahasa
+304|Bahasa game
+305|Nomor setiap pemain ada di aplikasi Kontaknya. Ia menerima permintaan pertemanan: setelah diterima, kalian bisa saling mengirim pesan dan menelepon.
+306|Relay online tidak dapat dijangkau.
+307|Relay belum mendukung grup
+308|Relay belum mendukung reaksi
+309|Relay belum menerima foto
+310|Suara tetap di PC-mu. Dalam sesi grup, temanmu melihat apa yang kamu dengarkan.
+311|Pemutar media
+312|Putar
+313|Pemain di server yang sama yang punya mod melihat ponsel di tanganmu.
+314|Pesan lama dan foto yang diterima otomatis dihapus dari ponsel ini.
+315|Foto yang diterima menampilkan “Ketuk untuk mengunduh”.
+316|Foto yang diterima diunduh otomatis.
+317|Batas 200 transfer per hari tercapai
+318|Jauh
+319|Dibaca
+320|Dibaca pukul %s
+321|Sekarang
+322|Tak terjawab
+323|Maksimal
+324|Anggota
+325|Temanku
+326|Laguku
+327|Pesan
+328|Pesan tidak terkirim
+329|Pesan suara
+330|Pesan suara terkirim
+331|Pesan suara tidak terkirim
+332|Kotak suara
+333|Pesan
+334|Mikrofon
+335|Mikrofon mati
+336|MineBank
+337|MinePhone
+338|Minecraft Phone oleh Zeffut. Font Inter (SIL Open Font License).
+339|Pembaruan otomatis
+340|Mode gelap
+341|Ubah layar utama
+342|Model
+343|Saya
+344|Nomorku
+345|Dunia
+346|Jumlah tidak valid
+347|Lagu berikutnya
+348|Dibisukan (Voice Chat)
+349|Musik
+350|Media diterima
+351|Cuaca
+352|Tidak menyukai
+353|NAMA GRUP
+354|Browser
+355|Jangan Ganggu
+356|Salju
+357|Nether · tidak ada sinyal
+358|Nama
+359|Nama grup
+360|Nama titik
+361|Nama dan nomor 10 digit wajib diisi
+362|Tidak
+363|Belum dibaca
+364|Utara
+365|Timur laut
+366|Barat laut
+367|Catatan dihapus
+368|Catatan
+369|Notifikasi
+370|Kontak baru
+371|Pesan baru
+372|Pesan suara baru (%d dtk)
+373|Bulan baru
+374|Catatan baru
+375|Mencoba lagi otomatis.
+376|Malam
+377|Malam cerah
+378|Nomor (06…)
+379|Nomor tidak dikenal
+380|Nomor 10 digit diharapkan
+381|Nomor 10 digit wajib
+382|The Void, tanpa awan
+383|OK
+384|TRANSAKSI
+385|Lautan
+386|Transaksi sudah dipakai
+387|Badai petir
+388|Barat
+389|Ya
+390|Membuka kamera…
+391|Buka
+392|PANO
+393|FOTO
+394|FOTO
+395|PNG lossless resolusi penuh: beberapa MB per foto.
+396|POTRET
+397|PRAKIRAAN PER JAM
+398|Panorama terlalu pendek
+399|Bagikan
+400|Bagikan kartuku
+401|Tidak ada koneksi jaringan
+402|Tidak hujan
+403|Tidak ada jawaban
+404|Relay tidak menjawab. Coba lagi: kamu tidak akan ditagih dua kali.
+405|Tidak ada jaringan
+406|Belum ada teman
+407|Jeda
+408|Tidak ada
+409|Tidak ada orang lain dengan mod di sini.
+410|Belum ada orang lain dengan mod di server ini.
+411|Belum ada yang mendengarkan
+412|Tidak ada. Untuk memblokir pemain, buka kartunya di Kontak. Pemain yang diblokir tidak bisa lagi mengirim pesan, menelepon, membayar, atau menemukanmu, dan tidak diberi tahu.
+413|Foto
+414|Foto kedaluwarsa
+415|Foto dihapus
+416|Foto terlalu besar
+417|Foto
+418|Dataran
+419|Bulan purnama
+420|Hujan
+421|Hujan turun
+422|Posisi horizontal
+423|Posisi tidak dikenal
+424|Posisi vertikal
+425|Untuk apa? (opsional)
+426|Demi keamananmu, hanya temanmu yang bisa mengirim pesan, menelepon, atau membayarmu. Tambahkan mereka di Kontak.
+427|Sabit awal
+428|Kuartal awal
+429|Ambil foto dengan aplikasi Kamera atau tombol F2.
+430|Ambil foto dengan aplikasi Kamera.
+431|Dekat
+432|Nama pengguna tidak valid
+433|Nama pengguna atau nomor
+434|Saat kamu tidak menjawab, temanmu bisa meninggalkan pesan suara.
+435|Siapa yang bisa menghubungiku
+436|Siapa yang bisa mengirimimu permintaan pertemanan. Dengan “Tidak ada”, kamu yang mengirim permintaan.
+437|Siapa yang melihat titik hijau saat kamu online. Orang asing tidak pernah.
+438|Siapa di servermu yang melihat ponsel di tanganmu saat kamu mengeluarkannya.
+439|Keluar dari sesi grup untuk memilih
+440|Keluar
+441|Keluar dari percakapan
+442|TITIK
+443|Tutup telepon
+444|Tengahkan pulau
+445|Mencari lagumu…
+446|Cari
+447|Mencari…
+448|Menyambung ulang ke jaringan…
+449|Tolak
+450|Gabung
+451|Relay
+452|Relay tidak terjangkau
+453|Mengembalikan pengaturan di atas ke bawaan (datamu tetap tersimpan).
+454|Lanjutkan
+455|Titik
+456|Titik %d
+457|Pewaktu
+458|Pewaktu: %d dtk
+459|Pewaktu mati
+460|Hapus teman
+461|Hapus dari favorit
+462|Dihapus dari favorit
+463|Kembali
+464|Tidak ada yang diputar di PC-mu
+465|TERBARU
+466|HASIL
+467|Beri reaksi
+468|Terbaru
+469|Gagal menerima lagu
+470|Menerima lagu… %d %%
+471|Coba lagi
+472|Pengaturan
+473|Atur ulang
+474|Mempertanyakan
+475|SELFIE
+476|SALDO
+477|SARAN
+478|DI SERVER INI
+479|Masukkan nomor
+480|Hanya temanmu yang bisa melakukan panggilan video. “Tidak ada” juga menolak FaceTime mereka.
+481|Hanya temanmu yang bisa meneleponmu. “Tidak ada” juga menolak panggilan mereka.
+482|Hanya temanmu yang bisa mengirimimu zamrud. “Tidak ada” menolak semua transfer.
+483|Hanya temanmu yang bisa mengirimimu pesan, itu aturannya. “Tidak ada” juga memblokir pesan dari temanmu.
+484|Saldo: %s
+485|Saldo tidak cukup
+486|Saldo tidak cukup (%s)
+487|Lagu dibagikan ke grup
+488|Suara keyboard
+489|Keluar
+490|Status online
+491|Penyimpanan
+492|Selatan
+493|Tenggara
+494|Barat daya
+495|Mengikuti bahasa yang dipilih di Minecraft
+496|Hapus
+497|Hapus foto
+498|Hapus kontak
+499|Di PC
+500|Di PC tuan rumah · %s
+501|Di PC · %s
+502|Di PC · %s (judul saja)
+503|Keamanan: tak ada yang bisa menghubungimu tanpa saling berteman (permintaan diterima). Di sini kamu bisa membatasi lebih jauh.
+504|Kartumu telah dikirim ke %s.
+505|Sentuh saat chat
+506|Ukuran di tangan
+507|Ketik nomor 10 digit
+508|Kontakmu melihat alamat IP-mu. Jika koneksi langsung gagal, panggilan lewat relay.
+509|Ketuk pensil di bawah untuk menulis catatan pertamamu.
+510|Ketuk pensil untuk mengirim pesan ke pemain. Nomormu: %s
+511|Ketuk hati di bawah foto untuk menambahkannya di sini.
+512|Ketuk pemain: ia menerima kartumu dan menjadi temanmu dalam satu ketukan.
+513|Ketuk “+ Di sini” untuk menyimpan posisimu.
+514|Ketuk “+” untuk mengundang pemain yang kamu lihat, pemain di servermu, atau siapa pun lewat nama pengguna.
+515|Ketuk lagi untuk konfirmasi
+516|Ketuk untuk mengunduh
+517|Kontrol…
+518|Ketuk tombol rana:
+519|Selamanya
+520|Semua
+521|Semua orang
+522|Terlalu banyak permintaan tertunda: batalkan beberapa
+523|Dapat ditemukan lewat nomor
+524|Dapat ditemukan lewat nama pengguna
+525|Kamu keluar dari grup
+526|Kamu sedang menyiarkan
+527|Kamu tidak lagi di grup ini
+528|Kamu hanya bisa menelepon temanmu. Kirim permintaan pertemanan ke %s dulu.
+529|Kamu hanya bisa mengirim uang ke temanmu
+530|Kamu hanya bisa mengirim zamrud ke temanmu. Tambahkan mereka di Kontak.
+531|Kamu hanya bisa mengundang teman (milikmu dan milik tuan rumah)
+532|Kamu hanya bisa menambahkan temanmu ke grup: %s
+533|Kamu tidak bisa menelepon dirimu sendiri
+534|Kamu bisa mengirim permintaan lagi ke %s besok
+535|Unduh foto
+536|Telepon
+537|Ponsel di tangan
+538|Ponsel disimpan: panggilan, FaceTime, atau musik yang berjalan tetap di layar. Dengan chat terbuka, seret untuk memindahkannya.
+539|Ponsel — pengaturan
+540|Kepala skin, gambar mini, dan foto pesan yang sudah dilihat: akan diunduh ulang bila perlu.
+541|UUID tidak valid
+542|Pemain yang diblokir tidak bisa lagi mengirim pesan, menelepon, membayar, atau menemukanmu. Ia tidak diberi tahu.
+543|Menemukan kesalahan terjemahan? Laporkan di GitHub (Zeffut/minecraft-phone).
+544|Gunakan sebagai wallpaper
+545|Gunakan foto
+546|Versi
+547|Hapus cache
+548|Transfer
+549|Tidak bisa mentransfer ke pemain ini
+550|Transfer diterima
+551|Transfer
+552|Terlihat oleh orang lain
+553|Terlihat di sekitar
+554|Lihat foto
+555|Volume musik
+556|menerima permintaanmu. Sekarang kalian berteman!
+557|panggilan
+558|panggil
+559|kontak
+560|d MMM
+561|d MMMM yyyy
+562|dd/MM HH:mm
+563|dd/MM/yyyy
+564|hapus
+565|tertunda
+566|tertunda…
+567|online
+568|seret file ke sini untuk menambahkan
+569|offline
+570|%d jam lalu
+571|%d mnt lalu
+572|diundang…
+573|tuan rumah
+574|kamera menyala sendiri.
+575|pesan
+576|mikrofon mati
+577|belum dibaca
+578|belum dibaca
+579|nomor tersembunyi
+580|bayar
+581|diterima lewat pesan
+582|mengirimimu kartunya
+583|mengirimimu kartu kontaknya. Buka Kontak untuk menambahkannya.
+584|mengirimimu kartunya. Buka Kontak untuk menerima.
+585|mengajakmu mendengarkan musik bersama
+586|mengajakmu mendengarkan bersama
+587|telepon
+588|sebuah foto
+589|ingin berteman denganmu
+590|“Terlihat di sekitar”: kamu muncul di daftar pemain yang bisa ditambahkan saat bermain di server yang sama. Temanmu selalu bisa menemukanmu.
+591|Kepada %s
+592|Tentang
+593|Diperkirakan ada petir
+594|Dengar bersama berakhir
+595|Dengar bersama
+596|Dengarkan di Spotify
+597|Earpiece
+598|Tulis catatanmu…
+599|Pulau di layar
+600|mendengarkan
+601|mendengarkan “%s”
+602|mengetik…
+603|zm
+604|● LANGSUNG
+Micro introuvable|Mikrofon tidak ditemukan
+Micro indisponible|Mikrofon tidak tersedia
+Lecture impossible : %s|Tidak bisa memutar: %s
+%.0f Ko|%.0f KB
+%d o|%d B
+%.1f Mo|%.1f MB
+%.2f Go|%.2f GB
+%s ajouté|%s ditambahkan
+%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts|%s bukan temanmu: kirim permintaan di Kontak dulu
+%s retiré|%s dikeluarkan
+%s t'a retiré du groupe|%s mengeluarkanmu dari grup
+Ajouter des membres|Tambah anggota
+Envoyer un message|Kirim pesan
+Envoyé|Terkirim
+Non distribué|Tidak terkirim
+Nouvel essai|Mencoba lagi
+Photo de groupe : tous les membres doivent avoir la dernière version du mod|Foto grup: semua anggota perlu versi mod terbaru
+Photo du groupe modifiée|Foto grup diganti
+Retirer du groupe|Keluarkan dari grup
+Tous tes amis sont déjà dans le groupe|Semua temanmu sudah ada di grup
+Un groupe compte %s personnes au plus|Satu grup maksimal %s orang
+Tu ne peux ajouter que tes amis : %s|Kamu hanya bisa menambahkan temanmu: %s
+Message trop long|Pesan terlalu panjang
+%s : impossible de fusionner les appels|%s: panggilan tidak bisa digabung

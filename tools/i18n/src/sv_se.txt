@@ -1,0 +1,632 @@
+key.category.mcphone.phone|Telefon
+key.mcphone.toggle|Ta fram / lägg undan telefonen
+key.mcphone.focus|Titta närmare på telefonen
+0|%d VÄNFÖRFRÅGAN
+1|%d VÄNFÖRFRÅGNINGAR
+2|%d PERSONER
+3|%d block
+4|%d block
+5|%d fil
+6|%d filer
+7|%d meddelande
+8|%d meddelanden
+9|%d min %d s
+10|%d anteckning
+11|%d anteckningar
+12|%d nytt meddelande
+13|%d nya meddelanden
+14|%d person lyssnar med
+15|%d person lyssnar
+16|%d personer
+17|%d personer lyssnar med
+18|%d personer lyssnar
+19|%d bild
+20|%d bilder
+21|%d låt
+22|%d låt tillagd i din musik
+23|%d låtar
+24|%d låtar tillagda i din musik
+25|%d låt
+26|%d låtar
+27|%s: i ett gruppsamtal måste alla vara vänner
+28|%s: ta fram telefonen (%s)
+29|%s: i en grupp måste alla vara vänner med alla
+30|%s avslutade lyssningen
+31|%s måste godkänna den för att ni ska bli vänner.
+32|%s skickat till %s
+33|%s är blockerad
+34|%s är redan i ett samtal
+35|%s och %d till
+36|%s och %s
+37|%s frigjort
+38|%s tar inte emot vänförfrågningar
+39|%s tar inte emot FaceTime just nu
+40|%s tar inte emot samtal just nu
+41|%s är inte online
+42|%s är inte tillgänglig
+43|%s spelar inget just nu
+44|%s tar inte emot meddelanden just nu
+45|%s tar inte emot överföringar just nu
+46|%s använt
+47|%s ”%s”
+48|%s lyssnar med dig
+49|%s skriver…
+50|+ %d till
+51|+%d sm från %s
+52|1 år
+53|1 bild vald
+54|Högst 12 personer
+55|30 dagar
+56|Högst 6 deltagare
+57|Älskade
+58|Gillade
+59|Skrattade åt
+60|Reagerade på
+61|Betonade
+62|VÄNNER
+63|Godkänn
+64|Läskvitton
+65|Läskvitton av: de du pratar med vet inte när du har läst deras meddelanden.
+66|På · favoriter tillåtna
+67|Älskar
+68|Adress till onlinereläet (tomt = officiellt relä)
+69|Lägg till minst en mottagare
+70|Lägg till kontakter för att videosamtala med dem.
+71|Lägg till kontakter för att bjuda in dem.
+72|Lägg till dina egna låtar
+73|Lägg till mottagare
+74|Lägg till
+75|Lägg till i kontakter
+76|Lägg till i favoriter
+77|Lägg till vän
+78|Lägg till nummer
+79|Lägg till i samtal
+80|Tillagd i favoriter
+81|Vänner
+82|Vänners vänner
+83|Endast vänner
+84|Vinkel
+85|Avbryt
+86|Ring
+87|Utseende
+88|Inkommande samtal
+89|Missat samtal
+90|Samtal avvisat
+91|Samtal avslutat
+92|Samtal
+93|Direktsamtal (HD)
+94|Direktsamtal (bättre kvalitet)
+95|Direktsamtal: samtal med en vän går direkt från dator till dator (bättre kvalitet); din vän kan då se din IP-adress. Stäng av för att skicka allt via reläet.
+96|Peer-to-peer-samtal och FaceTime med dina kontakter: mycket bättre bild och ljud, mindre fördröjning.
+97|Ringer…
+98|Håll in ett meddelande för att radera det.
+99|Stopp
+100|Tips: öppna en bild i Galleri och tryck på ”Bakgrund” för att använda den här.
+101|Parkera
+102|Parkera och svara
+103|Laddar ner den senaste versionen av modden (GitHub) vid start och installerar den när du stänger spelet.
+104|Ingen
+105|Inga senaste samtal.
+106|Inga andra kontakter.
+107|Inga kontakter
+108|Inga favoriter
+109|Ingen spelare hittades. Hen måste ha öppnat sin telefon minst en gång.
+110|Inga meddelanden
+111|Inga resultat
+112|Inga senaste appar
+113|Inga konversationer
+114|Inget spelas
+115|Inga anteckningar
+116|Inga notiser
+117|Inga transaktioner.
+118|Inga bilder
+119|Inga bilder än
+120|I dag %s
+121|Gryning
+122|Annan dimension
+123|Annat nummer
+124|Med %s
+125|Med dig
+126|Med ”Mina vänner” döljs ditt nummer i sökningar, förfrågningar och serverns spelarlista, och ingen kan hitta dig genom att skriva det.
+127|Bank
+128|Låg
+129|Växla
+130|Bibliotek
+131|Appbibliotek
+132|Välkommen till MineBank
+133|Blockera %s
+134|Blockerad
+135|Bonus i morgon
+136|Dagens bonus
+137|Bonusen redan hämtad i dag
+138|Daglig bonus
+139|Arm
+140|Värden väljer musiken
+141|Det är du!
+142|KVADRAT
+143|HIMMEL
+144|KONTAKTER
+145|Cache
+146|Cache rensad
+147|Kalkylator
+148|Beräknar…
+149|Kamera
+150|Bakre kamera
+151|Främre kamera
+152|Kamera av
+153|Helvetisk hetta
+154|Skärmbilder
+155|Den här spelaren är inte online
+156|Det här numret finns inte
+157|Vad andra ser
+158|Den här appen kommer med telefonens onlineuppdatering (meddelanden, samtal, FaceTime…).
+159|Den här lyssningen är slut
+160|Laddar…
+161|Chatten öppen: klicka och dra direkt på telefonen, även när den är liten.
+162|Sök på YouTube
+163|Välj ett belopp
+164|Himmel
+165|Klar himmel
+166|Knappsats
+167|Vänsterklick: foto   ·   Scroll: avstånd   ·   Högerklick: tillbaka
+168|Minecraft-konto
+169|Minecraft-konto inte verifierat (%s)
+170|Integritet
+171|Anslut till telefonnätet för att välja vem som kan nå dig. Dina val sparas online och följer med dig på alla dina datorer.
+172|Inloggad någon annanstans
+173|Inloggad på en annan dator
+174|Ansluter till datorn…
+175|Ansluter till telefonnätet.
+176|Anslutningen stängd
+177|Anslutningen bröts
+178|Ansluter…
+179|Spara meddelanden och media
+180|Kontakter
+181|Musikkontroll i Windows inte tillgänglig (PowerShell).
+182|Musikkontroll i Windows inte tillgänglig.
+183|Gruppkonversation (%d personer)
+184|Kopiera
+185|Kopierat
+186|Skapar…
+187|SKICKADE FÖRFRÅGNINGAR
+188|Vänförfrågan skickad
+189|Förfrågan skickad
+190|Vänförfrågningar
+191|Avtagande skära
+192|Sista kvarteret
+193|Mottagaren hittades inte
+194|Album
+195|Avstånd
+196|Levererat
+197|Dubbelsamtal
+198|Lugna ner dig! För många överföringar på en gång, försök igen om en minut
+199|Avblockera den här spelaren först
+200|Avblockera
+201|Frånkopplad
+202|Av
+203|Av: klockan följer tiden i spelet.
+204|Öken
+205|EEEE d MMMM
+206|DJUPEFFEKT
+207|SKICKA TILL EN VÄN
+208|Radera
+209|Snål
+210|Parkerat
+211|Väntar på godkännande
+212|Väntar på värden
+213|Väntar på bild…
+214|Spelas nu
+215|Online
+216|Pausad
+217|Ensam, ingen i närheten. Hitta en vän via användarnamn ovan.
+218|Lyssnar med %s
+219|Tillsammans
+220|Soligt
+221|Inkommande
+222|Enter för att lägga till %s
+223|Skickar…
+224|Skicka
+225|Skicka %s
+226|Skicka till…
+227|Skickat!
+228|Skickat
+229|Fel
+230|Reläfel: %s
+231|Ledigt utrymme på den här datorn: %s.
+232|Prova ett annat namn.
+233|Öst
+234|FAVORITER
+235|Vattenpass
+236|FaceTime
+237|Inkommande FaceTime
+238|FaceTime-video
+239|FaceTime · främre kamera   ·   Högerklick: tillbaka till samtalet
+240|FaceTime…
+241|Favoriter
+242|Stäng
+243|Kort skickat
+244|Oläslig MP3-fil
+245|Tom MP3-fil
+246|Oläslig OGG-fil (fel %s)
+247|Filen är för stor för att delas
+248|Avsluta och svara
+249|Blixt
+250|Blixt på
+251|Blixt av
+252|Bakgrund
+253|Bakgrund ändrad
+254|Format
+255|Ljudformatet stöds inte
+256|Format som stöds: MP3, OGG, WAV
+257|Slå ihop
+258|GPS
+259|Galleri
+260|Tilltagande måne
+261|Avtagande måne
+262|Släpp MP3-/OGG-filer på spelfönstret (inzoomad telefon), eller lägg dem i mappen.
+263|Rutnät
+264|Grupp
+265|Grupp (%d)
+266|Gruppen bytte namn
+267|Allmänt
+268|HA
+269|Upptill
+270|Högtalare
+271|Hög
+272|Speltid %s
+273|Speltid: %s · Dag %d
+274|Verklig tid
+275|I går
+276|I går %s
+277|Offline
+278|Offline: kan inte ringa
+279|Här
+280|Kan inte skicka förfrågan till den här spelaren
+281|Kan inte läsa datorns musik.
+282|Du kan inte betala dig själv
+283|Okänd
+284|Ej tillgänglig
+285|Info
+286|Installera ”playerctl” för att styra datorns musik.
+287|Bjud in dina vänner: de hör samma musik som du, i samma ögonblick, var de än är.
+288|Bjud in
+289|Inbjuden
+290|SPELARE DU TITTAR PÅ
+291|JPEG 1600 px: cirka 250 kB per bild.
+292|JPEG 2560 px: cirka 700 kB per bild.
+293|Spelare
+294|Spelare %s
+295|Spelaren hittades inte
+296|Blockerade spelare
+297|Pengarna skickas direkt. Reläet kontrollerar varje överföring: aldrig dubbelt skickat, även om anslutningen bryts.
+298|Värden
+299|MÅNE
+300|Starta Spotify, Deezer, YouTube eller valfri spelare: du kan styra den härifrån.
+301|Spela en låt eller datorns musik
+302|Starta en lyssning
+303|Språk
+304|Spelets språk
+305|Varje spelares nummer visas i hens Kontakter-app. Hen får en vänförfrågan: när hen godkänner den kan ni skriva och ringa varandra.
+306|Onlinereläet går inte att nå.
+307|Reläet stöder inte grupper än
+308|Reläet stöder inte reaktioner än
+309|Reläet tar inte emot bilder än
+310|Ljudet stannar på din dator. I en grupplyssning ser dina vänner vad du lyssnar på.
+311|Mediaspelare
+312|Spela
+313|Spelare på samma server som har modden ser telefonen i din hand.
+314|Äldre meddelanden och mottagna bilder raderas automatiskt från den här telefonen.
+315|Mottagna bilder visar ”Tryck för att ladda ner”.
+316|Mottagna bilder laddas ner automatiskt.
+317|Gränsen på 200 överföringar per dag nådd
+318|Långt
+319|Läst
+320|Läst %s
+321|Nu
+322|Missat
+323|Maximal
+324|Medlemmar
+325|Mina vänner
+326|Mina låtar
+327|Meddelande
+328|Meddelandet levererades inte
+329|Röstmeddelande
+330|Röstmeddelande skickat
+331|Röstmeddelande levererades inte
+332|Röstbrevlåda
+333|Meddelanden
+334|Mikrofon
+335|Mikrofon av
+336|MineBank
+337|MinePhone
+338|Minecraft Phone av Zeffut. Typsnittet Inter (SIL Open Font License).
+339|Automatiska uppdateringar
+340|Mörkt läge
+341|Redigera hemskärmen
+342|Modell
+343|Jag
+344|Mitt nummer
+345|Värld
+346|Ogiltigt belopp
+347|Nästa låt
+348|Ljud av (Voice Chat)
+349|Musik
+350|Mottagna media
+351|Väder
+352|Ogillade
+353|GRUPPNAMN
+354|Webbläsare
+355|Stör ej
+356|Snö
+357|Nether · ingen täckning
+358|Namn
+359|Gruppnamn
+360|Punktens namn
+361|Namn och 10-siffrigt nummer krävs
+362|Nej
+363|Olästa
+364|Norr
+365|Nordost
+366|Nordväst
+367|Anteckning raderad
+368|Anteckningar
+369|Notiser
+370|Ny kontakt
+371|Nytt meddelande
+372|Nytt röstmeddelande (%d s)
+373|Nymåne
+374|Ny anteckning
+375|Försöker igen automatiskt.
+376|Natt
+377|Klar natt
+378|Nummer (06…)
+379|Okänt nummer
+380|10-siffrigt nummer förväntas
+381|10-siffrigt nummer krävs
+382|The Void, molnfritt
+383|OK
+384|TRANSAKTIONER
+385|Hav
+386|Transaktionen redan använd
+387|Åska
+388|Väst
+389|Ja
+390|Öppnar kameran…
+391|Öppna
+392|PANO
+393|FOTO
+394|BILDER
+395|Förlustfri PNG i full upplösning: flera MB per bild.
+396|PORTRÄTT
+397|PROGNOS TIMME FÖR TIMME
+398|Panoramat är för kort
+399|Dela
+400|Dela mitt kort
+401|Ingen nätverksanslutning
+402|Inget regn
+403|Inget svar
+404|Inget svar från reläet. Försök igen: du debiteras inte två gånger.
+405|Inget nät
+406|Inga vänner än
+407|Paus
+408|Ingen
+409|Ingen annan med modden här.
+410|Ingen annan med modden på den här servern än.
+411|Ingen lyssnar än
+412|Ingen. Öppna en spelares kort i Kontakter för att blockera hen. En blockerad spelare kan inte längre skriva, ringa, betala eller hitta dig, och får ingen notis.
+413|Foto
+414|Bilden har gått ut
+415|Bild raderad
+416|Bilden är för stor
+417|Bilder
+418|Slätter
+419|Fullmåne
+420|Regn
+421|Regnigt
+422|Horisontell position
+423|Okänd position
+424|Vertikal position
+425|För vad? (valfritt)
+426|För din säkerhet kan bara dina vänner skriva, ringa eller betala dig. Lägg till dem i Kontakter.
+427|Tilltagande skära
+428|Första kvarteret
+429|Ta bilder med Kamera-appen eller F2-tangenten.
+430|Ta bilder med Kamera-appen.
+431|Nära
+432|Ogiltigt användarnamn
+433|Användarnamn eller nummer
+434|När du inte svarar kan dina vänner lämna ett röstmeddelande.
+435|Vem kan nå mig
+436|Vem som kan skicka vänförfrågningar till dig. Med ”Ingen” är det du som skickar förfrågningar.
+437|Vem som ser den gröna pricken när du är online. Aldrig främlingar.
+438|Vem på din server som ser telefonen i din hand när du tar fram den.
+439|Lämna grupplyssningen för att välja
+440|Lämna
+441|Lämna konversationen
+442|PUNKTER
+443|Lägg på
+444|Centrera ön
+445|Letar efter dina låtar…
+446|Sök
+447|Söker…
+448|Återansluter till nätet…
+449|Avvisa
+450|Gå med
+451|Relä
+452|Reläet går inte att nå
+453|Återställer inställningarna ovan till standard (dina data behålls).
+454|Fortsätt
+455|Punkt
+456|Punkt %d
+457|Självutlösare
+458|Självutlösare: %d s
+459|Självutlösare av
+460|Ta bort vän
+461|Ta bort från favoriter
+462|Borttagen från favoriter
+463|Tillbaka
+464|Inget spelas på din dator
+465|SENASTE
+466|RESULTAT
+467|Reagera
+468|Senaste
+469|Det gick inte att ta emot låten
+470|Tar emot låten… %d %%
+471|Försök igen
+472|Inställningar
+473|Återställ
+474|Undrade över
+475|SELFIE
+476|SALDO
+477|FÖRSLAG
+478|PÅ DEN HÄR SERVERN
+479|Ange ett nummer
+480|Bara dina vänner kan videosamtala dig. ”Ingen” avvisar även deras FaceTime-samtal.
+481|Bara dina vänner kan ringa dig. ”Ingen” avvisar även deras samtal.
+482|Bara dina vänner kan skicka smaragder till dig. ”Ingen” avvisar alla överföringar.
+483|Bara dina vänner kan skriva till dig, det är regeln. ”Ingen” blockerar även meddelanden från dina vänner.
+484|Saldo: %s
+485|Otillräckligt saldo
+486|Otillräckligt saldo (%s)
+487|Låt delad med gruppen
+488|Tangentklick
+489|Utgående
+490|Onlinestatus
+491|Lagring
+492|Syd
+493|Sydost
+494|Sydväst
+495|Följer språket som valts i Minecraft
+496|Radera
+497|Radera bild
+498|Radera kontakt
+499|På datorn
+500|På värdens dator · %s
+501|På datorn · %s
+502|På datorn · %s (bara titel)
+503|Säkerhet: ingen kan nå dig utan att ni är vänner åt båda hållen (förfrågan godkänd). Här kan du begränsa ännu mer.
+504|Ditt kort skickades till %s.
+505|Tryck i chatten
+506|Storlek i handen
+507|Ange ett 10-siffrigt nummer
+508|Din kontakt ser din IP-adress. Om direktanslutningen misslyckas går samtalet via reläet.
+509|Tryck på pennan längst ner för att skriva din första anteckning.
+510|Tryck på pennan för att skriva till en spelare. Ditt nummer: %s
+511|Tryck på hjärtat under en bild för att lägga till den här.
+512|Tryck på en spelare: hen får ditt kort och blir din vän med ett tryck.
+513|Tryck på ”+ Här” för att spara din position.
+514|Tryck på ”+” för att bjuda in spelaren du tittar på, de på din server eller vem som helst via användarnamn.
+515|Tryck igen för att bekräfta
+516|Tryck för att ladda ner
+517|Kontroller…
+518|Tryck på avtryckaren:
+519|För alltid
+520|Alla
+521|Alla
+522|För många väntande förfrågningar: avbryt några
+523|Sökbar via nummer
+524|Sökbar via användarnamn
+525|Du lämnade gruppen
+526|Du sänder
+527|Du är inte längre med i den här gruppen
+528|Du kan bara ringa dina vänner. Skicka först en vänförfrågan till %s.
+529|Du kan bara skicka pengar till dina vänner
+530|Du kan bara skicka smaragder till dina vänner. Lägg till dem i Kontakter.
+531|Du kan bara bjuda in vänner (dina och värdens)
+532|Du kan bara lägga till dina vänner i en grupp: %s
+533|Du kan inte ringa dig själv
+534|Du kan skicka en ny förfrågan till %s i morgon
+535|Ladda ner bilder
+536|Telefon
+537|Telefon i handen
+538|Telefonen undanlagd: ett pågående samtal, FaceTime eller musik stannar på skärmen. Med chatten öppen kan du dra för att flytta det.
+539|Telefon — inställningar
+540|Skinhuvuden, miniatyrer och redan visade bilder från meddelanden: de laddas ner igen vid behov.
+541|Ogiltigt UUID
+542|En blockerad spelare kan inte längre skriva, ringa, betala eller hitta dig. Hen får ingen notis.
+543|Hittat ett översättningsfel? Rapportera det på GitHub (Zeffut/minecraft-phone).
+544|Använd som bakgrund
+545|Använd bild
+546|Version
+547|Rensa cache
+548|Överföring
+549|Kan inte skicka en överföring till den här spelaren
+550|Överföring mottagen
+551|Överföringar
+552|Synlig för andra
+553|Synlig i närheten
+554|Visa bild
+555|Musikvolym
+556|godkände din förfrågan. Nu är ni vänner!
+557|samtal
+558|ring
+559|kontakt
+560|d MMM
+561|d MMMM yyyy
+562|dd/MM HH:mm
+563|yyyy-MM-dd
+564|radera
+565|väntar
+566|väntar…
+567|online
+568|släpp filer här för att lägga till dem
+569|offline
+570|för %d h sedan
+571|för %d min sedan
+572|inbjuden…
+573|värden
+574|kameran slås på av sig själv.
+575|meddelande
+576|mikrofon av
+577|oläst
+578|olästa
+579|dolt nummer
+580|betala
+581|mottaget i ett meddelande
+582|skickar sitt kort till dig
+583|skickar sitt kontaktkort till dig. Öppna Kontakter för att lägga till det.
+584|skickar sitt kort till dig. Öppna Kontakter för att godkänna.
+585|bjuder in dig att lyssna på musik tillsammans
+586|bjuder in dig att lyssna tillsammans
+587|telefon
+588|en bild
+589|vill bli din vän
+590|”Synlig i närheten”: du syns i listan över spelare att lägga till när ni spelar på samma server. Dina vänner kan alltid hitta dig.
+591|Till %s
+592|Om
+593|Blixtar väntas
+594|Lyssningen är slut
+595|Lyssna tillsammans
+596|Lyssna på Spotify
+597|Hörlur
+598|Skriv din anteckning…
+599|Ö på skärmen
+600|lyssnar
+601|lyssnar på ”%s”
+602|skriver…
+603|sm
+604|● LIVE
+Micro introuvable|Mikrofonen hittades inte
+Micro indisponible|Mikrofonen är inte tillgänglig
+Lecture impossible : %s|Kan inte spela: %s
+%.0f Ko|%.0f kB
+%d o|%d B
+%.1f Mo|%.1f MB
+%.2f Go|%.2f GB
+%s ajouté|%s tillagd
+%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts|%s är inte din vän: skicka först en förfrågan i Kontakter
+%s retiré|%s borttagen
+%s t'a retiré du groupe|%s tog bort dig från gruppen
+Ajouter des membres|Lägg till medlemmar
+Envoyer un message|Skicka meddelande
+Envoyé|Skickat
+Non distribué|Inte levererat
+Nouvel essai|Försöker igen
+Photo de groupe : tous les membres doivent avoir la dernière version du mod|Gruppbild: alla medlemmar behöver den senaste versionen av modden
+Photo du groupe modifiée|Gruppbild ändrad
+Retirer du groupe|Ta bort från gruppen
+Tous tes amis sont déjà dans le groupe|Alla dina vänner är redan i gruppen
+Un groupe compte %s personnes au plus|En grupp kan ha högst %s personer
+Tu ne peux ajouter que tes amis : %s|Du kan bara lägga till dina vänner: %s
+Message trop long|Meddelandet är för långt
+%s : impossible de fusionner les appels|%s: kan inte slå ihop samtalen

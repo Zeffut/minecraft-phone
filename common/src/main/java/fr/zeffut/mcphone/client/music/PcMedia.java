@@ -1,5 +1,7 @@
 package fr.zeffut.mcphone.client.music;
 
+import fr.zeffut.mcphone.client.ui.I18n;
+
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import fr.zeffut.mcphone.PhoneMod;
@@ -112,7 +114,7 @@ public final class PcMedia {
             backend.run(this);
         } catch (Exception e) {
             PhoneMod.LOG.info("Musique du PC indisponible : {}", e.toString());
-            if (problem == null) problem = "Impossible de lire la musique du PC.";
+            if (problem == null) problem = I18n.N_("Impossible de lire la musique du PC.");
         } finally {
             ready = false;
             backend.stop();
@@ -170,12 +172,12 @@ public final class PcMedia {
         if (s.contains("brave")) return "Brave";
         if (s.contains("deezer")) return "Deezer";
         if (s.contains("vlc")) return "VLC";
-        if (s.contains("zunemusic") || s.contains("media player")) return "Lecteur multimédia";
+        if (s.contains("zunemusic") || s.contains("media player")) return I18n.tr("Lecteur multimédia");
         if (s.contains("applemusic") || s.equals("music")) return "Apple Music";
         if (s.contains("tidal")) return "TIDAL";
         if (s.contains("discord")) return "Discord";
         // Applis web / navigateurs identifiés par un code haché (ex. F0DC299D809B9700).
-        if (id.matches("[0-9A-Fa-f]{12,}")) return "Navigateur";
+        if (id.matches("[0-9A-Fa-f]{12,}")) return I18n.tr("Navigateur");
         String n = id.replaceAll("(?i)\\.exe$", "");
         int bang = n.indexOf('!');
         if (bang > 0) n = n.substring(0, bang);
@@ -241,7 +243,7 @@ public final class PcMedia {
                     if (!line.startsWith("{")) continue;
                     JsonObject o;
                     try { o = JsonParser.parseString(line).getAsJsonObject(); } catch (Exception e) { continue; }
-                    if (o.has("error")) { m.fail("Contrôle de la musique Windows indisponible."); continue; }
+                    if (o.has("error")) { m.fail(I18n.N_("Contrôle de la musique Windows indisponible.")); continue; }
                     if (o.has("ready")) { m.ready = true; continue; }
                     if (o.has("none")) { m.publish(null); continue; }
                     State s = new State(str(o, "app"), str(o, "title"), str(o, "artist"), str(o, "album"),
@@ -255,7 +257,7 @@ public final class PcMedia {
             } finally {
                 p.destroy();
             }
-            if (p.waitFor() != 0 && !m.ready && m.wanted()) m.fail("Contrôle de la musique Windows indisponible (PowerShell).");
+            if (p.waitFor() != 0 && !m.ready && m.wanted()) m.fail(I18n.N_("Contrôle de la musique Windows indisponible (PowerShell)."));
         }
 
         @Override
@@ -303,7 +305,7 @@ public final class PcMedia {
         public void run(PcMedia m) throws Exception {
             if (playerctl == null) playerctl = exec(2000, "playerctl", "--version") != null;
             if (!playerctl && exec(2000, "gdbus", "help") == null) {
-                m.fail("Installe « playerctl » pour contrôler la musique du PC.");
+                m.fail(I18n.N_("Installe « playerctl » pour contrôler la musique du PC."));
                 return;
             }
             while (m.wanted()) {

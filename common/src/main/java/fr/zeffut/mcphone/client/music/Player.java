@@ -283,7 +283,7 @@ public final class Player {
                 }
             } catch (Exception e) {
                 PhoneMod.LOG.warn("Lecture impossible de {} : {}", t.title, e.toString());
-                if (alive()) error = "Lecture impossible : " + (e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
+                if (alive()) error = fr.zeffut.mcphone.client.ui.I18n.tr("Lecture impossible : %s", e.getMessage() == null ? e.getClass().getSimpleName() : e.getMessage());
                 ended = false;
                 if (alive()) paused = true;
             } finally {

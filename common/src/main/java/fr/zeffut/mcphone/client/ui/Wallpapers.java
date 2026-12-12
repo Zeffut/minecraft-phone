@@ -10,7 +10,7 @@ import java.io.File;
 /** Fonds d'écran : 6 fonds intégrés ou une photo de la galerie. */
 public final class Wallpapers {
     public static final int COUNT = 6;
-    public static final String[] NAMES = {"Plaines", "Nuit", "Désert", "Océan", "Ciel", "Aurore"};
+    public static final String[] NAMES = {I18n.N_("Plaines"), I18n.N_("Nuit"), I18n.N_("Désert"), I18n.N_("Océan"), I18n.N_("Ciel"), I18n.N_("Aurore")};
     private static final boolean[] DARK = {false, true, false, true, false, false};
 
     private static String photoPath = "";

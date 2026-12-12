@@ -1,4 +1,7 @@
 package fr.zeffut.mcphone.client.apps;
+import static fr.zeffut.mcphone.client.ui.I18n.trn;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
+import static fr.zeffut.mcphone.client.ui.I18n.N_;
 
 import fr.zeffut.mcphone.client.data.PhoneData;
 import fr.zeffut.mcphone.client.ui.*;
@@ -16,8 +19,8 @@ public final class NotesApp extends App {
     private final TextField field = new TextField(true);
 
     public NotesApp() {
-        super("notes", "Notes");
-        field.placeholder = "Écris ta note…";
+        super("notes", N_("Notes"));
+        field.placeholder = N_("Écris ta note…");
         field.maxLength = 5000;
         field.onChange = () -> {
             if (editing != null) { editing.text = field.text; editing.updated = System.currentTimeMillis(); PhoneData.save(); }
@@ -51,7 +54,7 @@ public final class NotesApp extends App {
 
     @Override
     public java.util.List<Shortcut> shortcuts() {
-        return java.util.List.of(new Shortcut("Nouvelle note", "edit", () -> { PhoneOS.get().open(id); newNote(); }));
+        return java.util.List.of(new Shortcut(tr("Nouvelle note"), "edit", () -> { PhoneOS.get().open(id); newNote(); }));
     }
 
     private void edit(PhoneData.Note n) {
@@ -71,12 +74,12 @@ public final class NotesApp extends App {
         Shape clip = g.getClip();
         g.clip(new Rectangle.Double(0, 40, Ui.W, Ui.H - 40));
         g.translate(0, -scroll.offset());
-        double y = header(g, ctx, "Notes", null, null);
+        double y = header(g, ctx, tr("Notes"), null, null);
         if (notes.isEmpty()) {
-            empty(g, "Aucune note", "Touche le crayon en bas pour écrire ta première note.", y + 120);
+            empty(g, tr("Aucune note"), tr("Touche le crayon en bas pour écrire ta première note."), y + 120);
         } else {
             Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, notes.size() * 58, 12);
-            SimpleDateFormat df = new SimpleDateFormat("dd/MM HH:mm");
+            SimpleDateFormat df = new SimpleDateFormat(tr("dd/MM HH:mm"));
             for (int i = 0; i < notes.size(); i++) {
                 PhoneData.Note n = notes.get(i);
                 double ry = y + i * 58;
@@ -89,7 +92,7 @@ public final class NotesApp extends App {
                 Ui.text(g, Ui.ellipsize(g, sub, Ui.font(400, 12), 230), 26, ry + 43, Ui.font(400, 12), Ui.text2());
                 if (i < notes.size() - 1) Ui.fill(g, Ui.separator(), 26, ry + 57.5, Ui.W - 38, 0.7, 0);
                 ctx.button(12, ry, Ui.W - 24, 58, () -> edit(n));
-                ctx.longPress(12, ry, Ui.W - 24, 58, () -> { PhoneData.get().notes.remove(n); PhoneData.save(); PhoneOS.get().toast("Note supprimée"); });
+                ctx.longPress(12, ry, Ui.W - 24, 58, () -> { PhoneData.get().notes.remove(n); PhoneData.save(); PhoneOS.get().toast(tr("Note supprimée")); });
             }
         }
         double contentH = y + notes.size() * 58 + 80 + scroll.offset() * 0;
@@ -98,7 +101,7 @@ public final class NotesApp extends App {
         scroll.setMax(contentH, Ui.H);
         // Barre du bas
         Ui.fill(g, Ui.alpha(Ui.bg(), 0.94), 0, Ui.H - 56, Ui.W, 56, 0);
-        Ui.text(g, notes.size() + (notes.size() > 1 ? " notes" : " note"), Ui.W / 2.0, Ui.H - 28, Ui.font(400, 11), Ui.text2(), Ui.Align.CENTER);
+        Ui.text(g, trn(notes.size(), "%d note", "%d notes"), Ui.W / 2.0, Ui.H - 28, Ui.font(400, 11), Ui.text2(), Ui.Align.CENTER);
         Ui.glyph(g, "edit", Ui.ORANGE, Ui.W - 44, Ui.H - 46, 24);
         ctx.button(Ui.W - 56, Ui.H - 56, 56, 46, this::newNote);
     }
@@ -107,12 +110,12 @@ public final class NotesApp extends App {
         Ui.fill(g, Ui.card(), 0, 0, Ui.W, Ui.H, 0);
         double top = 44;
         Ui.glyph(g, "back", Ui.ORANGE, 6, top + 4, 18);
-        Ui.text(g, "Notes", 24, top + 18, Ui.font(400, 14), Ui.ORANGE);
+        Ui.text(g, tr("Notes"), 24, top + 18, Ui.font(400, 14), Ui.ORANGE);
         ctx.button(0, top - 4, 90, 32, this::closeEditor);
         Ui.glyph(g, "trash", Ui.ORANGE, Ui.W - 36, top + 3, 20);
         ctx.button(Ui.W - 46, top - 4, 46, 32, () -> { editing.text = ""; closeEditor(); });
         if (field.focused()) {
-            Ui.text(g, "OK", Ui.W - 56, top + 18, Ui.font(600, 14), Ui.ORANGE, Ui.Align.RIGHT);
+            Ui.text(g, tr("OK"), Ui.W - 56, top + 18, Ui.font(600, 14), Ui.ORANGE, Ui.Align.RIGHT);
             ctx.button(Ui.W - 90, top - 4, 40, 32, () -> PhoneOS.get().focus = null);
         }
         double y0 = top + 38;

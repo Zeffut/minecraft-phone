@@ -1,4 +1,5 @@
 package fr.zeffut.mcphone.client.ui;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
 
 import java.awt.*;
 import java.time.LocalDate;
@@ -12,7 +13,6 @@ final class NotificationCenter {
     record Item(String app, String title, String body, long at) {}
 
     static final List<Item> history = new ArrayList<>();
-    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("EEEE d MMMM", Locale.FRENCH);
 
     private NotificationCenter() {}
 
@@ -32,18 +32,18 @@ final class NotificationCenter {
         Ui.fill(g, new Color(8, 10, 18, 170), 0, 0, Ui.W, Ui.H, 0);
         c.button(0, 0, Ui.W, Ui.H, () -> {}); // absorbe les clics
 
-        String date = LocalDate.now().format(DATE);
+        String date = LocalDate.now().format(DateTimeFormatter.ofPattern(I18n.tr("EEEE d MMMM"), I18n.locale()));
         date = Character.toUpperCase(date.charAt(0)) + date.substring(1);
         Ui.text(g, date, Ui.W / 2.0, 78, Ui.font(600, 15), new Color(255, 255, 255, 220), Ui.Align.CENTER);
         Ui.text(g, os.clock(), Ui.W / 2.0, 150, Ui.font(700, 72), Color.WHITE, Ui.Align.CENTER);
 
         double y = 188;
         if (history.isEmpty()) {
-            Ui.text(g, "Aucune notification", Ui.W / 2.0, y + 40, Ui.font(600, 14), new Color(255, 255, 255, 200), Ui.Align.CENTER);
+            Ui.text(g, tr("Aucune notification"), Ui.W / 2.0, y + 40, Ui.font(600, 14), new Color(255, 255, 255, 200), Ui.Align.CENTER);
         } else {
-            Ui.text(g, "Notifications", 18, y + 10, Ui.font(700, 17), Color.WHITE);
+            Ui.text(g, tr("Notifications"), 18, y + 10, Ui.font(700, 17), Color.WHITE);
             Ui.fill(g, new Color(255, 255, 255, 60), Ui.W - 74, y - 6, 58, 24, 12);
-            Ui.text(g, "Effacer", Ui.W - 45, y + 10, Ui.font(600, 11), Color.WHITE, Ui.Align.CENTER);
+            Ui.text(g, tr("Effacer"), Ui.W - 45, y + 10, Ui.font(600, 11), Color.WHITE, Ui.Align.CENTER);
             c.button(Ui.W - 78, y - 10, 66, 32, () -> { history.clear(); PhoneOS.get().click(); });
             y += 26;
             int shown = 0;
@@ -62,7 +62,7 @@ final class NotificationCenter {
                 shown++;
             }
             if (shown < history.size()) {
-                Ui.text(g, "+ " + (history.size() - shown) + " autres", Ui.W / 2.0, y + 14, Ui.font(600, 12), new Color(255, 255, 255, 200), Ui.Align.CENTER);
+                Ui.text(g, tr("+ %d autres", history.size() - shown), Ui.W / 2.0, y + 14, Ui.font(600, 12), new Color(255, 255, 255, 200), Ui.Align.CENTER);
             }
         }
         Ui.fill(g, Color.WHITE, Ui.W / 2.0 - 50, Ui.H - 9, 100, 4.5, 2.25);
@@ -73,7 +73,7 @@ final class NotificationCenter {
     private static String ago(long at) {
         long s = (System.currentTimeMillis() - at) / 1000;
         if (s < 60) return "maintenant";
-        if (s < 3600) return "il y a " + s / 60 + " min";
-        return "il y a " + s / 3600 + " h";
+        if (s < 3600) return tr("il y a %d min", s / 60);
+        return tr("il y a %d h", s / 3600);
     }
 }

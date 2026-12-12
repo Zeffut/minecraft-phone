@@ -1,4 +1,6 @@
 package fr.zeffut.mcphone.client.apps;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
+import static fr.zeffut.mcphone.client.ui.I18n.N_;
 
 import fr.zeffut.mcphone.client.CameraLens;
 import fr.zeffut.mcphone.client.FrameGrabber;
@@ -25,7 +27,7 @@ import java.util.function.Consumer;
  * toute seule), réglages (chevron) : flash, format 4:3 / 16:9, retardateur, grille, distance et angle du selfie.
  */
 public final class CameraApp extends App {
-    private static final String[] MODES = {"CARRÉ", "PHOTO", "PORTRAIT", "PANO"};
+    private static final String[] MODES = {N_("CARRÉ"), N_("PHOTO"), N_("PORTRAIT"), N_("PANO")};
     private static final int SQUARE = 0, PHOTO = 1, PORTRAIT = 2, PANO = 3;
     private int mode = PHOTO;
     private double modeAnim = PHOTO, modeDrag;
@@ -61,7 +63,7 @@ public final class CameraApp extends App {
     private BufferedImage review;
     private double reviewT0 = -10;
 
-    public CameraApp() { super("camera", "Caméra"); }
+    public CameraApp() { super("camera", N_("Caméra")); }
 
     @Override public Color background() { return Color.BLACK; }
     @Override public boolean lightStatusBar() { return true; }
@@ -70,7 +72,11 @@ public final class CameraApp extends App {
     public void captureFor(Consumer<BufferedImage> callback) { captureFor = callback; review = null; }
 
     @Override
-    public void onOpen() { countdownT0 = -10; modeAnim = mode; panel = false; panelAnim = 0; }
+    public void onOpen() {
+        countdownT0 = -10; modeAnim = mode; panel = false; panelAnim = 0;
+        // Comme l'iPhone : on repart sur l'objectif 1x à chaque ouverture.
+        CameraLens.setZoom(1);
+    }
 
     @Override
     public void onClose() { countdownT0 = -10; if (pano) finishPano(); }
@@ -130,7 +136,7 @@ public final class CameraApp extends App {
             FrameGrabber.wantPreview(460);
             BufferedImage p = FrameGrabber.preview();
             if (p != null) Ui.drawCover(g, p, vx, vy, vw, vh, 0);
-            else Ui.text(g, "Ouverture de la caméra…", Ui.W / 2.0, vy + vh / 2, Ui.font(400, 13), Color.GRAY, Ui.Align.CENTER);
+            else Ui.text(g, tr("Ouverture de la caméra…"), Ui.W / 2.0, vy + vh / 2, Ui.font(400, 13), Color.GRAY, Ui.Align.CENTER);
         }
         // Changement d'objectif : léger flou noir, comme le passage d'une caméra à l'autre.
         if (t - lensT0 < 0.35) Ui.fill(g, new Color(0, 0, 0, (int) (110 * (1 - (t - lensT0) / 0.35))), vx, vy, vw, vh, 0);
@@ -169,7 +175,7 @@ public final class CameraApp extends App {
         // Barre du haut : flash, chevron des réglages, retardateur / format
         roundIcon(g, ctx, "bolt", 32, 66, flashOn ? Ui.YELLOW : Color.WHITE, flashOn ? new Color(0x3A3A1A) : new Color(0x262628), () -> {
             flashOn = !flashOn;
-            PhoneOS.get().toast(flashOn ? "Flash activé" : "Flash désactivé");
+            PhoneOS.get().toast(flashOn ? tr("Flash activé") : tr("Flash désactivé"));
         });
         double chevRot = panelAnim * Math.PI;
         java.awt.geom.AffineTransform ot = g.getTransform();
@@ -198,7 +204,7 @@ public final class CameraApp extends App {
                 double cx = Ui.W / 2.0 + (i - shown) * 82;
                 double d = Math.abs(i - shown);
                 Color c = d < 0.5 ? Ui.YELLOW : new Color(255, 255, 255, (int) (230 - Math.min(1, d) * 60));
-                Ui.text(g, MODES[i], cx, my, Ui.font(600, 11.5f), c, Ui.Align.CENTER);
+                Ui.text(g, tr(MODES[i]), cx, my, Ui.font(600, 11.5f), c, Ui.Align.CENTER);
                 int idx = i;
                 if (!panel && !pano) ctx.button(cx - 38, my - 16, 76, 26, () -> setMode(idx));
             }
@@ -261,8 +267,8 @@ public final class CameraApp extends App {
 
     private static String zoomLabel(double z, boolean withX) {
         double r = Math.round(z * 10) / 10.0;
-        String s = r == Math.floor(r) ? String.valueOf((int) r) : String.format(Locale.FRANCE, "%.1f", r);
-        if (z < 0.95 && !withX) s = String.format(Locale.FRANCE, "%.1f", r).replace(",0", "");
+        String s = r == Math.floor(r) ? String.valueOf((int) r) : String.format(fr.zeffut.mcphone.client.ui.I18n.locale(), "%.1f", r);
+        if (z < 0.95 && !withX) s = String.format(fr.zeffut.mcphone.client.ui.I18n.locale(), "%.1f", r).replace(",0", "");
         return withX ? s + "×" : s;
     }
 
@@ -366,7 +372,7 @@ public final class CameraApp extends App {
                 new float[]{0.55f, 1f}, new Color[]{new Color(0, 0, 0, 0), new Color(0, 0, 0, 120)}));
         g.fill(new java.awt.geom.Rectangle2D.Double(vx, vy, vw, vh));
         g.setPaint(op);
-        String chip = "EFFET DE PROFONDEUR";
+        String chip = tr("EFFET DE PROFONDEUR");
         Font f = Ui.font(700, 9.5f);
         double w = Ui.width(g, chip, f) + 16;
         Ui.fill(g, Ui.YELLOW, Ui.W / 2.0 - w / 2, vy + 10, w, 18, 4);
@@ -384,8 +390,8 @@ public final class CameraApp extends App {
     private void drawPanoGuide(Graphics2D g, double vx, double vy, double vw, double vh, double t) {
         double cy = vy + vh / 2;
         if (!pano) {
-            Ui.text(g, "Touchez le déclencheur :", Ui.W / 2.0, vy + vh + 22, Ui.font(500, 11), new Color(255, 255, 255, 220), Ui.Align.CENTER);
-            Ui.text(g, "la caméra pivote toute seule.", Ui.W / 2.0, vy + vh + 37, Ui.font(500, 11), new Color(255, 255, 255, 220), Ui.Align.CENTER);
+            Ui.text(g, tr("Touchez le déclencheur :"), Ui.W / 2.0, vy + vh + 22, Ui.font(500, 11), new Color(255, 255, 255, 220), Ui.Align.CENTER);
+            Ui.text(g, tr("la caméra pivote toute seule."), Ui.W / 2.0, vy + vh + 37, Ui.font(500, 11), new Color(255, 255, 255, 220), Ui.Align.CENTER);
         }
         // Bande de progression avec la flèche, comme l'iPhone.
         double bh = 46, bw = vw - 40, bx = vx + 20, by = cy - bh / 2;
@@ -425,10 +431,10 @@ public final class CameraApp extends App {
         Ui.fill(g, new Color(18, 18, 20, 235), 0, y, Ui.W, h + 10, 18);
         // Rangée de boutons ronds
         String[][] items = {
-                {"bolt", "Flash", flashOn ? "Oui" : "Non"},
-                {"photos", "Format", st.wide ? "16:9" : "4:3"},
-                {"clock", "Retard.", timer == 0 ? "Non" : timer + " s"},
-                {"grid", "Grille", st.cameraGrid ? "Oui" : "Non"}};
+                {"bolt", tr("Flash"), flashOn ? tr("Oui") : tr("Non")},
+                {"photos", tr("Format"), st.wide ? "16:9" : "4:3"},
+                {"clock", tr("Retard."), timer == 0 ? tr("Non") : timer + " s"},
+                {"grid", tr("Grille"), st.cameraGrid ? tr("Oui") : tr("Non")}};
         boolean[] on = {flashOn, st.wide, timer > 0, st.cameraGrid};
         Runnable[] acts = {
                 () -> flashOn = !flashOn,
@@ -447,14 +453,14 @@ public final class CameraApp extends App {
         }
         // Selfie : distance et angle (la molette règle aussi la distance pendant le selfie)
         double sy = y + 98;
-        Ui.text(g, "SELFIE", 16, sy + 4, Ui.font(700, 9.5f), new Color(255, 255, 255, 150));
+        Ui.text(g, tr("SELFIE"), 16, sy + 4, Ui.font(700, 9.5f), new Color(255, 255, 255, 150));
         float d = CameraLens.selfieDistance(), a = CameraLens.selfieAngle();
-        seg(g, ctx, 16, sy + 12, Ui.W / 2.0 - 22, new String[]{"Près", "Bras", "Loin"},
+        seg(g, ctx, 16, sy + 12, Ui.W / 2.0 - 22, new String[]{tr("Près"), tr("Bras"), tr("Loin")},
                 d < 1.2 ? 0 : d < 2.0 ? 1 : 2, i -> st.selfieDistance = new float[]{1.0f, 1.45f, 2.6f}[i]);
-        seg(g, ctx, Ui.W / 2.0 + 6, sy + 12, Ui.W / 2.0 - 22, new String[]{"Bas", "Face", "Haut"},
+        seg(g, ctx, Ui.W / 2.0 + 6, sy + 12, Ui.W / 2.0 - 22, new String[]{tr("Bas"), tr("Face"), tr("Haut")},
                 a < -6 ? 0 : a > 6 ? 2 : 1, i -> st.selfieAngle = new float[]{-18f, 0f, 22f}[i]);
-        Ui.text(g, "Distance", 16 + (Ui.W / 2.0 - 22) / 2, sy + 56, Ui.font(400, 9.5f), new Color(255, 255, 255, 140), Ui.Align.CENTER);
-        Ui.text(g, "Angle", Ui.W / 2.0 + 6 + (Ui.W / 2.0 - 22) / 2, sy + 56, Ui.font(400, 9.5f), new Color(255, 255, 255, 140), Ui.Align.CENTER);
+        Ui.text(g, tr("Distance"), 16 + (Ui.W / 2.0 - 22) / 2, sy + 56, Ui.font(400, 9.5f), new Color(255, 255, 255, 140), Ui.Align.CENTER);
+        Ui.text(g, tr("Angle"), Ui.W / 2.0 + 6 + (Ui.W / 2.0 - 22) / 2, sy + 56, Ui.font(400, 9.5f), new Color(255, 255, 255, 140), Ui.Align.CENTER);
         g.setComposite(oc);
     }
 
@@ -471,7 +477,7 @@ public final class CameraApp extends App {
 
     private void cycleTimer() {
         timer = timer == 0 ? 3 : timer == 3 ? 10 : 0;
-        PhoneOS.get().toast(timer == 0 ? "Retardateur désactivé" : "Retardateur : " + timer + " s");
+        PhoneOS.get().toast(timer == 0 ? tr("Retardateur désactivé") : tr("Retardateur : %d s", timer));
     }
 
     private void roundIcon(Graphics2D g, Ctx ctx, String glyph, double cx, double cy, Color fg, Color bg, Runnable a) {
@@ -549,9 +555,9 @@ public final class CameraApp extends App {
         double s = Math.min(Ui.W / (double) review.getWidth(), (Ui.H - 200) / (double) review.getHeight());
         double w = review.getWidth() * s * (0.9 + 0.1 * e), h = review.getHeight() * s * (0.9 + 0.1 * e);
         Ui.drawImage(g, review, (Ui.W - w) / 2, 90 + (Ui.H - 200 - h) / 2, w, h);
-        Ui.text(g, "Reprendre", 22, Ui.H - 60, Ui.font(400, 15), Color.WHITE);
+        Ui.text(g, tr("Reprendre"), 22, Ui.H - 60, Ui.font(400, 15), Color.WHITE);
         ctx.button(0, Ui.H - 90, 120, 60, () -> review = null);
-        Ui.text(g, "Utiliser la photo", Ui.W - 20, Ui.H - 60, Ui.font(600, 15), Color.WHITE, Ui.Align.RIGHT);
+        Ui.text(g, tr("Utiliser la photo"), Ui.W - 20, Ui.H - 60, Ui.font(600, 15), Color.WHITE, Ui.Align.RIGHT);
         ctx.button(Ui.W - 150, Ui.H - 90, 150, 60, () -> {
             Consumer<BufferedImage> cb = captureFor;
             BufferedImage img = review;
@@ -668,7 +674,7 @@ public final class CameraApp extends App {
         pano = false;
         List<BufferedImage> slices = new ArrayList<>(panoSlices.values());
         panoSlices.clear();
-        if (slices.size() < 4) { PhoneOS.get().toast("Panorama trop court"); return; }
+        if (slices.size() < 4) { PhoneOS.get().toast(tr("Panorama trop court")); return; }
         saving = true;
         shotT0 = PhoneOS.get().time();
         PhoneOS.playSound(SoundEvents.SPYGLASS_USE, 1.8f, 0.9f);

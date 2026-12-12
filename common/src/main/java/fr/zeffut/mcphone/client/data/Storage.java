@@ -65,10 +65,10 @@ public final class Storage {
                 long json = 0;
                 try { json = Files.size(root().resolve("phone.json")); } catch (Exception ignored) { }
                 List<Part> parts = new ArrayList<>();
-                parts.add(new Part("Photos", own[0], (int) own[1], new java.awt.Color(0xFFD60A)));
-                parts.add(new Part("Médias reçus", recv[0] + media[0], (int) (recv[1] + media[1]), new java.awt.Color(0x34C759)));
-                parts.add(new Part("Messages", msgBytes + json, msgCount, new java.awt.Color(0x0A84FF)));
-                parts.add(new Part("Cache", heads[0] + th[0], (int) (heads[1] + th[1]), new java.awt.Color(0x8E8E93)));
+                parts.add(new Part(fr.zeffut.mcphone.client.ui.I18n.N_("Photos"), own[0], (int) own[1], new java.awt.Color(0xFFD60A)));
+                parts.add(new Part(fr.zeffut.mcphone.client.ui.I18n.N_("Médias reçus"), recv[0] + media[0], (int) (recv[1] + media[1]), new java.awt.Color(0x34C759)));
+                parts.add(new Part(fr.zeffut.mcphone.client.ui.I18n.N_("Messages"), msgBytes + json, msgCount, new java.awt.Color(0x0A84FF)));
+                parts.add(new Part(fr.zeffut.mcphone.client.ui.I18n.N_("Cache"), heads[0] + th[0], (int) (heads[1] + th[1]), new java.awt.Color(0x8E8E93)));
                 long total = 0;
                 for (Part p : parts) total += p.bytes();
                 long free = 0;
@@ -169,10 +169,10 @@ public final class Storage {
     }
 
     public static String format(long bytes) {
-        if (bytes <= 0) return "0 Ko";
-        if (bytes < 1024) return bytes + " o";
-        if (bytes < 1024 * 1024) return String.format(Locale.FRANCE, "%.0f Ko", bytes / 1024.0);
-        if (bytes < 1024L * 1024 * 1024) return String.format(Locale.FRANCE, "%.1f Mo", bytes / 1048576.0);
-        return String.format(Locale.FRANCE, "%.2f Go", bytes / 1073741824.0);
+        if (bytes <= 0) return fr.zeffut.mcphone.client.ui.I18n.tr("%.0f Ko", 0.0);
+        if (bytes < 1024) return fr.zeffut.mcphone.client.ui.I18n.tr("%d o", bytes);
+        if (bytes < 1024 * 1024) return fr.zeffut.mcphone.client.ui.I18n.tr("%.0f Ko", bytes / 1024.0);
+        if (bytes < 1024L * 1024 * 1024) return fr.zeffut.mcphone.client.ui.I18n.tr("%.1f Mo", bytes / 1048576.0);
+        return fr.zeffut.mcphone.client.ui.I18n.tr("%.2f Go", bytes / 1073741824.0);
     }
 }

@@ -13,7 +13,9 @@
       "fr.zeffut.mcphone.test.PhoneFriendsTest",
       "fr.zeffut.mcphone.test.PhoneMusicTest",
       "fr.zeffut.mcphone.test.PhoneDuoTest",
-      "fr.zeffut.mcphone.test.PhoneShowcaseTest"
+      "fr.zeffut.mcphone.test.PhoneShowcaseTest",
+      "fr.zeffut.mcphone.test.PhoneChatTest",
+      "fr.zeffut.mcphone.test.PhoneI18nTest"
     ]
   },
   "depends": {

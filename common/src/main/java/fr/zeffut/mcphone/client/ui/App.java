@@ -1,4 +1,5 @@
 package fr.zeffut.mcphone.client.ui;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
 
 import java.awt.*;
 
@@ -8,13 +9,17 @@ import java.awt.*;
  */
 public abstract class App {
     public final String id;
-    public final String name;
+    /** Nom de l'app en français (clé de traduction) ; afficher {@link #label()}. */
+    public final String frName;
     protected final Scroller scroll = new Scroller();
 
     protected App(String id, String name) {
         this.id = id;
-        this.name = name;
+        this.frName = name;
     }
+
+    /** Nom de l'app dans la langue du téléphone. */
+    public String label() { return I18n.tr(frName); }
 
     /** Dessine l'app sur tout l'écran (0..W, 0..H). La barre d'état est dessinée par-dessus. */
     public abstract void render(Graphics2D g, Ctx ctx);
@@ -76,7 +81,8 @@ public abstract class App {
             ctx.button(0, y - 4, 110, 30, onBack);
             y += 26;
         }
-        Ui.text(g, title, 16, y + 30, Ui.font(700, 26), Ui.text());
+        Font tf = Ui.fit(g, title, 700, 26, 18, Ui.W - 32);
+        Ui.text(g, Ui.ellipsize(g, title, tf, Ui.W - 32), 16, y + 30, tf, Ui.text());
         return y + 44;
     }
 
@@ -101,8 +107,12 @@ public abstract class App {
 
     /** Bouton « pilule » avec texte. */
     protected void pill(Graphics2D g, Ctx ctx, String label, double x, double y, double w, double h, Color bg, Color fg, Runnable action) {
+        // Traductions plus longues : la pastille s'élargit autour de son centre, puis le texte rétrécit.
+        double need = Ui.width(g, label, Ui.font(600, 14)) + 24;
+        if (need > w) { double nw = Math.min(need, Ui.W - 20); x = Math.max(10, Math.min(Ui.W - 10 - nw, x - (nw - w) / 2)); w = nw; }
+        Font pf = Ui.fit(g, label, 600, 14, 10, w - 16);
         Ui.fill(g, bg, x, y, w, h, h / 2);
-        Ui.text(g, label, x + w / 2, y + h / 2 + 5, Ui.font(600, 14), fg, Ui.Align.CENTER);
+        Ui.text(g, Ui.ellipsize(g, label, pf, w - 16), x + w / 2, y + h / 2 + 5, pf, fg, Ui.Align.CENTER);
         ctx.button(x, y, w, h, action);
     }
 
@@ -113,13 +123,13 @@ public abstract class App {
         fr.zeffut.mcphone.client.net.PhoneNet.Status st = fr.zeffut.mcphone.client.net.PhoneNet.status();
         if (st == fr.zeffut.mcphone.client.net.PhoneNet.Status.ONLINE && fr.zeffut.mcphone.client.net.Online.get().me != null) return true;
         if (st == fr.zeffut.mcphone.client.net.PhoneNet.Status.CONNECTING) {
-            empty(g, "Connexion…", "Connexion au réseau du téléphone.", y + 140);
+            empty(g, tr("Connexion…"), tr("Connexion au réseau du téléphone."), y + 140);
             return false;
         }
         String why = fr.zeffut.mcphone.client.net.PhoneNet.error();
-        empty(g, "Pas de réseau", (why == null || why.isEmpty() ? "Le relais en ligne est injoignable." : why)
-                + (st == fr.zeffut.mcphone.client.net.PhoneNet.Status.ERROR ? "" : " Nouvelle tentative automatique."), y + 140);
-        pill(g, ctx, "Réessayer", Ui.W / 2.0 - 60, y + 210, 120, 34, Ui.ACCENT, Color.WHITE, fr.zeffut.mcphone.client.net.PhoneNet::retry);
+        empty(g, tr("Pas de réseau"), (why == null || why.isEmpty() ? tr("Le relais en ligne est injoignable.") : I18n.trMsg(why))
+                + (st == fr.zeffut.mcphone.client.net.PhoneNet.Status.ERROR ? "" : " " + tr("Nouvelle tentative automatique.")), y + 140);
+        pill(g, ctx, tr("Réessayer"), Ui.W / 2.0 - 60, y + 210, 120, 34, Ui.ACCENT, Color.WHITE, fr.zeffut.mcphone.client.net.PhoneNet::retry);
         return false;
     }
 

@@ -75,7 +75,7 @@ public final class Library {
             if (ev == null) return;
             Identifier file = ev.getSound(rnd).getPath();
             Identifier item = Identifier.fromNamespaceAndPath(key.getNamespace(), "textures/item/music_disc_" + key.getPath() + ".png");
-            out.add(new Track(Track.Kind.DISC, key.toString(), title, artist, "Disques", s.lengthInSeconds(), null, file, item));
+            out.add(new Track(Track.Kind.DISC, key.toString(), title, artist, fr.zeffut.mcphone.client.ui.I18n.tr("Disques"), s.lengthInSeconds(), null, file, item));
         });
         out.sort(Comparator.comparing((Track t) -> t.title, String.CASE_INSENSITIVE_ORDER));
         discs = List.copyOf(out);

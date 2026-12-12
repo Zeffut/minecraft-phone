@@ -1,0 +1,644 @@
+key.category.mcphone.phone|Telefon
+key.mcphone.toggle|Vytáhnout / schovat telefon
+key.mcphone.focus|Prohlédnout telefon zblízka
+0|%d ŽÁDOST O PŘÁTELSTVÍ
+1|%d ŽÁDOSTÍ O PŘÁTELSTVÍ
+1#few|%d ŽÁDOSTI O PŘÁTELSTVÍ
+2|POČET LIDÍ: %d
+3|%d blok
+4|%d bloků
+4#few|%d bloky
+5|%d soubor
+6|%d souborů
+6#few|%d soubory
+7|%d zpráva
+8|%d zpráv
+8#few|%d zprávy
+9|%d min %d s
+10|%d poznámka
+11|%d poznámek
+11#few|%d poznámky
+12|%d nová zpráva
+13|%d nových zpráv
+13#few|%d nové zprávy
+14|%d člověk poslouchá s ostatními
+15|%d člověk poslouchá
+16|Lidé: %d
+17|%d lidí poslouchá spolu
+17#few|%d lidé poslouchají spolu
+18|%d lidí poslouchá
+18#few|%d lidé poslouchají
+19|%d fotka
+20|%d fotek
+20#few|%d fotky
+21|%d skladba
+22|%d skladba přidána do tvé hudby
+23|%d skladeb
+23#few|%d skladby
+24|%d skladeb přidáno do tvé hudby
+24#few|%d skladby přidány do tvé hudby
+25|%d skladba
+26|%d skladeb
+26#few|%d skladby
+27|%s: ve skupinovém hovoru musí být všichni přátelé
+28|%s: vytáhni telefon (%s)
+29|%s: ve skupině musí být každý přítelem s každým
+30|%s ukončil(a) společný poslech
+31|%s ji musí přijmout, abyste byli přátelé.
+32|%s posláno hráči %s
+33|%s je zablokován(a)
+34|%s už má hovor
+35|%s a další (%d)
+36|%s a %s
+37|Uvolněno: %s
+38|%s nepřijímá žádosti o přátelství
+39|%s teď nepřijímá FaceTime
+40|%s teď nepřijímá hovory
+41|%s není online
+42|%s není k dispozici
+43|%s teď nic nepřehrává
+44|%s teď nepřijímá zprávy
+45|%s teď nepřijímá platby
+46|Využito: %s
+47|%s „%s“
+48|%s poslouchá s tebou
+49|%s píše…
+50|+ další (%d)
+51|+%d sm od %s
+52|1 rok
+53|Vybrána 1 fotka
+54|Maximálně 12 lidí
+55|30 dní
+56|Maximálně 6 účastníků
+57|Zbožňuje
+58|Líbí se
+59|Směje se
+60|Reagoval(a) na
+61|Zdůraznil(a)
+62|PŘÁTELÉ
+63|Přijmout
+64|Potvrzení o přečtení
+65|Potvrzení o přečtení vypnuto: lidé, se kterými píšeš, nevědí, kdy sis přečetl(a) jejich zprávy.
+66|Zapnuto · oblíbení povoleni
+67|Zbožňuji
+68|Adresa online relé (prázdné = oficiální relé)
+69|Přidej aspoň jednoho příjemce
+70|Přidej kontakty, abys jim mohl(a) volat s videem.
+71|Přidej kontakty, abys je mohl(a) pozvat.
+72|Přidej vlastní skladby
+73|Přidat příjemce
+74|Přidat
+75|Přidat do kontaktů
+76|Přidat do oblíbených
+77|Přidat přítele
+78|Přidat číslo
+79|Přidat do hovoru
+80|Přidáno do oblíbených
+81|Přátelé
+82|Přátelé přátel
+83|Jen přátelé
+84|Úhel
+85|Zrušit
+86|Volat
+87|Vzhled
+88|Příchozí hovor
+89|Zmeškaný hovor
+90|Hovor odmítnut
+91|Hovor ukončen
+92|Hovory
+93|Přímé hovory (HD)
+94|Přímé hovory (lepší kvalita)
+95|Přímé hovory: hovory s přítelem jdou přímo z počítače do počítače (lepší kvalita); přítel pak může vidět tvou IP adresu. Vypni to, aby vše šlo přes relé.
+96|Hovory a FaceTime peer-to-peer s tvými kontakty: mnohem lepší obraz a zvuk, menší zpoždění.
+97|Volání…
+98|Podrž zprávu pro smazání.
+99|Zastavit
+100|Tip: v Galerii otevři fotku a klepni na „Tapeta“, abys ji použil(a) tady.
+101|Podržet
+102|Podržet a přijmout
+103|Při spuštění stáhne nejnovější verzi modu (GitHub) a nainstaluje ji, když zavřeš hru.
+104|Žádný
+105|Žádné nedávné hovory.
+106|Žádné další kontakty.
+107|Žádné kontakty
+108|Žádní oblíbení
+109|Hráč nenalezen. Musí mít telefon aspoň jednou otevřený.
+110|Žádné zprávy
+111|Žádné výsledky
+112|Žádné nedávné aplikace
+113|Žádné konverzace
+114|Nic nehraje
+115|Žádné poznámky
+116|Žádná oznámení
+117|Žádné transakce.
+118|Žádné fotky
+119|Zatím žádné fotky
+120|Dnes %s
+121|Svítání
+122|Jiná dimenze
+123|Jiné číslo
+124|S %s
+125|S tebou
+126|S volbou „Moji přátelé“ je tvé číslo skryté ve vyhledávání, žádostech i v seznamu hráčů serveru a nikdo tě nenajde jeho zadáním.
+127|Banka
+128|Nízká
+129|Přepnout
+130|Knihovna
+131|Knihovna aplikací
+132|Vítej v MineBank
+133|Zablokovat %s
+134|Zablokováno
+135|Bonus zítra
+136|Dnešní bonus
+137|Bonus už dnes vybrán
+138|Denní bonus
+139|Paže
+140|Hudbu vybírá hostitel
+141|To jsi ty!
+142|ČTVEREC
+143|OBLOHA
+144|KONTAKTY
+145|Mezipaměť
+146|Mezipaměť vymazána
+147|Kalkulačka
+148|Počítání…
+149|Fotoaparát
+150|Zadní kamera
+151|Přední kamera
+152|Kamera vypnuta
+153|Pekelné vedro
+154|Snímky obrazovky
+155|Tento hráč není online
+156|Toto číslo neexistuje
+157|Co vidí ostatní
+158|Tato aplikace přijde s online aktualizací telefonu (zprávy, hovory, FaceTime…).
+159|Tento poslech skončil
+160|Načítání…
+161|Otevřený chat: klikej a táhni přímo na telefonu, i když je malý.
+162|Hledat na YouTube
+163|Vyber částku
+164|Obloha
+165|Jasná obloha
+166|Klávesnice
+167|Levé tlačítko: fotka   ·   Kolečko: vzdálenost   ·   Pravé tlačítko: zpět
+168|Účet Minecraft
+169|Účet Minecraft neověřen (%s)
+170|Soukromí
+171|Připoj se k telefonní síti a vyber, kdo tě může kontaktovat. Tvé volby se ukládají online a následují tě na všech tvých počítačích.
+172|Přihlášen(a) jinde
+173|Přihlášen(a) na jiném počítači
+174|Připojování k PC…
+175|Připojování k telefonní síti.
+176|Spojení ukončeno
+177|Spojení ztraceno
+178|Připojování…
+179|Uchovávat zprávy a média
+180|Kontakty
+181|Ovládání hudby ve Windows není k dispozici (PowerShell).
+182|Ovládání hudby ve Windows není k dispozici.
+183|Skupinová konverzace (lidé: %d)
+184|Kopírovat
+185|Zkopírováno
+186|Vytváření…
+187|ODESLANÉ ŽÁDOSTI
+188|Žádost o přátelství odeslána
+189|Žádost odeslána
+190|Žádosti o přátelství
+191|Ubývající srpek
+192|Poslední čtvrť
+193|Příjemce nenalezen
+194|Alba
+195|Vzdálenost
+196|Doručeno
+197|Dvojitý hovor
+198|Zpomal! Příliš mnoho plateb najednou, zkus to za minutu
+199|Nejdřív tohoto hráče odblokuj
+200|Odblokovat
+201|Odpojeno
+202|Vypnuto
+203|Vypnuto: hodiny ukazují herní čas.
+204|Poušť
+205|EEEE d. MMMM
+206|EFEKT HLOUBKY
+207|POSLAT PŘÍTELI
+208|Smazat
+209|Úsporná
+210|Podrženo
+211|Čeká na přijetí
+212|Čeká se na hostitele
+213|Čeká se na obraz…
+214|Právě hraje
+215|Online
+216|Pozastaveno
+217|Hra pro jednoho, nikdo kolem. Najdi přítele podle jména výše.
+218|Posloucháš s %s
+219|Spolu
+220|Slunečno
+221|Příchozí
+222|Enter pro přidání %s
+223|Odesílání…
+224|Odeslat
+225|Odeslat %s
+226|Poslat…
+227|Odesláno!
+228|Odesláno
+229|Chyba
+230|Chyba relé: %s
+231|Volné místo na tomto počítači: %s.
+232|Zkus jiné jméno.
+233|Východ
+234|OBLÍBENÉ
+235|Vodováha
+236|FaceTime
+237|Příchozí FaceTime
+238|FaceTime video
+239|FaceTime · přední kamera   ·   Pravé tlačítko: zpět k hovoru
+240|FaceTime…
+241|Oblíbené
+242|Zavřít
+243|Vizitka odeslána
+244|Nečitelný soubor MP3
+245|Prázdný soubor MP3
+246|Nečitelný soubor OGG (chyba %s)
+247|Soubor je příliš velký na sdílení
+248|Ukončit a přijmout
+249|Blesk
+250|Blesk zapnut
+251|Blesk vypnut
+252|Tapeta
+253|Tapeta změněna
+254|Formát
+255|Nepodporovaný zvukový formát
+256|Podporované formáty: MP3, OGG, WAV
+257|Sloučit
+258|GPS
+259|Galerie
+260|Dorůstající měsíc
+261|Couvající měsíc
+262|Přetáhni soubory MP3 / OGG do okna hry (telefon přiblížený), nebo je dej do složky.
+263|Mřížka
+264|Skupina
+265|Skupina (%d)
+266|Skupina přejmenována
+267|Obecné
+268|HA
+269|Nahoře
+270|Reproduktor
+271|Vysoká
+272|Herní čas %s
+273|Herní čas: %s · Den %d
+274|Skutečný čas
+275|Včera
+276|Včera %s
+277|Offline
+278|Offline: nelze volat
+279|Tady
+280|Tomuto hráči nelze poslat žádost
+281|Nelze číst hudbu z PC.
+282|Nemůžeš platit sám sobě
+283|Neznámý
+284|Nedostupné
+285|Info
+286|Nainstaluj „playerctl“ pro ovládání hudby v PC.
+287|Pozvi přátele: uslyší stejnou hudbu jako ty, ve stejný okamžik, ať jsou kdekoli.
+288|Pozvat
+289|Pozván(a)
+290|HRÁČ, NA KTERÉHO SE DÍVÁŠ
+291|JPEG 1600 px: asi 250 kB na fotku.
+292|JPEG 2560 px: asi 700 kB na fotku.
+293|Hráč
+294|Hráč %s
+295|Hráč nenalezen
+296|Zablokovaní hráči
+297|Peníze odejdou hned. Relé kontroluje každou platbu: žádné dvojí odeslání, ani když vypadne spojení.
+298|Hostitel
+299|MĚSÍC
+300|Spusť Spotify, Deezer, YouTube nebo jiný přehrávač: budeš ho moct ovládat odsud.
+301|Pusť skladbu nebo hudbu z PC
+302|Spustit společný poslech
+303|Jazyk
+304|Jazyk hry
+305|Číslo každého hráče je v jeho aplikaci Kontakty. Dostane žádost o přátelství: jakmile ji přijme, můžete si psát a volat.
+306|Online relé není dostupné.
+307|Relé zatím nepodporuje skupiny
+308|Relé zatím nepodporuje reakce
+309|Relé zatím nepřijímá fotky
+310|Zvuk zůstává v tvém PC. Ve skupinovém poslechu přátelé vidí, co posloucháš.
+311|Přehrávač médií
+312|Přehrát
+313|Hráči na stejném serveru, kteří mají mod, vidí telefon v tvé ruce.
+314|Starší zprávy a přijaté fotky se z tohoto telefonu automaticky mažou.
+315|Přijaté fotky ukazují „Klepni pro stažení“.
+316|Přijaté fotky se stahují automaticky.
+317|Dosažen limit 200 plateb za den
+318|Daleko
+319|Přečteno
+320|Přečteno v %s
+321|Teď
+322|Zmeškaný
+323|Maximální
+324|Členové
+325|Moji přátelé
+326|Moje skladby
+327|Zpráva
+328|Zpráva nedoručena
+329|Hlasová zpráva
+330|Hlasová zpráva odeslána
+331|Hlasová zpráva nedoručena
+332|Hlasová schránka
+333|Zprávy
+334|Mikrofon
+335|Mikrofon vypnut
+336|MineBank
+337|MinePhone
+338|Minecraft Phone od Zeffut. Písmo Inter (SIL Open Font License).
+339|Automatické aktualizace
+340|Tmavý režim
+341|Upravit plochu
+342|Model
+343|Já
+344|Moje číslo
+345|Svět
+346|Neplatná částka
+347|Další skladba
+348|Ztlumeno (Voice Chat)
+349|Hudba
+350|Přijatá média
+351|Počasí
+352|Nelíbí se
+353|NÁZEV SKUPINY
+354|Prohlížeč
+355|Nerušit
+356|Sníh
+357|Nether · bez signálu
+358|Jméno
+359|Název skupiny
+360|Název bodu
+361|Je nutné jméno a 10místné číslo
+362|Ne
+363|Nepřečtené
+364|Sever
+365|Severovýchod
+366|Severozápad
+367|Poznámka smazána
+368|Poznámky
+369|Oznámení
+370|Nový kontakt
+371|Nová zpráva
+372|Nová hlasová zpráva (%d s)
+373|Nov
+374|Nová poznámka
+375|Automatický nový pokus.
+376|Noc
+377|Jasná noc
+378|Číslo (06…)
+379|Neznámé číslo
+380|Očekává se 10místné číslo
+381|Je nutné 10místné číslo
+382|The Void, bez mráčku
+383|OK
+384|TRANSAKCE
+385|Oceán
+386|Transakce už použita
+387|Bouřka
+388|Západ
+389|Ano
+390|Otevírání fotoaparátu…
+391|Otevřít
+392|PANO
+393|FOTO
+394|FOTKY
+395|Bezztrátové PNG v plném rozlišení: několik MB na fotku.
+396|PORTRÉT
+397|PŘEDPOVĚĎ PO HODINÁCH
+398|Panorama je příliš krátké
+399|Sdílet
+400|Sdílet mou vizitku
+401|Žádné připojení k síti
+402|Bez deště
+403|Bez odpovědi
+404|Relé neodpovídá. Zkus to znovu: peníze se nestrhnou dvakrát.
+405|Žádná síť
+406|Zatím žádní přátelé
+407|Pauza
+408|Nikdo
+409|Nikdo jiný s modem tu není.
+410|Na tomto serveru zatím nikdo jiný s modem není.
+411|Zatím nikdo neposlouchá
+412|Nikdo. Pro zablokování hráče otevři jeho vizitku v Kontaktech. Zablokovaný hráč ti už nemůže psát, volat, platit ani tě najít a nedostane žádné upozornění.
+413|Fotka
+414|Platnost fotky vypršela
+415|Fotka smazána
+416|Fotka je příliš velká
+417|Fotky
+418|Pláně
+419|Úplněk
+420|Déšť
+421|Prší
+422|Vodorovná poloha
+423|Neznámá poloha
+424|Svislá poloha
+425|Za co? (nepovinné)
+426|Kvůli tvé bezpečnosti ti mohou psát, volat nebo platit jen přátelé. Přidej je v Kontaktech.
+427|Dorůstající srpek
+428|První čtvrť
+429|Foť aplikací Fotoaparát nebo klávesou F2.
+430|Foť aplikací Fotoaparát.
+431|Blízko
+432|Neplatné jméno
+433|Jméno nebo číslo
+434|Když to nezvedneš, přátelé ti můžou nechat hlasovou zprávu.
+435|Kdo mě může kontaktovat
+436|Kdo ti může poslat žádost o přátelství. S volbou „Nikdo“ posíláš žádosti jen ty.
+437|Kdo vidí zelenou tečku, když jsi online. Nikdy cizí lidé.
+438|Kdo na tvém serveru vidí telefon v tvé ruce, když ho vytáhneš.
+439|Pro výběr opusť skupinový poslech
+440|Odejít
+441|Opustit konverzaci
+442|BODY
+443|Zavěsit
+444|Vycentrovat ostrůvek
+445|Hledání tvých skladeb…
+446|Hledat
+447|Hledání…
+448|Opětovné připojování k síti…
+449|Odmítnout
+450|Připojit se
+451|Relé
+452|Relé nedostupné
+453|Vrátí nastavení výše na výchozí (tvá data zůstanou).
+454|Pokračovat
+455|Bod
+456|Bod %d
+457|Samospoušť
+458|Samospoušť: %d s
+459|Samospoušť vypnuta
+460|Odebrat přítele
+461|Odebrat z oblíbených
+462|Odebráno z oblíbených
+463|Zpět
+464|Na tvém PC nic nehraje
+465|NEDÁVNÉ
+466|VÝSLEDKY
+467|Reagovat
+468|Nedávné
+469|Příjem skladby selhal
+470|Příjem skladby… %d %%
+471|Zkusit znovu
+472|Nastavení
+473|Obnovit
+474|Ptá se na
+475|SELFIE
+476|ZŮSTATEK
+477|NÁVRHY
+478|NA TOMTO SERVERU
+479|Zadej číslo
+480|Videohovory ti mohou volat jen přátelé. „Nikdo“ odmítá i jejich FaceTime.
+481|Volat ti mohou jen přátelé. „Nikdo“ odmítá i jejich hovory.
+482|Smaragdy ti mohou posílat jen přátelé. „Nikdo“ odmítá všechny platby.
+483|Psát ti mohou jen přátelé, to je pravidlo. „Nikdo“ blokuje i zprávy od přátel.
+484|Zůstatek: %s
+485|Nedostatečný zůstatek
+486|Nedostatečný zůstatek (%s)
+487|Skladba sdílena se skupinou
+488|Zvuky klávesnice
+489|Odchozí
+490|Stav online
+491|Úložiště
+492|Jih
+493|Jihovýchod
+494|Jihozápad
+495|Řídí se jazykem zvoleným v Minecraftu
+496|Smazat
+497|Smazat fotku
+498|Smazat kontakt
+499|V PC
+500|V PC hostitele · %s
+501|V PC · %s
+502|V PC · %s (jen název)
+503|Bezpečnost: nikdo tě nemůže kontaktovat, pokud nejste vzájemně přátelé (žádost přijata). Tady to můžeš ještě omezit.
+504|Tvá vizitka byla odeslána hráči %s.
+505|Dotyk v chatu
+506|Velikost v ruce
+507|Zadej 10místné číslo
+508|Tvůj kontakt vidí tvou IP adresu. Pokud přímé spojení selže, hovor jde přes relé.
+509|Klepni na tužku dole a napiš první poznámku.
+510|Klepni na tužku a napiš hráči. Tvoje číslo: %s
+511|Klepni na srdíčko pod fotkou a přidej ji sem.
+512|Klepni na hráče: dostane tvou vizitku a jedním klepnutím se stane tvým přítelem.
+513|Klepni na „+ Tady“ pro uložení polohy.
+514|Klepni na „+“ a pozvi hráče, na kterého se díváš, hráče na serveru nebo kohokoli podle jména.
+515|Klepni znovu pro potvrzení
+516|Klepni pro stažení
+517|Ovládání…
+518|Klepni na spoušť:
+519|Navždy
+520|Vše
+521|Všichni
+522|Příliš mnoho čekajících žádostí: pár jich zruš
+523|Dohledatelný podle čísla
+524|Dohledatelný podle jména
+525|Opustil(a) jsi skupinu
+526|Vysíláš
+527|Už nejsi v této skupině
+528|Volat můžeš jen přátelům. Nejdřív pošli %s žádost o přátelství.
+529|Peníze můžeš posílat jen přátelům
+530|Smaragdy můžeš posílat jen přátelům. Přidej je v Kontaktech.
+531|Pozvat můžeš jen přátele (své a hostitele)
+532|Do skupiny můžeš přidat jen přátele: %s
+533|Nemůžeš volat sám sobě
+534|Hráči %s můžeš znovu poslat žádost zítra
+535|Stahovat fotky
+536|Telefon
+537|Telefon v ruce
+538|Telefon schovaný: probíhající hovor, FaceTime nebo hudba zůstávají na obrazovce. S otevřeným chatem je můžeš přetáhnout.
+539|Telefon — nastavení
+540|Hlavy skinů, náhledy a už zobrazené fotky ze zpráv: v případě potřeby se znovu stáhnou.
+541|Neplatné UUID
+542|Zablokovaný hráč ti už nemůže psát, volat, platit ani tě najít. Nedostane žádné upozornění.
+543|Našel(a) jsi chybu v překladu? Nahlas ji na GitHubu (Zeffut/minecraft-phone).
+544|Použít jako tapetu
+545|Použít fotku
+546|Verze
+547|Vymazat mezipaměť
+548|Platba
+549|Tomuto hráči nelze poslat platbu
+550|Platba přijata
+551|Platby
+552|Viditelný pro ostatní
+553|Viditelný v okolí
+554|Zobrazit fotku
+555|Hlasitost hudby
+556|přijal(a) tvou žádost. Teď jste přátelé!
+557|hovor
+558|volat
+559|kontakt
+560|d. MMM
+561|d. MMMM yyyy
+562|dd.MM. HH:mm
+563|dd.MM.yyyy
+564|smazat
+565|čeká
+566|čeká…
+567|online
+568|přetáhni sem soubory a přidej je
+569|offline
+570|před %d h
+571|před %d min
+572|pozván(a)…
+573|hostitel
+574|kamera se zapne sama.
+575|zpráva
+576|mikrofon vypnut
+577|nepřečtená
+578|nepřečtené
+579|skryté číslo
+580|zaplatit
+581|přijato ve zprávě
+582|ti posílá svou vizitku
+583|ti posílá svou kontaktní vizitku. Otevři Kontakty a přidej ji.
+584|ti posílá svou vizitku. Otevři Kontakty a přijmi ji.
+585|tě zve k společnému poslechu hudby
+586|tě zve k společnému poslechu
+587|telefon
+588|fotka
+589|chce být tvým přítelem
+590|„Viditelný v okolí“: objevíš se v seznamu hráčů k přidání, když hrajete na stejném serveru. Přátelé tě najdou vždy.
+591|Pro %s
+592|O aplikaci
+593|Očekávají se blesky
+594|Společný poslech skončil
+595|Poslouchat spolu
+596|Poslouchat na Spotify
+597|Sluchátko
+598|Napiš poznámku…
+599|Ostrůvek na obrazovce
+600|poslouchá
+601|poslouchá „%s“
+602|píše…
+603|sm
+604|● ŽIVĚ
+Micro introuvable|Mikrofon nenalezen
+Micro indisponible|Mikrofon není k dispozici
+Lecture impossible : %s|Nelze přehrát: %s
+%.0f Ko|%.0f kB
+%d o|%d B
+%.1f Mo|%.1f MB
+%.2f Go|%.2f GB
+%s ajouté|Přidáno: %s
+%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts|%s není tvůj přítel: nejdřív mu pošli žádost v Kontaktech
+%s retiré|Odebráno: %s
+%s t'a retiré du groupe|%s tě odebral(a) ze skupiny
+Ajouter des membres|Přidat členy
+Envoyer un message|Poslat zprávu
+Envoyé|Odesláno
+Non distribué|Nedoručeno
+Nouvel essai|Nový pokus
+Photo de groupe : tous les membres doivent avoir la dernière version du mod|Fotka skupiny: všichni členové potřebují nejnovější verzi modu
+Photo du groupe modifiée|Fotka skupiny změněna
+Retirer du groupe|Odebrat ze skupiny
+Tous tes amis sont déjà dans le groupe|Všichni tví přátelé už ve skupině jsou
+Un groupe compte %s personnes au plus|Skupina může mít nejvýše %s lidí
+Tu ne peux ajouter que tes amis : %s|Přidat můžeš jen přátele: %s
+Message trop long|Zpráva je příliš dlouhá
+%s : impossible de fusionner les appels|%s: hovory nelze sloučit

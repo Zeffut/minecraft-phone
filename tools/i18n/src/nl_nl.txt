@@ -1,0 +1,632 @@
+key.category.mcphone.phone|Telefoon
+key.mcphone.toggle|Telefoon pakken / wegstoppen
+key.mcphone.focus|Telefoon van dichtbij bekijken
+0|%d VRIENDSCHAPSVERZOEK
+1|%d VRIENDSCHAPSVERZOEKEN
+2|%d PERSONEN
+3|%d blok
+4|%d blokken
+5|%d bestand
+6|%d bestanden
+7|%d bericht
+8|%d berichten
+9|%d min %d s
+10|%d notitie
+11|%d notities
+12|%d nieuw bericht
+13|%d nieuwe berichten
+14|%d persoon luistert mee
+15|%d persoon luistert
+16|%d personen
+17|%d personen luisteren mee
+18|%d personen luisteren
+19|%d foto
+20|%d foto's
+21|%d nummer
+22|%d nummer toegevoegd aan je muziek
+23|%d nummers
+24|%d nummers toegevoegd aan je muziek
+25|%d nummer
+26|%d nummers
+27|%s: in een groepsgesprek moet iedereen bevriend zijn
+28|%s: pak je telefoon (%s)
+29|%s: in een groep moet iedereen met iedereen bevriend zijn
+30|%s heeft de luistersessie beëindigd
+31|%s moet het accepteren voordat jullie vrienden zijn.
+32|%s verstuurd naar %s
+33|%s is geblokkeerd
+34|%s is al in gesprek
+35|%s en %d anderen
+36|%s en %s
+37|%s vrijgemaakt
+38|%s accepteert geen vriendschapsverzoeken
+39|%s accepteert nu geen FaceTime
+40|%s accepteert nu geen oproepen
+41|%s is niet online
+42|%s is niet beschikbaar
+43|%s speelt nu niets af
+44|%s ontvangt nu geen berichten
+45|%s ontvangt nu geen overschrijvingen
+46|%s gebruikt
+47|%s ‘%s’
+48|%s luistert met je mee
+49|%s typt…
+50|+ %d meer
+51|+%d sm van %s
+52|1 jaar
+53|1 foto geselecteerd
+54|Maximaal 12 personen
+55|30 dagen
+56|Maximaal 6 deelnemers
+57|Vond dit geweldig:
+58|Vond dit leuk:
+59|Moest lachen om
+60|Reageerde op
+61|Benadrukte
+62|VRIENDEN
+63|Accepteren
+64|Leesbevestigingen
+65|Leesbevestigingen uit: je gesprekspartners zien niet wanneer je hun berichten hebt gelezen.
+66|Aan · favorieten toegestaan
+67|Geweldig
+68|Adres van de online relay (leeg = officiële relay)
+69|Voeg minstens één ontvanger toe
+70|Voeg contacten toe om ze te videobellen.
+71|Voeg contacten toe om ze uit te nodigen.
+72|Voeg je eigen nummers toe
+73|Ontvanger toevoegen
+74|Toevoegen
+75|Aan contacten toevoegen
+76|Aan favorieten toevoegen
+77|Vriend toevoegen
+78|Nummer toevoegen
+79|Aan gesprek toevoegen
+80|Aan favorieten toegevoegd
+81|Vrienden
+82|Vrienden van vrienden
+83|Alleen vrienden
+84|Hoek
+85|Annuleren
+86|Bellen
+87|Weergave
+88|Inkomende oproep
+89|Gemiste oproep
+90|Oproep geweigerd
+91|Oproep beëindigd
+92|Oproepen
+93|Directe gesprekken (HD)
+94|Directe gesprekken (betere kwaliteit)
+95|Directe gesprekken: gesprekken met een vriend gaan rechtstreeks van computer naar computer (betere kwaliteit); je vriend kan dan je IP-adres zien. Zet dit uit om alles via de relay te laten lopen.
+96|Peer-to-peer gesprekken en FaceTime met je contacten: veel beter beeld en geluid, minder vertraging.
+97|Bellen…
+98|Houd een bericht ingedrukt om het te verwijderen.
+99|Stoppen
+100|Tip: open in Galerij een foto en tik op ‘Achtergrond’ om hem hier te gebruiken.
+101|Wacht
+102|Wacht en accepteer
+103|Downloadt bij het opstarten de nieuwste versie van de mod (GitHub) en installeert die wanneer je het spel sluit.
+104|Geen
+105|Geen recente oproepen.
+106|Geen andere contacten.
+107|Geen contacten
+108|Geen favorieten
+109|Geen speler gevonden. Die moet zijn telefoon minstens één keer hebben geopend.
+110|Geen berichten
+111|Geen resultaten
+112|Geen recente apps
+113|Geen gesprekken
+114|Er speelt niets
+115|Geen notities
+116|Geen meldingen
+117|Geen transacties.
+118|Geen foto's
+119|Nog geen foto's
+120|Vandaag %s
+121|Dageraad
+122|Andere dimensie
+123|Ander nummer
+124|Met %s
+125|Met jou
+126|Met ‘Mijn vrienden’ is je nummer verborgen in zoekresultaten, verzoeken en de spelerslijst van de server, en kan niemand je vinden door het in te typen.
+127|Bank
+128|Laag
+129|Wisselen
+130|Bibliotheek
+131|Appbibliotheek
+132|Welkom bij MineBank
+133|%s blokkeren
+134|Geblokkeerd
+135|Bonus morgen
+136|Bonus van vandaag
+137|Bonus vandaag al opgehaald
+138|Dagelijkse bonus
+139|Arm
+140|De host kiest de muziek
+141|Dat ben jij!
+142|VIERKANT
+143|LUCHT
+144|CONTACTEN
+145|Cache
+146|Cache gewist
+147|Rekenmachine
+148|Berekenen…
+149|Camera
+150|Camera achter
+151|Camera voor
+152|Camera uit
+153|Helse hittegolf
+154|Schermafbeeldingen
+155|Deze speler is niet online
+156|Dit nummer bestaat niet
+157|Wat anderen zien
+158|Deze app komt met de online update van de telefoon (berichten, oproepen, FaceTime…).
+159|Deze luistersessie is beëindigd
+160|Laden…
+161|Chat open: klik en sleep direct op de telefoon, ook als hij klein is.
+162|Zoeken op YouTube
+163|Kies een bedrag
+164|Lucht
+165|Heldere lucht
+166|Toetsen
+167|Linkerklik: foto   ·   Scrollen: afstand   ·   Rechterklik: terug
+168|Minecraft-account
+169|Minecraft-account niet geverifieerd (%s)
+170|Privacy
+171|Maak verbinding met het telefoonnetwerk om te kiezen wie je kan bereiken. Je keuzes worden online bewaard en volgen je op al je pc's.
+172|Elders ingelogd
+173|Ingelogd op een andere computer
+174|Verbinden met de pc…
+175|Verbinden met het telefoonnetwerk.
+176|Verbinding gesloten
+177|Verbinding verbroken
+178|Verbinden…
+179|Berichten en media bewaren
+180|Contacten
+181|Muziekbediening van Windows niet beschikbaar (PowerShell).
+182|Muziekbediening van Windows niet beschikbaar.
+183|Groepsgesprek (%d personen)
+184|Kopiëren
+185|Gekopieerd
+186|Aanmaken…
+187|VERSTUURDE VERZOEKEN
+188|Vriendschapsverzoek verstuurd
+189|Verzoek verstuurd
+190|Vriendschapsverzoeken
+191|Afnemende sikkel
+192|Laatste kwartier
+193|Ontvanger niet gevonden
+194|Albums
+195|Afstand
+196|Afgeleverd
+197|Dubbel gesprek
+198|Rustig aan! Te veel overschrijvingen tegelijk, probeer het over een minuut opnieuw
+199|Deblokkeer deze speler eerst
+200|Deblokkeren
+201|Verbinding verbroken
+202|Uit
+203|Uit: de klok volgt de tijd in het spel.
+204|Woestijn
+205|EEEE d MMMM
+206|DIEPTE-EFFECT
+207|STUUR NAAR EEN VRIEND
+208|Wissen
+209|Efficiënt
+210|In de wacht
+211|Wacht op acceptatie
+212|Wacht op de host
+213|Wachten op beeld…
+214|Nu aan het spelen
+215|Online
+216|Gepauzeerd
+217|Alleen, niemand in de buurt. Zoek hierboven een vriend op gebruikersnaam.
+218|Luistert met %s
+219|Samen
+220|Zonnig
+221|Inkomend
+222|Enter om %s toe te voegen
+223|Versturen…
+224|Versturen
+225|%s versturen
+226|Versturen naar…
+227|Verstuurd!
+228|Verstuurd
+229|Fout
+230|Relayfout: %s
+231|Vrije ruimte op deze computer: %s.
+232|Probeer een andere naam.
+233|Oost
+234|FAVORIETEN
+235|Waterpas
+236|FaceTime
+237|Inkomende FaceTime
+238|FaceTime-video
+239|FaceTime · camera voor   ·   Rechterklik: terug naar gesprek
+240|FaceTime…
+241|Favorieten
+242|Sluiten
+243|Kaart verstuurd
+244|Onleesbaar MP3-bestand
+245|Leeg MP3-bestand
+246|Onleesbaar OGG-bestand (fout %s)
+247|Bestand te groot om te delen
+248|Beëindig en accepteer
+249|Flitser
+250|Flitser aan
+251|Flitser uit
+252|Achtergrond
+253|Achtergrond gewijzigd
+254|Formaat
+255|Audioformaat niet ondersteund
+256|Ondersteunde formaten: MP3, OGG, WAV
+257|Samenvoegen
+258|GPS
+259|Galerij
+260|Wassende maan
+261|Afnemende maan
+262|Sleep MP3/OGG-bestanden op het spelvenster (telefoon ingezoomd), of zet ze in de map.
+263|Raster
+264|Groep
+265|Groep (%d)
+266|Groep hernoemd
+267|Algemeen
+268|HA
+269|Hoog
+270|Luidspreker
+271|Hoog
+272|Speltijd %s
+273|Speltijd: %s · Dag %d
+274|Echte tijd
+275|Gisteren
+276|Gisteren %s
+277|Offline
+278|Offline: bellen niet mogelijk
+279|Hier
+280|Kan geen verzoek sturen naar deze speler
+281|Kan de muziek van de pc niet lezen.
+282|Je kunt jezelf niet betalen
+283|Onbekend
+284|Niet beschikbaar
+285|Info
+286|Installeer ‘playerctl’ om de muziek van de pc te bedienen.
+287|Nodig je vrienden uit: ze horen dezelfde muziek als jij, op hetzelfde moment, waar ze ook zijn.
+288|Uitnodigen
+289|Uitgenodigd
+290|SPELER WAAR JE NAAR KIJKT
+291|JPEG 1600 px: ongeveer 250 kB per foto.
+292|JPEG 2560 px: ongeveer 700 kB per foto.
+293|Speler
+294|Speler %s
+295|Speler niet gevonden
+296|Geblokkeerde spelers
+297|Het geld vertrekt meteen. De relay controleert elke overschrijving: nooit dubbel verstuurd, ook niet als de verbinding wegvalt.
+298|De host
+299|MAAN
+300|Start Spotify, Deezer, YouTube of een andere speler: je kunt hem hier bedienen.
+301|Speel een nummer of de muziek van je pc
+302|Start een luistersessie
+303|Taal
+304|Taal van het spel
+305|Het nummer van elke speler staat in zijn Contacten-app. Hij krijgt een vriendschapsverzoek: zodra hij het accepteert, kunnen jullie elkaar berichten sturen en bellen.
+306|De online relay is niet bereikbaar.
+307|De relay ondersteunt nog geen groepen
+308|De relay ondersteunt nog geen reacties
+309|De relay accepteert nog geen foto's
+310|Het geluid blijft op je pc. In een groepssessie zien je vrienden waar je naar luistert.
+311|Mediaspeler
+312|Afspelen
+313|Spelers op dezelfde server met de mod zien de telefoon in je hand.
+314|Oudere berichten en ontvangen foto's worden automatisch van deze telefoon verwijderd.
+315|Ontvangen foto's tonen ‘Tik om te downloaden’.
+316|Ontvangen foto's worden automatisch gedownload.
+317|Limiet van 200 overschrijvingen per dag bereikt
+318|Ver
+319|Gelezen
+320|Gelezen om %s
+321|Nu
+322|Gemist
+323|Maximaal
+324|Leden
+325|Mijn vrienden
+326|Mijn nummers
+327|Bericht
+328|Bericht niet afgeleverd
+329|Spraakbericht
+330|Spraakbericht verstuurd
+331|Spraakbericht niet afgeleverd
+332|Voicemail
+333|Berichten
+334|Micro
+335|Micro uit
+336|MineBank
+337|MinePhone
+338|Minecraft Phone door Zeffut. Lettertype Inter (SIL Open Font License).
+339|Automatische updates
+340|Donkere modus
+341|Beginscherm wijzigen
+342|Model
+343|Ik
+344|Mijn nummer
+345|Wereld
+346|Ongeldig bedrag
+347|Volgend nummer
+348|Gedempt (Voice Chat)
+349|Muziek
+350|Ontvangen media
+351|Weer
+352|Vond dit niet leuk:
+353|GROEPSNAAM
+354|Browser
+355|Niet storen
+356|Sneeuw
+357|Nether · geen bereik
+358|Naam
+359|Groepsnaam
+360|Naam van het punt
+361|Naam en nummer van 10 cijfers vereist
+362|Nee
+363|Ongelezen
+364|Noord
+365|Noordoost
+366|Noordwest
+367|Notitie verwijderd
+368|Notities
+369|Meldingen
+370|Nieuw contact
+371|Nieuw bericht
+372|Nieuw spraakbericht (%d s)
+373|Nieuwe maan
+374|Nieuwe notitie
+375|Automatisch opnieuw proberen.
+376|Nacht
+377|Heldere nacht
+378|Nummer (06…)
+379|Onbekend nummer
+380|Nummer van 10 cijfers verwacht
+381|Nummer van 10 cijfers vereist
+382|The Void, onbewolkt
+383|OK
+384|TRANSACTIES
+385|Oceaan
+386|Transactie al gebruikt
+387|Onweer
+388|West
+389|Ja
+390|Camera openen…
+391|Openen
+392|PANO
+393|FOTO
+394|FOTO'S
+395|PNG zonder verlies op volle resolutie: meerdere MB per foto.
+396|PORTRET
+397|VERWACHTING PER UUR
+398|Panorama te kort
+399|Delen
+400|Mijn kaart delen
+401|Geen netwerkverbinding
+402|Geen regen
+403|Geen antwoord
+404|Geen antwoord van de relay. Probeer opnieuw: je betaalt niet twee keer.
+405|Geen netwerk
+406|Nog geen vrienden
+407|Pauze
+408|Niemand
+409|Niemand anders met de mod hier.
+410|Nog niemand anders met de mod op deze server.
+411|Nog niemand luistert
+412|Niemand. Open de kaart van een speler in Contacten om hem te blokkeren. Een geblokkeerde speler kan je geen berichten meer sturen, bellen, betalen of vinden, en krijgt geen melding.
+413|Foto
+414|Foto verlopen
+415|Foto verwijderd
+416|Foto te groot
+417|Foto's
+418|Vlakte
+419|Volle maan
+420|Regen
+421|Regenachtig
+422|Horizontale positie
+423|Onbekende positie
+424|Verticale positie
+425|Waarvoor? (optioneel)
+426|Voor je veiligheid kunnen alleen je vrienden je berichten sturen, bellen of betalen. Voeg ze toe in Contacten.
+427|Wassende sikkel
+428|Eerste kwartier
+429|Maak foto's met de Camera-app of de F2-toets.
+430|Maak foto's met de Camera-app.
+431|Dichtbij
+432|Ongeldige gebruikersnaam
+433|Gebruikersnaam of nummer
+434|Als je niet opneemt, kunnen je vrienden een spraakbericht achterlaten.
+435|Wie kan me bereiken
+436|Wie je een vriendschapsverzoek kan sturen. Met ‘Niemand’ stuur jij de verzoeken.
+437|Wie de groene stip ziet als je online bent. Nooit vreemden.
+438|Wie op je server de telefoon in je hand ziet als je hem pakt.
+439|Verlaat de groepssessie om te kiezen
+440|Verlaten
+441|Gesprek verlaten
+442|PUNTEN
+443|Ophangen
+444|Eiland centreren
+445|Je nummers zoeken…
+446|Zoeken
+447|Zoeken…
+448|Opnieuw verbinden met het netwerk…
+449|Weigeren
+450|Deelnemen
+451|Relay
+452|Relay onbereikbaar
+453|Zet de instellingen hierboven terug naar standaard (je gegevens blijven bewaard).
+454|Hervatten
+455|Punt
+456|Punt %d
+457|Zelfontspanner
+458|Zelfontspanner: %d s
+459|Zelfontspanner uit
+460|Vriend verwijderen
+461|Uit favorieten verwijderen
+462|Uit favorieten verwijderd
+463|Terug
+464|Er speelt niets op je pc
+465|RECENT
+466|RESULTATEN
+467|Reageren
+468|Recent
+469|Nummer ontvangen mislukt
+470|Nummer ontvangen… %d %%
+471|Opnieuw
+472|Instellingen
+473|Herstellen
+474|Vroeg zich af over
+475|SELFIE
+476|SALDO
+477|SUGGESTIES
+478|OP DEZE SERVER
+479|Typ een nummer
+480|Alleen je vrienden kunnen je videobellen. ‘Niemand’ weigert ook hun FaceTime-oproepen.
+481|Alleen je vrienden kunnen je bellen. ‘Niemand’ weigert ook hun oproepen.
+482|Alleen je vrienden kunnen je smaragden sturen. ‘Niemand’ weigert alle overschrijvingen.
+483|Alleen je vrienden kunnen je berichten sturen, dat is de regel. ‘Niemand’ blokkeert ook berichten van je vrienden.
+484|Saldo: %s
+485|Onvoldoende saldo
+486|Onvoldoende saldo (%s)
+487|Nummer gedeeld met de groep
+488|Toetsenbordklikken
+489|Uitgaand
+490|Onlinestatus
+491|Opslag
+492|Zuid
+493|Zuidoost
+494|Zuidwest
+495|Volgt de taal die in Minecraft is gekozen
+496|Verwijderen
+497|Foto verwijderen
+498|Contact verwijderen
+499|Op de pc
+500|Op de pc van de host · %s
+501|Op de pc · %s
+502|Op de pc · %s (alleen titel)
+503|Veiligheid: niemand kan je bereiken zonder wederzijds bevriend te zijn (verzoek geaccepteerd). Hier kun je het nog verder beperken.
+504|Je kaart is verstuurd naar %s.
+505|Tikken in de chat
+506|Grootte in de hand
+507|Typ een nummer van 10 cijfers
+508|Je contact ziet je IP-adres. Als de directe verbinding mislukt, gaat het gesprek via de relay.
+509|Tik op het potlood onderaan om je eerste notitie te schrijven.
+510|Tik op het potlood om een speler een bericht te sturen. Jouw nummer: %s
+511|Tik op het hartje onder een foto om hem hier toe te voegen.
+512|Tik op een speler: hij krijgt je kaart en wordt met één tik je vriend.
+513|Tik op ‘+ Hier’ om je positie op te slaan.
+514|Tik op ‘+’ om de speler uit te nodigen waar je naar kijkt, die op je server, of iemand via gebruikersnaam.
+515|Tik nogmaals om te bevestigen
+516|Tik om te downloaden
+517|Bediening…
+518|Tik op de ontspanknop:
+519|Altijd
+520|Alles
+521|Iedereen
+522|Te veel openstaande verzoeken: annuleer er een paar
+523|Vindbaar via nummer
+524|Vindbaar via gebruikersnaam
+525|Je hebt de groep verlaten
+526|Je zendt uit
+527|Je zit niet meer in deze groep
+528|Je kunt alleen je vrienden bellen. Stuur %s eerst een vriendschapsverzoek.
+529|Je kunt alleen geld sturen naar je vrienden
+530|Je kunt alleen smaragden sturen naar je vrienden. Voeg ze toe in Contacten.
+531|Je kunt alleen vrienden uitnodigen (van jou en van de host)
+532|Je kunt alleen je vrienden aan een groep toevoegen: %s
+533|Je kunt jezelf niet bellen
+534|Je kunt %s morgen opnieuw een verzoek sturen
+535|Foto's downloaden
+536|Telefoon
+537|Telefoon in de hand
+538|Telefoon weggestopt: een lopend gesprek, FaceTime of muziek blijft op het scherm. Sleep het met de chat open om het te verplaatsen.
+539|Telefoon — instellingen
+540|Skinhoofden, miniaturen en al bekeken foto's uit berichten: ze worden opnieuw gedownload als dat nodig is.
+541|Ongeldige UUID
+542|Een geblokkeerde speler kan je geen berichten meer sturen, bellen, betalen of vinden. Hij krijgt geen melding.
+543|Vertaalfout gezien? Meld het op GitHub (Zeffut/minecraft-phone).
+544|Als achtergrond gebruiken
+545|Foto gebruiken
+546|Versie
+547|Cache wissen
+548|Overschrijving
+549|Kan geen overschrijving sturen naar deze speler
+550|Overschrijving ontvangen
+551|Overschrijvingen
+552|Zichtbaar voor anderen
+553|Zichtbaar in de buurt
+554|Foto bekijken
+555|Muziekvolume
+556|heeft je verzoek geaccepteerd. Jullie zijn nu vrienden!
+557|bellen
+558|bellen
+559|contact
+560|d MMM
+561|d MMMM yyyy
+562|dd-MM HH:mm
+563|dd-MM-yyyy
+564|wissen
+565|in afwachting
+566|in afwachting…
+567|online
+568|sleep hier bestanden om ze toe te voegen
+569|offline
+570|%d u geleden
+571|%d min geleden
+572|uitgenodigd…
+573|de host
+574|de camera gaat vanzelf aan.
+575|bericht
+576|micro uit
+577|ongelezen
+578|ongelezen
+579|verborgen nummer
+580|betalen
+581|ontvangen in een bericht
+582|stuurt je zijn kaart
+583|stuurt je zijn contactkaart. Open Contacten om hem toe te voegen.
+584|stuurt je zijn kaart. Open Contacten om te accepteren.
+585|nodigt je uit om samen muziek te luisteren
+586|nodigt je uit om samen te luisteren
+587|telefoon
+588|een foto
+589|wil je vriend worden
+590|‘Zichtbaar in de buurt’: je verschijnt in de lijst met spelers om toe te voegen als je op dezelfde server speelt. Je vrienden kunnen je altijd vinden.
+591|Aan %s
+592|Over
+593|Onweer verwacht
+594|Luistersessie beëindigd
+595|Samen luisteren
+596|Luisteren op Spotify
+597|Oortje
+598|Schrijf je notitie…
+599|Eiland op het scherm
+600|luistert
+601|luistert naar ‘%s’
+602|typt…
+603|sm
+604|● LIVE
+Micro introuvable|Microfoon niet gevonden
+Micro indisponible|Microfoon niet beschikbaar
+Lecture impossible : %s|Kan niet afspelen: %s
+%.0f Ko|%.0f kB
+%d o|%d B
+%.1f Mo|%.1f MB
+%.2f Go|%.2f GB
+%s ajouté|%s toegevoegd
+%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts|%s is niet je vriend: stuur eerst een verzoek in Contacten
+%s retiré|%s verwijderd
+%s t'a retiré du groupe|%s heeft je uit de groep verwijderd
+Ajouter des membres|Leden toevoegen
+Envoyer un message|Bericht sturen
+Envoyé|Verstuurd
+Non distribué|Niet afgeleverd
+Nouvel essai|Opnieuw proberen
+Photo de groupe : tous les membres doivent avoir la dernière version du mod|Groepsfoto: alle leden hebben de nieuwste versie van de mod nodig
+Photo du groupe modifiée|Groepsfoto gewijzigd
+Retirer du groupe|Uit groep verwijderen
+Tous tes amis sont déjà dans le groupe|Al je vrienden zitten al in de groep
+Un groupe compte %s personnes au plus|Een groep heeft maximaal %s personen
+Tu ne peux ajouter que tes amis : %s|Je kunt alleen je vrienden toevoegen: %s
+Message trop long|Bericht te lang
+%s : impossible de fusionner les appels|%s: gesprekken samenvoegen niet mogelijk

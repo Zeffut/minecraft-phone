@@ -1,5 +1,9 @@
 package fr.zeffut.mcphone.client.net;
 
+import static fr.zeffut.mcphone.client.ui.I18n.N_;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
+import static fr.zeffut.mcphone.client.ui.I18n.trn;
+
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import fr.zeffut.mcphone.client.FrameGrabber;
@@ -70,8 +74,8 @@ public final class Calls {
             if (o.isEmpty()) return "";
             Online on = Online.get();
             if (o.size() == 1) return on.displayName(o.get(0).person.number());
-            if (o.size() == 2) return on.displayName(o.get(0).person.number()) + " et " + on.displayName(o.get(1).person.number());
-            return on.displayName(o.get(0).person.number()) + " et " + (o.size() - 1) + " autres";
+            if (o.size() == 2) return tr("%s et %s", on.displayName(o.get(0).person.number()), on.displayName(o.get(1).person.number()));
+            return tr("%s et %d autres", on.displayName(o.get(0).person.number()), o.size() - 1);
         }
     }
 
@@ -257,7 +261,7 @@ public final class Calls {
     // ---- Actions ------------------------------------------------------------------------------------
 
     public void call(String number, boolean withVideo) {
-        if (!PhoneNet.online()) { Online.get().error("Hors ligne : impossible d'appeler"); return; }
+        if (!PhoneNet.online()) { Online.get().error(N_("Hors ligne : impossible d'appeler")); return; }
         if (recording) cancelVoicemail();
         vmTarget = null;
         Call p = new Call();
@@ -292,7 +296,7 @@ public final class Calls {
             pending = null;
             PhoneNet.send(Map.of("t", "hangup"));
             log(p, false);
-            showEnd("Appel terminé", p.title());
+            showEnd(N_("Appel terminé"), p.title());
             return;
         }
         Call c = current();
@@ -383,7 +387,7 @@ public final class Calls {
                 if (state() == State.NONE) showEnd(reason, c.title());
                 if (wasRinging && !"Appel refusé".equals(reason)) {
                     PhoneOS.get().badge("phone", 1);
-                    PhoneOS.get().notify("phone", c.title(), "Appel manqué");
+                    PhoneOS.get().notify("phone", c.title(), tr("Appel manqué"));
                 }
                 afterChange();
             }
@@ -415,10 +419,10 @@ public final class Calls {
                 Voicemail v = vm(m.getAsJsonObject("vm"));
                 voicemails.add(0, v);
                 PhoneOS.get().badge("phone", 1);
-                PhoneOS.get().notify("phone", Online.get().displayName(v.peer().number()), "Nouveau message vocal (" + v.secs() + " s)");
+                PhoneOS.get().notify("phone", Online.get().displayName(v.peer().number()), tr("Nouveau message vocal (%d s)", v.secs()));
             }
-            case "vm_sent" -> PhoneOS.get().notify("phone", "Message vocal envoyé",
-                    "À " + Online.get().displayName(Online.get().person(m.getAsJsonObject("peer")).number()));
+            case "vm_sent" -> PhoneOS.get().notify("phone", tr("Message vocal envoyé"),
+                    tr("À %s", Online.get().displayName(Online.get().person(m.getAsJsonObject("peer")).number())));
             case "vm_data" -> {
                 try {
                     player.play(m.get("id").getAsLong(), Base64.getDecoder().decode(Online.str(m, "data")));
@@ -438,7 +442,7 @@ public final class Calls {
         calls.clear();
         pending = null;
         afterChange();
-        showEnd("Connexion perdue", endName);
+        showEnd(N_("Connexion perdue"), endName);
     }
 
     private void onState(JsonObject m) {
@@ -486,7 +490,7 @@ public final class Calls {
         boolean waiting = current() != null;
         if (!waiting && Minecraft.getInstance().player != null) fr.zeffut.mcphone.client.PhoneState.setOpen(true);
         PhoneHud.notify(c.video ? "facetime" : "phone", c.title(),
-                (waiting ? "Double appel" : (c.video ? "FaceTime" : "Appel") + " entrant") + " : sors ton téléphone (" + fr.zeffut.mcphone.client.PhoneKeys.TOGGLE_PHONE.getTranslatedKeyMessage().getString() + ")");
+                tr("%s : sors ton téléphone (%s)", waiting ? tr("Double appel") : c.video ? tr("FaceTime entrant") : tr("Appel entrant"), fr.zeffut.mcphone.client.PhoneKeys.TOGGLE_PHONE.getTranslatedKeyMessage().getString()));
     }
 
     /** Démarre / arrête le micro, la liaison directe et l'image selon l'appel en cours. */
@@ -520,7 +524,7 @@ public final class Calls {
     }
 
     private void showEnd(String reason, String name) {
-        endReason = reason == null || reason.isEmpty() ? "Appel terminé" : reason;
+        endReason = reason == null || reason.isEmpty() ? N_("Appel terminé") : reason;
         endName = name;
         endAt = System.currentTimeMillis();
     }

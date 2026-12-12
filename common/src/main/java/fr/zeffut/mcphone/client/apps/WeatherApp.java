@@ -1,4 +1,6 @@
 package fr.zeffut.mcphone.client.apps;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
+import static fr.zeffut.mcphone.client.ui.I18n.N_;
 
 import fr.zeffut.mcphone.client.ui.*;
 import net.minecraft.client.Minecraft;
@@ -12,10 +14,10 @@ import java.awt.*;
 
 /** Météo du monde : temps qu'il fait, heure du jeu, phase de lune, prévision « fun ». */
 public final class WeatherApp extends App {
-    public WeatherApp() { super("weather", "Météo"); }
+    public WeatherApp() { super("weather", N_("Météo")); }
 
-    private static final String[] MOON = {"Pleine lune", "Gibbeuse décroissante", "Dernier quartier", "Dernier croissant",
-            "Nouvelle lune", "Premier croissant", "Premier quartier", "Gibbeuse croissante"};
+    private static final String[] MOON = {N_("Pleine lune"), N_("Gibbeuse décroissante"), N_("Dernier quartier"), N_("Dernier croissant"),
+            N_("Nouvelle lune"), N_("Premier croissant"), N_("Premier quartier"), N_("Gibbeuse croissante")};
 
     @Override public boolean lightStatusBar() { return true; }
 
@@ -52,30 +54,30 @@ public final class WeatherApp extends App {
             snowy = baseTemp < 0.15f;
         }
         temp = (int) Math.round(baseTemp * 25 + (night ? -6 : 3) + (rain ? -3 : 0));
-        if (nether) { cond = "Canicule infernale"; glyph = "sun"; temp = 66; }
-        else if (end) { cond = "Néant, sans nuages"; glyph = "moon"; temp = -12; }
-        else if (thunder) { cond = "Orage"; glyph = "storm"; }
-        else if (rain) { cond = snowy ? "Neige" : "Pluie"; glyph = snowy ? "cloud" : "rain"; }
-        else if (night) { cond = "Nuit claire"; glyph = "moon"; }
-        else { cond = "Ensoleillé"; glyph = "sun"; }
+        if (nether) { cond = tr("Canicule infernale"); glyph = "sun"; temp = 66; }
+        else if (end) { cond = tr("Néant, sans nuages"); glyph = "moon"; temp = -12; }
+        else if (thunder) { cond = tr("Orage"); glyph = "storm"; }
+        else if (rain) { cond = snowy ? tr("Neige") : tr("Pluie"); glyph = snowy ? "cloud" : "rain"; }
+        else if (night) { cond = tr("Nuit claire"); glyph = "moon"; }
+        else { cond = tr("Ensoleillé"); glyph = "sun"; }
 
         Ui.text(g, Ui.ellipsize(g, place, Ui.font(400, 26), Ui.W - 40), Ui.W / 2.0, 104, Ui.font(400, 26), Color.WHITE, Ui.Align.CENTER);
         Ui.text(g, temp + "°", Ui.W / 2.0 + 10, 190, Ui.font(400, 80), Color.WHITE, Ui.Align.CENTER);
         Ui.text(g, cond, Ui.W / 2.0, 222, Ui.font(600, 16), Color.WHITE, Ui.Align.CENTER);
-        Ui.text(g, "Heure du jeu : " + PhoneOS.get().clockGame() + " · Jour " + (day / 24000 + 1), Ui.W / 2.0, 244, Ui.font(400, 13),
+        Ui.text(g, tr("Heure du jeu : %s · Jour %d", PhoneOS.get().clockGame(), day / 24000 + 1), Ui.W / 2.0, 244, Ui.font(400, 13),
                 new Color(255, 255, 255, 200), Ui.Align.CENTER);
 
         // Carte « prévisions »
         double y = 272;
         Ui.fill(g, new Color(255, 255, 255, 40), 14, y, Ui.W - 28, 128, 16);
-        Ui.text(g, "PRÉVISIONS HEURE PAR HEURE", 28, y + 22, Ui.font(600, 10), new Color(255, 255, 255, 170));
+        Ui.text(g, tr("PRÉVISIONS HEURE PAR HEURE"), 28, y + 22, Ui.font(600, 10), new Color(255, 255, 255, 170));
         Ui.fill(g, new Color(255, 255, 255, 60), 28, y + 32, Ui.W - 56, 0.7, 0);
         for (int i = 0; i < 5; i++) {
             long t = Math.floorMod(tod + i * 1000L, 24000L);
             boolean n = t > 12800 && t < 23200;
             int h = (int) ((t / 1000 + 6) % 24);
             double cx = 28 + 14 + i * ((Ui.W - 84) / 4.0);
-            Ui.text(g, i == 0 ? "Maint." : h + "h", cx, y + 56, Ui.font(600, 12), Color.WHITE, Ui.Align.CENTER);
+            Ui.text(g, i == 0 ? tr("Maint.") : h + "h", cx, y + 56, Ui.font(600, 12), Color.WHITE, Ui.Align.CENTER);
             String gl = rain ? (thunder ? "storm" : "rain") : n ? "moon" : "star";
             Ui.glyph(g, gl, Color.WHITE, cx - 11, y + 66, 22);
             int tt = (int) Math.round(baseTemp * 25 + (n ? -6 : 3) + (rain ? -3 : 0));
@@ -85,8 +87,8 @@ public final class WeatherApp extends App {
         // Lune + précipitations
         y += 140;
         double w = (Ui.W - 40) / 2.0;
-        tile(g, 14, y, w, "LUNE", MOON[(int) Math.floorMod(day / 24000L, 8L)], "moon");
-        tile(g, 26 + w, y, w, "CIEL", rain ? (thunder ? "Éclairs prévus" : "Pluie en cours") : "Pas de pluie", rain ? "rain" : "cloud");
+        tile(g, 14, y, w, tr("LUNE"), tr(MOON[(int) Math.floorMod(day / 24000L, 8L)]), "moon");
+        tile(g, 26 + w, y, w, tr("CIEL"), rain ? (thunder ? tr("Éclairs prévus") : tr("Pluie en cours")) : tr("Pas de pluie"), rain ? "rain" : "cloud");
     }
 
     private void tile(Graphics2D g, double x, double y, double w, String title, String value, String glyph) {

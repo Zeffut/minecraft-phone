@@ -1,4 +1,5 @@
 package fr.zeffut.mcphone.client;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
 
 import fr.zeffut.mcphone.client.data.PhoneData;
 import fr.zeffut.mcphone.client.net.PhoneNet;
@@ -27,7 +28,7 @@ public final class PhoneConfigScreen extends Screen {
     private final String relayBefore;
 
     public PhoneConfigScreen(Screen parent) {
-        super(Component.literal("Téléphone — réglages"));
+        super(Component.literal(tr("Téléphone — réglages")));
         this.parent = parent;
         this.relayBefore = s().relay == null ? "" : s().relay;
     }
@@ -40,48 +41,48 @@ public final class PhoneConfigScreen extends Screen {
         GridLayout grid = new GridLayout().columnSpacing(8).rowSpacing(4);
         GridLayout.RowHelper rows = grid.createRowHelper(2);
 
-        rows.addChild(toggle("Visible par les autres", s().showToOthers,
-                "Les joueurs du même serveur qui ont le mod voient ton téléphone dans ta main.", v -> s().showToOthers = v));
-        rows.addChild(toggle("Tactile dans le chat", s().chatTouch,
-                "Chat ouvert : clique et glisse directement sur le téléphone, même en petit.", v -> s().chatTouch = v));
-        rows.addChild(toggle("Sons des touches", s().clickSounds, null, v -> s().clickSounds = v));
-        rows.addChild(toggle("Notifications", s().notifications, null, v -> s().notifications = v));
-        rows.addChild(toggle("Mode sombre", s().dark, null, v -> s().dark = v));
-        rows.addChild(toggle("Heure réelle", s().realTime, "Désactivé : l'horloge suit l'heure du jeu.", v -> s().realTime = v));
-        rows.addChild(toggle("Île à l'écran", s().overlay,
-                "Téléphone rangé : appel, FaceTime ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.",
+        rows.addChild(toggle(tr("Visible par les autres"), s().showToOthers,
+                tr("Les joueurs du même serveur qui ont le mod voient ton téléphone dans ta main."), v -> s().showToOthers = v));
+        rows.addChild(toggle(tr("Tactile dans le chat"), s().chatTouch,
+                tr("Chat ouvert : clique et glisse directement sur le téléphone, même en petit."), v -> s().chatTouch = v));
+        rows.addChild(toggle(tr("Sons des touches"), s().clickSounds, null, v -> s().clickSounds = v));
+        rows.addChild(toggle(tr("Notifications"), s().notifications, null, v -> s().notifications = v));
+        rows.addChild(toggle(tr("Mode sombre"), s().dark, null, v -> s().dark = v));
+        rows.addChild(toggle(tr("Heure réelle"), s().realTime, tr("Désactivé : l'horloge suit l'heure du jeu."), v -> s().realTime = v));
+        rows.addChild(toggle(tr("Île à l'écran"), s().overlay,
+                tr("Téléphone rangé : appel, FaceTime ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer."),
                 v -> s().overlay = v));
-        rows.addChild(Button.builder(Component.literal("Recentrer l'île"), b -> { s().overlayX = 0.5f; s().overlayY = 0.015f; }).width(W).build());
-        rows.addChild(wide(toggle("Appels directs (meilleure qualité)", s().directCalls,
-                "Appels et FaceTime en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence. "
-                        + "Ton contact voit ton adresse IP. Si la connexion directe échoue, l'appel passe par le relais.",
+        rows.addChild(Button.builder(Component.literal(tr("Recentrer l'île")), b -> { s().overlayX = 0.5f; s().overlayY = 0.015f; }).width(W).build());
+        rows.addChild(wide(toggle(tr("Appels directs (meilleure qualité)"), s().directCalls,
+                tr("Appels et FaceTime en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.") + " "
+                        + tr("Ton contact voit ton adresse IP. Si la connexion directe échoue, l'appel passe par le relais."),
                 v -> s().directCalls = v)), 2);
         if (!fr.zeffut.mcphone.update.UpdateManager.storeBuild()) {
-            rows.addChild(wide(toggle("Mise à jour automatique", s().autoUpdate,
-                    "Au démarrage, télécharge la dernière version du mod (GitHub) et l'installe quand tu fermes le jeu.",
+            rows.addChild(wide(toggle(tr("Mise à jour automatique"), s().autoUpdate,
+                    tr("Au démarrage, télécharge la dernière version du mod (GitHub) et l'installe quand tu fermes le jeu."),
                     v -> { s().autoUpdate = v; if (v) fr.zeffut.mcphone.update.UpdateManager.check(); })), 2);
             rows.addChild(new StringWidget(W * 2 + 8, 12, Component.literal(fr.zeffut.mcphone.update.UpdateManager.describe()), font), 2);
         }
 
-        rows.addChild(slider("Taille en main", (s().handScale - 0.7) / 0.6, v -> s().handScale = (float) (0.7 + v * 0.6),
+        rows.addChild(slider(tr("Taille en main"), (s().handScale - 0.7) / 0.6, v -> s().handScale = (float) (0.7 + v * 0.6),
                 v -> Math.round((0.7 + v * 0.6) * 100) + " %"));
-        rows.addChild(slider("Volume musique", s().musicVolume, v -> s().musicVolume = (float) v,
+        rows.addChild(slider(tr("Volume musique"), s().musicVolume, v -> s().musicVolume = (float) v,
                 v -> Math.round(v * 100) + " %"));
-        rows.addChild(slider("Position horizontale", (s().handX + 0.1) / 0.2, v -> s().handX = (float) (v * 0.2 - 0.1),
+        rows.addChild(slider(tr("Position horizontale"), (s().handX + 0.1) / 0.2, v -> s().handX = (float) (v * 0.2 - 0.1),
                 v -> String.format("%+d", Math.round((v * 0.2 - 0.1) * 100))));
-        rows.addChild(slider("Position verticale", (s().handY + 0.1) / 0.2, v -> s().handY = (float) (v * 0.2 - 0.1),
+        rows.addChild(slider(tr("Position verticale"), (s().handY + 0.1) / 0.2, v -> s().handY = (float) (v * 0.2 - 0.1),
                 v -> String.format("%+d", Math.round((v * 0.2 - 0.1) * 100))));
 
-        rows.addChild(new StringWidget(W * 2 + 8, 12, Component.literal("Adresse du relais en ligne (vide = relais officiel)"), font), 2);
-        relay = new EditBox(font, W * 2 + 8, 20, Component.literal("Relais"));
+        rows.addChild(new StringWidget(W * 2 + 8, 12, Component.literal(tr("Adresse du relais en ligne (vide = relais officiel)")), font), 2);
+        relay = new EditBox(font, W * 2 + 8, 20, Component.literal(tr("Relais")));
         relay.setMaxLength(200);
         relay.setValue(relayBefore);
         relay.setHint(Component.literal(PhoneNet.DEFAULT_RELAY));
         rows.addChild(relay, 2);
 
-        rows.addChild(Button.builder(Component.literal("Touches…"),
+        rows.addChild(Button.builder(Component.literal(tr("Touches…")),
                 b -> minecraft.gui.setScreen(new KeyBindsScreen(this, minecraft.options))).width(W).build());
-        rows.addChild(Button.builder(Component.literal("Réinitialiser"), b -> {
+        rows.addChild(Button.builder(Component.literal(tr("Réinitialiser")), b -> {
             PhoneData.Settings d = new PhoneData.Settings();
             PhoneData.Settings cur = s();
             cur.showToOthers = d.showToOthers;
@@ -101,7 +102,7 @@ public final class PhoneConfigScreen extends Screen {
             cur.musicVolume = d.musicVolume;
             cur.relay = "";
             rebuildWidgets();
-        }).width(W).tooltip(Tooltip.create(Component.literal("Remet les réglages ci-dessus par défaut (tes données sont conservées)."))).build());
+        }).width(W).tooltip(Tooltip.create(Component.literal(tr("Remet les réglages ci-dessus par défaut (tes données sont conservées).")))).build());
 
         layout.addToContents(grid);
         layout.addToFooter(Button.builder(CommonComponents.GUI_DONE, b -> onClose()).width(200).build());

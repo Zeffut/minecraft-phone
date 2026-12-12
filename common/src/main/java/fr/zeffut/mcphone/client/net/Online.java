@@ -1,5 +1,9 @@
 package fr.zeffut.mcphone.client.net;
 
+import static fr.zeffut.mcphone.client.ui.I18n.N_;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
+import static fr.zeffut.mcphone.client.ui.I18n.trn;
+
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -19,11 +23,13 @@ public final class Online {
     /**
      * Message. 0.13 : {@code media} = photo jointe (id sur le relais, négatif = envoi en cours), {@code grp} = groupe,
      * {@code gid} = id commun aux copies d'un message de groupe. {@code local} = numéro d'envoi tant que le relais n'a pas confirmé.
+     * 0.14 : {@code mid} = identifiant pair-à-pair (commun à l'expéditeur et aux destinataires, 0 = message du relais) ;
+     * {@code id} est alors un numéro local croissant (au-delà de {@link Chat#LOCAL_BASE}).
      */
-    public record Msg(long id, String src, String dst, String body, long ts, long media, String grp, long gid, long local) {
+    public record Msg(long id, String src, String dst, String body, long ts, long media, String grp, long gid, long local, long mid) {
         public boolean pending() { return id < 0; }
-        /** Identifiant commun (réactions) : celui du groupe, sinon celui du message. */
-        public long canon() { return gid > 0 ? gid : id; }
+        /** Identifiant commun (réactions) : celui du groupe, sinon l'identifiant pair-à-pair, sinon celui du message. */
+        public long canon() { return gid > 0 ? gid : mid != 0 ? mid : id; }
         public boolean isGroup() { return grp != null && !grp.isEmpty(); }
     }
     public record Group(String id, String name, List<String> members) {}
@@ -32,23 +38,13 @@ public final class Online {
     /** Demande d'ami (reçue ou envoyée) ou joueur bloqué. Le numéro peut être vide s'il le réserve à ses amis. */
     public record Request(Person person, String note, long ts) {}
 
-    public static final class Post {
-        public long id, ts;
-        public String text, name, number;
-        public boolean hasImage, liked;
-        public int likes;
-    }
-
     public Person me;
     public long balance;
     public boolean dailyReady;
     public final Map<String, Person> people = new HashMap<>();
     public final List<Contact> contacts = new ArrayList<>();
     public final List<Msg> messages = new ArrayList<>();
-    public final List<Post> posts = new ArrayList<>();
     public final List<Tx> txs = new ArrayList<>();
-    public final Map<Long, BufferedImage> postImages = new HashMap<>();
-    private final Set<Long> imageRequested = new HashSet<>();
     public boolean synced;
     public String lastError;
     public long lastErrorAt;
@@ -91,8 +87,10 @@ public final class Online {
     public final Map<Long, Long> confirmed = new HashMap<>();
     /** Messages envoyés pas encore confirmés par le relais. */
     public final List<Msg> pending = new ArrayList<>();
-    /** Envois retenus par le relais tant que le destinataire n'a pas accepté la demande d'ami (numéros d'envoi locaux). */
-    public final Set<Long> held = new HashSet<>();
+    /** Envois refusés par le relais (pas amis) : la bulle reste, en échec, avec « Ajouter en ami » (numéros d'envoi locaux). */
+    public final Set<Long> failedLocal = new HashSet<>();
+    /** 0.14 : clé publique des amis qui parlent la messagerie pair-à-pair (numéro -> clé). */
+    public final Map<String, String> pks = new HashMap<>();
     /** Groupe créé à la demande : référence -> premier message à envoyer. */
     private final Map<String, Runnable> groupWaiters = new HashMap<>();
     /** Dernier groupe créé (pour ouvrir sa conversation). */
@@ -131,6 +129,20 @@ public final class Online {
     public boolean isFriendUuid(String uuid) {
         for (Person p : friends) if (p.uuid().equals(uuid)) return true;
         return false;
+    }
+
+    /** Ce numéro est-il un ami réciproque ? (avant la liste d'amis du relais : un contact) */
+    public boolean isFriendNumber(String number) {
+        if (!socialSeen) return isContact(number);
+        for (Person p : friends) if (p.number().equals(number)) return true;
+        return false;
+    }
+
+    /** Demande d'ami par numéro (bulle en échec, bandeau d'une conversation). */
+    public void addFriend(String number) {
+        Person p = people.get(number);
+        if (p != null && !p.uuid().isEmpty()) { requestFriend(p); return; }
+        PhoneNet.send(Map.of("t", "friend_req", "number", number));
     }
 
     public Request incomingFrom(String uuid) {
@@ -268,11 +280,11 @@ public final class Online {
     /** Nom d'une conversation : contact / pseudo, ou nom du groupe (sinon ses membres). */
     public String title(String key) {
         Group gr = group(key);
-        if (gr == null) return isGroupKey(key) ? "Groupe" : displayName(key);
+        if (gr == null) return isGroupKey(key) ? tr("Groupe") : displayName(key);
         if (gr.name() != null && !gr.name().isBlank()) return gr.name();
         List<String> names = new ArrayList<>();
         for (String n : gr.members()) if (me == null || !n.equals(me.number)) names.add(displayName(n));
-        return names.isEmpty() ? "Groupe" : String.join(", ", names);
+        return names.isEmpty() ? tr("Groupe") : String.join(", ", names);
     }
 
     /** Membres d'une conversation, sans moi. */
@@ -304,12 +316,15 @@ public final class Online {
 
     private Msg pendingMsg(String key, String body, long media, long local) {
         String grp = isGroupKey(key) ? key.substring(2) : null;
-        return new Msg(-local, me.number, grp != null ? "" : key, body, System.currentTimeMillis(), media, grp, 0, local);
+        return new Msg(-local, me.number, grp != null ? "" : key, body, System.currentTimeMillis(), media, grp, 0, local, 0);
     }
 
     /** Envoie un texte (avec affichage immédiat en attendant la confirmation du relais). */
     public void sendText(String key, String body) {
         if (me == null || body.isBlank()) return;
+        typingSent.remove(key);
+        // 0.14 : entre amis qui ont tous la messagerie pair-à-pair, le relais ne voit plus le message (copie chiffrée seulement).
+        if (Chat.get().capable(key)) { Chat.get().sendText(key, body); return; }
         long local = nextLocal++;
         Map<String, Object> msg = new HashMap<>();
         if (isGroupKey(key)) { msg.put("t", "gsms"); msg.put("grp", key.substring(2)); }
@@ -326,13 +341,15 @@ public final class Online {
     /** Envoie une photo puis lance {@code after} (ex. la légende), pour garder l'ordre photo → texte. */
     public void sendPhoto(String key, BufferedImage img, Runnable after) {
         if (me == null || img == null) return;
-        if (!has("media")) { error("Le relais ne prend pas encore les photos"); if (after != null) after.run(); return; }
-        if (isGroupKey(key) && !has("group")) { error("Le relais ne gère pas encore les groupes"); return; }
+        // 0.14 : photo uniquement en direct (jamais stockée sur le relais) ; en attente chez moi si l'autre est absent.
+        if (Chat.get().capable(key)) { Chat.get().sendPhoto(key, img, after); return; }
+        if (!has("media")) { error(N_("Le relais ne prend pas encore les photos")); if (after != null) after.run(); return; }
+        if (isGroupKey(key) && !has("group")) { error(N_("Le relais ne gère pas encore les groupes")); return; }
         long local = nextLocal++;
         Media.put(-local, img);
         pending.add(pendingMsg(key, "[Photo]", -local, local));
         Media.encode(img, enc -> {
-            if (enc == null) { error("Photo trop lourde"); pending.removeIf(p -> p.local == local); if (after != null) after.run(); return; }
+            if (enc == null) { error(N_("Photo trop lourde")); pending.removeIf(p -> p.local == local); if (after != null) after.run(); return; }
             Map<String, Object> msg = new HashMap<>();
             if (isGroupKey(key)) { msg.put("t", "gsms"); msg.put("grp", key.substring(2)); }
             else { msg.put("t", "sms"); msg.put("to", key); }
@@ -347,7 +364,7 @@ public final class Online {
 
     /** Crée un groupe puis appelle {@code then} avec sa clé de conversation. */
     public void createGroup(List<String> members, String name, java.util.function.Consumer<String> then) {
-        if (!has("group")) { error("Le relais ne gère pas encore les groupes"); return; }
+        if (!has("group")) { error(N_("Le relais ne gère pas encore les groupes")); return; }
         String ref = Long.toHexString(System.nanoTime());
         groupWaiters.put(ref, () -> then.accept("g:" + lastMadeGroup));
         PhoneNet.send(Map.of("t", "group_new", "members", members, "name", name == null ? "" : name, "ref", ref));
@@ -361,12 +378,28 @@ public final class Online {
         if (isGroupKey(key)) PhoneNet.send(Map.of("t", "group_leave", "id", key.substring(2)));
     }
 
+    /** Ajoute des amis au groupe (le relais vérifie que tout le monde est ami avec tout le monde). */
+    public void addToGroup(String key, List<String> numbers) {
+        if (isGroupKey(key) && !numbers.isEmpty()) PhoneNet.send(Map.of("t", "group_add", "id", key.substring(2), "members", numbers));
+    }
+
+    public void removeFromGroup(String key, String number) {
+        if (isGroupKey(key)) PhoneNet.send(Map.of("t", "group_kick", "id", key.substring(2), "number", number));
+    }
+
+    /** Photo du groupe : envoyée en direct à chaque membre (jamais au relais). */
+    public void setGroupPhoto(String key, BufferedImage img) {
+        if (!Chat.get().capable(key)) { error(N_("Photo de groupe : tous les membres doivent avoir la dernière version du mod")); return; }
+        Chat.get().setGroupPhoto(key, img);
+    }
+
     /** Réaction (« tapback ») ; la même réaction une 2e fois la retire. */
     public void react(Msg m, String emoji) {
         if (me == null || m.pending()) return;
-        if (!has("react")) { error("Le relais ne gère pas encore les réactions"); return; }
         String cur = reactionsOf(m).get(me.number);
         String e = emoji.equals(cur) ? "" : emoji;
+        if (m.mid() != 0) { Chat.get().react(m, e, others(keyOf(m))); return; }
+        if (!has("react")) { error(N_("Le relais ne gère pas encore les réactions")); return; }
         // Affichage immédiat.
         LinkedHashMap<String, String> r = reactions.computeIfAbsent(m.canon(), k -> new LinkedHashMap<>());
         if (e.isEmpty()) r.remove(me.number); else r.put(me.number, e);
@@ -383,6 +416,7 @@ public final class Online {
         if (on && last != null && now - last < 3000) return;
         if (!on && last == null) return;
         if (on) typingSent.put(key, now); else typingSent.remove(key);
+        if (Chat.get().capable(key) && Chat.get().typing(key, on)) return;
         Map<String, Object> msg = new HashMap<>();
         msg.put("t", "typing");
         msg.put("on", on);
@@ -403,8 +437,9 @@ public final class Online {
             PhoneData.get().readUpTo.put(key, last.id);
             PhoneData.save();
             // Accusé de lecture (conversations à deux), si on ne l'a pas désactivé.
-            if (!isGroupKey(key) && !mine(last) && has("read") && PhoneData.get().settings.readReceipts) {
-                PhoneNet.send(Map.of("t", "read", "peer", key, "upTo", last.id));
+            if (!isGroupKey(key) && !mine(last) && PhoneData.get().settings.readReceipts && privOn("reads", true)) {
+                if (last.mid() != 0) Chat.get().read(key, last.mid());
+                else if (has("read")) PhoneNet.send(Map.of("t", "read", "peer", key, "upTo", last.id));
             }
         }
     }
@@ -428,21 +463,57 @@ public final class Online {
         }
     }
 
-    public BufferedImage postImage(Post p) {
-        if (!p.hasImage) return null;
-        BufferedImage img = postImages.get(p.id);
-        if (img == null && imageRequested.add(p.id)) PhoneNet.send(Map.of("t", "post_image", "id", p.id));
-        return img;
-    }
-
     /** Suppression auto (Réglages > Stockage) : les messages plus anciens que la durée choisie ne sont plus gardés. */
     public void dropOld() {
         long cut = fr.zeffut.mcphone.client.data.Storage.cutoff();
         if (cut > 0) messages.removeIf(x -> x.ts > 0 && x.ts < cut);
+        Chat.get().dropOld(cut);
     }
 
-    /** L'envoi attend que le destinataire accepte la demande d'ami. */
-    public boolean isHeld(Msg m) { return m.pending() && held.contains(m.local); }
+    /** Envoi refusé (pas amis) : bulle en échec avec « Ajouter en ami ». */
+    public boolean isFailed(Msg m) { return m.pending() && failedLocal.contains(m.local) || Chat.get().isFailed(m); }
+
+    /** Texte d'état sous mon dernier message (null = rien). */
+    public String statusText(String key, Msg m) {
+        if (isFailed(m)) return tr("Non distribué");
+        if (m.pending()) return tr("Envoi…");
+        if (m.mid() != 0) {
+            switch (Chat.get().status(m)) {
+                case SENDING -> { return tr("Envoi…"); }
+                case WAITING -> { return tr("En attente"); }
+                case SENT -> { return tr("Envoyé"); }
+                default -> { }
+            }
+            if (!isGroupKey(key)) {
+                long[] r = Chat.get().reads.get(key);
+                if (r != null && r[0] >= m.mid()) return tr("Lu à %s", new java.text.SimpleDateFormat("HH:mm").format(new Date(r[1])));
+            }
+            return tr("Distribué");
+        }
+        if (!isGroupKey(key)) {
+            long[] r = reads.get(key);
+            if (r != null && r[0] >= m.id()) return tr("Lu à %s", new java.text.SimpleDateFormat("HH:mm").format(new Date(r[1])));
+        }
+        return tr("Distribué");
+    }
+
+    /** Mon envoi attend-il (destinataire absent, envoi en cours) ? Pour griser la bulle. */
+    public boolean isWaiting(Msg m) {
+        if (m.pending()) return !isFailed(m);
+        if (m.mid() == 0 || !mine(m)) return false;
+        Chat.Status st = Chat.get().status(m);
+        return st == Chat.Status.SENDING || st == Chat.Status.WAITING;
+    }
+
+    /** Réessaie un envoi en échec (après être devenus amis). */
+    public void retryFailed(Msg m) {
+        if (m.mid() != 0) { Chat.get().retry(m); return; }
+        if (!m.pending() || !failedLocal.remove(m.local)) return;
+        pending.removeIf(x -> x.local == m.local);
+        String key = keyOf(m);
+        if (m.media() != 0) { BufferedImage img = Media.get(m.media()); if (img != null) sendPhoto(key, img); }
+        else sendText(key, m.body());
+    }
 
     /**
      * Demande d'ami, si cette version du mod la connaît (méthode ajoutée par la mise à jour « amis ») ; false sinon.
@@ -463,7 +534,7 @@ public final class Online {
     }
 
     public void error(String msg) {
-        lastError = msg;
+        lastError = fr.zeffut.mcphone.client.ui.I18n.trMsg(msg);
         lastErrorAt = System.currentTimeMillis();
     }
 
@@ -481,7 +552,8 @@ public final class Online {
                 features.clear();
                 if (m.has("features") && m.get("features").isJsonArray()) for (JsonElement e : m.getAsJsonArray("features")) features.add(e.getAsString());
                 pending.clear();
-                held.clear();
+                failedLocal.clear();
+                if (me != null) Chat.get().onAuth(me.uuid());
             }
             case "state" -> {
                 setMe(m.getAsJsonObject("me"));
@@ -489,8 +561,6 @@ public final class Online {
                 for (JsonElement e : m.getAsJsonArray("messages")) messages.add(msg(e.getAsJsonObject()));
                 dropOld();
                 contacts(m);
-                posts.clear();
-                for (JsonElement e : m.getAsJsonArray("posts")) posts.add(post(e.getAsJsonObject()));
                 txs(m.getAsJsonArray("txs"));
                 groups.clear();
                 if (m.has("groups")) for (JsonElement e : m.getAsJsonArray("groups")) group(e.getAsJsonObject());
@@ -503,6 +573,8 @@ public final class Online {
                     JsonObject o = e.getAsJsonObject();
                     reads.put(str(o, "by"), new long[]{o.get("upTo").getAsLong(), o.get("ts").getAsLong()});
                 }
+                // Messages pair-à-pair gardés sur ce PC (le relais ne les connaît pas).
+                Chat.get().mergeInto(this);
                 if (!synced) notifyUnread();
                 synced = true;
             }
@@ -512,59 +584,54 @@ public final class Online {
                 if (m.has("local") && m.get("local").isJsonPrimitive() && m.get("local").getAsJsonPrimitive().isNumber()) {
                     long local = m.get("local").getAsLong();
                     if (pending.removeIf(p -> p.local == local)) confirmed.put(msg.canon(), local);
-                    held.remove(local);
+                    failedLocal.remove(local);
                     BufferedImage img = Media.get(-local);
                     if (img != null && msg.media > 0) Media.adopt(msg.media, img, -local);
                 }
-                messages.add(msg);
-                boolean quiet = m.has("quiet") && m.get("quiet").getAsBoolean();
-                if (me != null && !msg.src.equals(me.number) && !quiet) {
-                    String key = keyOf(msg);
-                    Map<String, Long> ty = typing.get(key);
-                    if (ty != null) ty.remove(msg.src);
-                    PhoneOS os = PhoneOS.get();
-                    fr.zeffut.mcphone.client.apps.MessagesApp app = os.app("messages");
-                    String body = msg.media > 0 ? "Photo" : msg.body;
-                    if (os.current() != app || !key.equals(app.openThread())) {
-                        os.notify("messages", msg.isGroup() ? title(key) : displayName(msg.src), msg.isGroup() ? displayName(msg.src) + " : " + body : body,
-                                () -> { if (app != null) app.openWith(key); });
-                    } else markRead(key);
-                    if (app != null) app.arrived(msg);
-                }
+                incoming(msg, m.has("quiet") && m.get("quiet").getAsBoolean());
             }
             case "media" -> Media.received(m, this);
             case "group" -> {
                 group(m.getAsJsonObject("group"));
                 if (m.has("people")) for (JsonElement e : m.getAsJsonArray("people")) person(e.getAsJsonObject());
+                String gid = str(m.getAsJsonObject("group"), "id");
+                // J'ai ajouté des membres : ils reçoivent la photo du groupe (en direct).
+                if (m.has("added") && me != null && me.number.equals(str(m, "by"))) {
+                    List<String> added = new ArrayList<>();
+                    for (JsonElement e : m.getAsJsonArray("added")) added.add(e.getAsString());
+                    Chat.get().queueGroupPhoto(gid, added);
+                }
             }
             case "group_made" -> {
                 lastMadeGroup = str(m, "id");
                 Runnable w = groupWaiters.remove(str(m, "ref"));
                 if (w != null) w.run();
             }
-            case "group_left" -> groups.remove(str(m, "id"));
+            case "group_left" -> {
+                Group gone = groups.remove(str(m, "id"));
+                if (m.has("kicked") && m.get("kicked").getAsBoolean() && gone != null)
+                    PhoneOS.get().notify("messages", title0(gone), tr("%s t'a retiré du groupe", displayName(str(m, "by"))));
+            }
             case "react" -> {
                 long id = m.get("id").getAsLong();
                 String who = str(m, "number"), e = str(m, "emoji");
                 LinkedHashMap<String, String> r = reactions.computeIfAbsent(id, k -> new LinkedHashMap<>());
                 if (e.isEmpty()) r.remove(who); else { r.remove(who); r.put(who, e); }
-                if (me != null && !who.equals(me.number) && !e.isEmpty()) {
-                    for (Msg x : messages) if (x.canon() == id && mine(x)) {
-                        PhoneOS os = PhoneOS.get();
-                        fr.zeffut.mcphone.client.apps.MessagesApp app = os.app("messages");
-                        if (app != null) app.reacted(id);
-                        if (os.current() != app || !keyOf(x).equals(app.openThread()))
-                            os.notify("messages", displayName(who), reactionText(e) + " « " + (x.media > 0 ? "une photo" : x.body) + " »");
-                        break;
-                    }
-                }
+                reacted(id, who, e);
             }
             case "read" -> reads.put(str(m, "by"), new long[]{m.get("upTo").getAsLong(), m.get("ts").getAsLong()});
-            case "typing" -> {
-                String key = m.has("grp") ? "g:" + str(m, "grp") : str(m, "from");
-                Map<String, Long> t2 = typing.computeIfAbsent(key, k -> new HashMap<>());
-                if (m.get("on").getAsBoolean()) t2.put(str(m, "from"), System.currentTimeMillis() + 6000);
-                else t2.remove(str(m, "from"));
+            case "typing" -> typingFrom(str(m, "from"), m.has("grp") ? str(m, "grp") : null, m.get("on").getAsBoolean());
+            // ---- Messagerie pair-à-pair (0.14) ----
+            case "dsig" -> { if (m.has("d") && m.get("d").isJsonObject()) Chat.get().onSignal(str(m, "from"), m.getAsJsonObject("d")); }
+            case "tun" -> Chat.get().onTunnel(str(m, "from"), str(m, "b"));
+            case "tun_off" -> Chat.get().onTunnelOff(str(m, "to"));
+            case "box_slow", "test_aged" -> { }
+            case "box" -> Chat.get().onBox(m.getAsJsonArray("items"));
+            case "box_ok" -> Chat.get().onBoxOk(str(m, "to"), str(m, "mid"));
+            case "box_done" -> Chat.get().onBoxDone(str(m, "to"), m.getAsJsonArray("mids"));
+            case "pk" -> {
+                String n = str(m, "number"), k = str(m, "pk");
+                if (!n.isEmpty() && !k.isEmpty()) { pks.put(n, k); Chat.get().retryDeferred(); }
             }
             case "contacts" -> contacts(m);
             case "search" -> {
@@ -582,52 +649,23 @@ public final class Online {
                 if (isContact(p.number()) || isFriendUuid(p.uuid())) return;
                 if (socialSeen) {
                     // La fiche arrive avec une demande d'ami : elle est listée dans Contacts, à accepter d'un geste.
-                    PhoneOS.get().notify("contacts", p.name(), "t'envoie sa fiche. Ouvre Contacts pour accepter.");
+                    PhoneOS.get().notify("contacts", p.name(), tr("t'envoie sa fiche. Ouvre Contacts pour accepter."));
                     return;
                 }
                 shares.removeIf(x -> x.number().equals(p.number()));
                 shares.add(0, p);
-                PhoneOS.get().notify("contacts", p.name(), "t'envoie sa fiche de contact. Ouvre Contacts pour l'ajouter.");
+                PhoneOS.get().notify("contacts", p.name(), tr("t'envoie sa fiche de contact. Ouvre Contacts pour l'ajouter."));
             }
             case "shared" -> {
                 Person p = person(m.getAsJsonObject("peer"));
-                PhoneOS.get().notify("contacts", "Fiche envoyée", "Ta fiche a été envoyée à " + p.name() + ".");
+                PhoneOS.get().notify("contacts", tr("Fiche envoyée"), tr("Ta fiche a été envoyée à %s.", p.name()));
             }
             case "lookup" -> {
                 lookupQuery = str(m, "query");
                 lookup = m.get("person").isJsonObject() ? person(m.getAsJsonObject("person")) : null;
             }
-            case "post" -> {
-                Post p = post(m.getAsJsonObject("post"));
-                posts.removeIf(x -> x.id == p.id);
-                posts.add(0, p);
-            }
-            case "feed" -> {
-                if (!m.has("before") || m.get("before").isJsonNull()) posts.clear();
-                for (JsonElement e : m.getAsJsonArray("posts")) {
-                    Post p = post(e.getAsJsonObject());
-                    posts.removeIf(x -> x.id == p.id);
-                    posts.add(p);
-                }
-                posts.sort(Comparator.comparingLong((Post p) -> p.id).reversed());
-            }
-            case "post_image" -> {
-                long id = m.get("id").getAsLong();
-                if (m.get("image").isJsonNull()) return;
-                try {
-                    byte[] bytes = Base64.getDecoder().decode(m.get("image").getAsString());
-                    BufferedImage img = ImageIO.read(new ByteArrayInputStream(bytes));
-                    if (img != null) postImages.put(id, img);
-                } catch (Exception ignored) { }
-            }
-            case "like" -> {
-                long id = m.get("id").getAsLong();
-                for (Post p : posts) if (p.id == id) {
-                    p.likes = m.get("likes").getAsInt();
-                    if (m.has("liked")) p.liked = m.get("liked").getAsBoolean();
-                }
-            }
-            case "post_del" -> { long id = m.get("id").getAsLong(); posts.removeIf(p -> p.id == id); }
+            // Blocstagram supprimé (0.14) : anciens messages du relais ignorés.
+            case "post", "feed", "post_image", "like", "post_del" -> { }
             case "bank" -> {
                 setMe(m.getAsJsonObject("me"));
                 txs(m.getAsJsonArray("txs"));
@@ -635,7 +673,7 @@ public final class Online {
                 if (m.has("received")) {
                     JsonObject r = m.getAsJsonObject("received");
                     Person from = person(r.getAsJsonObject("from"));
-                    PhoneOS.get().notify("bank", "Virement reçu", "+" + r.get("amount").getAsLong() + " ém de " + displayName(from.number()));
+                    PhoneOS.get().notify("bank", tr("Virement reçu"), tr("+%d ém de %s", r.get("amount").getAsLong(), displayName(from.number())));
                 }
             }
             case "social" -> social(m);
@@ -651,8 +689,8 @@ public final class Online {
                 if (!m.get("set").getAsBoolean()) {
                     // Première connexion avec cette version : réglages anti-spam recommandés.
                     PhoneNet.send(Map.of("t", "privacy_set", "privacy", Map.of()));
-                    if (first) PhoneOS.get().notify("contacts", "Amis seulement",
-                            "Pour ta sécurité, seuls tes amis peuvent t'écrire, t'appeler ou te payer. Ajoute-les dans Contacts.");
+                    if (first) PhoneOS.get().notify("contacts", tr("Amis seulement"),
+                            tr("Pour ta sécurité, seuls tes amis peuvent t'écrire, t'appeler ou te payer. Ajoute-les dans Contacts."));
                 }
                 boolean show = !"nobody".equals(priv("phone", "all"));
                 if (PhoneData.get().settings.showToOthers != show && !first) { PhoneData.get().settings.showToOthers = show; PhoneData.save(); }
@@ -661,47 +699,96 @@ public final class Online {
                 Person p = person(m.getAsJsonObject("peer"));
                 String note = str(m, "note");
                 if ("request".equals(str(m, "kind"))) {
-                    PhoneOS.get().notify("contacts", p.name(), "veut être ton ami");
+                    PhoneOS.get().notify("contacts", p.name(), tr("veut être ton ami"));
                 } else {
-                    PhoneOS.get().notify("contacts", p.name(), "a accepté ta demande. Vous êtes amis !");
+                    PhoneOS.get().notify("contacts", p.name(), tr("a accepté ta demande. Vous êtes amis !"));
                     PhoneOS.playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1.6f, 0.35f);
                 }
             }
             case "friend_sent" -> {
                 Person p = person(m.getAsJsonObject("peer"));
-                if (!m.get("friend").getAsBoolean()) PhoneOS.get().notify("contacts", "Demande envoyée", p.name() + " doit l'accepter pour que vous soyez amis.");
+                if (!m.get("friend").getAsBoolean()) PhoneOS.get().notify("contacts", tr("Demande envoyée"), tr("%s doit l'accepter pour que vous soyez amis.", p.name()));
             }
             case "bank_audit" -> { }
             case "error" -> {
-                boolean sms = "sms".equals(str(m, "ref"));
+                String ref = str(m, "ref");
+                boolean sms = "sms".equals(ref);
                 Long local = m.has("local") && m.get("local").isJsonPrimitive() && m.get("local").getAsJsonPrimitive().isNumber()
                         ? m.get("local").getAsLong() : null;
-                if (sms && m.has("held") && m.get("held").isJsonPrimitive() && m.get("held").getAsBoolean()) {
-                    // Pas encore amis : le message est gardé jusqu'à l'acceptation (pas un échec).
-                    if (m.has("peer") && m.get("peer").isJsonObject()) person(m.getAsJsonObject("peer"));
-                    Msg p = null;
-                    if (local != null) for (Msg x : pending) if (x.local == local) p = x;
-                    if (p == null && !pending.isEmpty()) p = pending.get(pending.size() - 1);
-                    if (p != null) held.add(p.local);
+                boolean notFriend = m.has("notFriend") && m.get("notFriend").isJsonPrimitive() && m.get("notFriend").getAsBoolean();
+                String peerNumber = null;
+                if (m.has("peer") && m.get("peer").isJsonObject()) peerNumber = person(m.getAsJsonObject("peer")).number();
+                if ("dsig".equals(ref)) break; // signalisation refusée : la file locale réessaiera (ou la copie échouera)
+                // Copie chiffrée refusée (pas amis) : la bulle passe en échec.
+                if (sms && m.has("mid") && !m.get("mid").isJsonNull() && peerNumber != null) {
+                    Chat.get().onRefused(peerNumber, str(m, "mid"));
+                    error(str(m, "msg"));
                     break;
                 }
                 error(str(m, "msg"));
-                // Envoi refusé par le relais : la bulle « Envoi… » disparaît.
                 if (sms && !pending.isEmpty()) {
-                    if (local == null || !pending.removeIf(x -> x.local == local)) pending.remove(pending.size() - 1);
+                    Msg target = null;
+                    if (local != null) for (Msg x : pending) if (x.local == local) target = x;
+                    if (target == null) for (int i = pending.size() - 1; i >= 0; i--) if (!failedLocal.contains(pending.get(i).local)) { target = pending.get(i); break; }
+                    if (target != null) {
+                        // Pas amis : la bulle reste, en échec, avec « Ajouter en ami ». Autre refus : elle disparaît.
+                        if (notFriend) failedLocal.add(target.local);
+                        else pending.remove(target);
+                    }
                 }
                 // Demande d'ami refusée par le relais : on resynchronise la liste.
-                if ("friend".equals(str(m, "ref"))) PhoneNet.send(Map.of("t", "sync_social"));
+                if ("friend".equals(ref)) PhoneNet.send(Map.of("t", "sync_social"));
             }
             case "kicked" -> error(str(m, "reason"));
             default -> { if (!fr.zeffut.mcphone.client.music.Party.get().handle(t, m)) Calls.get().handle(t, m); }
         }
     }
 
+    /** Nouveau message (relais ou pair-à-pair) : ajouté, notifié, « écrit… » effacé. */
+    void incoming(Msg msg, boolean quiet) {
+        messages.add(msg);
+        if (me == null || msg.src.equals(me.number) || quiet) return;
+        String key = keyOf(msg);
+        Map<String, Long> ty = typing.get(key);
+        if (ty != null) ty.remove(msg.src);
+        PhoneOS os = PhoneOS.get();
+        fr.zeffut.mcphone.client.apps.MessagesApp app = os.app("messages");
+        String body = msg.media != 0 ? tr("Photo") : msg.body;
+        if (os.current() != app || !key.equals(app.openThread())) {
+            os.notify("messages", msg.isGroup() ? title(key) : displayName(msg.src), msg.isGroup() ? displayName(msg.src) + " : " + body : body,
+                    () -> { if (app != null) app.openWith(key); });
+        } else markRead(key);
+        if (app != null) app.arrived(msg);
+    }
+
+    /** Réaction reçue : animation et notification si c'est sur un de mes messages. */
+    void reacted(long id, String who, String e) {
+        if (me == null || who.equals(me.number) || e.isEmpty()) return;
+        for (Msg x : messages) if (x.canon() == id && mine(x)) {
+            PhoneOS os = PhoneOS.get();
+            fr.zeffut.mcphone.client.apps.MessagesApp app = os.app("messages");
+            if (app != null) app.reacted(id);
+            if (os.current() != app || !keyOf(x).equals(app.openThread()))
+                os.notify("messages", displayName(who), tr("%s « %s »", reactionText(e), x.media != 0 ? tr("une photo") : x.body));
+            break;
+        }
+    }
+
+    void typingFrom(String from, String grp, boolean on) {
+        String key = grp != null && !grp.isEmpty() ? "g:" + grp : from;
+        Map<String, Long> t2 = typing.computeIfAbsent(key, k -> new HashMap<>());
+        if (on) t2.put(from, System.currentTimeMillis() + 6000);
+        else t2.remove(from);
+    }
+
+    private String title0(Group gr) {
+        return gr.name() != null && !gr.name().isBlank() ? gr.name() : tr("Groupe");
+    }
+
     private void notifyUnread() {
         int n = unreadTotal();
         if (n > 0) {
-            PhoneOS.get().notify("messages", "Messages", n == 1 ? "1 nouveau message" : n + " nouveaux messages");
+            PhoneOS.get().notify("messages", tr("Messages"), trn(n, "%d nouveau message", "%d nouveaux messages"));
         }
     }
 
@@ -730,10 +817,12 @@ public final class Online {
         socialSeen = true;
         friends.clear();
         contacts.clear();
+        pks.clear();
         for (JsonElement e : m.getAsJsonArray("friends")) {
             JsonObject o = e.getAsJsonObject();
             Person p = person(o);
             friends.add(p);
+            if (o.has("pk") && !o.get("pk").isJsonNull()) pks.put(p.number(), o.get("pk").getAsString());
             String nick = str(o, "nick");
             contacts.add(new Contact(p.number(), nick.isEmpty() ? p.name() : nick));
         }
@@ -742,6 +831,7 @@ public final class Online {
         requests(m.getAsJsonArray("outgoing"), outgoing);
         requests(m.getAsJsonArray("blocked"), blocked);
         shares.removeIf(p -> isFriendUuid(p.uuid()) || incomingFrom(p.uuid()) != null);
+        Chat.get().retryDeferred();
     }
 
     private void requests(JsonArray arr, List<Request> out) {
@@ -771,7 +861,7 @@ public final class Online {
 
     private static Msg msg(JsonObject o) {
         return new Msg(o.get("id").getAsLong(), str(o, "src"), str(o, "dst"), str(o, "body"), o.get("ts").getAsLong(),
-                num(o, "media"), o.has("grp") && !o.get("grp").isJsonNull() ? o.get("grp").getAsString() : null, num(o, "gid"), 0);
+                num(o, "media"), o.has("grp") && !o.get("grp").isJsonNull() ? o.get("grp").getAsString() : null, num(o, "gid"), 0, 0);
     }
 
     private static long num(JsonObject o, String k) {
@@ -787,27 +877,14 @@ public final class Online {
     /** Texte d'une réaction (notifications, aperçus). */
     public static String reactionText(String e) {
         return switch (e) {
-            case "heart" -> "A adoré";
-            case "like" -> "A aimé";
-            case "dislike" -> "N'a pas aimé";
-            case "haha" -> "A ri de";
-            case "emph" -> "A souligné";
-            case "question" -> "S'interroge sur";
-            default -> "A réagi à";
+            case "heart" -> tr("A adoré");
+            case "like" -> tr("A aimé");
+            case "dislike" -> tr("N'a pas aimé");
+            case "haha" -> tr("A ri de");
+            case "emph" -> tr("A souligné");
+            case "question" -> tr("S'interroge sur");
+            default -> tr("A réagi à");
         };
-    }
-
-    private static Post post(JsonObject o) {
-        Post p = new Post();
-        p.id = o.get("id").getAsLong();
-        p.ts = o.get("ts").getAsLong();
-        p.text = str(o, "text");
-        p.name = str(o, "name");
-        p.number = str(o, "number");
-        p.hasImage = o.get("hasImage").getAsBoolean();
-        p.liked = o.has("liked") && o.get("liked").getAsBoolean();
-        p.likes = o.has("likes") ? o.get("likes").getAsInt() : 0;
-        return p;
     }
 
     static String str(JsonObject o, String k) {

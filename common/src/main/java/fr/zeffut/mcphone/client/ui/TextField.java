@@ -101,7 +101,7 @@ public final class TextField {
         double lh = fm.getHeight() * 1.05;
         boolean blink = focused() && ((long) (ctx.time * 2) % 2 == 0);
         if (text.isEmpty()) {
-            Ui.text(g, placeholder, x, y + fm.getAscent(), f, Ui.text2());
+            Ui.text(g, I18n.tr(placeholder), x, y + fm.getAscent(), f, Ui.text2());
             if (blink) Ui.fill(g, Ui.ACCENT, x, y + 1, 1.5, fm.getAscent() + 2, 0);
             return lh;
         }

@@ -65,6 +65,18 @@ public final class Media {
         if (id == 0) return null;
         BufferedImage img = IMAGES.get(id);
         if (img != null || id < 0) return img;
+        // Photo pair-à-pair : jamais demandée au relais ; lue sur le disque, sinon elle arrive (ou attend) en direct.
+        if (Chat.isP2p(id)) {
+            if (REQUESTED.add(id)) IO.execute(() -> {
+                for (Path f : new Path[]{dir().resolve(id + ".jpg"), galleryFile(id), Chat.outFile(id)}) {
+                    try {
+                        if (Files.exists(f)) { BufferedImage b = ImageIO.read(f.toFile()); if (b != null) { IMAGES.put(id, b); return; } }
+                    } catch (Exception ignored) { }
+                }
+                REQUESTED.remove(id);
+            });
+            return null;
+        }
         if (REQUESTED.add(id)) {
             IO.execute(() -> {
                 for (Path f : new Path[]{dir().resolve(id + ".jpg"), galleryFile(id)}) {
@@ -132,6 +144,30 @@ public final class Media {
                     Files.createDirectories(dir());
                     Files.write(dir().resolve(id + ".jpg"), bytes);
                 }
+            } catch (Exception e) {
+                PhoneMod.LOG.debug("Photo {} non enregistrée", id, e);
+            }
+        });
+    }
+
+    /** Copie en cache d'une photo envoyée en pair-à-pair (appelé hors du thread du jeu). */
+    static void cache(long id, byte[] jpg) throws Exception {
+        Files.createDirectories(dir());
+        Files.write(dir().resolve(id + ".jpg"), jpg);
+    }
+
+    /** Photo reçue en pair-à-pair, complète : affichée, rangée une seule fois dans la galerie. Thread du jeu. */
+    static void storeP2p(long id, byte[] bytes) {
+        boolean toGallery = fr.zeffut.mcphone.client.data.PhoneData.get().galleryMedia.add(id);
+        if (toGallery) fr.zeffut.mcphone.client.data.PhoneData.save();
+        IO.execute(() -> {
+            try {
+                BufferedImage img = ImageIO.read(new ByteArrayInputStream(bytes));
+                if (img == null) return;
+                IMAGES.put(id, img);
+                REQUESTED.add(id);
+                if (toGallery) Photos.saveBytes(bytes, "Messages_" + id + ".jpg");
+                else cache(id, bytes);
             } catch (Exception e) {
                 PhoneMod.LOG.debug("Photo {} non enregistrée", id, e);
             }

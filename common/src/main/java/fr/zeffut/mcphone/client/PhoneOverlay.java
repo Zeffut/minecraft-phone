@@ -1,4 +1,5 @@
 package fr.zeffut.mcphone.client;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
 
 import fr.zeffut.mcphone.PhoneMod;
 import fr.zeffut.mcphone.client.data.PhoneData;
@@ -155,9 +156,9 @@ public final class PhoneOverlay {
         Ui.avatar(g, name, p == null ? null : p.uuid(), 17, h / 2.0 - 0.5, 11);
         Calls.State st = c.state();
         String sub = switch (st) {
-            case INCOMING -> c.video() ? "FaceTime entrant" : "Appel entrant";
-            case OUTGOING -> "Appel…";
-            default -> String.format("%d:%02d", c.seconds() / 60, c.seconds() % 60) + (c.voice().muted() ? " · micro coupé" : "");
+            case INCOMING -> c.video() ? tr("FaceTime entrant") : tr("Appel entrant");
+            case OUTGOING -> tr("Appel…");
+            default -> String.format("%d:%02d", c.seconds() / 60, c.seconds() % 60) + (c.voice().muted() ? " · " + tr("micro coupé") : "");
         };
         double right = st == Calls.State.INCOMING || st == Calls.State.ACTIVE ? 56 : 32;
         Ui.text(g, Ui.ellipsize(g, name, Ui.font(600, 9), w - 34 - right), 33, 15, Ui.font(600, 9), Color.WHITE);

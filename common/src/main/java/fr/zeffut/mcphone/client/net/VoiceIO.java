@@ -550,7 +550,7 @@ public final class VoiceIO {
         long dev = 0;
         try {
             dev = ALC11.alcCaptureOpenDevice((ByteBuffer) null, RATE, AL10.AL_FORMAT_MONO16, FRAME * 8);
-            if (dev == 0) { micError = "Micro introuvable"; return; }
+            if (dev == 0) { micError = fr.zeffut.mcphone.client.ui.I18n.tr("Micro introuvable"); return; }
             ALC11.alcCaptureStart(dev);
             ByteBuffer buf = ByteBuffer.allocateDirect(FRAME * 2).order(ByteOrder.nativeOrder());
             ShortBuffer sb = buf.asShortBuffer();
@@ -584,7 +584,7 @@ public final class VoiceIO {
                 sender.send(out);
             }
         } catch (Throwable e) {
-            micError = "Micro indisponible";
+            micError = fr.zeffut.mcphone.client.ui.I18n.tr("Micro indisponible");
             PhoneMod.LOG.warn("Capture du micro impossible", e);
         } finally {
             if (dev != 0) {

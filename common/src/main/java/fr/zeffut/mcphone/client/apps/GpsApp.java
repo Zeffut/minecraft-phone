@@ -1,4 +1,7 @@
 package fr.zeffut.mcphone.client.apps;
+import static fr.zeffut.mcphone.client.ui.I18n.trn;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
+import static fr.zeffut.mcphone.client.ui.I18n.N_;
 
 import fr.zeffut.mcphone.client.data.PhoneData;
 import fr.zeffut.mcphone.client.ui.*;
@@ -27,13 +30,13 @@ public final class GpsApp extends App {
     private final BufferedImage map = new BufferedImage(MAP_PX, MAP_PX, BufferedImage.TYPE_INT_ARGB);
     private int mapTick;
     private int mapCx, mapCz, mapRadius;
-    private String place = "Position inconnue", coords = "";
+    private String place = tr("Position inconnue"), coords = "";
     private final TextField nameField = new TextField(false);
     private boolean adding;
 
     public GpsApp() {
-        super("gps", "GPS");
-        nameField.placeholder = "Nom du repère";
+        super("gps", N_("GPS"));
+        nameField.placeholder = N_("Nom du repère");
         nameField.maxLength = 24;
         nameField.onSubmit = s -> addWaypoint();
     }
@@ -56,13 +59,13 @@ public final class GpsApp extends App {
         Minecraft mc = Minecraft.getInstance();
         LocalPlayer p = mc.player;
         ClientLevel level = mc.level;
-        if (p == null || level == null) { place = "Position inconnue"; coords = ""; return; }
+        if (p == null || level == null) { place = tr("Position inconnue"); coords = ""; return; }
         BlockPos pos = p.blockPosition();
-        if (level.dimension() == Level.NETHER) place = "Nether · pas de signal";
+        if (level.dimension() == Level.NETHER) place = tr("Nether · pas de signal");
         else {
             place = level.getBiome(pos).unwrapKey()
                     .map(k -> Component.translatable("biome." + k.identifier().getNamespace() + "." + k.identifier().getPath()).getString())
-                    .orElse("Inconnu");
+                    .orElse(tr("Inconnu"));
         }
         coords = "X " + pos.getX() + " · Y " + pos.getY() + " · Z " + pos.getZ();
         if (PhoneOS.get().current() == this && --mapTick <= 0) {
@@ -185,22 +188,22 @@ public final class GpsApp extends App {
         if (adding) {
             Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 40, 10);
             nameField.draw(g, ctx, 24, y + 12, Ui.W - 110, 20, Ui.font(400, 14), Ui.text());
-            pill(g, ctx, "Ajouter", Ui.W - 86, y + 6, 66, 28, Ui.ACCENT, Color.WHITE, this::addWaypoint);
+            pill(g, ctx, tr("Ajouter"), Ui.W - 86, y + 6, 66, 28, Ui.ACCENT, Color.WHITE, this::addWaypoint);
             y += 50;
         } else {
-            Ui.text(g, "REPÈRES", 18, y + 10, Ui.font(400, 11), Ui.text2());
+            Ui.text(g, tr("REPÈRES"), 18, y + 10, Ui.font(400, 11), Ui.text2());
             Ui.glyph(g, "plus", Ui.ACCENT, Ui.W - 34, y - 4, 18);
-            Ui.text(g, "Ici", Ui.W - 40, y + 10, Ui.font(600, 12), Ui.ACCENT, Ui.Align.RIGHT);
+            Ui.text(g, tr("Ici"), Ui.W - 40, y + 10, Ui.font(600, 12), Ui.ACCENT, Ui.Align.RIGHT);
             ctx.button(Ui.W - 80, y - 10, 80, 30, () -> {
                 adding = true;
-                nameField.set("Repère " + (PhoneData.get().currentWaypoints().size() + 1));
+                nameField.set(tr("Repère %d", PhoneData.get().currentWaypoints().size() + 1));
                 nameField.focus();
             });
             y += 18;
         }
         List<PhoneData.Waypoint> wps = PhoneData.get().currentWaypoints();
         if (wps.isEmpty()) {
-            Ui.text(g, "Touche « + Ici » pour enregistrer ta position.", 18, y + 24, Ui.font(400, 12), Ui.text2());
+            Ui.text(g, tr("Touche « + Ici » pour enregistrer ta position."), 18, y + 24, Ui.font(400, 12), Ui.text2());
             return;
         }
         Shape c2 = g.getClip();
@@ -217,7 +220,7 @@ public final class GpsApp extends App {
             if (p != null && w.dimension.equals(dimId())) {
                 double dx = w.x + 0.5 - p.getX(), dz = w.z + 0.5 - p.getZ();
                 int dist = (int) Math.round(Math.sqrt(dx * dx + dz * dz));
-                sub = dist + " blocs  ·  " + w.x + ", " + w.y + ", " + w.z;
+                sub = trn(dist, "%d bloc", "%d blocs") + "  ·  " + w.x + ", " + w.y + ", " + w.z;
                 // Flèche de direction relative au regard du joueur.
                 double ang = Math.atan2(dz, dx) - Math.toRadians(p.getYRot() + 90);
                 AffineTransform t = g.getTransform();
@@ -225,7 +228,7 @@ public final class GpsApp extends App {
                 g.rotate(ang);
                 Ui.drawImage(g, Ui.glyph("arrow", Ui.ACCENT), -8, -8, 16, 16);
                 g.setTransform(t);
-            } else sub = "Autre dimension";
+            } else sub = tr("Autre dimension");
             Ui.text(g, sub, 52, ry + 37, Ui.font(400, 11), Ui.text2());
             Ui.glyph(g, "trash", Ui.RED, Ui.W - 46, ry + 14, 18);
             ctx.button(Ui.W - 56, ry, 44, 46, () -> { wps.remove(w); PhoneData.save(); });
@@ -239,7 +242,7 @@ public final class GpsApp extends App {
     private void addWaypoint() {
         LocalPlayer p = Minecraft.getInstance().player;
         if (p == null) return;
-        String name = nameField.text.isBlank() ? "Repère" : nameField.text.strip();
+        String name = nameField.text.isBlank() ? tr("Repère") : nameField.text.strip();
         PhoneData.get().currentWaypoints().add(new PhoneData.Waypoint(name, p.getBlockX(), p.getBlockY(), p.getBlockZ(), dimId()));
         PhoneData.save();
         adding = false;
@@ -252,7 +255,7 @@ public final class GpsApp extends App {
     }
 
     private static String facing(float yaw) {
-        String[] d = {"Sud", "Sud-Ouest", "Ouest", "Nord-Ouest", "Nord", "Nord-Est", "Est", "Sud-Est"};
+        String[] d = {tr("Sud"), tr("Sud-Ouest"), tr("Ouest"), tr("Nord-Ouest"), tr("Nord"), tr("Nord-Est"), tr("Est"), tr("Sud-Est")};
         return d[Math.floorMod(Math.round(yaw / 45f), 8)];
     }
 }

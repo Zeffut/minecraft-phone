@@ -1,4 +1,5 @@
 package fr.zeffut.mcphone.client.ui;
+import static fr.zeffut.mcphone.client.ui.I18n.tr;
 
 import com.mojang.blaze3d.platform.NativeImage;
 import fr.zeffut.mcphone.PhoneMod;
@@ -111,11 +112,11 @@ public final class PhoneOS {
     private final Deque<Banner> banners = new ArrayDeque<>();
 
     private PhoneOS() {
-        register(new PhoneApp("phone", "Téléphone", false));
+        register(new PhoneApp("phone", I18n.N_("Téléphone"), false));
         register(new MessagesApp());
         register(new CameraApp());
         register(new MusicApp());
-        register(new PhoneApp("facetime", "FaceTime", true));
+        register(new PhoneApp("facetime", I18n.N_("FaceTime"), true));
         register(new ContactsApp());
         register(new GalleryApp());
         register(new BankApp());
@@ -238,6 +239,9 @@ public final class PhoneOS {
 
     /** Petit message en bas de l'écran pendant 2 secondes. */
     public void toast(String text) { toast = text; toastT = time(); }
+
+    /** Efface bannières et toast affichés (tests visuels). */
+    public void clearNotices() { banners.clear(); toast = null; fr.zeffut.mcphone.client.net.Online.get().error(null); }
 
     public static void playSound(SoundEvent sound, float pitch, float volume) {
         Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(sound, pitch, volume));
@@ -768,7 +772,7 @@ public final class PhoneOS {
         Ui.fill(g, new Color(18, 18, 22, (int) (215 * e)), 0, 0, Ui.W, Ui.H, 0);
         c.button(0, 0, Ui.W, Ui.H, () -> switcherTarget = 0);
         if (recents.isEmpty()) {
-            Ui.text(g, "Aucune app récente", Ui.W / 2.0, Ui.H / 2.0, Ui.font(600, 15), Ui.alpha(Color.WHITE, e), Ui.Align.CENTER);
+            Ui.text(g, tr("Aucune app récente"), Ui.W / 2.0, Ui.H / 2.0, Ui.font(600, 15), Ui.alpha(Color.WHITE, e), Ui.Align.CENTER);
             return;
         }
         // Des plus anciennes (à gauche) à la plus récente, pour que la plus récente soit dessinée au-dessus.
@@ -785,7 +789,7 @@ public final class PhoneOS {
             Ui.fill(g, new Color(0, 0, 0, 70), x + 2, y + 5, w, h, 24);
             drawAppFrame(g, app, x, y, w, h, lerp(CORNER, 24, e), 1, scratch);
             Ui.drawImage(g, Ui.icon(id), x + 4, y - 30, 22, 22);
-            Ui.text(g, app.name, x + 32, y - 14, Ui.font(600, 12), Ui.alpha(Color.WHITE, e));
+            Ui.text(g, app.label(), x + 32, y - 14, Ui.font(600, 12), Ui.alpha(Color.WHITE, e));
             Rectangle2D r = new Rectangle2D.Double(x, y, w, h);
             c.button(x, y - 34, w, h + 34, () -> { click(); open(id, r); });
         }
@@ -811,8 +815,8 @@ public final class PhoneOS {
         Ui.drawImage(g, Ui.icon(menuApp), ix, iy, s, s);
 
         List<App.Shortcut> items = new ArrayList<>(app.shortcuts());
-        items.add(0, new App.Shortcut("Ouvrir", "arrow", () -> open(app.id)));
-        if (grid.contains(app.id)) items.add(new App.Shortcut("Modifier l'écran d'accueil", "grid", () -> setJiggle(true)));
+        items.add(0, new App.Shortcut(tr("Ouvrir"), "arrow", () -> open(app.id)));
+        if (grid.contains(app.id)) items.add(new App.Shortcut(tr("Modifier l'écran d'accueil"), "grid", () -> setJiggle(true)));
         double mw = 214, rowH = 40, mh = items.size() * rowH;
         boolean below = iy + s + 10 + mh < Ui.H - 30;
         double mx = Math.max(10, Math.min(Ui.W - 10 - mw, menuRect.getCenterX() - mw / 2));
@@ -866,7 +870,7 @@ public final class PhoneOS {
         }
         if (jiggle) {
             Ui.fill(g, new Color(255, 255, 255, 210), Ui.W - 64, 44, 50, 26, 13);
-            Ui.text(g, "OK", Ui.W - 39, 62, Ui.font(700, 13), new Color(0x1C1C1E), Ui.Align.CENTER);
+            Ui.text(g, tr("OK"), Ui.W - 39, 62, Ui.font(700, 13), new Color(0x1C1C1E), Ui.Align.CENTER);
             c.button(Ui.W - 70, 38, 62, 38, () -> setJiggle(false));
         }
     }
@@ -875,7 +879,7 @@ public final class PhoneOS {
         // Widget GPS
         GpsApp gps = app("gps");
         Ui.fill(g, new Color(255, 255, 255, darkWall ? 46 : 184), 14, 50, 252, 76, 20);
-        Ui.text(g, "GPS", 28, 70, Ui.font(600, 10), Ui.ACCENT);
+        Ui.text(g, tr("GPS"), 28, 70, Ui.font(600, 10), Ui.ACCENT);
         Color wt = darkWall ? Color.WHITE : new Color(0x1C1C1E);
         Ui.text(g, Ui.ellipsize(g, gps.placeName(), Ui.font(600, 17), 220), 28, 92, Ui.font(600, 17), wt);
         Ui.text(g, gps.coordsLine(), 28, 111, Ui.font(400, 11), darkWall ? new Color(0xDDDDE2) : new Color(0x3A3A3F));
@@ -890,7 +894,7 @@ public final class PhoneOS {
             if (id.equals(dragIcon)) continue;
             double rot = jiggle ? Math.sin(time() * 18 + i * 1.7) * 0.035 : 0;
             drawIcon(g, c, id, cx - 26, y, 52, rot);
-            Ui.text(g, app.name, cx, y + 66, Ui.font(400, 10.5f), label, Ui.Align.CENTER);
+            { String lb = app.label(); java.awt.Font lf = Ui.fit(g, lb, 400, 10.5f, 8.5f, 60); Ui.text(g, Ui.ellipsize(g, lb, lf, 60), cx, y + 66, lf, label, Ui.Align.CENTER); }
         }
         if (dragIcon != null) {
             Ui.drawImage(g, Ui.icon(dragIcon), dragIconX - 30, dragIconY - 30, 60, 60);
@@ -901,7 +905,7 @@ public final class PhoneOS {
         Color glass = new Color(255, 255, 255, darkWall ? 46 : 184);
         Color fg = darkWall ? Color.WHITE : new Color(0x1C1C1E);
         Color fg2 = darkWall ? new Color(0xDDDDE2) : new Color(0x3A3A3F);
-        String date = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern("EEEE d MMMM", java.util.Locale.FRENCH));
+        String date = java.time.LocalDate.now().format(java.time.format.DateTimeFormatter.ofPattern(I18n.tr("EEEE d MMMM"), I18n.locale()));
         Ui.text(g, Character.toUpperCase(date.charAt(0)) + date.substring(1), 18, 70, Ui.font(600, 14), fg2);
         Ui.text(g, clock(), 18, 112, Ui.font(700, 42), fg);
 
@@ -911,8 +915,8 @@ public final class PhoneOS {
         Ui.fill(g, glass, 14, y, 252, 92, 20);
         Ui.drawImage(g, Ui.icon("music"), 28, y + 16, 34, 34);
         String title = music.nowPlaying();
-        Ui.text(g, Ui.ellipsize(g, title == null ? "Aucune lecture" : title, Ui.font(600, 15), 150), 74, y + 32, Ui.font(600, 15), fg);
-        Ui.text(g, music.isPlaying() ? "En lecture" : "Musique", 74, y + 49, Ui.font(400, 11), fg2);
+        Ui.text(g, Ui.ellipsize(g, title == null ? tr("Aucune lecture") : title, Ui.font(600, 15), 150), 74, y + 32, Ui.font(600, 15), fg);
+        Ui.text(g, music.isPlaying() ? tr("En lecture") : tr("Musique"), 74, y + 49, Ui.font(400, 11), fg2);
         c.button(14, y, 160, 92, () -> open("music"));
         Ui.glyph(g, music.isPlaying() ? "pause" : "play", fg, 190, y + 56, 22);
         c.button(180, y + 46, 40, 40, music::toggle);
@@ -923,23 +927,23 @@ public final class PhoneOS {
         y += 104;
         fr.zeffut.mcphone.client.net.Online on = fr.zeffut.mcphone.client.net.Online.get();
         Ui.fill(g, new Color(0x1E8E3E), 14, y, 120, 120, 20);
-        Ui.text(g, "MineBanque", 28, y + 26, Ui.font(600, 11), new Color(255, 255, 255, 210));
+        Ui.text(g, tr("MineBanque"), 28, y + 26, Ui.font(600, 11), new Color(255, 255, 255, 210));
         Ui.text(g, on.me != null ? BankApp.money(on.balance) : "—", 28, y + 70, Ui.font(700, 18), Color.WHITE);
-        Ui.text(g, on.me != null ? on.me.number() : "Hors ligne", 28, y + 98, Ui.font(400, 10), new Color(255, 255, 255, 190));
+        Ui.text(g, on.me != null ? on.me.number() : tr("Hors ligne"), 28, y + 98, Ui.font(400, 10), new Color(255, 255, 255, 190));
         c.button(14, y, 120, 120, () -> open("bank"));
 
         int unread = on.unreadTotal();
         Ui.fill(g, glass, 146, y, 120, 120, 20);
         Ui.drawImage(g, Ui.icon("messages"), 160, y + 14, 30, 30);
         Ui.text(g, String.valueOf(unread), 160, y + 86, Ui.font(700, 30), fg);
-        Ui.text(g, unread > 1 ? "non lus" : "non lu", 160, y + 104, Ui.font(400, 11), fg2);
+        Ui.text(g, unread > 1 ? tr("non lus") : tr("non lu"), 160, y + 104, Ui.font(400, 11), fg2);
         c.button(146, y, 120, 120, () -> open("messages"));
 
         // Météo / heure du jeu
         y += 132;
         Ui.fill(g, new Color(0x3A7BD5), 14, y, 252, 60, 20);
         Ui.drawImage(g, Ui.icon("weather"), 26, y + 13, 34, 34);
-        Ui.text(g, "Heure du jeu " + clockGame(), 72, y + 28, Ui.font(600, 14), Color.WHITE);
+        Ui.text(g, tr("Heure du jeu %s", clockGame()), 72, y + 28, Ui.font(600, 14), Color.WHITE);
         Ui.text(g, weatherLine(), 72, y + 45, Ui.font(400, 11), new Color(255, 255, 255, 210));
         c.button(14, y, 252, 60, () -> open("weather"));
     }
@@ -947,23 +951,23 @@ public final class PhoneOS {
     private static String weatherLine() {
         var level = Minecraft.getInstance().level;
         if (level == null) return "—";
-        if (level.isThundering()) return "Orage";
-        if (level.isRaining()) return "Pluie";
-        return "Ciel dégagé";
+        if (level.isThundering()) return tr("Orage");
+        if (level.isRaining()) return tr("Pluie");
+        return tr("Ciel dégagé");
     }
 
     private void renderLibrary(Graphics2D g, Ctx c, boolean darkWall, Color label) {
         Ui.fill(g, new Color(255, 255, 255, darkWall ? 40 : 150), 14, 50, 252, 34, 17);
-        Ui.text(g, "Bibliothèque d'apps", Ui.W / 2.0, 72, Ui.font(600, 13), label, Ui.Align.CENTER);
+        Ui.text(g, tr("Bibliothèque d'apps"), Ui.W / 2.0, 72, Ui.font(600, 13), label, Ui.Align.CENTER);
         List<App> sorted = new ArrayList<>(apps);
-        sorted.sort(Comparator.comparing(a -> a.name.toLowerCase(java.util.Locale.FRENCH)));
+        sorted.sort(Comparator.comparing(a -> a.label().toLowerCase(I18n.locale())));
         double cw = 252 / 4.0;
         for (int i = 0; i < sorted.size(); i++) {
             App app = sorted.get(i);
             double cx = 14 + cw * (i % 4) + cw / 2;
             double y = 100 + (i / 4) * 80;
             Ui.drawImage(g, Ui.icon(app.id), cx - 23, y, 46, 46);
-            Ui.text(g, app.name, cx, y + 60, Ui.font(400, 10), label, Ui.Align.CENTER);
+            { String lb = app.label(); java.awt.Font lf = Ui.fit(g, lb, 400, 10, 8.5f, 58); Ui.text(g, Ui.ellipsize(g, lb, lf, 58), cx, y + 60, lf, label, Ui.Align.CENTER); }
             c.button(cx - 26, y - 2, 52, 52, () -> open(app.id));
         }
     }

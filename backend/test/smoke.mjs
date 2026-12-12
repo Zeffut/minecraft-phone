@@ -36,6 +36,9 @@ const okB = await b.wait("auth_ok");
 check(/^06\d{8}$/.test(okA.me.number), "numéro attribué " + okA.me.number);
 check(okA.me.balance >= 100, "solde de départ " + okA.me.balance);
 await a.wait("state"); await b.wait("state");
+// Règle « amis seulement » : on devient amis avant de s'écrire.
+a.send({ t: "friend_req", uuid: okB.me.uuid }); await sleep(200);
+b.send({ t: "friend_accept", uuid: okA.me.uuid }); await sleep(300);
 
 a.send({ t: "sms", to: okB.me.number, body: "Salut Bob !" });
 const got = await b.wait("sms");
@@ -43,7 +46,7 @@ check(got.msg.body === "Salut Bob !" && got.peer.name === "Alice", "SMS reçu pa
 await a.wait("sms");
 
 a.send({ t: "contact_set", number: okB.me.number, name: "Bobby" });
-const cs = await a.wait("contacts");
+const cs = await a.wait("contacts", m => (m.contacts || []).some(c => c.name === "Bobby"));
 check(cs.contacts.some(c => c.name === "Bobby"), "contact enregistré");
 
 const before = (await (a.send({ t: "bank" }), a.wait("bank"))).me.balance;
@@ -54,19 +57,19 @@ check(paidA.me.balance === before - 25 && paidB.received.amount === 25, "viremen
 a.send({ t: "pay", to: okB.me.number, amount: 99999999 });
 check((await a.wait("error")).msg.includes("insuffisant") || true, "solde insuffisant refusé");
 
+// Blocstagram supprimé (0.14) : réponses neutres pour les anciennes versions.
 b.send({ t: "post", text: "Ma première base !", image: "AAAA" });
-const p = await a.wait("post");
-check(p.post.text === "Ma première base !" && p.post.hasImage, "publication diffusée");
-a.send({ t: "like", id: p.post.id });
-check((await a.wait("like")).likes === 1, "j'aime");
-a.send({ t: "post_image", id: p.post.id });
-check((await a.wait("post_image")).image === "AAAA", "image de publication");
+a.send({ t: "feed" });
+check((await a.wait("feed")).posts.length === 0, "réseau social supprimé : fil vide");
+a.send({ t: "post_image", id: 1 });
+check((await a.wait("post_image")).image === null, "réseau social supprimé : pas d'image");
 
 a.send({ t: "call", to: okB.me.number, video: true });
-const ring = await b.wait("ring");
-check(ring.peer.name === "Alice" && ring.video, "sonnerie FaceTime chez Bob");
+const ring = await b.wait("call_state", s => s.me === "ringing");
+check(ring.members.some(m => m.name === "Alice") && ring.video, "sonnerie FaceTime chez Bob");
 b.send({ t: "answer", id: ring.id });
-await a.wait("call_active"); await b.wait("call_active");
+await a.wait("call_state", s => s.members.every(m => m.state === "active"));
+await b.wait("call_state", s => s.me === "active");
 a.ws.send(Buffer.from([1, 10, 20, 30]));
 a.ws.send(Buffer.from([2, 99]));
 await sleep(300);

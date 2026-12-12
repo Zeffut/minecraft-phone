@@ -139,7 +139,8 @@ public final class DirectLink {
         try {
             for (InetAddress a : localAddresses()) mine.add(a.getHostAddress() + ":" + socket.getLocalPort());
         } catch (Exception ignored) { }
-        if (System.getenv("MCPHONE_DIRECT_LOOPBACK") != null) mine.add("127.0.0.1:" + socket.getLocalPort()); // tests sur une seule machine
+        // Tests à deux clients sur la même machine (le cloud bloque l'UDP vers Internet) : adresse locale en plus.
+        if (Boolean.getBoolean("mcphone.p2p.loopback") || System.getenv("MCPHONE_P2P_LOOPBACK") != null || System.getenv("MCPHONE_DIRECT_LOOPBACK") != null) mine.add("127.0.0.1:" + socket.getLocalPort());
         String pub = stun();
         if (pub != null) mine.add(0, pub);
         onCandidates.accept(mine);

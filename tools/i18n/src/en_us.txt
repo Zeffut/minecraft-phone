@@ -1,0 +1,632 @@
+key.category.mcphone.phone|Phone
+key.mcphone.toggle|Take out / put away phone
+key.mcphone.focus|Look at the phone up close
+0|%d FRIEND REQUEST
+1|%d FRIEND REQUESTS
+2|%d PEOPLE
+3|%d block
+4|%d blocks
+5|%d file
+6|%d files
+7|%d message
+8|%d messages
+9|%d min %d s
+10|%d note
+11|%d notes
+12|%d new message
+13|%d new messages
+14|%d person listening
+15|%d person listening
+16|%d people
+17|%d people listening
+18|%d people listening
+19|%d photo
+20|%d photos
+21|%d track
+22|%d track added to your music
+23|%d tracks
+24|%d tracks added to your music
+25|%d song
+26|%d songs
+27|%s: in a group call, everyone has to be friends
+28|%s: take out your phone (%s)
+29|%s: everyone in a group has to be friends with everyone
+30|%s stopped the listening session
+31|%s has to accept it for you to become friends.
+32|%s sent to %s
+33|%s is blocked
+34|%s is already on a call
+35|%s and %d others
+36|%s and %s
+37|%s freed
+38|%s doesn't accept friend requests
+39|%s isn't accepting FaceTime right now
+40|%s isn't accepting calls right now
+41|%s isn't online
+42|%s isn't available
+43|%s isn't playing anything right now
+44|%s isn't receiving messages right now
+45|%s isn't receiving transfers right now
+46|%s used
+47|%s “%s”
+48|%s is listening with you
+49|%s is typing…
+50|+ %d more
+51|+%d em from %s
+52|1 year
+53|1 photo selected
+54|12 people maximum
+55|30 days
+56|6 participants maximum
+57|Loved
+58|Liked
+59|Laughed at
+60|Reacted to
+61|Emphasized
+62|FRIENDS
+63|Accept
+64|Read receipts
+65|Read receipts off: the people you talk to don't know when you've read their messages.
+66|On · favorites allowed
+67|Loved
+68|Online relay address (empty = official relay)
+69|Add at least one recipient
+70|Add contacts to video call them.
+71|Add contacts to invite them.
+72|Add your own tracks
+73|Add a recipient
+74|Add
+75|Add to contacts
+76|Add to favorites
+77|Add friend
+78|Add number
+79|Add to call
+80|Added to favorites
+81|Friends
+82|Friends of friends
+83|Friends only
+84|Angle
+85|Cancel
+86|Camera
+87|Appearance
+88|Incoming call
+89|Missed call
+90|Call declined
+91|Call ended
+92|Calls
+93|Direct calls (HD)
+94|Direct calls (better quality)
+95|Direct calls: calls with a friend go straight from computer to computer (better quality); your friend can then see your IP address. Turn it off to route everything through the relay.
+96|Peer-to-peer calls and FaceTime with your contacts: much better picture and sound, less latency.
+97|Calling…
+98|Long-press a message to delete it.
+99|Stop
+100|Tip: in Gallery, open a photo and tap “Wallpaper” to use it here.
+101|Hold
+102|Hold & Accept
+103|On startup, downloads the latest version of the mod (GitHub) and installs it when you close the game.
+104|None
+105|No recent calls.
+106|No other contacts.
+107|No contacts
+108|No favorites
+109|No player found. They need to have opened their phone at least once.
+110|No messages
+111|No results
+112|No recent apps
+113|No conversations
+114|Nothing playing
+115|No notes
+116|No notifications
+117|No transactions.
+118|No photos
+119|No photos yet
+120|Today %s
+121|Aurora
+122|Other dimension
+123|Other number
+124|With %s
+125|With you
+126|With “My friends”, your number is hidden in searches, requests and the server's player list, and nobody can find you by typing it.
+127|Bank
+128|Low
+129|Swap
+130|Library
+131|App Library
+132|Welcome to MineBank
+133|Block %s
+134|Blocked
+135|Bonus tomorrow
+136|Daily bonus
+137|Bonus already claimed today
+138|Daily bonus
+139|Arm
+140|The host picks the music
+141|That's you!
+142|SQUARE
+143|SKY
+144|CONTACTS
+145|Cache
+146|Cache cleared
+147|Calculator
+148|Calculating…
+149|Camera
+150|Back camera
+151|Front camera
+152|Camera off
+153|Hellish heatwave
+154|Screenshots
+155|This player isn't online
+156|This number doesn't exist
+157|What others see
+158|This app is coming with the phone's online update (texts, calls, FaceTime…).
+159|This listening session has ended
+160|Loading…
+161|Chat open: click and drag directly on the phone, even when it's small.
+162|Search on YouTube
+163|Choose an amount
+164|Sky
+165|Clear sky
+166|Keypad
+167|Left click: photo   ·   Scroll: distance   ·   Right click: back
+168|Minecraft account
+169|Minecraft account not verified (%s)
+170|Privacy
+171|Connect to the phone network to choose who can reach you. Your choices are saved online and follow you on all your PCs.
+172|Signed in elsewhere
+173|Signed in on another computer
+174|Connecting to PC…
+175|Connecting to the phone network.
+176|Connection closed
+177|Connection lost
+178|Connecting…
+179|Keep messages and media
+180|Contacts
+181|Windows music control unavailable (PowerShell).
+182|Windows music control unavailable.
+183|Group conversation (%d people)
+184|Copy
+185|Copied
+186|Creating…
+187|SENT REQUESTS
+188|Friend request sent
+189|Request sent
+190|Friend requests
+191|Waning crescent
+192|Last quarter
+193|Recipient not found
+194|Discs
+195|Distance
+196|Delivered
+197|Call waiting
+198|Slow down! Too many transfers at once, try again in a minute
+199|Unblock this player first
+200|Unblock
+201|Disconnected
+202|Off
+203|Off: the clock follows the in-game time.
+204|Desert
+205|EEEE, MMMM d
+206|DEPTH EFFECT
+207|SEND TO A FRIEND
+208|Clear
+209|Efficient
+210|On hold
+211|Waiting for acceptance
+212|Waiting for the host
+213|Waiting for video…
+214|Now playing
+215|Online
+216|Paused
+217|Single player, nobody around. Find a friend by their username above.
+218|Listening with %s
+219|Together
+220|Sunny
+221|Incoming
+222|Enter to add %s
+223|Sending…
+224|Send
+225|Send %s
+226|Send to…
+227|Sent!
+228|Sent
+229|Error
+230|Relay error: %s
+231|Free space on this computer: %s.
+232|Try another name.
+233|East
+234|FAVORITES
+235|Level
+236|FaceTime
+237|Incoming FaceTime
+238|FaceTime video
+239|FaceTime · front camera   ·   Right click: back to the call
+240|FaceTime…
+241|Favorites
+242|Close
+243|Card sent
+244|Unreadable MP3 file
+245|Empty MP3 file
+246|Unreadable OGG file (error %s)
+247|File too large to share
+248|End & Accept
+249|Flash
+250|Flash on
+251|Flash off
+252|Wallpaper
+253|Wallpaper changed
+254|Format
+255|Unsupported audio format
+256|Supported formats: MP3, OGG, WAV
+257|Merge
+258|GPS
+259|Gallery
+260|Waxing gibbous
+261|Waning gibbous
+262|Drop MP3 / OGG files onto the game window (phone zoomed in), or put them in the folder.
+263|Grid
+264|Group
+265|Group (%d)
+266|Group renamed
+267|General
+268|HA
+269|High
+270|Speaker
+271|High
+272|Game time %s
+273|Game time: %s · Day %d
+274|Real time
+275|Yesterday
+276|Yesterday %s
+277|Offline
+278|Offline: can't make calls
+279|Here
+280|Can't send a request to this player
+281|Can't read the PC's music.
+282|You can't pay yourself
+283|Unknown
+284|Unavailable
+285|Info
+286|Install “playerctl” to control the PC's music.
+287|Invite your friends: they hear the same music as you, at the same moment, wherever they are.
+288|Invite
+289|Invited
+290|PLAYER YOU'RE LOOKING AT
+291|JPEG 1600 px: about 250 KB per photo.
+292|JPEG 2560 px: about 700 KB per photo.
+293|Player
+294|Player %s
+295|Player not found
+296|Blocked players
+297|The money leaves right away. The relay checks every transfer: no double sending, even if the connection drops.
+298|The host
+299|MOON
+300|Start Spotify, Deezer, YouTube or any player: you'll be able to control it from here.
+301|Play a track or your PC's music
+302|Start a listening session
+303|Language
+304|Game language
+305|Every player's number is shown in their Contacts app. They get a friend request: you'll be able to text and call each other once they accept it.
+306|The online relay can't be reached.
+307|The relay doesn't support groups yet
+308|The relay doesn't support reactions yet
+309|The relay doesn't accept photos yet
+310|The sound stays on your PC. In a group session, your friends see what you're listening to.
+311|Media player
+312|Play
+313|Players on the same server who have the mod see the phone in your hand.
+314|Older messages and received photos are automatically deleted from this phone.
+315|Received photos show “Tap to download”.
+316|Received photos are downloaded automatically.
+317|Limit of 200 transfers per day reached
+318|Far
+319|Read
+320|Read at %s
+321|Now
+322|Missed
+323|Maximum
+324|Members
+325|My friends
+326|My tracks
+327|Message
+328|Message not delivered
+329|Voicemail
+330|Voicemail sent
+331|Voicemail not delivered
+332|Voicemail
+333|Messages
+334|Mic
+335|Mic off
+336|MineBank
+337|MinePhone
+338|Minecraft Phone by Zeffut. Inter font (SIL Open Font License).
+339|Automatic updates
+340|Dark mode
+341|Edit Home Screen
+342|Model
+343|Me
+344|My number
+345|World
+346|Invalid amount
+347|Next track
+348|Muted (Voice Chat)
+349|Music
+350|Received media
+351|Weather
+352|Disliked
+353|GROUP NAME
+354|Browser
+355|Do Not Disturb
+356|Snow
+357|Nether · no signal
+358|Name
+359|Group name
+360|Waypoint name
+361|Name and 10-digit number required
+362|No
+363|Unread
+364|North
+365|Northeast
+366|Northwest
+367|Note deleted
+368|Notes
+369|Notifications
+370|New contact
+371|New message
+372|New voicemail (%d s)
+373|New moon
+374|New note
+375|Retrying automatically.
+376|Night
+377|Clear night
+378|Number (06…)
+379|Unknown number
+380|10-digit number expected
+381|10-digit number required
+382|The Void, cloudless
+383|OK
+384|TRANSACTIONS
+385|Ocean
+386|Transaction already used
+387|Thunderstorm
+388|West
+389|Yes
+390|Opening camera…
+391|Open
+392|PANO
+393|PHOTO
+394|PHOTOS
+395|Lossless PNG at full resolution: several MB per photo.
+396|PORTRAIT
+397|HOURLY FORECAST
+398|Panorama too short
+399|Share
+400|Share my card
+401|No network connection
+402|No rain
+403|No answer
+404|No answer from the relay. Try again: you won't be charged twice.
+405|No network
+406|No friends yet
+407|Pause
+408|Nobody
+409|Nobody else with the mod here.
+410|Nobody else with the mod on this server yet.
+411|Nobody is listening yet
+412|Nobody. To block a player, open their card in Contacts. A blocked player can no longer text you, call you, pay you or find you, and isn't notified.
+413|Photo
+414|Photo expired
+415|Photo deleted
+416|Photo too large
+417|Photos
+418|Plains
+419|Full moon
+420|Rain
+421|Raining
+422|Horizontal position
+423|Unknown position
+424|Vertical position
+425|What for? (optional)
+426|For your safety, only your friends can text you, call you or pay you. Add them in Contacts.
+427|Waxing crescent
+428|First quarter
+429|Take photos with the Camera app or the F2 key.
+430|Take photos with the Camera app.
+431|Near
+432|Invalid username
+433|Username or number
+434|When you don't answer, your friends can leave you a voicemail.
+435|Who can reach me
+436|Who can send you a friend request. With “Nobody”, you're the one who sends requests.
+437|Who sees the green dot when you're online. Never strangers.
+438|Who on your server sees the phone in your hand when you take it out.
+439|Leave the group session to choose
+440|Leave
+441|Leave conversation
+442|WAYPOINTS
+443|Hang up
+444|Re-center the island
+445|Looking for your tracks…
+446|Search
+447|Searching…
+448|Reconnecting to the network…
+449|Decline
+450|Join
+451|Relay
+452|Relay unreachable
+453|Resets the settings above to default (your data is kept).
+454|Resume
+455|Waypoint
+456|Waypoint %d
+457|Timer
+458|Timer: %d s
+459|Timer off
+460|Remove friend
+461|Remove from favorites
+462|Removed from favorites
+463|Back
+464|Nothing is playing on your PC
+465|RECENTS
+466|RESULTS
+467|React
+468|Recents
+469|Couldn't receive the track
+470|Receiving the track… %d %%
+471|Try again
+472|Settings
+473|Reset
+474|Questioned
+475|SELFIE
+476|BALANCE
+477|SUGGESTIONS
+478|ON THIS SERVER
+479|Enter a number
+480|Only your friends can video call you. “Nobody” also declines their FaceTime calls.
+481|Only your friends can call you. “Nobody” also declines their calls.
+482|Only your friends can send you emeralds. “Nobody” declines all transfers.
+483|Only your friends can text you, that's the rule. “Nobody” also blocks messages from your friends.
+484|Balance: %s
+485|Insufficient balance
+486|Insufficient balance (%s)
+487|Track shared with the group
+488|Keyboard clicks
+489|Outgoing
+490|Online status
+491|Storage
+492|South
+493|Southeast
+494|Southwest
+495|Follows the language chosen in Minecraft
+496|Delete
+497|Delete photo
+498|Delete contact
+499|On the PC
+500|On the host's PC · %s
+501|On the PC · %s
+502|On the PC · %s (title only)
+503|Security: nobody can reach you without being your friend on both sides (request accepted). Here you can restrict things further.
+504|Your card was sent to %s.
+505|Touch in chat
+506|Size in hand
+507|Type a 10-digit number
+508|Your contact sees your IP address. If the direct connection fails, the call goes through the relay.
+509|Tap the pencil at the bottom to write your first note.
+510|Tap the pencil to text a player. Your number: %s
+511|Tap the heart under a photo to add it here.
+512|Tap a player: they get your card and become your friend in one tap.
+513|Tap “+ Here” to save your position.
+514|Tap “+” to invite the player you're looking at, the ones on your server, or anyone by username.
+515|Tap again to confirm
+516|Tap to download
+517|Controls…
+518|Tap the shutter:
+519|Forever
+520|All
+521|Everyone
+522|Too many pending requests: cancel a few
+523|Findable by number
+524|Findable by username
+525|You left the group
+526|You're broadcasting
+527|You're no longer in this group
+528|You can only call your friends. Send %s a friend request first.
+529|You can only send money to your friends
+530|You can only send emeralds to your friends. Add them in Contacts.
+531|You can only invite friends (yours and the host's)
+532|You can only add your friends to a group: %s
+533|You can't call yourself
+534|You can send %s a request again tomorrow
+535|Download photos
+536|Phone
+537|Phone in hand
+538|Phone put away: an ongoing call, FaceTime or music stays on screen. With the chat open, drag it to move it.
+539|Phone — settings
+540|Skin heads, thumbnails and message photos already seen: they'll be downloaded again when needed.
+541|Invalid UUID
+542|A blocked player can no longer text you, call you, pay you or find you. They aren't notified.
+543|Spotted a translation mistake? Report it on GitHub (Zeffut/minecraft-phone).
+544|Use as wallpaper
+545|Use photo
+546|Version
+547|Clear cache
+548|Transfer
+549|Can't send a transfer to this player
+550|Transfer received
+551|Transfers
+552|Visible to others
+553|Visible nearby
+554|View photo
+555|Music volume
+556|accepted your request. You're friends now!
+557|call
+558|call
+559|contact
+560|MMM d
+561|MMMM d, yyyy
+562|MM/dd HH:mm
+563|MM/dd/yyyy
+564|delete
+565|pending
+566|pending…
+567|online
+568|drop files here to add some
+569|offline
+570|%d h ago
+571|%d min ago
+572|invited…
+573|the host
+574|the camera turns on its own.
+575|message
+576|mic off
+577|unread
+578|unread
+579|hidden number
+580|pay
+581|received in a message
+582|is sending you their card
+583|is sending you their contact card. Open Contacts to add it.
+584|is sending you their card. Open Contacts to accept.
+585|invites you to listen to music together
+586|invites you to listen together
+587|phone
+588|a photo
+589|wants to be your friend
+590|“Visible nearby”: you show up in the list of players to add when you're playing on the same server. Your friends can always find you.
+591|To %s
+592|About
+593|Lightning expected
+594|Listening session ended
+595|Listen together
+596|Listen on Spotify
+597|Receiver
+598|Write your note…
+599|On-screen island
+600|listening
+601|listening to “%s”
+602|typing…
+603|em
+604|● LIVE
+Micro introuvable|Microphone not found
+Micro indisponible|Microphone unavailable
+Lecture impossible : %s|Can't play: %s
+%.0f Ko|%.0f KB
+%d o|%d B
+%.1f Mo|%.1f MB
+%.2f Go|%.2f GB
+%s ajouté|%s added
+%s n'est pas ton ami : envoie-lui d'abord une demande dans Contacts|%s isn't your friend: send them a request in Contacts first
+%s retiré|%s removed
+%s t'a retiré du groupe|%s removed you from the group
+Ajouter des membres|Add members
+Envoyer un message|Send message
+Envoyé|Sent
+Non distribué|Not delivered
+Nouvel essai|Retrying
+Photo de groupe : tous les membres doivent avoir la dernière version du mod|Group photo: all members need the latest version of the mod
+Photo du groupe modifiée|Group photo changed
+Retirer du groupe|Remove from group
+Tous tes amis sont déjà dans le groupe|All your friends are already in the group
+Un groupe compte %s personnes au plus|A group can have at most %s people
+Tu ne peux ajouter que tes amis : %s|You can only add your friends: %s
+Message trop long|Message too long
+%s : impossible de fusionner les appels|%s: can't merge the calls

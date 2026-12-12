@@ -79,7 +79,6 @@ ws.on("message", (d, bin) => {
     me = m.me;
     fs.writeFileSync(NUMBER_FILE, me.number);
     console.log("[bot] connecté, numéro", me.number);
-    if (jpg && NAME === "Steve") send({ t: "post", text: "Coucher de soleil sur ma base 🌅 #minecraft", image: jpg.toString("base64") });
   }
   // 0.13 : messages de groupe, photos, réactions, accusés de lecture, « en train d'écrire ».
   if (m.t === "sms" && me && m.msg.src !== me.number && m.msg.grp && m.peer && (m.peer.name === "Steve" || m.peer.name === "Alex")) return;
