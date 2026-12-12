@@ -9,6 +9,7 @@
   "icon": "assets/mcphone/icon.png",
   "environment": "client",
   "entrypoints": {
+    "preLaunch": ["fr.zeffut.mcphone.fabric.PhonePreLaunch"],
     "client": ["fr.zeffut.mcphone.fabric.PhoneFabricClient"],
     "modmenu": ["fr.zeffut.mcphone.fabric.PhoneModMenu"]
   },

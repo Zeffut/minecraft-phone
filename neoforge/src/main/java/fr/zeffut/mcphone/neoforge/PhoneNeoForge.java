@@ -17,6 +17,9 @@ public final class PhoneNeoForge {
         try {
             java.nio.file.Path jar = container.getModInfo().getOwningFile().getFile().getFilePath();
             if (jar != null && jar.toString().endsWith(".jar")) fr.zeffut.mcphone.update.UpdateManager.setOwnJar(jar);
+            // Mise à jour avant que le jeu ne finisse de charger (téléchargement + relance), comme Essential.
+            fr.zeffut.mcphone.update.EarlyUpdate.run(net.neoforged.fml.loading.FMLPaths.GAMEDIR.get(), jar,
+                    container.getModInfo().getVersion().toString());
         } catch (Throwable ignored) { }
         modBus.addListener(PhoneNeoForge::registerKeys);
         NeoForge.EVENT_BUS.addListener(PhoneNeoForge::onClientTick);
