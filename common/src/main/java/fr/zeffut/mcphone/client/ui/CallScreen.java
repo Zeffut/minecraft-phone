@@ -85,7 +85,7 @@ final class CallScreen {
             double vy = 106 + topY;
             Ui.fill(g, new Color(0, 0, 0, 80), Ui.W - 96, vy, 82, 132, 12);
             // Vignette au FPS du jeu (viseur GPU) ; sinon la dernière image envoyée.
-            if (!PhoneOS.get().live(g, Ui.W - 95, vy + 1, 80, 130) && local != null) Ui.drawCover(g, local, Ui.W - 95, vy + 1, 80, 130, 11);
+            if (!PhoneOS.get().live(g, Ui.W - 95, vy + 1, 80, 130, 11) && local != null) Ui.drawCover(g, local, Ui.W - 95, vy + 1, 80, 130, 11);
         }
 
         // Bandeau de l'appel en attente.

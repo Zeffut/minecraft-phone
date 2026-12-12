@@ -564,9 +564,10 @@ public final class PhoneOS {
     /**
      * Zone de l'écran (en points, après transformations) où une image est affichée par la carte graphique
      * sous l'écran « percé » : viseur en direct (image du jeu) ou vidéo reçue en FaceTime.
-     * rect = x, y, w, h, u0, v0, u1, v1 ; flipV : image du jeu (première ligne en bas).
+     * rect = x, y, w, h, u0, v0, u1, v1 ; flipV : image du jeu (première ligne en bas) ;
+     * round = cadre arrondi propre à l'image (x, y, w, h, rayon, en points d'écran) ou null.
      */
-    public record Hole(Identifier texture, double[] rect, boolean flipV) {}
+    public record Hole(Identifier texture, double[] rect, boolean flipV, double[] round) {}
 
     /** Trous de l'image affichée (remplis par l'app pendant son dessin). */
     public volatile List<Hole> holes = List.of();
@@ -576,26 +577,29 @@ public final class PhoneOS {
      * Demande le viseur en direct dans un rectangle de l'app (repère courant de {@code g}). Le rectangle
      * est « percé » dans l'image de l'écran, et l'image du jeu est dessinée dessous par la carte graphique.
      */
-    public boolean live(Graphics2D g, double x, double y, double w, double h) {
+    public boolean live(Graphics2D g, double x, double y, double w, double h) { return live(g, x, y, w, h, 0); }
+
+    /** Idem, avec des coins arrondis (rayon en points de l'app). */
+    public boolean live(Graphics2D g, double x, double y, double w, double h, double radius) {
         fr.zeffut.mcphone.client.LiveView.want();
         if (!fr.zeffut.mcphone.client.LiveView.ready()) return false;
-        return hole(g, fr.zeffut.mcphone.client.LiveView.ID, fr.zeffut.mcphone.client.LiveView.aspect(), x, y, w, h, true);
+        return hole(g, fr.zeffut.mcphone.client.LiveView.ID, fr.zeffut.mcphone.client.LiveView.aspect(), x, y, w, h, true, radius);
     }
 
     /** Vidéo reçue d'un participant (texture GPU), recadrée pour remplir le rectangle ; false si pas encore d'image. */
     public boolean video(Graphics2D g, int slot, double x, double y, double w, double h) {
         int[] sz = fr.zeffut.mcphone.client.VideoTextures.size(slot);
         if (sz == null) return false;
-        return hole(g, fr.zeffut.mcphone.client.VideoTextures.id(slot), sz[0] / (double) Math.max(1, sz[1]), x, y, w, h, false);
+        return hole(g, fr.zeffut.mcphone.client.VideoTextures.id(slot), sz[0] / (double) Math.max(1, sz[1]), x, y, w, h, false, 0);
     }
 
-    private boolean hole(Graphics2D g, Identifier tex, double a, double x, double y, double w, double h, boolean flipV) {
+    private boolean hole(Graphics2D g, Identifier tex, double a, double x, double y, double w, double h, boolean flipV, double radius) {
         java.awt.geom.Rectangle2D px = g.getTransform().createTransformedShape(new java.awt.geom.Rectangle2D.Double(x, y, w, h)).getBounds2D();
         // L'image est dessinée à l'échelle SCALE : on revient en points d'écran.
         java.awt.geom.Rectangle2D r = new java.awt.geom.Rectangle2D.Double(px.getX() / SCALE, px.getY() / SCALE, px.getWidth() / SCALE, px.getHeight() / SCALE);
         Composite old = g.getComposite();
         g.setComposite(AlphaComposite.Clear);
-        g.fill(new java.awt.geom.Rectangle2D.Double(x, y, w, h));
+        g.fill(radius > 0 ? new RoundRectangle2D.Double(x, y, w, h, radius * 2, radius * 2) : new java.awt.geom.Rectangle2D.Double(x, y, w, h));
         g.setComposite(old);
         // Recadrage « cover » : on garde le centre de l'image.
         double ra = r.getWidth() / Math.max(1e-6, r.getHeight());
@@ -608,7 +612,8 @@ public final class PhoneOS {
         double fu = (u1 - u0) / r.getWidth(), fv = (v1 - v0) / r.getHeight();
         nextHoles.add(new Hole(tex, new double[]{vis.getX(), vis.getY(), vis.getWidth(), vis.getHeight(),
                 u0 + (vis.getX() - r.getX()) * fu, v0 + (vis.getY() - r.getY()) * fv,
-                u0 + (vis.getMaxX() - r.getX()) * fu, v0 + (vis.getMaxY() - r.getY()) * fv}, flipV));
+                u0 + (vis.getMaxX() - r.getX()) * fu, v0 + (vis.getMaxY() - r.getY()) * fv}, flipV,
+                radius > 0 ? new double[]{r.getX(), r.getY(), r.getWidth(), r.getHeight(), radius * r.getWidth() / Math.max(1e-6, w)} : null));
         return true;
     }
 
@@ -688,18 +693,8 @@ public final class PhoneOS {
         } finally {
             g.dispose();
         }
-        if (!nextHoles.isEmpty()) {
-            // Les images dessinées sous l'écran (vidéo, viseur) sont rectangulaires : on bouche les coins arrondis
-            // de l'écran avec la couleur du contour du téléphone, sinon elles dépassent.
-            Graphics2D m = image.createGraphics();
-            m.scale(SCALE, SCALE);
-            java.awt.geom.Area a = new java.awt.geom.Area(new Rectangle2D.Double(0, 0, Ui.W, Ui.H));
-            a.subtract(new java.awt.geom.Area(new RoundRectangle2D.Double(0, 0, Ui.W, Ui.H, CORNER * 2, CORNER * 2)));
-            m.setComposite(AlphaComposite.Src);
-            m.setColor(new Color(28, 28, 30));
-            m.fill(a);
-            m.dispose();
-        }
+        // Les images dessinées sous l'écran (vidéo, viseur) sont découpées selon les coins arrondis par
+        // PhoneRenderer.roundedStrips : les coins restent transparents, comme sur l'accueil.
         texture.upload(image);
         holes = nextHoles;
     }
