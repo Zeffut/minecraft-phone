@@ -35,6 +35,22 @@ public final class MusicApp extends App {
     public MusicApp() {
         super("music", "Musique");
         Player.get().onEnd = this::trackEnded;
+        fr.zeffut.mcphone.client.PhoneOverlay.addSource(this::overlay);
+    }
+
+    /** Île de l'écran de jeu (téléphone rangé) : ce qui joue, avec les commandes. */
+    private fr.zeffut.mcphone.client.PhoneOverlay.Item overlay() {
+        Src s = src();
+        if (s == Src.NONE || Minecraft.getInstance().level == null) return null;
+        Info in = info(s);
+        if (!in.playing && !(s == Src.PLAYER && Player.get().track() != null)) return null;
+        String sub = s == Src.PLAYER && in.badge == null ? in.artist : in.badge != null ? in.badge : in.artist;
+        double prog = in.dur > 0 ? Math.max(0, Math.min(1, in.pos / in.dur)) : -1;
+        List<fr.zeffut.mcphone.client.PhoneOverlay.Action> actions = !in.controls ? List.of() : List.of(
+                new fr.zeffut.mcphone.client.PhoneOverlay.Action("prev", null, () -> next(-1)),
+                new fr.zeffut.mcphone.client.PhoneOverlay.Action(in.playing ? "pause" : "play", null, this::toggle),
+                new fr.zeffut.mcphone.client.PhoneOverlay.Action("next", null, () -> next(1)));
+        return new fr.zeffut.mcphone.client.PhoneOverlay.Item(10, "music", in.title, sub, prog, actions);
     }
 
     /** Conservé pour la compatibilité des réglages : le volume est relu en continu par le lecteur. */
