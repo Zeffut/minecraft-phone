@@ -70,7 +70,11 @@ public final class CameraApp extends App {
     public void captureFor(Consumer<BufferedImage> callback) { captureFor = callback; review = null; }
 
     @Override
-    public void onOpen() { countdownT0 = -10; modeAnim = mode; panel = false; panelAnim = 0; }
+    public void onOpen() {
+        countdownT0 = -10; modeAnim = mode; panel = false; panelAnim = 0;
+        // Comme l'iPhone : on repart sur l'objectif 1x à chaque ouverture.
+        CameraLens.setZoom(1);
+    }
 
     @Override
     public void onClose() { countdownT0 = -10; if (pano) finishPano(); }
