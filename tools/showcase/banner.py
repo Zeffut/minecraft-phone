@@ -61,7 +61,7 @@ def compose(W, H, title_size, phones, fname, sub=True, phone_h=.74, center=.77):
             d.text((x + ph / 2, y + ph / 2), c, font=f, fill="white", anchor="lm")
             x += tw + ph + round(title_size * .14)
         y += round(title_size * .8)
-        d.text((pad, y), "100% client-side · Singleplayer and any server · Fabric and NeoForge 26.3", font=F(400, round(title_size * .24)), fill=(235, 225, 240))
+        d.text((pad, y), "100% client-side · Singleplayer and any server · Fabric and NeoForge 26.1 to 26.4", font=F(400, round(title_size * .24)), fill=(235, 225, 240))
     ph_h = round(H * phone_h)
     cx = round(W * center)
     imgs = [phone(n, round(ph_h * sc)) for n, sc, dy in phones]

@@ -64,22 +64,22 @@ Le résumé est limité à 256 caractères ; les deux versions passent.
 
 Toutes les autres captures (61, en 1920x1080) sont dans `captures/`, et les écrans du téléphone seuls dans `ecrans/`.
 
-## 6. Version 0.19.0
+## 6. Fichiers de version
 
-Deux fichiers à envoyer, **compilés avec `-Pstore=true`** (mise à jour automatique désactivée : les stores n'acceptent pas un mod qui se remplace tout seul). Les jars des releases GitHub, eux, se mettent à jour tout seuls : ne pas les envoyer sur Modrinth.
+Pour chaque version du mod, **un jar par version du jeu et par chargeur** (26.1, 26.2, 26.3, 26.4 × Fabric, NeoForge = 8 fichiers), **compilés avec `-Pstore=true`** (mise à jour automatique désactivée : les stores n'acceptent pas un mod qui se remplace tout seul). Les jars des releases GitHub, eux, se mettent à jour tout seuls : ne pas les envoyer sur Modrinth.
+
+Compiler les 8 : `modrinth/build-store-jars.sh` (résultat dans `build/store-jars/`). Une seule version du jeu : `./gradlew clean build -x test -Pmc=26.4 -Pstore=true`.
 
 | | Fabric | NeoForge |
 |---|---|---|
-| Fichier | mcphone-fabric-0.19.0+mc26.3.jar | mcphone-neoforge-0.19.0+mc26.3.jar |
-| Nom de version | Minecraft Phone 0.19.0 (Fabric) | Minecraft Phone 0.19.0 (NeoForge) |
-| Numéro de version | 0.19.0+mc26.3-fabric | 0.19.0+mc26.3-neoforge |
+| Fichier | mcphone-fabric-X.Y.Z+mc26.4.jar | mcphone-neoforge-X.Y.Z+mc26.4.jar |
+| Nom de version | Minecraft Phone X.Y.Z (Fabric 26.4) | Minecraft Phone X.Y.Z (NeoForge 26.4) |
+| Numéro de version | X.Y.Z+mc26.4-fabric | X.Y.Z+mc26.4-neoforge |
 | Canal | Beta | Beta |
 | Chargeur | Fabric | NeoForge |
-| Versions du jeu | 26.3 | 26.3 |
+| Versions du jeu | celle du jar (26.1.x, 26.2, 26.3 ou 26.4) | idem |
 | Dépendances | Fabric API (requise), Mod Menu (optionnelle) | aucune |
-| Changelog | `changelog-0.19.0.md` | `changelog-0.19.0.md` |
-
-Recompiler : `./gradlew build -x test -Pstore=true` (jars dans `fabric/build/libs` et `neoforge/build/libs`).
+| Changelog | `changelog.md` (à compléter avec les nouveautés) | idem |
 
 ## 7. Avant de publier
 

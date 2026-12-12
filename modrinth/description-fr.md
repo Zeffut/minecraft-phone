@@ -65,5 +65,5 @@ Les réglages du mod (taille et position du téléphone en main…) sont aussi d
 
 ## Compatibilité
 
-- Minecraft 26.3, Fabric (avec Fabric API) et NeoForge
+- Minecraft 26.1 à 26.4, Fabric (avec Fabric API) et NeoForge
 - Testé avec Sodium, Iris et Overflow Animations
