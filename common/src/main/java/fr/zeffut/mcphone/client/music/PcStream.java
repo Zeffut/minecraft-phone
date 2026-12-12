@@ -274,7 +274,7 @@ public final class PcStream {
         AudioFormat fmt = new AudioFormat(RATE, 16, CH, true, false);
         Player.Out out;
         try {
-            SourceDataLine l = AudioSystem.getSourceDataLine(fmt);
+            SourceDataLine l = fr.zeffut.mcphone.client.music.AudioOut.line(fmt);
             l.open(fmt, FRAME_BYTES * 6);
             out = new Player.LineOut(l, CH * 2);
         } catch (Exception e) {

@@ -354,7 +354,7 @@ public final class VoiceNotes {
                 // Quelques paquets avant le point de départ : le décodeur se met en route sans « clic ».
                 for (int i = Math.max(0, start - 3); i < start; i++) dec.decode(packets.get(i), 0, packets.get(i).length, pcm, 0, OUT_FRAME, false);
                 try {
-                    line = AudioSystem.getSourceDataLine(FORMAT);
+                    line = fr.zeffut.mcphone.client.music.AudioOut.line(FORMAT);
                     line.open(FORMAT, OUT_RATE / 5 * 2); // 200 ms
                     line.start();
                 } catch (Throwable e) {
