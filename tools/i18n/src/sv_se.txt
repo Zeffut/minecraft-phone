@@ -630,3 +630,33 @@ Un groupe compte %s personnes au plus|En grupp kan ha högst %s personer
 Tu ne peux ajouter que tes amis : %s|Du kan bara lägga till dina vänner: %s
 Message trop long|Meddelandet är för långt
 %s : impossible de fusionner les appels|%s: kan inte slå ihop samtalen
+Micro du téléphone|Telefonens mikrofon
+Par défaut|Standard
+Le micro des appels est indépendant de Simple Voice Chat : couper ton micro dans Voice Chat ne coupe pas tes appels, et inversement.|Samtalsmikrofonen är oberoende av Simple Voice Chat: att stänga av mikrofonen i Voice Chat stänger inte av dina samtal, och tvärtom.
+Sons|Ljud
+Sonnerie|Ringsignal
+Son des messages|Meddelandeljud
+Touche un son pour l'écouter.|Tryck på ett ljud för att lyssna.
+Classique|Klassisk
+Cristal|Kristall
+Marimba|Marimba
+Rétro|Retro
+Gouttes|Droppar
+Guitare|Gitarr
+Flûte|Flöjt
+Harpe|Harpa
+Note|Ton
+Bulle|Bubbla
+Clochette|Bjällra
+Pop|Pop
+Éclat|Gnistra
+%s n'accepte pas les appels vidéo en ce moment|%s tar inte emot videosamtal just nu
+Appels audio et vidéo en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.|Peer-to-peer-samtal och videosamtal med dina kontakter: mycket bättre bild och ljud, mindre fördröjning.
+Cette app arrive avec la mise à jour en ligne du téléphone (SMS, appels, appels vidéo…).|Den här appen kommer med telefonens onlineuppdatering (meddelanden, samtal, videosamtal…).
+Appel vidéo|Videosamtal
+Appel vidéo entrant|Inkommande videosamtal
+Appel vidéo · caméra avant   ·   Clic droit : retour à l'appel|Videosamtal · främre kamera   ·   Högerklick: tillbaka till samtalet
+Appel vidéo…|Videosamtal…
+Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Bara dina vänner kan videosamtala dig. ”Ingen” avvisar även deras videosamtal.
+Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Telefonen undanlagd: ett pågående samtal, videosamtal eller musik stannar på skärmen. Med chatten öppen kan du dra för att flytta det.
+vidéo|video

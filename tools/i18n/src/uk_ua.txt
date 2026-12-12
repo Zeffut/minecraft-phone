@@ -652,3 +652,33 @@ Un groupe compte %s personnes au plus|У групі може бути щонай
 Tu ne peux ajouter que tes amis : %s|Можна додавати лише друзів: %s
 Message trop long|Повідомлення задовге
 %s : impossible de fusionner les appels|%s: неможливо об'єднати дзвінки
+Micro du téléphone|Мікрофон телефона
+Par défaut|За замовчуванням
+Le micro des appels est indépendant de Simple Voice Chat : couper ton micro dans Voice Chat ne coupe pas tes appels, et inversement.|Мікрофон дзвінків не залежить від Simple Voice Chat: якщо вимкнути мікрофон у Voice Chat, дзвінки не вимкнуться, і навпаки.
+Sons|Звуки
+Sonnerie|Рингтон
+Son des messages|Звук повідомлень
+Touche un son pour l'écouter.|Торкнися звуку, щоб прослухати.
+Classique|Класика
+Cristal|Кришталь
+Marimba|Маримба
+Rétro|Ретро
+Gouttes|Краплі
+Guitare|Гітара
+Flûte|Флейта
+Harpe|Арфа
+Note|Нота
+Bulle|Бульбашка
+Clochette|Дзвіночок
+Pop|Поп
+Éclat|Іскра
+%s n'accepte pas les appels vidéo en ce moment|%s зараз не приймає відеодзвінки
+Appels audio et vidéo en pair-à-pair avec tes contacts : image et son bien meilleurs, moins de latence.|Дзвінки та відеодзвінки напряму з контактами: значно краще зображення і звук, менша затримка.
+Cette app arrive avec la mise à jour en ligne du téléphone (SMS, appels, appels vidéo…).|Ця програма з'явиться з онлайн-оновленням телефону (SMS, дзвінки, відеодзвінки…).
+Appel vidéo|Відеодзвінок
+Appel vidéo entrant|Вхідний відеодзвінок
+Appel vidéo · caméra avant   ·   Clic droit : retour à l'appel|Відеодзвінок · фронтальна камера   ·   ПКМ: повернутися до дзвінка
+Appel vidéo…|Відеодзвінок…
+Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Дзвонити тобі по відео можуть лише друзі. «Ніхто» відхиляє і їхні відеодзвінки.
+Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Телефон сховано: поточний дзвінок, відеодзвінок чи музика лишаються на екрані. При відкритому чаті перетягни, щоб перемістити.
+vidéo|відео

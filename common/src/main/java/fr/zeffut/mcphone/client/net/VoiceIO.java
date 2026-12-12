@@ -104,9 +104,9 @@ public final class VoiceIO {
     public boolean running() { return running; }
 
     /** Muet dans le téléphone, ou dans Simple Voice Chat s'il est installé. */
-    public boolean muted() { return muted || SvcBridge.muted(); }
+    /** Micro du téléphone coupé (indépendant de Simple Voice Chat : son mute ne coupe pas les appels). */
+    public boolean muted() { return muted; }
 
-    public boolean svcMuted() { return SvcBridge.muted(); }
 
     public void setMuted(boolean m) { muted = m; }
 
@@ -517,6 +517,16 @@ public final class VoiceIO {
     }
 
     /** Nettoyage du micro : passe-haut (souffle, bruit de bureau, « pop ») + réglage automatique du volume. */
+    /** Micros disponibles (noms OpenAL). */
+    public static java.util.List<String> microphones() {
+        try {
+            java.util.List<String> l = org.lwjgl.openal.ALUtil.getStringList(0L, ALC11.ALC_CAPTURE_DEVICE_SPECIFIER);
+            return l == null ? java.util.List.of() : l;
+        } catch (Throwable e) {
+            return java.util.List.of();
+        }
+    }
+
     private static final class MicCleaner {
         double hpX, hpY; // passe-haut un pôle, ~100 Hz
         double agc = 1.0;
@@ -549,7 +559,10 @@ public final class VoiceIO {
         MicCleaner cleaner = new MicCleaner();
         long dev = 0;
         try {
-            dev = ALC11.alcCaptureOpenDevice((ByteBuffer) null, RATE, AL10.AL_FORMAT_MONO16, FRAME * 8);
+            // Micro choisi dans les réglages du téléphone (indépendant de celui de Voice Chat), sinon celui par défaut.
+            String want = fr.zeffut.mcphone.client.data.PhoneData.get().settings.micDevice;
+            if (want != null && !want.isEmpty()) dev = ALC11.alcCaptureOpenDevice(want, RATE, AL10.AL_FORMAT_MONO16, FRAME * 8);
+            if (dev == 0) dev = ALC11.alcCaptureOpenDevice((ByteBuffer) null, RATE, AL10.AL_FORMAT_MONO16, FRAME * 8);
             if (dev == 0) { micError = fr.zeffut.mcphone.client.ui.I18n.tr("Micro introuvable"); return; }
             ALC11.alcCaptureStart(dev);
             ByteBuffer buf = ByteBuffer.allocateDirect(FRAME * 2).order(ByteOrder.nativeOrder());
@@ -574,7 +587,7 @@ public final class VoiceIO {
                 double rms = Math.sqrt(sum / FRAME) / 32768.0;
                 level = (float) Math.min(1, rms * 6);
                 if (gate) {
-                    if (muted || SvcBridge.muted()) { hold = 0; sender.flush(); continue; }
+                    if (muted) { hold = 0; sender.flush(); continue; }
                     if (rms >= GATE_OPEN || (hold > 0 && rms >= GATE_HOLD)) hold = HANGOVER;
                     else if (hold > 0) hold--;
                     if (hold == 0) { sender.flush(); continue; } // silence

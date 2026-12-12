@@ -140,7 +140,7 @@ public final class PhoneOS {
         register(new MessagesApp());
         register(new CameraApp());
         register(new MusicApp());
-        register(new PhoneApp("facetime", I18n.N_("FaceTime"), true));
+        register(new PhoneApp("facetime", I18n.N_("Appel vidéo"), true));
         register(new ContactsApp());
         register(new GalleryApp());
         register(new BankApp());
@@ -257,7 +257,8 @@ public final class PhoneOS {
         if (PhoneData.get().settings.dnd) return; // Ne pas déranger : ni bannière ni son
         banners.addLast(new Banner(app, title, body, -1, onTap));
         while (banners.size() > 3) banners.removeFirst();
-        playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.6f, 0.6f);
+        if (app.equals("messages")) fr.zeffut.mcphone.client.Tones.play(fr.zeffut.mcphone.client.Tones.messageTone(), 1f);
+        else playSound(SoundEvents.NOTE_BLOCK_CHIME.value(), 1.6f, 0.6f);
         fr.zeffut.mcphone.client.PhoneHud.notify(app, title, body);
     }
 

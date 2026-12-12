@@ -22,7 +22,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Messages façon iMessage, appareil photo et galerie, contre le relais local et les faux joueurs (Steve, Alex) :
+ * Messages façon iPhone, appareil photo et galerie, contre le relais local et les faux joueurs (Steve, Alex) :
  * photo envoyée / reçue, réactions, accusés de lecture, « en train d'écrire », groupe. Captures « m… ».
  * Lancer : MCPHONE_ONLY=messages tools/run-online-test.sh
  */

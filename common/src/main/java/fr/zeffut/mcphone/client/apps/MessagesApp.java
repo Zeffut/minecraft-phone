@@ -23,13 +23,13 @@ import java.util.*;
 import java.util.List;
 
 /**
- * Messages façon iMessage : liste des conversations, bulles à queue, photos, réactions (« tapback »),
+ * Messages façon iPhone : liste des conversations, bulles à queue, photos, réactions (« tapback »),
  * accusés « Distribué / Lu », « en train d'écrire », conversations de groupe.
  */
 public final class MessagesApp extends App {
     private enum Screen { LIST, THREAD, COMPOSE, INFO }
 
-    /** Réactions proposées, dans l'ordre d'iMessage. */
+    /** Réactions proposées, dans l'ordre de l'iPhone. */
     private static final String[] REACTIONS = {"heart", "like", "dislike", "haha", "emph", "question"};
     private static final Color BLUE_TOP = new Color(0x2A9BFF), BLUE_BOTTOM = new Color(0x0A7CFF);
 
@@ -95,7 +95,7 @@ public final class MessagesApp extends App {
 
     public MessagesApp() {
         super("messages", N_("Messages"));
-        input.placeholder = "iMessage";
+        input.placeholder = tr("Message");
         input.maxLength = 1000;
         input.onSubmit = s -> send();
         input.onChange = () -> {
@@ -626,7 +626,7 @@ public final class MessagesApp extends App {
         List<String> o = on.others(key);
         if (o.isEmpty()) { Ui.circle(g, Ui.card2(), cx, cy, r); Ui.glyph(g, "people", Ui.text2(), cx - r * 0.55, cy - r * 0.55, r * 1.1); return; }
         if (o.size() == 1) { Ui.avatarOf(g, o.get(0), cx, cy, r); return; }
-        // Deux têtes qui se chevauchent (comme les groupes iMessage)
+        // Deux têtes qui se chevauchent (comme les groupes sur iPhone)
         double sr = r * 0.66;
         Ui.avatarOf(g, o.get(1), cx + r * 0.32, cy - r * 0.3, sr);
         Ui.circle(g, pageBg(), cx - r * 0.3, cy + r * 0.3, sr + 1.6);
@@ -796,7 +796,7 @@ public final class MessagesApp extends App {
             String receipt = null;
             boolean failed = mine && on.isFailed(m);
             if (m == lastMine || failed) receipt = on.statusText(key, m);
-            // Envoi refusé (pas amis) : la bulle se décale pour laisser la place au « ! » rouge, comme iMessage.
+            // Envoi refusé (pas amis) : la bulle se décale pour laisser la place au « ! » rouge, comme sur iPhone.
             if (failed) x -= 24;
             items.add(new Item(m, x, y, w, h, lines, mine, runEnd && m.media() == 0, showName, group && !mine && runEnd, null, receipt));
             y += h + 2;
@@ -910,7 +910,7 @@ public final class MessagesApp extends App {
         } else {
             Color bg = it.mine ? null : grayBubble();
             if (it.mine) {
-                // Dégradé bleu léger, comme iMessage
+                // Dégradé bleu léger, comme sur iPhone
                 Paint old = g.getPaint();
                 g.setPaint(new GradientPaint(0, (float) it.y, BLUE_TOP, 0, (float) (it.y + it.h), BLUE_BOTTOM));
                 bubblePath(g, it.x, it.y, it.w, it.h, true, it.tail);
@@ -1076,7 +1076,7 @@ public final class MessagesApp extends App {
             Ui.glyph(g, "close", Color.WHITE, fx + 8 + tw - 11, fy + 9, 10);
             ctx.button(fx + tw - 10, fy + 2, 28, 26, () -> attach = null);
         }
-        input.placeholder = screen == Screen.COMPOSE ? tr("Message") : "iMessage";
+        input.placeholder = tr("Message");
         input.draw(g, ctx, fx + 13, fy + fh - 25, fw - 50, 18, Ui.font(400, 14), Ui.text());
         boolean canSend = !input.text.isBlank() || attach != null;
         if (canSend != sendShown) { sendShown = canSend; sendButtonT0 = t; }
@@ -1456,7 +1456,7 @@ public final class MessagesApp extends App {
         if (!group) { Ui.text(g, Online.format(key), Ui.W / 2.0, y + 12, Ui.font(400, 12), Ui.text2(), Ui.Align.CENTER); y += 18; }
         y += 10;
         // Boutons d'action
-        String[][] acts = group ? new String[][]{{"people", N_("Membres")}} : new String[][]{{"call", N_("appeler")}, {"video", N_("FaceTime")}, {"user", N_("contact")}};
+        String[][] acts = group ? new String[][]{{"people", N_("Membres")}} : new String[][]{{"call", N_("appeler")}, {"video", N_("vidéo")}, {"user", N_("contact")}};
         double bw = group ? 90 : (Ui.W - 24 - 16) / 3.0;
         double bx = group ? (Ui.W - bw) / 2 : 12;
         for (String[] a : acts) {
@@ -1467,7 +1467,7 @@ public final class MessagesApp extends App {
             ctx.button(bx, y, bw, 54, () -> {
                 switch (act) {
                     case "appeler" -> fr.zeffut.mcphone.client.net.Calls.get().call(key, false);
-                    case "FaceTime" -> fr.zeffut.mcphone.client.net.Calls.get().call(key, true);
+                    case "vidéo" -> fr.zeffut.mcphone.client.net.Calls.get().call(key, true);
                     case "contact" -> PhoneOS.get().<ContactsApp>app("contacts").add(key);
                     default -> { }
                 }

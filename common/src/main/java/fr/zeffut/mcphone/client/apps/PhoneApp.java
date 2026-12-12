@@ -52,7 +52,7 @@ public final class PhoneApp extends App {
                 Ui.text(g, String.valueOf(n), Ui.W * 5 / 6.0 + 13, tabY + 13, Ui.font(600, 10), Color.WHITE, Ui.Align.CENTER);
             }
         } else {
-            tab(g, ctx, "video", tr("FaceTime"), Ui.W / 4.0, tabY, true, null);
+            tab(g, ctx, "video", tr("Appel vidéo"), Ui.W / 4.0, tabY, true, null);
             tab(g, ctx, "user", tr("Contacts"), Ui.W * 3 / 4.0, tabY, false, () -> PhoneOS.get().open("contacts"));
         }
     }
@@ -135,7 +135,7 @@ public final class PhoneApp extends App {
         Shape clip = g.getClip();
         g.clip(new Rectangle.Double(0, 40, Ui.W, bottom - 40));
         g.translate(0, -scroll.offset());
-        double y = header(g, ctx, videoApp ? tr("FaceTime") : tr("Récents"), null, null);
+        double y = header(g, ctx, videoApp ? tr("Appel vidéo") : tr("Récents"), null, null);
         if (videoApp) {
             // Contacts en ligne, pour lancer un FaceTime en un clic.
             Online on = Online.get();
