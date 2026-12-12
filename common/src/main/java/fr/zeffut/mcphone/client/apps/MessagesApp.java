@@ -192,6 +192,8 @@ public final class MessagesApp extends App {
         input.set("");
         input.focus();
         typingShown = false;
+        // Liaison directe préparée dès l'ouverture (messagerie pair-à-pair).
+        fr.zeffut.mcphone.client.net.Chat.get().warm(key);
         if (!Online.isGroupKey(key)) PhoneNet.send(Map.of("t", "lookup", "number", key));
         Online.get().markRead(key);
     }
@@ -213,6 +215,7 @@ public final class MessagesApp extends App {
         if (viewMedia != 0) { closeViewer(); return true; }
         if (menuMsg != null) { closeMenu(); return true; }
         if (picker) { closePicker(); return true; }
+        if (memberSheet != null || addSheet) { memberSheet = null; addSheet = false; return true; }
         if (swipeKey != null) { swipeKey = null; return true; }
         switch (screen) {
             case INFO -> { go(Screen.THREAD, thread, -1); stickBottom = true; return true; }
@@ -231,6 +234,9 @@ public final class MessagesApp extends App {
         }
         return null;
     }
+
+    /** Tests : ouvre les infos de la conversation ouverte. */
+    public void testInfo() { if (thread != null) go(Screen.INFO, thread, 1); }
 
     /** Tests : ouvre le choix de photo. */
     public void testOpenPicker() { openPicker(); }
@@ -318,7 +324,7 @@ public final class MessagesApp extends App {
 
     private void addRecipientFromText() {
         String digits = to.text.replaceAll("[^0-9]", "");
-        if (digits.length() == 10 && !recipients.contains(digits)) { recipients.add(digits); to.set(""); return; }
+        if (digits.length() == 10 && !recipients.contains(digits)) { addRecipient(digits); return; }
         if (!to.text.isBlank()) {
             // Nom de contact : premier qui correspond.
             for (Online.Contact c : Online.get().contacts) {
@@ -329,6 +335,12 @@ public final class MessagesApp extends App {
     }
 
     private void addRecipient(String n) {
+        Online on = Online.get();
+        if (!on.isFriendNumber(n)) {
+            on.error(on.displayName(n) + " n'est pas ton ami : envoie-lui d'abord une demande dans Contacts");
+            to.set("");
+            return;
+        }
         if (!recipients.contains(n)) recipients.add(n);
         to.set("");
         to.focus();
@@ -601,6 +613,14 @@ public final class MessagesApp extends App {
 
     private void drawConvAvatar(Graphics2D g, Online on, String key, double cx, double cy, double r) {
         if (!Online.isGroupKey(key)) { Ui.avatarOf(g, key, cx, cy, r); return; }
+        BufferedImage gp = fr.zeffut.mcphone.client.net.Chat.GroupPhotos.get(key.substring(2));
+        if (gp != null) {
+            Shape oc = g.getClip();
+            g.clip(new java.awt.geom.Ellipse2D.Double(cx - r, cy - r, r * 2, r * 2));
+            Ui.drawCover(g, gp, cx - r, cy - r, r * 2, r * 2, 0);
+            g.setClip(oc);
+            return;
+        }
         List<String> o = on.others(key);
         if (o.isEmpty()) { Ui.circle(g, Ui.card2(), cx, cy, r); Ui.glyph(g, "people", Ui.text2(), cx - r * 0.55, cy - r * 0.55, r * 1.1); return; }
         if (o.size() == 1) { Ui.avatarOf(g, o.get(0), cx, cy, r); return; }
@@ -772,26 +792,19 @@ public final class MessagesApp extends App {
             }
             double x = mine ? Ui.W - 12 - w : (group ? 40 : 12);
             String receipt = null;
-            if (m == lastMine || on.isHeld(m)) {
-                receipt = receiptFor(on, key, m);
-            }
+            boolean failed = mine && on.isFailed(m);
+            if (m == lastMine || failed) receipt = on.statusText(key, m);
+            // Envoi refusé (pas amis) : la bulle se décale pour laisser la place au « ! » rouge, comme iMessage.
+            if (failed) x -= 24;
             items.add(new Item(m, x, y, w, h, lines, mine, runEnd && m.media() == 0, showName, group && !mine && runEnd, null, receipt));
             y += h + 2;
             if (receipt != null) y += 16;
+            if (failed) y += 30;
             prevTs = m.ts();
             prevSrc = m.src();
         }
     }
 
-    private String receiptFor(Online on, String key, Online.Msg m) {
-        if (on.isHeld(m)) return "En attente d'acceptation";
-        if (m.pending()) return "Envoi…";
-        if (!Online.isGroupKey(key)) {
-            long[] r = on.reads.get(key);
-            if (r != null && r[0] >= m.id()) return "Lu à " + new SimpleDateFormat("HH:mm").format(new Date(r[1]));
-        }
-        return "Distribué";
-    }
 
     private void drawItem(Graphics2D g, Ctx ctx, Online on, Item it, double t, boolean group, boolean live) {
         if (it.msg == null) {
@@ -822,8 +835,29 @@ public final class MessagesApp extends App {
         if (it.showName) Ui.text(g, on.displayName(m.src()), it.x + 12, it.y - 4 - (on.reactionsOf(m).isEmpty() ? 0 : 10), Ui.font(400, 10), Ui.text2());
         if (it.showAvatar) Ui.avatarOf(g, m.src(), 22, it.y + it.h - 12, 12);
         if (!hidden) drawBubble(g, on, it, t);
+        boolean failed = it.mine && on.isFailed(m);
         if (it.receipt != null) {
-            Ui.text(g, it.receipt, Ui.W - 14, it.y + it.h + 13, Ui.font(600, 10), Ui.text2(), Ui.Align.RIGHT);
+            Ui.text(g, it.receipt, Ui.W - 14, it.y + it.h + 13, Ui.font(600, 10), failed ? Ui.RED : Ui.text2(), Ui.Align.RIGHT);
+        }
+        if (failed) {
+            // « ! » rouge à droite de la bulle, et l'action qui débloque la situation.
+            double cx = Ui.W - 22, cy = it.y + it.h / 2;
+            Ui.circle(g, Ui.RED, cx, cy, 9);
+            Ui.text(g, "!", cx, cy + 4.5, Ui.font(800, 13), Color.WHITE, Ui.Align.CENTER);
+            String peer = Online.isGroupKey(on.keyOf(m)) ? null : on.keyOf(m);
+            boolean friend = peer == null || on.isFriendNumber(peer);
+            boolean asked = peer != null && on.people.get(peer) != null && on.outgoingTo(on.people.get(peer).uuid());
+            String label = friend ? "Réessayer" : asked ? "Demande envoyée" : "Ajouter en ami";
+            Font bf = Ui.font(600, 11.5f);
+            double bw = Ui.width(g, label, bf) + (friend || asked ? 24 : 40), by = it.y + it.h + 20;
+            double bx = Ui.W - 14 - bw;
+            Ui.fill(g, asked ? Ui.card2() : Ui.alpha(Ui.ACCENT, 0.14), bx, by, bw, 24, 12);
+            if (!friend && !asked) Ui.glyph(g, "plus", Ui.ACCENT, bx + 9, by + 5, 14);
+            Ui.text(g, label, bx + (friend || asked ? 12 : 28), by + 16, bf, asked ? Ui.text2() : Ui.ACCENT);
+            if (live && !asked) ctx.button(bx, by - 4, bw, 32, () -> {
+                if (friend) { on.retryFailed(m); PhoneOS.get().toast("Nouvel essai"); }
+                else { on.addFriend(peer); PhoneOS.get().toast("Demande d'ami envoyée"); PhoneOS.playSound(SoundEvents.ITEM_PICKUP, 1.4f, 0.25f); }
+            });
         }
         if (live) {
             ctx.longPress(it.x, it.y, it.w, it.h, () -> openMenu(m, it, g));
@@ -853,11 +887,23 @@ public final class MessagesApp extends App {
                     Ui.line(g, Ui.ACCENT, cx - 6, cy, cx, cy + 6, 2.4f);
                     Ui.line(g, Ui.ACCENT, cx + 6, cy, cx, cy + 6, 2.4f);
                     Ui.text(g, "Toucher pour télécharger", cx, it.y + it.h / 2 + 26, Ui.font(400, 10.5f), Ui.text2(), Ui.Align.CENTER);
-                } else spinner(g, it.x + it.w / 2, it.y + it.h / 2, t);
+                } else {
+                    double pin = fr.zeffut.mcphone.client.net.Chat.isP2p(m.media()) ? fr.zeffut.mcphone.client.net.Chat.get().incoming(m.media()) : -1;
+                    if (pin >= 0) ring(g, it.x + it.w / 2, it.y + it.h / 2, pin, t, Ui.text2());
+                    else spinner(g, it.x + it.w / 2, it.y + it.h / 2, t);
+                }
             }
-            if (m.pending() && !on.isHeld(m)) {
+            if (on.isWaiting(m)) {
                 Ui.fill(g, new Color(0, 0, 0, 70), it.x, it.y, it.w, it.h, 17);
-                spinner(g, it.x + it.w / 2, it.y + it.h / 2, t);
+                double pr = fr.zeffut.mcphone.client.net.Chat.get().progress(m.mid());
+                if (pr >= 0) ring(g, it.x + it.w / 2, it.y + it.h / 2, pr, t, Color.WHITE);
+                else if (m.pending()) spinner(g, it.x + it.w / 2, it.y + it.h / 2, t);
+                else {
+                    // En attente : l'ami n'est pas en ligne, la photo partira dès que vous vous croiserez.
+                    double cx = it.x + it.w / 2, cy = it.y + it.h / 2;
+                    Ui.circle(g, new Color(0, 0, 0, 110), cx, cy, 16);
+                    Ui.glyph(g, "clock", Color.WHITE, cx - 9, cy - 9, 18);
+                }
             }
         } else {
             Color bg = it.mine ? null : grayBubble();
@@ -871,7 +917,8 @@ public final class MessagesApp extends App {
             double ty = it.y + 20.5;
             Font f = Ui.font(400, 14);
             for (String l : it.lines) { Ui.text(g, l, it.x + 12, ty, f, it.mine ? Color.WHITE : Ui.text()); ty += 18; }
-            if (m.pending()) Ui.fill(g, on.isHeld(m) ? Ui.alpha(pageBg(), 0.35) : new Color(255, 255, 255, 60), it.x, it.y, it.w, it.h, 17);
+            if (on.isFailed(m)) Ui.fill(g, Ui.alpha(pageBg(), 0.35), it.x, it.y, it.w, it.h, 17);
+            else if (on.isWaiting(m)) Ui.fill(g, new Color(255, 255, 255, 60), it.x, it.y, it.w, it.h, 17);
         }
         drawReactions(g, on, it, t);
     }
@@ -971,6 +1018,18 @@ public final class MessagesApp extends App {
         }
     }
 
+    /** Anneau de progression (envoi / réception d'une photo en direct). */
+    private static void ring(Graphics2D g, double cx, double cy, double p, double t, Color c) {
+        Ui.circle(g, new Color(0, 0, 0, 90), cx, cy, 17);
+        Stroke os = g.getStroke();
+        g.setStroke(new BasicStroke(2.6f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND));
+        g.setColor(Ui.alpha(c, 0.3));
+        g.draw(new java.awt.geom.Ellipse2D.Double(cx - 11, cy - 11, 22, 22));
+        g.setColor(c);
+        g.draw(new java.awt.geom.Arc2D.Double(cx - 11, cy - 11, 22, 22, 90, -360 * Math.max(0.04, Math.min(1, p)), java.awt.geom.Arc2D.OPEN));
+        g.setStroke(os);
+    }
+
     private void tapBubble(Online.Msg m, Item it, boolean photo) {
         double t = now();
         // Double-tap : cœur
@@ -1002,7 +1061,7 @@ public final class MessagesApp extends App {
         // Bouton « + »
         Ui.circle(g, Ui.dark() ? new Color(0x2C2C2E) : new Color(0xE9E9EB), 24, y0 + h - 24, 15);
         Ui.glyph(g, "plus", Ui.text2(), 15, y0 + h - 33, 18);
-        ctx.button(6, y0 + h - 42, 38, 38, () -> { if (picker) closePicker(); else openPicker(); });
+        ctx.button(6, y0 + h - 42, 38, 38, () -> { if (picker) closePicker(); else { pickGroupPhoto = false; openPicker(); } });
         // Champ arrondi
         double fx = 46, fw = Ui.W - fx - 10, fh = attach != null ? 88 : 34, fy = y0 + h - 7 - fh;
         Ui.fill(g, pageBg(), fx, fy, fw, fh, 17);
@@ -1046,6 +1105,13 @@ public final class MessagesApp extends App {
         pickerCloseT0 = now();
     }
 
+    private void applyGroupPhoto(BufferedImage img) {
+        pickGroupPhoto = false;
+        if (img == null || thread == null) return;
+        Online.get().setGroupPhoto(thread, img);
+        PhoneOS.get().toast("Photo du groupe modifiée");
+    }
+
     private void renderPicker(Graphics2D g, Ctx ctx, double t) {
         double e = picker ? Anim.spring(t - pickerT0, 2.2, 0.82) : 1 - Anim.easeOut((t - pickerCloseT0) / 0.3);
         double sh = 300;
@@ -1062,7 +1128,8 @@ public final class MessagesApp extends App {
         ctx.button(12, y0 + 20, Ui.W / 2.0 - 18, 50, () -> {
             closePicker();
             CameraApp cam = PhoneOS.get().app("camera");
-            cam.captureFor(this::attachFromCamera);
+            if (pickGroupPhoto) cam.captureFor(img -> { PhoneOS.get().open(id); applyGroupPhoto(img); });
+            else cam.captureFor(this::attachFromCamera);
             PhoneOS.get().open("camera");
         });
         Ui.fill(g, Ui.card(), Ui.W / 2.0 + 6, y0 + 20, Ui.W / 2.0 - 18, 50, 12);
@@ -1088,8 +1155,10 @@ public final class MessagesApp extends App {
             else Ui.fill(g, Ui.card2(), x, yy, s, s, 6);
             if (picker) ctx.button(x, yy, s, s, () -> {
                 BufferedImage full = Photos.full(f);
-                setAttach(full != null ? full : Photos.thumb(f));
+                BufferedImage chosen = full != null ? full : Photos.thumb(f);
                 closePicker();
+                if (pickGroupPhoto) { applyGroupPhoto(chosen); return; }
+                setAttach(chosen);
                 input.focus();
             });
         }
@@ -1332,9 +1401,10 @@ public final class MessagesApp extends App {
         // Suggestions : contacts et conversations récentes
         String q = to.text.strip().toLowerCase();
         String qd = to.text.replaceAll("[^0-9]", "");
+        // Amis seulement (règle de sécurité : on n'écrit qu'à ses amis réciproques).
         LinkedHashSet<String> nums = new LinkedHashSet<>();
-        for (String k : on.conversations()) if (!Online.isGroupKey(k)) nums.add(k);
-        for (Online.Contact c : on.contacts) nums.add(c.number());
+        for (String k : on.conversations()) if (!Online.isGroupKey(k) && on.isFriendNumber(k)) nums.add(k);
+        for (Online.Contact c : on.contacts) if (on.isFriendNumber(c.number())) nums.add(c.number());
         Shape clip = g.getClip();
         double bottom = Ui.H - (attach != null ? 114 : 60);
         g.clip(new Rectangle.Double(0, y, Ui.W, bottom - y));
@@ -1371,6 +1441,13 @@ public final class MessagesApp extends App {
         g.translate(0, -off);
         double y = 50;
         drawConvAvatar(g, on, key, Ui.W / 2.0, y + 40, 38);
+        if (group) {
+            // Photo du groupe : toucher pour la changer (envoyée en direct à chaque membre).
+            Ui.circle(g, Ui.bg(), Ui.W / 2.0 + 28, y + 68, 12);
+            Ui.circle(g, Ui.ACCENT, Ui.W / 2.0 + 28, y + 68, 10.5);
+            Ui.glyph(g, "camera", Color.WHITE, Ui.W / 2.0 + 21, y + 61, 14);
+            ctx.button(Ui.W / 2.0 - 40, y, 80, 80, () -> { pickGroupPhoto = true; openPicker(); });
+        }
         y += 92;
         Ui.text(g, Ui.ellipsize(g, on.title(key), Ui.font(600, 19), Ui.W - 40), Ui.W / 2.0, y + 14, Ui.font(600, 19), Ui.text(), Ui.Align.CENTER);
         y += 22;
@@ -1407,12 +1484,20 @@ public final class MessagesApp extends App {
             Ui.text(g, (on.others(key).size() + 1) + " PERSONNES", 24, y + 10, Ui.font(400, 10.5f), Ui.text2());
             y += 16;
             List<String> mem = new ArrayList<>(on.others(key));
-            Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 44 * (mem.size() + 1), 12);
+            Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 44 * (mem.size() + 2), 12);
+            // Ajouter des membres (amis seulement)
+            Ui.circle(g, Ui.alpha(Ui.ACCENT, 0.14), 34, y + 22, 15);
+            Ui.glyph(g, "plus", Ui.ACCENT, 25, y + 13, 18);
+            Ui.text(g, "Ajouter des membres", 58, y + 26, Ui.font(400, 13.5f), Ui.ACCENT);
+            ctx.button(12, y, Ui.W - 24, 44, () -> { addSheet = true; sheetT0 = now(); memberSheet = null; });
+            Ui.fill(g, Ui.separator(), 58, y + 43.5, Ui.W - 70, 0.6, 0);
+            y += 44;
             for (String n : mem) {
                 Ui.avatarOf(g, n, 34, y + 22, 15);
                 Ui.text(g, on.displayName(n), 58, y + 26, Ui.font(400, 13.5f), Ui.text());
-                if (on.isOnline(n)) Ui.circle(g, Ui.GREEN, Ui.W - 32, y + 22, 4);
-                ctx.button(12, y, Ui.W - 24, 44, () -> openThread(n, true));
+                if (on.isOnline(n)) Ui.circle(g, Ui.GREEN, Ui.W - 48, y + 22, 4);
+                Ui.glyph(g, "chevron", Ui.alpha(Ui.text2(), 0.6), Ui.W - 34, y + 16, 12);
+                ctx.button(12, y, Ui.W - 24, 44, () -> { memberSheet = n; sheetT0 = now(); addSheet = false; });
                 Ui.fill(g, Ui.separator(), 58, y + 43.5, Ui.W - 70, 0.6, 0);
                 y += 44;
             }
@@ -1457,6 +1542,67 @@ public final class MessagesApp extends App {
         Ui.text(g, "Retour", 24, 64, Ui.font(400, 14), Ui.ACCENT);
         ctx.button(0, 40, 90, 34, this::back);
         Ui.text(g, "Infos", Ui.W / 2.0, 64, Ui.font(600, 15), Ui.text(), Ui.Align.CENTER);
+        if (live && group && (memberSheet != null || addSheet)) renderGroupSheet(g, ctx, on, key);
+        if (live && (picker || ctx.time - pickerCloseT0 < 0.3)) renderPicker(g, ctx, ctx.time);
+    }
+
+    // Feuilles d'action du groupe (membre touché / ajout de membres)
+    private String memberSheet;
+    private boolean addSheet, pickGroupPhoto;
+    private double sheetT0 = -10;
+
+    private void renderGroupSheet(Graphics2D g, Ctx ctx, Online on, String key) {
+        double e = Anim.spring(ctx.time - sheetT0, 2.3, 0.82);
+        Ui.fill(g, new Color(0, 0, 0, (int) (90 * Anim.clamp01(e))), 0, 0, Ui.W, Ui.H, 0);
+        ctx.button(0, 0, Ui.W, Ui.H, () -> { memberSheet = null; addSheet = false; });
+        if (memberSheet != null) {
+            String n = memberSheet;
+            double h = 196, y0 = Ui.H - 12 - h * Anim.clamp01(e) - (1 - Anim.clamp01(e)) * 40;
+            Ui.fill(g, Ui.dark() ? new Color(0x2C2C2E) : new Color(0xF9F9FB), 10, y0, Ui.W - 20, 132, 14);
+            Ui.avatarOf(g, n, Ui.W / 2.0, y0 + 26, 16);
+            Ui.text(g, on.displayName(n), Ui.W / 2.0, y0 + 58, Ui.font(600, 12), Ui.text2(), Ui.Align.CENTER);
+            Ui.fill(g, Ui.separator(), 10, y0 + 70, Ui.W - 20, 0.6, 0);
+            Ui.text(g, "Envoyer un message", Ui.W / 2.0, y0 + 94, Ui.font(400, 15), Ui.ACCENT, Ui.Align.CENTER);
+            ctx.button(10, y0 + 70, Ui.W - 20, 31, () -> { memberSheet = null; openThread(n, true); });
+            Ui.fill(g, Ui.separator(), 10, y0 + 101, Ui.W - 20, 0.6, 0);
+            Ui.text(g, "Retirer du groupe", Ui.W / 2.0, y0 + 123, Ui.font(400, 15), Ui.RED, Ui.Align.CENTER);
+            ctx.button(10, y0 + 101, Ui.W - 20, 31, () -> {
+                memberSheet = null;
+                on.removeFromGroup(key, n);
+                PhoneOS.get().toast(on.displayName(n) + " retiré");
+            });
+            Ui.fill(g, Ui.dark() ? new Color(0x2C2C2E) : Color.WHITE, 10, y0 + 140, Ui.W - 20, 48, 14);
+            Ui.text(g, "Annuler", Ui.W / 2.0, y0 + 170, Ui.font(600, 15), Ui.ACCENT, Ui.Align.CENTER);
+            ctx.button(10, y0 + 140, Ui.W - 20, 48, () -> memberSheet = null);
+            return;
+        }
+        // Ajout : mes amis qui ne sont pas encore dans le groupe.
+        List<String> cand = new ArrayList<>();
+        List<String> in = on.others(key);
+        for (Online.Contact c : on.contacts) if (on.isFriendNumber(c.number()) && !in.contains(c.number())) cand.add(c.number());
+        double h = Math.min(380, 92 + Math.max(1, cand.size()) * 46), y0 = Ui.H - h * Anim.clamp01(e);
+        Ui.fill(g, Ui.dark() ? new Color(0x1C1C1E) : new Color(0xF2F2F7), 0, y0, Ui.W, h + 30, 18);
+        ctx.button(0, y0, Ui.W, h, () -> { });
+        Ui.fill(g, Ui.alpha(Ui.text2(), 0.5), Ui.W / 2.0 - 18, y0 + 6, 36, 4.5, 2.25);
+        Ui.text(g, "Ajouter des membres", Ui.W / 2.0, y0 + 36, Ui.font(600, 15), Ui.text(), Ui.Align.CENTER);
+        Ui.text(g, "OK", Ui.W - 18, y0 + 36, Ui.font(600, 14), Ui.ACCENT, Ui.Align.RIGHT);
+        ctx.button(Ui.W - 60, y0 + 14, 60, 34, () -> addSheet = false);
+        double y = y0 + 54;
+        if (cand.isEmpty()) Ui.text(g, "Tous tes amis sont déjà dans le groupe", Ui.W / 2.0, y + 30, Ui.font(400, 12.5f), Ui.text2(), Ui.Align.CENTER);
+        Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, cand.size() * 46, 12);
+        for (String n : cand) {
+            if (y > Ui.H - 40) break;
+            Ui.avatarOf(g, n, 36, y + 23, 16);
+            Ui.text(g, on.displayName(n), 62, y + 27, Ui.font(400, 13.5f), Ui.text());
+            Ui.circle(g, Ui.ACCENT, Ui.W - 36, y + 23, 11);
+            Ui.glyph(g, "plus", Color.WHITE, Ui.W - 44, y + 15, 16);
+            ctx.button(12, y, Ui.W - 24, 46, () -> {
+                on.addToGroup(key, List.of(n));
+                PhoneOS.get().toast(on.displayName(n) + " ajouté");
+                PhoneOS.playSound(SoundEvents.ITEM_PICKUP, 1.6f, 0.25f);
+            });
+            y += 46;
+        }
     }
 
     // ---- Dates --------------------------------------------------------------------------------------

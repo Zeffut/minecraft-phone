@@ -30,7 +30,7 @@ P = {
 APPS = {
     'phone': ('tel', '#34C759', '#fff'), 'messages': ('msg', '#34C759', '#fff'), 'camera': ('cam', '#48484A', '#fff'),
     'music': ('mus', '#FF453A', '#fff'), 'facetime': ('ft', '#30D158', '#fff'), 'contacts': ('ct', '#8E8E93', '#fff'),
-    'gallery': ('gal', '#FF9F0A', '#fff'), 'social': ('soc', '#FF375F', '#fff'), 'bank': ('bank', '#5E5CE6', '#fff'),
+    'gallery': ('gal', '#FF9F0A', '#fff'), 'bank': ('bank', '#5E5CE6', '#fff'),
     'gps': ('gps', '#0A84FF', '#fff'), 'notes': ('note', '#FFD60A', '#1C1C1E'), 'settings': ('set', '#636366', '#fff'),
     'calculator': ('calc', '#1C1C1E', '#FF9F0A'), 'weather': ('sun', '#64D2FF', '#fff'),
 }

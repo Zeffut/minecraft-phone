@@ -386,11 +386,6 @@ public final class GalleryApp extends App {
             closeSheet();
             if (im != null) PhoneOS.get().<MessagesApp>app("messages").sharePhoto(im);
         });
-        appTarget(g, ctx, "social", "Blocstagram", ax + 66, ay, open, () -> {
-            File f = viewing;
-            closeSheet();
-            PhoneOS.get().<SocialApp>app("social").share(f);
-        });
         // Actions
         double ry = y + 160;
         Ui.fill(g, Ui.card(), 12, ry, Ui.W - 24, 44, 12);

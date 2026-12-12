@@ -56,6 +56,7 @@ public final class PhoneKeys {
         fr.zeffut.mcphone.client.ui.Battery.tick(PhoneState.isOpen());
         fr.zeffut.mcphone.client.net.PhoneNet.tick(mc);
         fr.zeffut.mcphone.client.net.Presence.tick(mc);
+        fr.zeffut.mcphone.client.net.Chat.get().tick();
         fr.zeffut.mcphone.client.ui.PhoneOS.get().tick();
     }
 }

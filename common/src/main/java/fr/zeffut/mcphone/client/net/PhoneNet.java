@@ -60,6 +60,9 @@ public final class PhoneNet {
 
     public static void setBinaryHandler(Consumer<ByteBuffer> h) { binaryHandler = h; }
 
+    /** Tests : simule un joueur hors ligne (plus de relais ni de liaison directe) tant que c'est vrai. */
+    public static volatile boolean testOffline;
+
     /** Tick client : se connecte quand le joueur est dans un monde, se déconnecte un peu après en être sorti. */
     public static void tick(Minecraft mc) {
         long now = System.currentTimeMillis();
@@ -69,6 +72,7 @@ public final class PhoneNet {
             return;
         }
         leftWorldAt = -1;
+        if (testOffline) { if (socket != null) disconnect(); return; }
         if (socket == null && status != Status.CONNECTING && now >= nextAttempt) connect();
     }
 
@@ -181,6 +185,9 @@ public final class PhoneNet {
         msg.put("t", "auth");
         msg.put("name", user.getName());
         msg.put("uuid", user.getProfileId().toString().replace("-", ""));
+        // 0.14 : messagerie pair-à-pair, clé publique X25519 pour le chiffrement de bout en bout (ignoré par un ancien relais).
+        E2E.load(user.getProfileId().toString().replace("-", ""));
+        if (E2E.ready()) { msg.put("p2p", 1); msg.put("pk", E2E.publicKey()); }
         // Preuve d'identité sans jeton : certificat de profil signé par Mojang (celui des messages signés du chat)
         // + signature du défi avec la clé privée du joueur. Le relais vérifie les deux sans appeler Mojang.
         try {
