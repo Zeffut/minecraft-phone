@@ -35,7 +35,11 @@ public final class PhoneKeys {
         fr.zeffut.mcphone.client.data.PhoneData.Settings s = fr.zeffut.mcphone.client.data.PhoneData.get().settings;
         if (s.keysVersion >= 1) return;
         s.keysVersion = 1;
+        //#if MC>=26.2
         if (TOGGLE_PHONE.matches(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_UP))) {
+        //#else
+        //$$ if (TOGGLE_PHONE.saveString().equals(InputConstants.Type.KEYBOARD.getOrCreate(InputConstants.KEY_UP).getName())) {
+        //#endif
             TOGGLE_PHONE.setKey(TOGGLE_PHONE.getDefaultKey());
             KeyMapping.resetMapping();
             mc.options.save();

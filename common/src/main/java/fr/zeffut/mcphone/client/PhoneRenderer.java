@@ -94,9 +94,9 @@ public final class PhoneRenderer {
                 lerp(POS_X + cfg.handX, FOCUS_X, f) + hidden * HIDDEN_DX + PhoneMotion.xOffset * m,
                 lerp(POS_Y + cfg.handY, FOCUS_Y, f) + arc + hidden * HIDDEN_DY + PhoneMotion.yOffset * m,
                 lerp(POS_Z, FOCUS_Z, f) + PhoneMotion.zOffset * m);
-        poseStack.rotateDegrees(Axis.YP, lerp(ROT_Y, FOCUS_ROT_Y, f) + PhoneMotion.yawOffset * m);
-        poseStack.rotateDegrees(Axis.XP, lerp(ROT_X, FOCUS_ROT_X, f) + hidden * HIDDEN_ROT_X + PhoneMotion.pitchOffset * m);
-        poseStack.rotateDegrees(Axis.ZP, lerp(ROT_Z, FOCUS_ROT_Z, f) + hidden * HIDDEN_ROT_Z + PhoneMotion.rollOffset * m);
+        fr.zeffut.mcphone.compat.Pose.rot(poseStack, Axis.YP, lerp(ROT_Y, FOCUS_ROT_Y, f) + PhoneMotion.yawOffset * m);
+        fr.zeffut.mcphone.compat.Pose.rot(poseStack, Axis.XP, lerp(ROT_X, FOCUS_ROT_X, f) + hidden * HIDDEN_ROT_X + PhoneMotion.pitchOffset * m);
+        fr.zeffut.mcphone.compat.Pose.rot(poseStack, Axis.ZP, lerp(ROT_Z, FOCUS_ROT_Z, f) + hidden * HIDDEN_ROT_Z + PhoneMotion.rollOffset * m);
         // Réglages Mod Menu : taille et position en main (la vue « de près » reste au centre).
         float scale = lerp(cfg.handScale, 1f, f);
         if (scale != 1f) poseStack.scale(scale, scale, scale);
@@ -336,8 +336,8 @@ public final class PhoneRenderer {
         // la direction main -> épaule inversée.
         Vector3f shoulderToHand = new Vector3f(ARM_DIR).normalize().negate();
         Quaternionf q = new Quaternionf().rotationTo(0f, 1f, 0f, shoulderToHand.x, shoulderToHand.y, shoulderToHand.z);
-        poseStack.rotate(q);
-        poseStack.rotateDegrees(Axis.YP, ARM_ROLL);
+        fr.zeffut.mcphone.compat.Pose.rot(poseStack, q);
+        fr.zeffut.mcphone.compat.Pose.rot(poseStack, Axis.YP, ARM_ROLL);
         poseStack.scale(ARM_SCALE, ARM_SCALE, ARM_SCALE);
         // Le bout de la main (modèle « large ») est à (-6, 12, 0) px du centre du modèle.
         poseStack.translate(6f / 16f, -12f / 16f, 0f);

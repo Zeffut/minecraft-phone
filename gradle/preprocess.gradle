@@ -83,6 +83,20 @@ if (mc < mcNum('26.3')) {
     remaps << ['com.mojang.renderpearl.api.textures.', 'com.mojang.blaze3d.textures.']
     remaps << ['com.mojang.renderpearl.api.buffers.', 'com.mojang.blaze3d.buffers.']
     remaps << ['com.mojang.renderpearl.api.commands.CommandEncoder', 'com.mojang.blaze3d.systems.CommandEncoder']
+    // Entrées GLFW (avant 26.3) : mêmes noms KEY_* (positions physiques façon QWERTY), type KEYSYM.
+    remaps << ['InputConstants.Type.KEYBOARD', 'InputConstants.Type.KEYSYM']
+}
+if (mc < mcNum('26.2')) {
+    // 26.1 : écran courant dans Minecraft (pas encore dans Gui), HUD = classe Gui, anciens noms d'accesseurs.
+    remaps << ['import net.minecraft.client.gui.Hud;', 'import net.minecraft.client.gui.Gui;']
+    remaps << ['@Mixin(Hud.class)', '@Mixin(Gui.class)']
+    remaps << ['.gui.hud.', '.gui.']
+    remaps << ['.gui.screen()', '.screen']
+    remaps << ['.gui.setScreen(', '.setScreen(']
+    remaps << ['.gameRenderer.mainRenderTarget()', '.getMainRenderTarget()']
+    remaps << ['.mainCamera()', '.getMainCamera()']
+    remaps << ['.getDeviceInfo().isZZeroToOne()', '.isZZeroToOne()']
+    remaps << ['.getFormat().blockSize()', '.getFormat().pixelSize()']
 }
 if (mc >= mcNum('26.4')) {
     remaps << ['import net.minecraft.client.renderer.RenderPipelines;', 'import net.minecraft.client.gui.GuiPipeline;']

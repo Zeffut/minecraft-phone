@@ -34,9 +34,9 @@ public class PhoneLayer extends RenderLayer<AvatarRenderState, PlayerModel> {
         getParentModel().translateToHand(state, arm, poseStack);
         boolean left = arm == HumanoidArm.LEFT;
         poseStack.translate(left ? -TX : TX, TY, TZ);
-        poseStack.rotateDegrees(Axis.YP, left ? -RY : RY);
-        poseStack.rotateDegrees(Axis.XP, RX);
-        poseStack.rotateDegrees(Axis.ZP, left ? -RZ : RZ);
+        fr.zeffut.mcphone.compat.Pose.rot(poseStack, Axis.YP, left ? -RY : RY);
+        fr.zeffut.mcphone.compat.Pose.rot(poseStack, Axis.XP, RX);
+        fr.zeffut.mcphone.compat.Pose.rot(poseStack, Axis.ZP, left ? -RZ : RZ);
         poseStack.scale(SCALE * s, SCALE * s, SCALE * s);
         // L'origine du téléphone est son centre : on le décale pour que la main le tienne par le bas.
         poseStack.translate(0, PhoneRenderer.HEIGHT * 0.22f, 0);

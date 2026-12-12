@@ -492,7 +492,7 @@ public final class MusicApp extends App {
     private static String enc(String s) { return URLEncoder.encode(s.trim(), StandardCharsets.UTF_8); }
 
     private static void openUrl(String url) {
-        try { com.mojang.blaze3d.Blaze3D.openUri(URI.create(url)); } catch (Exception ignored) { }
+        try { fr.zeffut.mcphone.compat.Sys.openUri(URI.create(url)); } catch (Exception ignored) { }
     }
 
     // ---- Mini lecteur et lecteur plein écran ------------------------------------------------------

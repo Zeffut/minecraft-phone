@@ -111,9 +111,7 @@ public final class PhoneScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
-        var tim = net.minecraft.client.Minecraft.getInstance().textInputManager();
-        if (PhoneOS.get().focus != null) tim.startTextInput(this);
-        else tim.stopTextInput(this);
+        fr.zeffut.mcphone.compat.Sys.textInput(this, PhoneOS.get().focus != null);
     }
 
     /** Fichiers audio glissés sur la fenêtre du jeu : ajoutés à l'app Musique. */
@@ -128,7 +126,7 @@ public final class PhoneScreen extends Screen {
 
     @Override
     public void removed() {
-        net.minecraft.client.Minecraft.getInstance().textInputManager().stopTextInput(this);
+        fr.zeffut.mcphone.compat.Sys.textInput(this, false);
         PhoneOS.get().pointerLeave();
         if (PhoneState.isFocused()) PhoneState.setFocused(false);
     }

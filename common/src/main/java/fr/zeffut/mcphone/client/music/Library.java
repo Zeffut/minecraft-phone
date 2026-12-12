@@ -186,7 +186,7 @@ public final class Library {
     public void openFolder() {
         try {
             Files.createDirectories(folder());
-            com.mojang.blaze3d.Blaze3D.openPath(folder());
+            fr.zeffut.mcphone.compat.Sys.openPath(folder());
         } catch (Exception e) {
             PhoneMod.LOG.warn("Ouverture du dossier musique impossible", e);
         }

@@ -27,9 +27,9 @@ public final class CameraLens {
     /** Zoom affiché à l'instant (pour l'étiquette « 1,4× »). */
     public static double shown() { return shown; }
 
-    /** L'appareil photo est-il à l'écran (le zoom s'applique) ? */
+    /** L'appareil photo est-il à l'écran (le zoom s'applique, téléphone en main ou vu de près) ? */
     public static boolean active() {
-        if (!PhoneState.isOpen() || !PhoneState.isFocused() || Selfie.active()) return false;
+        if (!PhoneState.isOpen() || Selfie.active()) return false;
         PhoneOS os = PhoneOS.peek();
         return os != null && os.current() != null && "camera".equals(os.current().id);
     }

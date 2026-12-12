@@ -1,3 +1,5 @@
 # Versions du jeu compilées à chaque release (une ligne = un fichier versions/<v>.properties).
+26.1
+26.2
 26.3
 26.4

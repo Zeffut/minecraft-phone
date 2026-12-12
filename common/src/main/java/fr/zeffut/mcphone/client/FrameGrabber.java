@@ -150,7 +150,11 @@ public final class FrameGrabber {
             int px = depth.getFormat().blockSize();
             GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "mcphone depth", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, (long) w * h * px);
             fr.zeffut.mcphone.compat.Gpu.copyTextureToBuffer(depth, buffer, () -> {
+                //#if MC>=26.2
                 try (GpuBufferSlice.MappedView view = buffer.map(true, false)) {
+                //#else
+                //$$ try (GpuBuffer.MappedView view = RenderSystem.getDevice().createCommandEncoder().mapBuffer(buffer, true, false)) {
+                //#endif
                     ByteBuffer data = view.data().order(java.nio.ByteOrder.nativeOrder());
                     float[] out = new float[w * h];
                     for (int y = 0; y < h; y++) {
@@ -276,7 +280,11 @@ public final class FrameGrabber {
         GpuBuffer buffer = RenderSystem.getDevice().createBuffer(() -> "mcphone capture", GpuBuffer.USAGE_MAP_READ | GpuBuffer.USAGE_COPY_DST, (long) w * h * px);
         fr.zeffut.mcphone.compat.Gpu.copyTextureToBuffer(tex, buffer, () -> {
             BufferedImage out = null;
+            //#if MC>=26.2
             try (GpuBufferSlice.MappedView view = buffer.map(true, false)) {
+            //#else
+            //$$ try (GpuBuffer.MappedView view = RenderSystem.getDevice().createCommandEncoder().mapBuffer(buffer, true, false)) {
+            //#endif
                 ByteBuffer data = view.data();
                 double s = Math.min(1.0, (double) maxSide / Math.max(w, h));
                 int ow = Math.max(1, (int) (w * s)), oh = Math.max(1, (int) (h * s));
