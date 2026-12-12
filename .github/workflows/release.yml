@@ -6,7 +6,7 @@ name: Publier les jars
 on:
   push:
     branches: [main, "claude/project-thread-urzgfc"]
-    paths: ["gradle.properties", ".github/workflows/release.yml"]
+    paths: ["gradle.properties", ".github/workflows/release.yml", "versions/ci.txt"]
   workflow_dispatch:
 
 permissions:
@@ -27,12 +27,15 @@ jobs:
       - name: Compiler
         run: |
           chmod +x gradlew
-          ./gradlew build -x test --no-daemon
+          # Un jar par loader et par version du jeu (versions/ci.txt).
+          for v in $(grep -v '^#' versions/ci.txt); do
+            ./gradlew clean build -x test --no-daemon -Pmc=$v
+            mkdir -p dist
+            find . -path '*/build/libs/*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \;
+          done
       - name: Rassembler les jars
         run: |
           echo "VERSION=$(grep '^mod_version=' gradle.properties | cut -d= -f2)" >> $GITHUB_ENV
-          mkdir -p dist
-          find . -path '*/build/libs/*.jar' ! -name '*-sources.jar' -exec cp {} dist/ \;
           ls -la dist
       - name: Publier
         uses: softprops/action-gh-release@v2
@@ -42,7 +45,7 @@ jobs:
           name: v${{ env.VERSION }}
           prerelease: true
           body: |
-            Téléphone pour Minecraft. Un jar par loader et par version du jeu.
+            Téléphone pour Minecraft. Un jar par loader et par version du jeu (+mcXX dans le nom = version de Minecraft).
             Fabric : nécessite Fabric API ; Mod Menu optionnel (écran de réglages).
             Installation : mettre le jar dans le dossier mods (une seule version du mod à la fois).
           files: dist/*.jar
