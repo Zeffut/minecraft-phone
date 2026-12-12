@@ -62,10 +62,6 @@ Nobody can text you, call you or send you money unless you are **both friends**.
 
 The mod's options (phone size and position in hand…) are also available in Mod Menu.
 
-## The interface is in French
-
-The phone's interface is currently in French only. Other languages are planned.
-
 ## Compatibility
 
 - Minecraft 26.3, Fabric (with Fabric API) and NeoForge

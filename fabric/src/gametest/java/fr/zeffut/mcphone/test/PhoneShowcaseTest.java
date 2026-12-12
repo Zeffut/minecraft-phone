@@ -310,6 +310,7 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
                 d.calls.add(l);
             }
             d.settings.realTime = false;
+            d.settings.language = System.getenv().getOrDefault("MCPHONE_SC_LANG", "en_us");
             PhoneData.save();
         });
 
