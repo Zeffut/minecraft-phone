@@ -1,6 +1,6 @@
 # Page Modrinth : tout ce qu'il faut pour la remplir
 
-Tout est prêt à copier-coller dans le formulaire Modrinth (modrinth.com > Créer un projet). Les captures ont été prises en jeu sur la v0.14 avec de vrais clients (voir `tools/showcase/`).
+Tout est prêt à copier-coller dans le formulaire Modrinth (modrinth.com > Créer un projet). Les captures (interface en anglais) ont été prises en jeu sur la v0.15 avec de vrais clients (voir `tools/showcase/`).
 
 ## 1. Création du projet
 
@@ -16,6 +16,8 @@ Tout est prêt à copier-coller dans le formulaire Modrinth (modrinth.com > Cré
 Le résumé est limité à 256 caractères ; les deux versions passent.
 
 ## 2. Description
+
+- Captures en anglais : prends `description-en.md`.
 
 - `description-en.md` (conseillé : Modrinth est surtout anglophone) ou `description-fr.md`.
 - L'image en haut pointe vers `main` sur GitHub : elle s'affichera une fois ce dossier fusionné dans `main`. Sinon, remplace le lien par celui de l'image une fois envoyée dans la galerie Modrinth.
@@ -39,26 +41,26 @@ Le résumé est limité à 256 caractères ; les deux versions passent.
 | Signaler un bug | https://github.com/Zeffut/minecraft-phone/issues |
 | Discord / Wiki | à remplir si tu en as |
 
-## 5. Galerie (dans cet ordre)
+## 5. Galerie (dans cet ordre, titres en anglais)
 
-| # | Fichier | Titre | Description |
+| # | Fichier | Title | Description |
 |---|---|---|---|
-| 1 | 01-visuel-principal-1920x1080.jpg | Minecraft Phone | Un vrai smartphone dans la main de ton joueur (image mise en avant) |
-| 2 | 02-hero-coucher-de-soleil.jpg | En main | Le téléphone sorti au coucher du soleil, le monde continue autour |
-| 3 | 03-main-messages-conversation.jpg | Messages | Photos prises en jeu, réactions et accusés de lecture |
-| 4 | 04-main-facetime.jpg | FaceTime | Tu vois ce que voit ton ami dans son jeu, en direct |
-| 5 | 05-zoom-messages-groupe.jpg | Groupes | Discussions de groupe avec « écrit… » et réactions |
-| 6 | 06-zoom-amis.jpg | Amis | Demandes d'ami, têtes de skin, point vert en ligne |
-| 7 | 07-main-appareil-photo.jpg | Appareil photo | Viseur en direct, zoom, Portrait et Pano |
-| 8 | 08-zoom-musique-ensemble.jpg | Écoute en groupe | La même musique avec tes amis, synchronisée |
-| 9 | 09-zoom-musique-sur-le-pc.jpg | Musique du PC | Affiche et pilote Spotify ou ton navigateur |
-| 10 | 10-main-banque.jpg | MineBanque | Solde en émeraudes et virements entre amis |
-| 11 | 11-jeu-ile-musique.jpg | L'île | Appel ou musique en haut de l'écran, téléphone rangé |
-| 12 | 12-zoom-centre-controle.jpg | Centre de contrôle | Musique, Ne pas déranger, réglages rapides |
-| 13 | 13-zoom-sombre-messages.jpg | Mode sombre | Tout le téléphone en mode sombre |
-| 14 | 14-zoom-gps.jpg | GPS | Carte du monde et repères |
-| 15 | 15-f5-dos.jpg | Vue F5 | Les autres joueurs voient ton téléphone |
-| 16 | 16-zoom-reglages-confidentialite.jpg | Confidentialité | Rien sans amitié réciproque, et des réglages en plus |
+| 1 | 01-visuel-principal-1920x1080.jpg | Minecraft Phone | A real smartphone in your player's hand (featured image) |
+| 2 | 02-hero-coucher-de-soleil.jpg | In your hand | Take out your phone at sunset, the world keeps going around you |
+| 3 | 03-main-messages-conversation.jpg | Messages | Photos taken in game, reactions and read receipts |
+| 4 | 04-main-facetime.jpg | FaceTime | See what your friend sees in their game, live |
+| 5 | 05-zoom-messages-groupe.jpg | Group chats | Group conversations with typing indicator and reactions |
+| 6 | 06-zoom-amis.jpg | Friends | Friend requests, skin heads, online status |
+| 7 | 07-main-appareil-photo.jpg | Camera | Live viewfinder, zoom, Portrait and Pano |
+| 8 | 08-zoom-musique-ensemble.jpg | Listen together | The same music with your friends, in sync |
+| 9 | 09-zoom-musique-sur-le-pc.jpg | Music from your PC | Shows and controls Spotify or your browser |
+| 10 | 10-main-banque.jpg | MineBank | Emerald balance and transfers between friends |
+| 11 | 11-jeu-ile-musique.jpg | The island | Calls and music at the top of the screen, phone put away |
+| 12 | 12-zoom-centre-controle.jpg | Control Center | Music, Do Not Disturb, quick settings |
+| 13 | 13-zoom-sombre-messages.jpg | Dark mode | The whole phone in dark mode |
+| 14 | 14-zoom-gps.jpg | GPS | World map and waypoints |
+| 15 | 15-f5-dos.jpg | Third person | Other players see your phone |
+| 16 | 16-zoom-reglages-confidentialite.jpg | Privacy | Nothing without mutual friendship, plus extra settings |
 
 Toutes les autres captures (61, en 1920x1080) sont dans `captures/`, et les écrans du téléphone seuls dans `ecrans/`.
 

@@ -240,7 +240,7 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
         ctx.waitFor(mc -> !Online.get().friends.isEmpty(), 600);
         String a = await(ctx, "me", 1200).split(" ")[0];
         ctx.waitTicks(40);
-        ctx.runOnClient(mc -> Online.get().sendText(a, "Regarde la vue de ma base au coucher du soleil, on se fait un FaceTime ?"));
+        ctx.runOnClient(mc -> Online.get().sendText(a, "Check out the sunset view from my base, FaceTime?"));
         mark("B.ready", "1");
         // Répond au FaceTime, garde la vue jusqu'à la fin.
         while (!Files.exists(SC.resolve("A.done"))) {
@@ -287,19 +287,19 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> {
             PhoneData d = PhoneData.get();
             d.notes.clear();
-            String[] notes = {"Liste de courses\n- 3 lingots de fer\n- 12 pommes dorées\n- 2 stacks de bûches de cerisier\n- Livre Raccommodage",
-                    "Idées de construction\nMaison japonaise sur la colline\nPont en cerisier au-dessus de la rivière\nJardin zen avec lanternes",
-                    "Coordonnées du bastion\nNether : -212 / 64 / 488\nPortail : -1690 / 72 / 3904",
-                    "Ferme à fer\nIl manque 2 villageois\nPrévoir le zombie dans un bateau"};
+            String[] notes = {"Shopping list\n- 3 iron ingots\n- 12 golden apples\n- 2 stacks of cherry logs\n- Mending book",
+                    "Build ideas\nJapanese house on the hill\nCherry wood bridge over the river\nZen garden with lanterns",
+                    "Bastion coordinates\nNether: -212 / 64 / 488\nPortal: -1690 / 72 / 3904",
+                    "Iron farm\nStill need 2 villagers\nBring the zombie in a boat"};
             long t = System.currentTimeMillis();
             for (int i = 0; i < notes.length; i++) { PhoneData.Note n = new PhoneData.Note(); n.text = notes[i]; n.updated = t - i * 3_600_000L * 7; d.notes.add(n); }
             var wps = d.currentWaypoints();
             wps.clear();
             BlockPos p = mc.player.blockPosition();
-            wps.add(new PhoneData.Waypoint("Maison", p.getX() + 40, p.getY(), p.getZ() - 25, "minecraft:overworld"));
+            wps.add(new PhoneData.Waypoint("Home", p.getX() + 40, p.getY(), p.getZ() - 25, "minecraft:overworld"));
             wps.add(new PhoneData.Waypoint("Village", p.getX() - 230, 70, p.getZ() + 160, "minecraft:overworld"));
-            wps.add(new PhoneData.Waypoint("Mine de diamants", p.getX() + 120, -54, p.getZ() + 90, "minecraft:overworld"));
-            wps.add(new PhoneData.Waypoint("Portail du Nether", p.getX() - 60, 72, p.getZ() - 140, "minecraft:overworld"));
+            wps.add(new PhoneData.Waypoint("Diamond mine", p.getX() + 120, -54, p.getZ() + 90, "minecraft:overworld"));
+            wps.add(new PhoneData.Waypoint("Nether portal", p.getX() - 60, 72, p.getZ() - 140, "minecraft:overworld"));
             d.calls.clear();
             Object[][] cl = {{"Kai", false, false, false, 312, 25}, {"Noor", true, true, false, 1260, 140}, {"Alex", false, false, true, 0, 300},
                     {"Sunny", true, false, false, 95, 1500}, {"Zuri", false, true, false, 540, 3000}, {"Makena", true, false, true, 0, 5200}};
@@ -310,35 +310,36 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
                 d.calls.add(l);
             }
             d.settings.realTime = false;
+            d.settings.language = System.getenv().getOrDefault("MCPHONE_SC_LANG", "en_us");
             PhoneData.save();
         });
 
         // Banque : quelques virements réels entre amis + bonus du jour.
-        bot("Zuri", Map.of("t", "pay", "to", me.split(" ")[0], "amount", 250, "memo", "Ma part de la ferme à fer", "ref", "sc-zuri-1"));
-        bot("Kai", Map.of("t", "pay", "to", me.split(" ")[0], "amount", 75, "memo", "Potions de résistance au feu", "ref", "sc-kai-1"));
+        bot("Zuri", Map.of("t", "pay", "to", me.split(" ")[0], "amount", 250, "memo", "My share of the iron farm", "ref", "sc-zuri-1"));
+        bot("Kai", Map.of("t", "pay", "to", me.split(" ")[0], "amount", 75, "memo", "Fire resistance potions", "ref", "sc-kai-1"));
         ctx.runOnClient(mc -> PhoneNet.send(Map.of("t", "daily")));
         ctx.waitTicks(20);
-        ctx.runOnClient(mc -> PhoneNet.send(Map.of("t", "pay", "to", num("Alex"), "amount", 120, "memo", "Les 3 diamants, on est quittes", "ref", "sc-me-alex")));
+        ctx.runOnClient(mc -> PhoneNet.send(Map.of("t", "pay", "to", num("Alex"), "amount", 120, "memo", "The 3 diamonds, we're even", "ref", "sc-me-alex")));
         ctx.waitTicks(20);
-        ctx.runOnClient(mc -> PhoneNet.send(Map.of("t", "pay", "to", num("Noor"), "amount", 40, "memo", "Pizza du serveur", "ref", "sc-me-noor")));
+        ctx.runOnClient(mc -> PhoneNet.send(Map.of("t", "pay", "to", num("Noor"), "amount", 40, "memo", "Server pizza night", "ref", "sc-me-noor")));
 
         // Conversations.
         String A = num("Alex");
-        bot("Makena", Map.of("t", "sms", "to", me.split(" ")[0], "body", "Tu passes sur le serveur demain soir ?"));
-        bot("Zuri", Map.of("t", "sms", "to", me.split(" ")[0], "body", "Virement envoyé, merci pour le fer !"));
+        bot("Makena", Map.of("t", "sms", "to", me.split(" ")[0], "body", "Are you on the server tomorrow night?"));
+        bot("Zuri", Map.of("t", "sms", "to", me.split(" ")[0], "body", "Transfer sent, thanks for the iron!"));
         ctx.waitTicks(30);
-        ctx.runOnClient(mc -> Online.get().sendText(num("Sunny"), "GG pour le dragon hier soir"));
+        ctx.runOnClient(mc -> Online.get().sendText(num("Sunny"), "GG on the dragon last night"));
         ctx.waitTicks(10);
-        bot("Sunny", Map.of("t", "sms", "to", me.split(" ")[0], "body", "Merci ! On remet ça ce week-end"));
+        bot("Sunny", Map.of("t", "sms", "to", me.split(" ")[0], "body", "Thanks! Again this weekend?"));
         ctx.waitTicks(30);
 
         // Groupe « Équipe Nether ».
-        ctx.runOnClient(mc -> Online.get().createGroup(List.of(num("Kai"), num("Noor"), num("Sunny")), "Équipe Nether", k -> { }));
+        ctx.runOnClient(mc -> Online.get().createGroup(List.of(num("Kai"), num("Noor"), num("Sunny")), "Nether Squad", k -> { }));
         ctx.waitFor(mc -> !Online.get().groups.isEmpty(), 400);
         String gid = ctx.computeOnClient(mc -> Online.get().groups.keySet().iterator().next());
-        String[][] grp = {{"Kai", "Ce soir 21 h on attaque le bastion ?"}, {"Noor", "Je ramène les potions de résistance au feu"},
-                {"Sunny", "J'ai 2 stacks de lingots d'or pour les piglins"}, {"me", "Parfait, je prends l'épée en netherite"},
-                {"Kai", "Rendez-vous au portail !"}};
+        String[][] grp = {{"Kai", "Tonight 9 pm, we raid the bastion?"}, {"Noor", "I'll bring the fire resistance potions"},
+                {"Sunny", "Got 2 stacks of gold ingots for the piglins"}, {"me", "Perfect, I'm bringing the netherite sword"},
+                {"Kai", "Meet at the portal!"}};
         for (String[] l : grp) {
             if (l[0].equals("me")) ctx.runOnClient(mc -> Online.get().sendText("g:" + gid, l[1]));
             else bot(l[0], Map.of("t", "gsms", "grp", gid, "body", l[1]));
@@ -367,9 +368,9 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
             look(ctx, yaw, pitch);
             ctx.waitTicks(20);
         });
-        bot("Alex", Map.of("t", "sms", "to", me.split(" ")[0], "body", "T'es où ? Je suis à la base"));
+        bot("Alex", Map.of("t", "sms", "to", me.split(" ")[0], "body", "Where are you? I'm at the base"));
         ctx.waitTicks(30);
-        ctx.runOnClient(mc -> Online.get().sendText(A, "Dans la forêt de cerisiers, c'est trop beau au coucher du soleil"));
+        ctx.runOnClient(mc -> Online.get().sendText(A, "In the cherry grove, it's gorgeous at sunset"));
         ctx.waitTicks(20);
         ctx.runOnClient(mc -> {
             List<java.io.File> l = Photos.list(false);
@@ -377,11 +378,11 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
         });
         ctx.waitFor(mc -> Online.get().thread(A).stream().anyMatch(m -> m.media() > 0 && !m.pending()), 600);
         ctx.waitTicks(20);
-        bot("Alex", Map.of("t", "sms", "to", me.split(" ")[0], "body", "Wow, magnifique ! Garde-moi une place, j'arrive"));
+        bot("Alex", Map.of("t", "sms", "to", me.split(" ")[0], "body", "Wow, beautiful! Save me a spot, on my way"));
         ctx.waitTicks(30);
         long photoId = ctx.computeOnClient(mc -> Online.get().thread(A).stream().filter(m -> m.media() > 0).reduce((x, y) -> y).map(Online.Msg::canon).orElse(0L));
         bot("Alex", Map.of("t", "react", "id", photoId, "emoji", "heart"));
-        ctx.runOnClient(mc -> Online.get().sendText(A, "Je t'ai fait le virement pour les diamants"));
+        ctx.runOnClient(mc -> Online.get().sendText(A, "Sent you the money for the diamonds"));
         ctx.waitTicks(30);
         long last = ctx.computeOnClient(mc -> Online.get().thread(A).get(Online.get().thread(A).size() - 1).id());
         bot("Alex", Map.of("t", "read", "peer", me.split(" ")[0], "upTo", last));
@@ -395,7 +396,7 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
             shot(ctx, "main-messages-conversation");
             zoom(ctx, true);
             shot(ctx, "zoom-messages-conversation");
-            bot("Alex", Map.of("t", "sms", "to", me.split(" ")[0], "body", "Reçu, merci ! On est quittes"));
+            bot("Alex", Map.of("t", "sms", "to", me.split(" ")[0], "body", "Got it, thanks! We're even"));
             ctx.waitTicks(40);
             ctx.runOnClient(mc -> { var t = Online.get().thread(A); for (int i = t.size() - 1; i >= 0; i--) if (!Online.get().mine(t.get(i))) { Online.get().react(t.get(i), "like"); break; } });
             ctx.waitTicks(30);
@@ -624,7 +625,7 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
             open(ctx, "weather");
             ctx.runOnClient(mc -> PhoneOS.get().home());
             ctx.waitTicks(15);
-            bot("Noor", Map.of("t", "sms", "to", me.split(" ")[0], "body", "Le bastion est à nous ! Ramène des flèches"));
+            bot("Noor", Map.of("t", "sms", "to", me.split(" ")[0], "body", "The bastion is ours! Bring arrows"));
             ctx.waitTicks(12);
             shot(ctx, "main-notification");
         });
