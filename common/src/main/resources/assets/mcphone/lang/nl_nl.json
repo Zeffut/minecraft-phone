@@ -660,5 +660,16 @@
   "mcphone.t.Appel vidéo…": "Videogesprek…",
   "mcphone.t.Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.": "Alleen je vrienden kunnen je videobellen. ‘Niemand’ weigert ook hun videogesprekken.",
   "mcphone.t.Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.": "Telefoon weggestopt: een lopend gesprek, videogesprek of muziek blijft op het scherm. Sleep het met de chat open om het te verplaatsen.",
-  "mcphone.t.vidéo": "video"
+  "mcphone.t.vidéo": "video",
+  "mcphone.t.Écouté": "Beluisterd",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Spraakberichten: je vriend moet de mod bijwerken",
+  "mcphone.t.Micro occupé par l'appel": "Microfoon in gebruik door het gesprek",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Houd de microfoon vast om op te nemen",
+  "mcphone.t.2 minutes maximum": "Maximaal 2 minuten",
+  "mcphone.t.Glisser pour annuler": "Veeg om te annuleren",
+  "mcphone.t.Message vocal introuvable": "Spraakbericht niet gevonden",
+  "mcphone.t.Écouter": "Afspelen",
+  "mcphone.t.Réception du message vocal…": "Spraakbericht ontvangen…",
+  "mcphone.t.Message audio": "Audiobericht",
+  "mcphone.t.un message audio": "een audiobericht"
 }

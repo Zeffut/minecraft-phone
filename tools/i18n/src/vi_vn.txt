@@ -660,3 +660,14 @@ Appel vidéo…|Cuộc gọi video…
 Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Chỉ bạn bè mới có thể gọi video cho bạn. “Không ai” cũng từ chối cuộc gọi video của họ.
 Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Đã cất điện thoại: cuộc gọi, cuộc gọi video hoặc nhạc đang chạy vẫn hiển thị trên màn hình. Khi mở chat, hãy kéo để di chuyển.
 vidéo|video
+Écouté|Đã nghe
+Messages vocaux : ton ami doit mettre à jour le mod|Tin nhắn thoại: bạn của bạn cần cập nhật mod
+Micro occupé par l'appel|Micro đang dùng cho cuộc gọi
+Maintiens le micro pour enregistrer|Giữ micro để ghi âm
+2 minutes maximum|Tối đa 2 phút
+Glisser pour annuler|Trượt để hủy
+Message vocal introuvable|Không tìm thấy tin nhắn thoại
+Écouter|Nghe
+Réception du message vocal…|Đang nhận tin nhắn thoại…
+Message audio|Tin nhắn âm thanh
+un message audio|một tin nhắn âm thanh

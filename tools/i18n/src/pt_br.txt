@@ -660,3 +660,14 @@ Appel vidéo…|Videochamada…
 Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Só seus amigos podem fazer chamadas de vídeo com você. “Ninguém” recusa também as videochamadas deles.
 Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Celular guardado: chamada, videochamada ou música em andamento continuam na tela. Com o chat aberto, arraste para mover.
 vidéo|vídeo
+Écouté|Ouvida
+Messages vocaux : ton ami doit mettre à jour le mod|Mensagens de voz: seu amigo precisa atualizar o mod
+Micro occupé par l'appel|Microfone em uso na chamada
+Maintiens le micro pour enregistrer|Segure o microfone para gravar
+2 minutes maximum|2 minutos no máximo
+Glisser pour annuler|Deslize para cancelar
+Message vocal introuvable|Mensagem de voz não encontrada
+Écouter|Ouvir
+Réception du message vocal…|Recebendo mensagem de voz…
+Message audio|Mensagem de áudio
+un message audio|uma mensagem de áudio

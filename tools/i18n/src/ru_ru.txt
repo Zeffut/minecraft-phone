@@ -682,3 +682,14 @@ Appel vidéo…|Видеозвонок…
 Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Звонить тебе по видео могут только друзья. «Никто» отклоняет и их видеозвонки.
 Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Телефон убран: текущий звонок, видеозвонок или музыка остаются на экране. При открытом чате перетащи, чтобы переместить.
 vidéo|видео
+Écouté|Прослушано
+Messages vocaux : ton ami doit mettre à jour le mod|Голосовые: другу нужно обновить мод
+Micro occupé par l'appel|Микрофон занят звонком
+Maintiens le micro pour enregistrer|Удерживайте микрофон для записи
+2 minutes maximum|Не более 2 минут
+Glisser pour annuler|Смахните для отмены
+Message vocal introuvable|Голосовое сообщение не найдено
+Écouter|Слушать
+Réception du message vocal…|Получение голосового…
+Message audio|Аудиосообщение
+un message audio|аудиосообщение

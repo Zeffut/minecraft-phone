@@ -123,7 +123,7 @@ public final class VoiceIO {
     public void start(Consumer<byte[]> onFrame, BooleanSupplier hd, BooleanSupplier opus) {
         if (running) return;
         int gen = begin();
-        thread(() -> captureLoop(gen, onFrame, hd, opus, true), "mcphone-micro");
+        thread(() -> captureLoop(gen, new Sender(onFrame, hd, opus), true), "mcphone-micro");
         thread(() -> playLoop(gen), "mcphone-hautparleur");
     }
 
@@ -131,7 +131,14 @@ public final class VoiceIO {
     public void record(Consumer<byte[]> onFrame) {
         if (running) stop();
         int gen = begin();
-        thread(() -> captureLoop(gen, onFrame, () -> false, () -> false, false), "mcphone-messagerie");
+        thread(() -> captureLoop(gen, new Sender(onFrame, () -> false, () -> false), false), "mcphone-messagerie");
+    }
+
+    /** Message vocal (Messages) : PCM 24 kHz nettoyé, trame par trame (40 ms), rien n'est coupé. */
+    public void capture(Consumer<short[]> onPcm) {
+        if (running) stop();
+        int gen = begin();
+        thread(() -> captureLoop(gen, onPcm::accept, false), "mcphone-vocal");
     }
 
     private int begin() {
@@ -419,7 +426,13 @@ public final class VoiceIO {
     // ---- Envoi ----------------------------------------------------------------------------------------
 
     /** Encodeur de la voix pour un appel (Opus si possible, sinon µ-law). */
-    private final class Sender {
+    /** Destination des trames du micro (PCM 24 kHz, 40 ms). */
+    private interface Sink {
+        void send(short[] pcm);
+        default void flush() {}
+    }
+
+    private final class Sender implements Sink {
         final Consumer<byte[]> onFrame;
         final BooleanSupplier hd, opus;
         OpusEncoder enc;
@@ -431,7 +444,7 @@ public final class VoiceIO {
             this.onFrame = onFrame; this.hd = hd; this.opus = opus;
         }
 
-        void send(short[] pcm) {
+        public void send(short[] pcm) {
             boolean direct = hd.getAsBoolean();
             if (opus.getAsBoolean()) {
                 try {
@@ -493,7 +506,7 @@ public final class VoiceIO {
         int heldSeq;
 
         /** Fin de phrase : la trame mise de côté part seule. */
-        void flush() {
+        public void flush() {
             byte[] a = held;
             if (a == null) return;
             held = null;
@@ -552,10 +565,9 @@ public final class VoiceIO {
         }
     }
 
-    private void captureLoop(int gen, Consumer<byte[]> onFrame, BooleanSupplier hd, BooleanSupplier opus, boolean gate) {
-        Sender sender = new Sender(onFrame, hd, opus);
+    private void captureLoop(int gen, Sink sender, boolean gate) {
         String fake = System.getenv("MCPHONE_FAKE_MIC");
-        if (fake != null) { fakeMic(gen, sender, Double.parseDouble(fake)); return; }
+        if (fake != null) { fakeMic(gen, sender, Double.parseDouble(fake), gate); return; }
         MicCleaner cleaner = new MicCleaner();
         long dev = 0;
         try {
@@ -607,7 +619,7 @@ public final class VoiceIO {
     }
 
     /** Tests : faux micro (voix synthétique : son modulé, avec des pauses comme une vraie conversation). */
-    private void fakeMic(int gen, Sender sender, double freq) {
+    private void fakeMic(int gen, Sink sender, double freq, boolean gate) {
         long t0 = System.nanoTime(), n = 0;
         double phase = 0;
         try {
@@ -624,7 +636,10 @@ public final class VoiceIO {
                     pcm[i] = (short) (Math.sin(phase) * 9000 * env);
                 }
                 level = talking ? 0.5f : 0;
-                if (!talking || muted) { sender.flush(); continue; }
+                if (!talking || muted) {
+                    if (gate) { sender.flush(); continue; }
+                    java.util.Arrays.fill(pcm, (short) 0); // message vocal : les silences sont gardés
+                }
                 sender.send(pcm);
             }
         } catch (InterruptedException ignored) { }

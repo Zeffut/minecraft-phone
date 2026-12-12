@@ -660,5 +660,16 @@
   "mcphone.t.Appel vidéo…": "Videohívás…",
   "mcphone.t.Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.": "Csak a barátaid videohívhatnak. A „Senki” a videohívásaikat is elutasítja.",
   "mcphone.t.Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.": "Telefon elrakva: a folyamatban lévő hívás, videohívás vagy zene a képernyőn marad. Nyitott chattel húzással áthelyezheted.",
-  "mcphone.t.vidéo": "videó"
+  "mcphone.t.vidéo": "videó",
+  "mcphone.t.Écouté": "Meghallgatva",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Hangüzenetek: a barátodnak frissítenie kell a modot",
+  "mcphone.t.Micro occupé par l'appel": "A mikrofont a hívás használja",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Tartsd lenyomva a mikrofont a felvételhez",
+  "mcphone.t.2 minutes maximum": "Legfeljebb 2 perc",
+  "mcphone.t.Glisser pour annuler": "Csúsztasd a megszakításhoz",
+  "mcphone.t.Message vocal introuvable": "Hangüzenet nem található",
+  "mcphone.t.Écouter": "Lejátszás",
+  "mcphone.t.Réception du message vocal…": "Hangüzenet fogadása…",
+  "mcphone.t.Message audio": "Hangüzenet",
+  "mcphone.t.un message audio": "egy hangüzenet"
 }

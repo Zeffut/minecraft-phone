@@ -660,5 +660,16 @@
   "mcphone.t.Appel vidéo…": "Video Call…",
   "mcphone.t.Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.": "Only your friends can video call you. “Nobody” also declines their video calls.",
   "mcphone.t.Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.": "Phone put away: an ongoing call, video call or music stays on screen. With the chat open, drag it to move it.",
-  "mcphone.t.vidéo": "video"
+  "mcphone.t.vidéo": "video",
+  "mcphone.t.Écouté": "Played",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Voice messages: your friend needs to update the mod",
+  "mcphone.t.Micro occupé par l'appel": "Mic in use by the call",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Hold the mic to record",
+  "mcphone.t.2 minutes maximum": "2 minutes max",
+  "mcphone.t.Glisser pour annuler": "Slide to cancel",
+  "mcphone.t.Message vocal introuvable": "Voice message not found",
+  "mcphone.t.Écouter": "Play",
+  "mcphone.t.Réception du message vocal…": "Receiving voice message…",
+  "mcphone.t.Message audio": "Audio Message",
+  "mcphone.t.un message audio": "an audio message"
 }

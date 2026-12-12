@@ -682,5 +682,16 @@
   "mcphone.t.Appel vidéo…": "Відеодзвінок…",
   "mcphone.t.Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.": "Дзвонити тобі по відео можуть лише друзі. «Ніхто» відхиляє і їхні відеодзвінки.",
   "mcphone.t.Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.": "Телефон сховано: поточний дзвінок, відеодзвінок чи музика лишаються на екрані. При відкритому чаті перетягни, щоб перемістити.",
-  "mcphone.t.vidéo": "відео"
+  "mcphone.t.vidéo": "відео",
+  "mcphone.t.Écouté": "Прослухано",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Голосові: другові треба оновити мод",
+  "mcphone.t.Micro occupé par l'appel": "Мікрофон зайнятий дзвінком",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Утримуйте мікрофон для запису",
+  "mcphone.t.2 minutes maximum": "Не більше 2 хвилин",
+  "mcphone.t.Glisser pour annuler": "Проведіть для скасування",
+  "mcphone.t.Message vocal introuvable": "Голосове повідомлення не знайдено",
+  "mcphone.t.Écouter": "Слухати",
+  "mcphone.t.Réception du message vocal…": "Отримання голосового…",
+  "mcphone.t.Message audio": "Аудіоповідомлення",
+  "mcphone.t.un message audio": "аудіоповідомлення"
 }

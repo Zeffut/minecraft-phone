@@ -660,3 +660,14 @@ Appel vidéo…|Videosamtal…
 Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Bara dina vänner kan videosamtala dig. ”Ingen” avvisar även deras videosamtal.
 Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Telefonen undanlagd: ett pågående samtal, videosamtal eller musik stannar på skärmen. Med chatten öppen kan du dra för att flytta det.
 vidéo|video
+Écouté|Uppspelat
+Messages vocaux : ton ami doit mettre à jour le mod|Röstmeddelanden: din vän måste uppdatera modden
+Micro occupé par l'appel|Mikrofonen används av samtalet
+Maintiens le micro pour enregistrer|Håll in mikrofonen för att spela in
+2 minutes maximum|Max 2 minuter
+Glisser pour annuler|Dra för att avbryta
+Message vocal introuvable|Röstmeddelandet hittades inte
+Écouter|Spela
+Réception du message vocal…|Tar emot röstmeddelande…
+Message audio|Ljudmeddelande
+un message audio|ett ljudmeddelande

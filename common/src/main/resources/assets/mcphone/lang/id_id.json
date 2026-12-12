@@ -660,5 +660,16 @@
   "mcphone.t.Appel vidéo…": "Panggilan video…",
   "mcphone.t.Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.": "Hanya temanmu yang bisa melakukan panggilan video. “Tidak ada” juga menolak panggilan video mereka.",
   "mcphone.t.Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.": "Ponsel disimpan: panggilan, panggilan video, atau musik yang berjalan tetap di layar. Dengan chat terbuka, seret untuk memindahkannya.",
-  "mcphone.t.vidéo": "video"
+  "mcphone.t.vidéo": "video",
+  "mcphone.t.Écouté": "Diputar",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Pesan suara: temanmu perlu memperbarui mod",
+  "mcphone.t.Micro occupé par l'appel": "Mikrofon dipakai panggilan",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Tahan mikrofon untuk merekam",
+  "mcphone.t.2 minutes maximum": "Maksimal 2 menit",
+  "mcphone.t.Glisser pour annuler": "Geser untuk batal",
+  "mcphone.t.Message vocal introuvable": "Pesan suara tidak ditemukan",
+  "mcphone.t.Écouter": "Putar",
+  "mcphone.t.Réception du message vocal…": "Menerima pesan suara…",
+  "mcphone.t.Message audio": "Pesan audio",
+  "mcphone.t.un message audio": "pesan audio"
 }

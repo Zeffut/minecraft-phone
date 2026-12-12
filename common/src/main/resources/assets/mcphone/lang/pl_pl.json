@@ -684,5 +684,16 @@
   "mcphone.t.Appel vidéo…": "Rozmowa wideo…",
   "mcphone.t.Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.": "Tylko znajomi mogą dzwonić do ciebie z wideo. „Nikt” odrzuca też ich rozmowy wideo.",
   "mcphone.t.Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.": "Telefon schowany: trwająca rozmowa, rozmowa wideo lub muzyka zostają na ekranie. Przy otwartym czacie przeciągnij, aby przesunąć.",
-  "mcphone.t.vidéo": "wideo"
+  "mcphone.t.vidéo": "wideo",
+  "mcphone.t.Écouté": "Odsłuchano",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Wiadomości głosowe: twój znajomy musi zaktualizować moda",
+  "mcphone.t.Micro occupé par l'appel": "Mikrofon zajęty przez połączenie",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Przytrzymaj mikrofon, aby nagrać",
+  "mcphone.t.2 minutes maximum": "Maksymalnie 2 minuty",
+  "mcphone.t.Glisser pour annuler": "Przesuń, aby anulować",
+  "mcphone.t.Message vocal introuvable": "Nie znaleziono wiadomości głosowej",
+  "mcphone.t.Écouter": "Odtwórz",
+  "mcphone.t.Réception du message vocal…": "Odbieranie wiadomości głosowej…",
+  "mcphone.t.Message audio": "Wiadomość audio",
+  "mcphone.t.un message audio": "wiadomość audio"
 }

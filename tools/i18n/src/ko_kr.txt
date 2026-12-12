@@ -660,3 +660,14 @@ Appel vidéo…|영상 통화…
 Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|친구만 나에게 영상 통화를 걸 수 있습니다. '없음'은 친구의 영상 통화도 거절합니다.
 Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|휴대폰을 넣어도 진행 중인 통화, 영상 통화, 음악이 화면에 표시됩니다. 채팅을 연 상태에서 드래그해 옮길 수 있습니다.
 vidéo|영상
+Écouté|재생됨
+Messages vocaux : ton ami doit mettre à jour le mod|음성 메시지: 친구가 모드를 업데이트해야 해요
+Micro occupé par l'appel|통화 중이라 마이크 사용 중
+Maintiens le micro pour enregistrer|마이크를 길게 눌러 녹음
+2 minutes maximum|최대 2분
+Glisser pour annuler|밀어서 취소
+Message vocal introuvable|음성 메시지를 찾을 수 없음
+Écouter|재생
+Réception du message vocal…|음성 메시지 받는 중…
+Message audio|오디오 메시지
+un message audio|오디오 메시지

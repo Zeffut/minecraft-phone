@@ -660,3 +660,14 @@ Appel vidéo…|Panggilan video…
 Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Hanya temanmu yang bisa melakukan panggilan video. “Tidak ada” juga menolak panggilan video mereka.
 Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Ponsel disimpan: panggilan, panggilan video, atau musik yang berjalan tetap di layar. Dengan chat terbuka, seret untuk memindahkannya.
 vidéo|video
+Écouté|Diputar
+Messages vocaux : ton ami doit mettre à jour le mod|Pesan suara: temanmu perlu memperbarui mod
+Micro occupé par l'appel|Mikrofon dipakai panggilan
+Maintiens le micro pour enregistrer|Tahan mikrofon untuk merekam
+2 minutes maximum|Maksimal 2 menit
+Glisser pour annuler|Geser untuk batal
+Message vocal introuvable|Pesan suara tidak ditemukan
+Écouter|Putar
+Réception du message vocal…|Menerima pesan suara…
+Message audio|Pesan audio
+un message audio|pesan audio

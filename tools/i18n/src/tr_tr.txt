@@ -660,3 +660,14 @@ Appel vidéo…|Görüntülü arama…
 Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Seni yalnızca arkadaşların görüntülü arayabilir. “Hiç kimse” onların görüntülü aramalarını da reddeder.
 Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Telefon kaldırıldığında: süren arama, görüntülü arama veya müzik ekranda kalır. Sohbet açıkken taşımak için sürükle.
 vidéo|görüntülü
+Écouté|Dinlendi
+Messages vocaux : ton ami doit mettre à jour le mod|Sesli mesajlar: arkadaşının modu güncellemesi gerekiyor
+Micro occupé par l'appel|Mikrofon arama tarafından kullanılıyor
+Maintiens le micro pour enregistrer|Kaydetmek için mikrofona basılı tut
+2 minutes maximum|En fazla 2 dakika
+Glisser pour annuler|İptal için kaydır
+Message vocal introuvable|Sesli mesaj bulunamadı
+Écouter|Dinle
+Réception du message vocal…|Sesli mesaj alınıyor…
+Message audio|Sesli mesaj
+un message audio|bir sesli mesaj

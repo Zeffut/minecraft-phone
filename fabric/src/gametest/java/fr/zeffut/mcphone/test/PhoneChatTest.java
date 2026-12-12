@@ -86,6 +86,7 @@ public class PhoneChatTest implements FabricClientGameTest {
         role = System.getenv("MCPHONE_ROLE");
         sync = System.getenv("MCPHONE_SYNC");
         if (role == null || sync == null || System.getenv("MCPHONE_RELAY") == null) return;
+        if ("voice".equals(System.getenv("MCPHONE_ONLY"))) return; // PhoneVoiceTest
         boolean a = role.equals("A"), b = role.equals("B"), c = role.equals("C");
         boolean trio = Files.exists(Path.of(sync, "trio"));
         try (TestSingleplayerContext world = ctx.worldBuilder().create()) {

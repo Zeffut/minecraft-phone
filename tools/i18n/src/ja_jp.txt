@@ -660,3 +660,14 @@ Appel vidéo…|ビデオ通話…
 Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|ビデオ通話はフレンドからしか受けられません。「なし」にするとフレンドのビデオ通話も拒否します。
 Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|スマホをしまっている間：通話・ビデオ通話・音楽は画面に表示されたままです。チャットを開いている間はドラッグで移動できます。
 vidéo|ビデオ
+Écouté|再生済み
+Messages vocaux : ton ami doit mettre à jour le mod|ボイスメッセージ：友達がMODを更新する必要があります
+Micro occupé par l'appel|マイクは通話で使用中
+Maintiens le micro pour enregistrer|マイクを長押しして録音
+2 minutes maximum|最大2分
+Glisser pour annuler|スライドでキャンセル
+Message vocal introuvable|ボイスメッセージが見つかりません
+Écouter|再生
+Réception du message vocal…|ボイスメッセージを受信中…
+Message audio|オーディオメッセージ
+un message audio|オーディオメッセージ

@@ -660,5 +660,16 @@
   "mcphone.t.Appel vidéo…": "ビデオ通話…",
   "mcphone.t.Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.": "ビデオ通話はフレンドからしか受けられません。「なし」にするとフレンドのビデオ通話も拒否します。",
   "mcphone.t.Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.": "スマホをしまっている間：通話・ビデオ通話・音楽は画面に表示されたままです。チャットを開いている間はドラッグで移動できます。",
-  "mcphone.t.vidéo": "ビデオ"
+  "mcphone.t.vidéo": "ビデオ",
+  "mcphone.t.Écouté": "再生済み",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "ボイスメッセージ：友達がMODを更新する必要があります",
+  "mcphone.t.Micro occupé par l'appel": "マイクは通話で使用中",
+  "mcphone.t.Maintiens le micro pour enregistrer": "マイクを長押しして録音",
+  "mcphone.t.2 minutes maximum": "最大2分",
+  "mcphone.t.Glisser pour annuler": "スライドでキャンセル",
+  "mcphone.t.Message vocal introuvable": "ボイスメッセージが見つかりません",
+  "mcphone.t.Écouter": "再生",
+  "mcphone.t.Réception du message vocal…": "ボイスメッセージを受信中…",
+  "mcphone.t.Message audio": "オーディオメッセージ",
+  "mcphone.t.un message audio": "オーディオメッセージ"
 }

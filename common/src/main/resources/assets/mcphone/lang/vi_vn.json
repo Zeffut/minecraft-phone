@@ -660,5 +660,16 @@
   "mcphone.t.Appel vidéo…": "Cuộc gọi video…",
   "mcphone.t.Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.": "Chỉ bạn bè mới có thể gọi video cho bạn. “Không ai” cũng từ chối cuộc gọi video của họ.",
   "mcphone.t.Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.": "Đã cất điện thoại: cuộc gọi, cuộc gọi video hoặc nhạc đang chạy vẫn hiển thị trên màn hình. Khi mở chat, hãy kéo để di chuyển.",
-  "mcphone.t.vidéo": "video"
+  "mcphone.t.vidéo": "video",
+  "mcphone.t.Écouté": "Đã nghe",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Tin nhắn thoại: bạn của bạn cần cập nhật mod",
+  "mcphone.t.Micro occupé par l'appel": "Micro đang dùng cho cuộc gọi",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Giữ micro để ghi âm",
+  "mcphone.t.2 minutes maximum": "Tối đa 2 phút",
+  "mcphone.t.Glisser pour annuler": "Trượt để hủy",
+  "mcphone.t.Message vocal introuvable": "Không tìm thấy tin nhắn thoại",
+  "mcphone.t.Écouter": "Nghe",
+  "mcphone.t.Réception du message vocal…": "Đang nhận tin nhắn thoại…",
+  "mcphone.t.Message audio": "Tin nhắn âm thanh",
+  "mcphone.t.un message audio": "một tin nhắn âm thanh"
 }

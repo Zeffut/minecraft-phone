@@ -660,5 +660,16 @@
   "mcphone.t.Appel vidéo…": "Videollamada…",
   "mcphone.t.Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.": "Solo tus amigos pueden hacerte videollamadas. «Nadie» rechaza también sus videollamadas.",
   "mcphone.t.Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.": "Teléfono guardado: la llamada, la videollamada o la música en curso siguen en pantalla. Con el chat abierto, arrástrala para moverla.",
-  "mcphone.t.vidéo": "vídeo"
+  "mcphone.t.vidéo": "vídeo",
+  "mcphone.t.Écouté": "Escuchado",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Mensajes de voz: tu amigo debe actualizar el mod",
+  "mcphone.t.Micro occupé par l'appel": "Micro ocupado por la llamada",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Mantén el micro para grabar",
+  "mcphone.t.2 minutes maximum": "2 minutos como máximo",
+  "mcphone.t.Glisser pour annuler": "Desliza para cancelar",
+  "mcphone.t.Message vocal introuvable": "Mensaje de voz no encontrado",
+  "mcphone.t.Écouter": "Escuchar",
+  "mcphone.t.Réception du message vocal…": "Recibiendo mensaje de voz…",
+  "mcphone.t.Message audio": "Mensaje de audio",
+  "mcphone.t.un message audio": "un mensaje de audio"
 }

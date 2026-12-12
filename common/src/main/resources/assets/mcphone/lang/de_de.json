@@ -660,5 +660,16 @@
   "mcphone.t.Appel vidéo…": "Videoanruf…",
   "mcphone.t.Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.": "Nur deine Freunde können dich per Video anrufen. „Niemand“ lehnt auch ihre Videoanrufe ab.",
   "mcphone.t.Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.": "Handy weggesteckt: Laufende Anrufe, Videoanrufe oder Musik bleiben sichtbar. Bei offenem Chat kannst du sie verschieben.",
-  "mcphone.t.vidéo": "Video"
+  "mcphone.t.vidéo": "Video",
+  "mcphone.t.Écouté": "Angehört",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Sprachnachrichten: Dein Freund muss die Mod aktualisieren",
+  "mcphone.t.Micro occupé par l'appel": "Mikro wird vom Anruf benutzt",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Mikro gedrückt halten zum Aufnehmen",
+  "mcphone.t.2 minutes maximum": "Maximal 2 Minuten",
+  "mcphone.t.Glisser pour annuler": "Zum Abbrechen wischen",
+  "mcphone.t.Message vocal introuvable": "Sprachnachricht nicht gefunden",
+  "mcphone.t.Écouter": "Anhören",
+  "mcphone.t.Réception du message vocal…": "Sprachnachricht wird empfangen…",
+  "mcphone.t.Message audio": "Audionachricht",
+  "mcphone.t.un message audio": "eine Audionachricht"
 }

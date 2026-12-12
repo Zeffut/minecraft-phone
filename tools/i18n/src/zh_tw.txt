@@ -660,3 +660,14 @@ Appel vidéo…|視訊通話…
 Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|只有好友可以和你視訊通話。「沒有人」也會拒絕好友的視訊通話。
 Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|收起手機後：進行中的通話、視訊通話或音樂仍顯示在螢幕上。開啟聊天時可拖動它來移動位置。
 vidéo|視訊
+Écouté|已播放
+Messages vocaux : ton ami doit mettre à jour le mod|語音訊息：你的好友需要更新模組
+Micro occupé par l'appel|麥克風正被通話使用
+Maintiens le micro pour enregistrer|按住麥克風錄音
+2 minutes maximum|最長 2 分鐘
+Glisser pour annuler|滑動取消
+Message vocal introuvable|找不到語音訊息
+Écouter|播放
+Réception du message vocal…|正在接收語音訊息…
+Message audio|音訊訊息
+un message audio|一則音訊訊息

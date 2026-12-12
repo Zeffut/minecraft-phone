@@ -672,3 +672,14 @@ Appel vidéo…|Videohovor…
 Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Videohovory ti mohou volat jen přátelé. „Nikdo“ odmítá i jejich videohovory.
 Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Telefon schovaný: probíhající hovor, videohovor nebo hudba zůstávají na obrazovce. S otevřeným chatem je můžeš přetáhnout.
 vidéo|video
+Écouté|Poslechnuto
+Messages vocaux : ton ami doit mettre à jour le mod|Hlasové zprávy: tvůj přítel musí aktualizovat mod
+Micro occupé par l'appel|Mikrofon používá hovor
+Maintiens le micro pour enregistrer|Podrž mikrofon pro nahrávání
+2 minutes maximum|Maximálně 2 minuty
+Glisser pour annuler|Přejeď pro zrušení
+Message vocal introuvable|Hlasová zpráva nenalezena
+Écouter|Přehrát
+Réception du message vocal…|Přijímání hlasové zprávy…
+Message audio|Zvuková zpráva
+un message audio|zvukovou zprávu

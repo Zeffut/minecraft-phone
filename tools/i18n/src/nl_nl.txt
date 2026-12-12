@@ -660,3 +660,14 @@ Appel vidéo…|Videogesprek…
 Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.|Alleen je vrienden kunnen je videobellen. ‘Niemand’ weigert ook hun videogesprekken.
 Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.|Telefoon weggestopt: een lopend gesprek, videogesprek of muziek blijft op het scherm. Sleep het met de chat open om het te verplaatsen.
 vidéo|video
+Écouté|Beluisterd
+Messages vocaux : ton ami doit mettre à jour le mod|Spraakberichten: je vriend moet de mod bijwerken
+Micro occupé par l'appel|Microfoon in gebruik door het gesprek
+Maintiens le micro pour enregistrer|Houd de microfoon vast om op te nemen
+2 minutes maximum|Maximaal 2 minuten
+Glisser pour annuler|Veeg om te annuleren
+Message vocal introuvable|Spraakbericht niet gevonden
+Écouter|Afspelen
+Réception du message vocal…|Spraakbericht ontvangen…
+Message audio|Audiobericht
+un message audio|een audiobericht

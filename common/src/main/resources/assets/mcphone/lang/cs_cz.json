@@ -672,5 +672,16 @@
   "mcphone.t.Appel vidéo…": "Videohovor…",
   "mcphone.t.Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.": "Videohovory ti mohou volat jen přátelé. „Nikdo“ odmítá i jejich videohovory.",
   "mcphone.t.Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.": "Telefon schovaný: probíhající hovor, videohovor nebo hudba zůstávají na obrazovce. S otevřeným chatem je můžeš přetáhnout.",
-  "mcphone.t.vidéo": "video"
+  "mcphone.t.vidéo": "video",
+  "mcphone.t.Écouté": "Poslechnuto",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Hlasové zprávy: tvůj přítel musí aktualizovat mod",
+  "mcphone.t.Micro occupé par l'appel": "Mikrofon používá hovor",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Podrž mikrofon pro nahrávání",
+  "mcphone.t.2 minutes maximum": "Maximálně 2 minuty",
+  "mcphone.t.Glisser pour annuler": "Přejeď pro zrušení",
+  "mcphone.t.Message vocal introuvable": "Hlasová zpráva nenalezena",
+  "mcphone.t.Écouter": "Přehrát",
+  "mcphone.t.Réception du message vocal…": "Přijímání hlasové zprávy…",
+  "mcphone.t.Message audio": "Zvuková zpráva",
+  "mcphone.t.un message audio": "zvukovou zprávu"
 }

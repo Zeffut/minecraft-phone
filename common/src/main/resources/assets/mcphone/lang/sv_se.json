@@ -660,5 +660,16 @@
   "mcphone.t.Appel vidéo…": "Videosamtal…",
   "mcphone.t.Seuls tes amis peuvent t'appeler en vidéo. « Personne » refuse aussi leurs appels vidéo.": "Bara dina vänner kan videosamtala dig. ”Ingen” avvisar även deras videosamtal.",
   "mcphone.t.Téléphone rangé : appel, appel vidéo ou musique en cours restent affichés. Chat ouvert, fais-la glisser pour la déplacer.": "Telefonen undanlagd: ett pågående samtal, videosamtal eller musik stannar på skärmen. Med chatten öppen kan du dra för att flytta det.",
-  "mcphone.t.vidéo": "video"
+  "mcphone.t.vidéo": "video",
+  "mcphone.t.Écouté": "Uppspelat",
+  "mcphone.t.Messages vocaux : ton ami doit mettre à jour le mod": "Röstmeddelanden: din vän måste uppdatera modden",
+  "mcphone.t.Micro occupé par l'appel": "Mikrofonen används av samtalet",
+  "mcphone.t.Maintiens le micro pour enregistrer": "Håll in mikrofonen för att spela in",
+  "mcphone.t.2 minutes maximum": "Max 2 minuter",
+  "mcphone.t.Glisser pour annuler": "Dra för att avbryta",
+  "mcphone.t.Message vocal introuvable": "Röstmeddelandet hittades inte",
+  "mcphone.t.Écouter": "Spela",
+  "mcphone.t.Réception du message vocal…": "Tar emot röstmeddelande…",
+  "mcphone.t.Message audio": "Ljudmeddelande",
+  "mcphone.t.un message audio": "ett ljudmeddelande"
 }
