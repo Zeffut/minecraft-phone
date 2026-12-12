@@ -216,7 +216,7 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
             world.getServer().runCommand("gamerule advance_time false");
             world.getServer().runCommand("gamerule advance_weather false");
             world.getServer().runCommand("gamerule send_command_feedback false");
-            world.getServer().runCommand("time set " + (ROLE.equals("A") ? "11900" : "12300"));
+            world.getServer().runCommand("time set " + (ROLE.equals("A") ? "10500" : "12300"));
             ctx.runOnClient(mc -> mc.gui.hud.getChat().clearMessages(true));
             if (ROLE.equals("B")) { look(ctx, view[0] + 35, view[1]); roleB(ctx); return; }
             look(ctx, view[0] + 20, view[1] + 4);
@@ -486,10 +486,12 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
             zoom(ctx, false);
             ctx.waitTicks(20);
             shot(ctx, "main-facetime");
-            ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-            ctx.waitTicks(30);
+            ctx.runOnClient(mc -> { mc.player.setYRot(yaw + 160); mc.player.setYHeadRot(yaw + 160); mc.player.setYBodyRot(yaw + 160); mc.player.setXRot(15);
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); });
+            ctx.waitTicks(40);
             shot(ctx, "f5-facetime-face");
             ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+            look(ctx, yaw, pitch);
             ctx.runOnClient(mc -> Calls.get().hangup());
             ctx.waitTicks(40);
         });
@@ -572,7 +574,7 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
         for (String[] s : simple) step(s[0], () -> {
             open(ctx, s[0]);
             if (s[0].equals("gps")) ctx.waitTicks(40);
-            if (s[0].equals("calculator")) { ctx.getInput().typeChars("1728/64*3"); ctx.waitTicks(5); }
+            if (s[0].equals("calculator")) { ctx.runOnClient(mc -> { for (char c : "1728/64*3".toCharArray()) PhoneOS.get().charTyped(c); }); ctx.waitTicks(5); }
             zoom(ctx, true);
             shot(ctx, "zoom-" + s[0]);
             if (s[0].equals("notes")) {
@@ -627,26 +629,44 @@ public class PhoneShowcaseTest implements FabricClientGameTest {
             shot(ctx, "main-notification");
         });
 
-        step("f5", () -> {
-            ctx.runOnClient(mc -> PhoneOS.get().open("camera"));
+        step("selfie", () -> {
+            open(ctx, "camera");
             ctx.waitTicks(20);
+            ctx.runOnClient(mc -> { mc.player.setYRot(yaw + 180); mc.player.setYHeadRot(yaw + 180); });
             ctx.runOnClient(mc -> Selfie.start());
+            ctx.waitTicks(50);
+            ctx.runOnClient(mc -> Selfie.shoot());
             ctx.waitTicks(40);
-            shot(ctx, "jeu-selfie");
             ctx.runOnClient(mc -> Selfie.stop());
             ctx.waitTicks(20);
+            look(ctx, yaw, pitch);
+            open(ctx, "gallery");
+            ctx.runOnClient(mc -> Photos.invalidate());
+            ctx.waitTicks(30);
+            zoom(ctx, true);
+            cursor(ctx, 46, 160);
+            ctx.waitTick();
+            ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_LEFT);
+            ctx.waitTicks(30);
+            shot(ctx, "zoom-galerie-selfie");
+            zoom(ctx, false);
+        });
+
+        step("f5", () -> {
             ctx.runOnClient(mc -> { PhoneOS.get().home(); PhoneOS.get().open("messages"); });
-            ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT));
-            ctx.waitTicks(40);
+            // Face caméra : le joueur tourne le dos aux cerisiers, qu'on voit derrière lui.
+            ctx.runOnClient(mc -> { mc.player.setYRot(yaw + 180); mc.player.setYHeadRot(yaw + 180); mc.player.setYBodyRot(yaw + 180); mc.player.setXRot(18);
+                mc.options.setCameraType(CameraType.THIRD_PERSON_FRONT); });
+            ctx.waitTicks(50);
             shot(ctx, "f5-face");
-            ctx.runOnClient(mc -> { mc.player.setYRot(yaw + 60); mc.player.setYHeadRot(yaw + 60); });
+            ctx.runOnClient(mc -> { mc.player.setYRot(yaw + 120); mc.player.setYHeadRot(yaw + 120); mc.player.setYBodyRot(yaw + 120); });
             ctx.waitTicks(30);
             shot(ctx, "f5-profil");
-            ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.THIRD_PERSON_BACK));
-            ctx.runOnClient(mc -> { mc.player.setYRot(yaw); mc.player.setYHeadRot(yaw); });
+            ctx.runOnClient(mc -> { mc.options.setCameraType(CameraType.THIRD_PERSON_BACK); mc.player.setYRot(yaw); mc.player.setYHeadRot(yaw); mc.player.setYBodyRot(yaw); mc.player.setXRot(pitch); });
             ctx.waitTicks(30);
             shot(ctx, "f5-dos");
             ctx.runOnClient(mc -> mc.options.setCameraType(CameraType.FIRST_PERSON));
+            look(ctx, yaw, pitch);
         });
 
         step("coucher", () -> {
