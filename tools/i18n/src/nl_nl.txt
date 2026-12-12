@@ -671,3 +671,7 @@ Message vocal introuvable|Spraakbericht niet gevonden
 Réception du message vocal…|Spraakbericht ontvangen…
 Message audio|Audiobericht
 un message audio|een audiobericht
+Le partage du son du PC n'est pas disponible sur Mac.|Pc-geluid delen is niet beschikbaar op Mac.
+Impossible de capturer le son du PC.|Kan het geluid van de pc niet opnemen.
+Sur le PC · %s · son partagé|Op de pc · %s · geluid gedeeld
+En direct du PC de l'hôte · %s|Live van de pc van de host · %s

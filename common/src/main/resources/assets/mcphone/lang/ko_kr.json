@@ -671,5 +671,9 @@
   "mcphone.t.Écouter": "재생",
   "mcphone.t.Réception du message vocal…": "음성 메시지 받는 중…",
   "mcphone.t.Message audio": "오디오 메시지",
-  "mcphone.t.un message audio": "오디오 메시지"
+  "mcphone.t.un message audio": "오디오 메시지",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Mac에서는 PC 소리 공유를 사용할 수 없습니다.",
+  "mcphone.t.Impossible de capturer le son du PC.": "PC 소리를 캡처할 수 없습니다.",
+  "mcphone.t.Sur le PC · %s · son partagé": "PC에서 재생 · %s · 소리 공유 중",
+  "mcphone.t.En direct du PC de l'hôte · %s": "호스트 PC에서 실시간 · %s"
 }

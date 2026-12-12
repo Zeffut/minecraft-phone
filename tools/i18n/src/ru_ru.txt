@@ -693,3 +693,7 @@ Message vocal introuvable|Голосовое сообщение не найде�
 Réception du message vocal…|Получение голосового…
 Message audio|Аудиосообщение
 un message audio|аудиосообщение
+Le partage du son du PC n'est pas disponible sur Mac.|Трансляция звука с ПК недоступна на Mac.
+Impossible de capturer le son du PC.|Не удалось захватить звук ПК.
+Sur le PC · %s · son partagé|На ПК · %s · звук транслируется
+En direct du PC de l'hôte · %s|Прямо с ПК ведущего · %s

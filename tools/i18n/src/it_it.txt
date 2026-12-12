@@ -671,3 +671,7 @@ Message vocal introuvable|Messaggio vocale non trovato
 Réception du message vocal…|Ricezione del messaggio vocale…
 Message audio|Messaggio audio
 un message audio|un messaggio audio
+Le partage du son du PC n'est pas disponible sur Mac.|La condivisione dell'audio del PC non è disponibile su Mac.
+Impossible de capturer le son du PC.|Impossibile catturare l'audio del PC.
+Sur le PC · %s · son partagé|Sul PC · %s · audio condiviso
+En direct du PC de l'hôte · %s|In diretta dal PC dell'host · %s

@@ -671,3 +671,7 @@ Message vocal introuvable|Pesan suara tidak ditemukan
 Réception du message vocal…|Menerima pesan suara…
 Message audio|Pesan audio
 un message audio|pesan audio
+Le partage du son du PC n'est pas disponible sur Mac.|Berbagi suara PC tidak tersedia di Mac.
+Impossible de capturer le son du PC.|Tidak dapat merekam suara PC.
+Sur le PC · %s · son partagé|Di PC · %s · suara dibagikan
+En direct du PC de l'hôte · %s|Langsung dari PC tuan rumah · %s

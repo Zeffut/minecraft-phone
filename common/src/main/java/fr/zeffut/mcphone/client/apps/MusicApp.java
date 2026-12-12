@@ -388,7 +388,9 @@ public final class MusicApp extends App {
         } else {
             drawSourceCover(g, s, 22, y + 9, 44);
             Ui.text(g, Ui.ellipsize(g, nowPlaying(), Ui.font(600, 14), 170), 76, y + 28, Ui.font(600, 14), Ui.text());
-            String sub = s == Src.PC ? tr("Sur le PC · %s (titre seulement)", PcMedia.get().state().appName()) : tr("Son partagé avec le groupe");
+            String sub = s != Src.PC ? tr("Son partagé avec le groupe")
+                    : fr.zeffut.mcphone.client.music.PcStream.captureProblem() != null ? tr(fr.zeffut.mcphone.client.music.PcStream.captureProblem())
+                    : tr("Sur le PC · %s · son partagé", PcMedia.get().state().appName());
             Ui.text(g, Ui.ellipsize(g, sub, Ui.font(400, 11), 175), 76, y + 45, Ui.font(400, 11), Ui.text2());
             if (isPlaying()) bars(g, ctx, Ui.W - 40, y + 22, Ui.RED);
             ctx.button(12, y, Ui.W - 24, 62, () -> nowPlayingView = true);
@@ -452,7 +454,7 @@ public final class MusicApp extends App {
             ctx.button(12, y, Ui.W - 24, 74, () -> nowPlayingView = true);
         }
         y += 86;
-        if (p.remoteKind().equals("pc") && r != null) {
+        if (p.remoteKind().equals("pc") && r != null && !fr.zeffut.mcphone.client.music.PcStream.receiving()) {
             String q = Party.str(r, "title") + " " + Party.str(r, "artist");
             pill(g, ctx, tr("Écouter sur Spotify"), 24, y, Ui.W - 48, 32, new Color(0x1DB954), Color.WHITE, () -> openUrl("https://open.spotify.com/search/" + enc(q)));
             y += 40;
@@ -477,7 +479,9 @@ public final class MusicApp extends App {
 
     private String remoteStatus(Party p) {
         String kind = p.remoteKind();
-        if (kind.equals("pc")) return tr("Sur le PC de l'hôte · %s", Party.str(p.remote(), "app"));
+        if (kind.equals("pc")) return fr.zeffut.mcphone.client.music.PcStream.receiving()
+                ? tr("En direct du PC de l'hôte · %s", Party.str(p.remote(), "app"))
+                : tr("Sur le PC de l'hôte · %s", Party.str(p.remote(), "app"));
         if (p.downloadError() != null) return tr(p.downloadError());
         double d = p.download();
         if (d >= 0) return tr("Réception du son… %d %%", (int) (d * 100));

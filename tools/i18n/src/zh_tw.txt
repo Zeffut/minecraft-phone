@@ -671,3 +671,7 @@ Message vocal introuvable|找不到語音訊息
 Réception du message vocal…|正在接收語音訊息…
 Message audio|音訊訊息
 un message audio|一則音訊訊息
+Le partage du son du PC n'est pas disponible sur Mac.|Mac 上無法分享電腦聲音。
+Impossible de capturer le son du PC.|無法擷取電腦聲音。
+Sur le PC · %s · son partagé|在電腦上 · %s · 聲音分享中
+En direct du PC de l'hôte · %s|來自主持人電腦的直播 · %s

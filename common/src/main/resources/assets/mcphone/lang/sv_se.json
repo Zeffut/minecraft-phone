@@ -671,5 +671,9 @@
   "mcphone.t.Écouter": "Spela",
   "mcphone.t.Réception du message vocal…": "Tar emot röstmeddelande…",
   "mcphone.t.Message audio": "Ljudmeddelande",
-  "mcphone.t.un message audio": "ett ljudmeddelande"
+  "mcphone.t.un message audio": "ett ljudmeddelande",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Att dela datorns ljud är inte tillgängligt på Mac.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Kunde inte fånga datorns ljud.",
+  "mcphone.t.Sur le PC · %s · son partagé": "På datorn · %s · ljud delas",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Live från värdens dator · %s"
 }

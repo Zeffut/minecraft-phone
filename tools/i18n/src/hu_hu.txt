@@ -671,3 +671,7 @@ Message vocal introuvable|Hangüzenet nem található
 Réception du message vocal…|Hangüzenet fogadása…
 Message audio|Hangüzenet
 un message audio|egy hangüzenet
+Le partage du son du PC n'est pas disponible sur Mac.|A PC hangjának megosztása Macen nem érhető el.
+Impossible de capturer le son du PC.|Nem sikerült rögzíteni a PC hangját.
+Sur le PC · %s · son partagé|A PC-n · %s · hang megosztva
+En direct du PC de l'hôte · %s|Élőben a házigazda PC-jéről · %s

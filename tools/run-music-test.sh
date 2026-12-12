@@ -10,6 +10,14 @@ AUDIO="/tmp/mcphone-music-test/Testeur - Balade de test.mp3"
 mkdir -p /tmp/mcphone-music-test
 [ -f "$AUDIO" ] || ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=440:duration=45" -f lavfi -i "sine=frequency=554:duration=45" \
   -filter_complex amerge -ac 2 -metadata title="Balade de test" -metadata artist="Testeur" -c:a libmp3lame -b:a 128k "$AUDIO"
+# Son du PC : sortie PulseAudio fictive qui joue une tonalité 440 Hz (capturée par l'hôte avec parec).
+pulseaudio --kill 2>/dev/null || true
+pulseaudio -D --exit-idle-time=-1 -n --load="module-null-sink sink_name=mcphone" --load="module-native-protocol-unix" 2>/dev/null
+sleep 1; pactl set-default-sink mcphone
+[ -f /tmp/tone440.wav ] || ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=440:duration=900" -ac 2 -ar 48000 /tmp/tone440.wav
+paplay /tmp/tone440.wav & TONE=$!
+# Le jeu lui-même ne sort aucun son (sinon il se mélangerait à la tonalité).
+export ALSOFT_DRIVERS=null MCPHONE_FAKE_PC=1 MCPHONE_ONLY=music
 pkill -f "wrangler dev" || true
 (cd backend && npx wrangler dev --var ALLOW_OFFLINE:1 --port 8787 --ip 127.0.0.1 > ../build-relay.log 2>&1 &)
 for i in $(seq 1 40); do sleep 2; curl -s 127.0.0.1:8787/ >/dev/null && break; done
@@ -39,3 +47,4 @@ if fs:
     sheet.save(sys.argv[1]+'/build/music-sheet.png'); print(len(ims),'captures')
 PY
 pkill -f "wrangler dev" || true
+kill $TONE 2>/dev/null || true

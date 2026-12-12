@@ -86,7 +86,7 @@ const DAILY_BONUS = 100;
 const MAX_SMS = 1000;
 const MAX_POST = 500;
 const MAX_IMAGE = 200_000; // base64
-const FRAME_AUDIO = 1, FRAME_VIDEO = 2;
+const FRAME_AUDIO = 1, FRAME_VIDEO = 2, FRAME_PARTY = 7;
 // Quota de trames relayées par joueur : ~25 voix + ~15 vidéo par seconde en temps normal, 60/s de marge.
 const FRAMES_PER_S = 60, FRAME_BURST = 120, BYTES_PER_S = 500_000, BYTES_BURST = 1_000_000;
 // Messages enrichis (0.13) : photos, réactions, lu, en train d'écrire, groupes.
@@ -1531,6 +1531,7 @@ export class Hub extends DurableObject {
     if (!att.uuid) return;
     const bytes = new Uint8Array(data);
     if (bytes.length < 2 || bytes.length > 64_000) return;
+    if (bytes[0] === FRAME_PARTY) return this.relayPartyFrame(att.uuid, bytes, data);
     if (bytes[0] !== FRAME_AUDIO && bytes[0] !== FRAME_VIDEO) return;
     if (!this.allowFrame(att.uuid, bytes.length)) return;
     const act = this.activeOf(att.uuid);
@@ -1548,6 +1549,19 @@ export class Hub extends DurableObject {
     for (const o of targets) {
       const peer = this.online.get(o.uuid);
       if (peer) { try { peer.send(out); } catch (_) {} }
+    }
+  }
+
+  /** Son du PC de l'hôte d'une écoute partagée (Opus) : seulement de l'hôte vers les membres « in » de son écoute
+   *  (tous amis réciproques de l'hôte, vérifié à l'invitation et au retrait d'un ami). */
+  relayPartyFrame(uuid, bytes, data) {
+    if (bytes.length > 16_000 || !this.allowFrame(uuid, bytes.length)) return;
+    const p = this.partyOf(uuid);
+    if (!p || p.host !== uuid) return;
+    for (const o of this.partyMembers(p.id)) {
+      if (o.uuid === uuid || o.state !== "in") continue;
+      const peer = this.online.get(o.uuid);
+      if (peer) { try { peer.send(data); } catch (_) {} }
     }
   }
 

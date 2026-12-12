@@ -671,5 +671,9 @@
   "mcphone.t.Écouter": "再生",
   "mcphone.t.Réception du message vocal…": "ボイスメッセージを受信中…",
   "mcphone.t.Message audio": "オーディオメッセージ",
-  "mcphone.t.un message audio": "オーディオメッセージ"
+  "mcphone.t.un message audio": "オーディオメッセージ",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Mac では PC の音声共有は利用できません。",
+  "mcphone.t.Impossible de capturer le son du PC.": "PC の音声をキャプチャできませんでした。",
+  "mcphone.t.Sur le PC · %s · son partagé": "PC で再生中 · %s · 音声を共有中",
+  "mcphone.t.En direct du PC de l'hôte · %s": "ホストの PC からライブ · %s"
 }

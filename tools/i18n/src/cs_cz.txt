@@ -683,3 +683,7 @@ Message vocal introuvable|Hlasová zpráva nenalezena
 Réception du message vocal…|Přijímání hlasové zprávy…
 Message audio|Zvuková zpráva
 un message audio|zvukovou zprávu
+Le partage du son du PC n'est pas disponible sur Mac.|Sdílení zvuku z PC není na Macu k dispozici.
+Impossible de capturer le son du PC.|Zvuk z PC se nepodařilo zachytit.
+Sur le PC · %s · son partagé|Na PC · %s · zvuk sdílen
+En direct du PC de l'hôte · %s|Živě z PC hostitele · %s

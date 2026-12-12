@@ -59,7 +59,8 @@ public final class PcMedia {
 
     private PcMedia() {
         String os = System.getProperty("os.name", "").toLowerCase(Locale.ROOT);
-        backend = os.contains("win") ? new Windows() : os.contains("mac") ? new Mac() : new Linux();
+        backend = System.getenv("MCPHONE_FAKE_PC") != null ? new Fake()
+                : os.contains("win") ? new Windows() : os.contains("mac") ? new Mac() : new Linux();
     }
 
     public State state() { return state; }
@@ -199,6 +200,25 @@ public final class PcMedia {
         void command(String c) throws Exception;
 
         default void stop() {}
+    }
+
+    /** Tests automatiques (MCPHONE_FAKE_PC=1) : un lecteur fictif qui joue en continu. */
+    static final class Fake implements Backend {
+        private final long start = System.currentTimeMillis();
+
+        @Override
+        public void run(PcMedia m) throws Exception {
+            while (m.wanted()) {
+                // Le test allume le lecteur fictif au moment voulu (sinon il prendrait le pas sur le lecteur du téléphone).
+                if (System.getProperty("mcphone.fakePc") == null) { m.publish(null); Thread.sleep(200); continue; }
+                m.publish(new State("spotify", "Son du PC de test", "Testeur", "", true, (System.currentTimeMillis() - start) / 1000.0, 600,
+                        System.currentTimeMillis(), false, false, false));
+                Thread.sleep(500);
+            }
+        }
+
+        @Override
+        public void command(String c) {}
     }
 
     /** Windows : script PowerShell (WinRT SMTC) qui tourne tant qu'on en a besoin. */

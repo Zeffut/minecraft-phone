@@ -671,3 +671,7 @@ Message vocal introuvable|Không tìm thấy tin nhắn thoại
 Réception du message vocal…|Đang nhận tin nhắn thoại…
 Message audio|Tin nhắn âm thanh
 un message audio|một tin nhắn âm thanh
+Le partage du son du PC n'est pas disponible sur Mac.|Chia sẻ âm thanh PC không khả dụng trên Mac.
+Impossible de capturer le son du PC.|Không thể ghi âm thanh của PC.
+Sur le PC · %s · son partagé|Trên PC · %s · đang chia sẻ âm thanh
+En direct du PC de l'hôte · %s|Trực tiếp từ PC của chủ phòng · %s

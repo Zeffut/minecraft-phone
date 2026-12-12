@@ -169,6 +169,8 @@ public final class Party {
         dlError = null;
         shared = null;
         creating = false;
+        PcStream.listen(false);
+        PcStream.stopCapture();
     }
 
     // ---- Messages du relais -----------------------------------------------------------------------
@@ -260,6 +262,7 @@ public final class Party {
     }
 
     private void hostTick() {
+        PcStream.host(MusicSource.current() == MusicSource.PC && PcMedia.get().state() != null && listeners() > 0);
         JsonObject s = new JsonObject();
         Player pl = Player.get();
         Track t = pl.track();
@@ -279,6 +282,8 @@ public final class Party {
             s.addProperty("dur", pc.dur());
             s.addProperty("playing", pc.playing());
             s.addProperty("pos", pc.position());
+            // Le son lui-même est diffusé en direct (sauf Mac ou capture impossible).
+            s.addProperty("stream", PcStream.supported() && PcStream.captureProblem() == null);
             coverKey = "pc:" + pc.key() + ":" + (PcMedia.get().coverBytes() == null ? 0 : PcMedia.get().coverBytes().length);
             coverBytes = PcMedia.get().coverBytes();
         } else if (t != null) {
@@ -481,6 +486,7 @@ public final class Party {
         if (remote == null || !isListener()) return;
         String kind = remoteKind();
         Player pl = Player.get();
+        PcStream.listen(kind.equals("pc"));
         if (kind.equals("pc") || kind.equals("none")) {
             if (pl.track() != null) pl.stop();
             return;

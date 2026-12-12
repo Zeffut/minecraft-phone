@@ -693,5 +693,9 @@
   "mcphone.t.Écouter": "Слушать",
   "mcphone.t.Réception du message vocal…": "Получение голосового…",
   "mcphone.t.Message audio": "Аудиосообщение",
-  "mcphone.t.un message audio": "аудиосообщение"
+  "mcphone.t.un message audio": "аудиосообщение",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Трансляция звука с ПК недоступна на Mac.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Не удалось захватить звук ПК.",
+  "mcphone.t.Sur le PC · %s · son partagé": "На ПК · %s · звук транслируется",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Прямо с ПК ведущего · %s"
 }

@@ -671,5 +671,9 @@
   "mcphone.t.Écouter": "Lejátszás",
   "mcphone.t.Réception du message vocal…": "Hangüzenet fogadása…",
   "mcphone.t.Message audio": "Hangüzenet",
-  "mcphone.t.un message audio": "egy hangüzenet"
+  "mcphone.t.un message audio": "egy hangüzenet",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "A PC hangjának megosztása Macen nem érhető el.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Nem sikerült rögzíteni a PC hangját.",
+  "mcphone.t.Sur le PC · %s · son partagé": "A PC-n · %s · hang megosztva",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Élőben a házigazda PC-jéről · %s"
 }

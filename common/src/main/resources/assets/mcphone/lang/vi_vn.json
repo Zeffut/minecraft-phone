@@ -671,5 +671,9 @@
   "mcphone.t.Écouter": "Nghe",
   "mcphone.t.Réception du message vocal…": "Đang nhận tin nhắn thoại…",
   "mcphone.t.Message audio": "Tin nhắn âm thanh",
-  "mcphone.t.un message audio": "một tin nhắn âm thanh"
+  "mcphone.t.un message audio": "một tin nhắn âm thanh",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Chia sẻ âm thanh PC không khả dụng trên Mac.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Không thể ghi âm thanh của PC.",
+  "mcphone.t.Sur le PC · %s · son partagé": "Trên PC · %s · đang chia sẻ âm thanh",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Trực tiếp từ PC của chủ phòng · %s"
 }

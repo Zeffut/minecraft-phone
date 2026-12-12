@@ -671,3 +671,7 @@ Message vocal introuvable|Röstmeddelandet hittades inte
 Réception du message vocal…|Tar emot röstmeddelande…
 Message audio|Ljudmeddelande
 un message audio|ett ljudmeddelande
+Le partage du son du PC n'est pas disponible sur Mac.|Att dela datorns ljud är inte tillgängligt på Mac.
+Impossible de capturer le son du PC.|Kunde inte fånga datorns ljud.
+Sur le PC · %s · son partagé|På datorn · %s · ljud delas
+En direct du PC de l'hôte · %s|Live från värdens dator · %s

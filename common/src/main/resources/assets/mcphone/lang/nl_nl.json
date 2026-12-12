@@ -671,5 +671,9 @@
   "mcphone.t.Écouter": "Afspelen",
   "mcphone.t.Réception du message vocal…": "Spraakbericht ontvangen…",
   "mcphone.t.Message audio": "Audiobericht",
-  "mcphone.t.un message audio": "een audiobericht"
+  "mcphone.t.un message audio": "een audiobericht",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Pc-geluid delen is niet beschikbaar op Mac.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Kan het geluid van de pc niet opnemen.",
+  "mcphone.t.Sur le PC · %s · son partagé": "Op de pc · %s · geluid gedeeld",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Live van de pc van de host · %s"
 }

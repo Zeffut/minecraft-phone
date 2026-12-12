@@ -671,5 +671,9 @@
   "mcphone.t.Écouter": "Dinle",
   "mcphone.t.Réception du message vocal…": "Sesli mesaj alınıyor…",
   "mcphone.t.Message audio": "Sesli mesaj",
-  "mcphone.t.un message audio": "bir sesli mesaj"
+  "mcphone.t.un message audio": "bir sesli mesaj",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "PC sesini paylaşma Mac'te kullanılamıyor.",
+  "mcphone.t.Impossible de capturer le son du PC.": "PC sesi yakalanamadı.",
+  "mcphone.t.Sur le PC · %s · son partagé": "PC'de · %s · ses paylaşılıyor",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Ev sahibinin PC'sinden canlı · %s"
 }

@@ -671,5 +671,9 @@
   "mcphone.t.Écouter": "Putar",
   "mcphone.t.Réception du message vocal…": "Menerima pesan suara…",
   "mcphone.t.Message audio": "Pesan audio",
-  "mcphone.t.un message audio": "pesan audio"
+  "mcphone.t.un message audio": "pesan audio",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Berbagi suara PC tidak tersedia di Mac.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Tidak dapat merekam suara PC.",
+  "mcphone.t.Sur le PC · %s · son partagé": "Di PC · %s · suara dibagikan",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Langsung dari PC tuan rumah · %s"
 }

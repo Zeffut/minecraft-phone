@@ -671,5 +671,9 @@
   "mcphone.t.Écouter": "Anhören",
   "mcphone.t.Réception du message vocal…": "Sprachnachricht wird empfangen…",
   "mcphone.t.Message audio": "Audionachricht",
-  "mcphone.t.un message audio": "eine Audionachricht"
+  "mcphone.t.un message audio": "eine Audionachricht",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Das Teilen des PC-Tons ist auf dem Mac nicht verfügbar.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Der PC-Ton konnte nicht aufgenommen werden.",
+  "mcphone.t.Sur le PC · %s · son partagé": "Auf dem PC · %s · Ton geteilt",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Live vom PC des Hosts · %s"
 }

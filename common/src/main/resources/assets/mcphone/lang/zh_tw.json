@@ -671,5 +671,9 @@
   "mcphone.t.Écouter": "播放",
   "mcphone.t.Réception du message vocal…": "正在接收語音訊息…",
   "mcphone.t.Message audio": "音訊訊息",
-  "mcphone.t.un message audio": "一則音訊訊息"
+  "mcphone.t.un message audio": "一則音訊訊息",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Mac 上無法分享電腦聲音。",
+  "mcphone.t.Impossible de capturer le son du PC.": "無法擷取電腦聲音。",
+  "mcphone.t.Sur le PC · %s · son partagé": "在電腦上 · %s · 聲音分享中",
+  "mcphone.t.En direct du PC de l'hôte · %s": "來自主持人電腦的直播 · %s"
 }
