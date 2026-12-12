@@ -34,6 +34,9 @@ dependencies {
     minecraft "com.mojang:minecraft:${minecraft_version}"
     implementation "net.fabricmc:fabric-loader:${fabric_loader_version}"
     implementation "net.fabricmc.fabric-api:fabric-api:${fabric_api_version}"
+    // Décodeur MP3 (app Musique), embarqué dans le jar.
+    implementation "javazoom:jlayer:1.0.1"
+    include "javazoom:jlayer:1.0.1"
     // Codec vidéo H.264 du FaceTime (pur Java), embarqué dans le jar du mod.
     implementation "org.jcodec:jcodec:${jcodec_version}"
     include "org.jcodec:jcodec:${jcodec_version}"
@@ -58,5 +61,12 @@ fabricApi {
         enableGameTests = false
         enableClientGameTests = true
         eula = true
+    }
+}
+
+// Test Musique à plusieurs clients : pseudo de joueur différent pour chaque client (MCPHONE_MC_NAME).
+if (System.getenv('MCPHONE_MC_NAME')) {
+    loom.runs.matching { it.name == 'clientGameTest' }.configureEach {
+        programArgs '--username', System.getenv('MCPHONE_MC_NAME')
     }
 }
