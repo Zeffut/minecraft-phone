@@ -143,9 +143,12 @@ const pv = (await a.wait("privacy")).privacy;
 check(pv.calls === "friends" && pv.reads === true && !("bogus" in pv), "valeurs de réglages invalides ignorées");
 
 // Accusés de lecture
-a.send({ t: "read", number: b.me.number, upTo: smsB.msg.id });
-b.send({ t: "read", number: a.me.number, upTo: smsB.msg.id + 1 });
-check((await a.wait("read", m => m.number === b.me.number)), "accusé de lecture transmis");
+b.send({ t: "read", peer: a.me.number, upTo: smsB.msg.id });
+check((await a.wait("read", m => m.by === b.me.number)), "accusé de lecture transmis");
+b.send({ t: "privacy_set", privacy: { reads: false } });
+await b.wait("privacy");
+b.send({ t: "read", peer: a.me.number, upTo: smsB.msg.id + 1 });
+check(await a.none("read"), "accusés de lecture désactivés : rien n'est transmis");
 
 // ---- Banque ----
 // Virement à un non-ami refusé (réglage par défaut), à un ami accepté
