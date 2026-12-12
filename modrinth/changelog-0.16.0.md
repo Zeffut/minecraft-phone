@@ -1,7 +1,9 @@
-# 0.14.1
+# 0.16.0
 
 ## Français
 Première version publiée sur Modrinth.
+- Le téléphone parle 20 langues et suit la langue de Minecraft
+- Messages pair-à-pair chiffrés de bout en bout, groupes complets (photo, ajout et retrait de membres)
 - Messages refaits façon iMessage : photos, réactions, accusés de lecture, « écrit… », groupes
 - Amis : demandes à accepter, blocage, page Confidentialité. On ne communique qu'entre amis réciproques
 - MineBanque : virements entre amis, bonus quotidien
@@ -14,6 +16,8 @@ Première version publiée sur Modrinth.
 
 ## English
 First release on Modrinth.
+- The phone speaks 20 languages and follows your Minecraft language
+- End-to-end encrypted peer-to-peer messages, full group chats (photo, adding and removing members)
 - Messages rebuilt iMessage-style: photos, reactions, read receipts, typing indicator, groups
 - Friends: requests to accept, blocking, Privacy page. Only mutual friends can communicate
 - MineBank: transfers between friends, daily bonus

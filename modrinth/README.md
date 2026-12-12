@@ -64,20 +64,20 @@ Le résumé est limité à 256 caractères ; les deux versions passent.
 
 Toutes les autres captures (61, en 1920x1080) sont dans `captures/`, et les écrans du téléphone seuls dans `ecrans/`.
 
-## 6. Version 0.14.1
+## 6. Version 0.16.0
 
 Deux fichiers à envoyer, **compilés avec `-Pstore=true`** (mise à jour automatique désactivée : les stores n'acceptent pas un mod qui se remplace tout seul). Les jars des releases GitHub, eux, se mettent à jour tout seuls : ne pas les envoyer sur Modrinth.
 
 | | Fabric | NeoForge |
 |---|---|---|
-| Fichier | mcphone-fabric-0.14.1+mc26.3.jar | mcphone-neoforge-0.14.1+mc26.3.jar |
-| Nom de version | Minecraft Phone 0.14.1 (Fabric) | Minecraft Phone 0.14.1 (NeoForge) |
-| Numéro de version | 0.14.1+mc26.3-fabric | 0.14.1+mc26.3-neoforge |
+| Fichier | mcphone-fabric-0.16.0+mc26.3.jar | mcphone-neoforge-0.16.0+mc26.3.jar |
+| Nom de version | Minecraft Phone 0.16.0 (Fabric) | Minecraft Phone 0.16.0 (NeoForge) |
+| Numéro de version | 0.16.0+mc26.3-fabric | 0.16.0+mc26.3-neoforge |
 | Canal | Beta | Beta |
 | Chargeur | Fabric | NeoForge |
 | Versions du jeu | 26.3 | 26.3 |
 | Dépendances | Fabric API (requise), Mod Menu (optionnelle) | aucune |
-| Changelog | `changelog-0.14.1.md` | `changelog-0.14.1.md` |
+| Changelog | `changelog-0.16.0.md` | `changelog-0.16.0.md` |
 
 Recompiler : `./gradlew build -x test -Pstore=true` (jars dans `fabric/build/libs` et `neoforge/build/libs`).
 
