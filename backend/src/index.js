@@ -385,6 +385,8 @@ export class Hub extends DurableObject {
     this.send(ws, { t: "friend_sent", peer: this.pub(to, uuid, true), friend: this.isFriend(uuid, to.uuid) });
   }
 
+  on_sync_social(ws, uuid) { this.sendSocial(uuid); }
+
   on_friend_accept(ws, uuid, m) {
     const from = this.target(m);
     if (from && this.kind(from.uuid, uuid) === "req") this.befriend(from.uuid, uuid);
