@@ -630,5 +630,9 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "Một nhóm có tối đa %s người",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Bạn chỉ có thể thêm bạn bè: %s",
   "mcphone.t.Message trop long": "Tin nhắn quá dài",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: không thể gộp cuộc gọi"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: không thể gộp cuộc gọi",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Chia sẻ âm thanh PC không khả dụng trên Mac.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Không thể ghi âm thanh của PC.",
+  "mcphone.t.Sur le PC · %s · son partagé": "Trên PC · %s · đang chia sẻ âm thanh",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Trực tiếp từ PC của chủ phòng · %s"
 }

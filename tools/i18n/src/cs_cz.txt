@@ -642,3 +642,7 @@ Un groupe compte %s personnes au plus|Skupina může mít nejvýše %s lidí
 Tu ne peux ajouter que tes amis : %s|Přidat můžeš jen přátele: %s
 Message trop long|Zpráva je příliš dlouhá
 %s : impossible de fusionner les appels|%s: hovory nelze sloučit
+Le partage du son du PC n'est pas disponible sur Mac.|Sdílení zvuku z PC není na Macu k dispozici.
+Impossible de capturer le son du PC.|Zvuk z PC se nepodařilo zachytit.
+Sur le PC · %s · son partagé|Na PC · %s · zvuk sdílen
+En direct du PC de l'hôte · %s|Živě z PC hostitele · %s

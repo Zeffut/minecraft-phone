@@ -630,3 +630,7 @@ Un groupe compte %s personnes au plus|Bir grupta en fazla %s kişi olabilir
 Tu ne peux ajouter que tes amis : %s|Yalnızca arkadaşlarını ekleyebilirsin: %s
 Message trop long|Mesaj çok uzun
 %s : impossible de fusionner les appels|%s: aramalar birleştirilemiyor
+Le partage du son du PC n'est pas disponible sur Mac.|PC sesini paylaşma Mac'te kullanılamıyor.
+Impossible de capturer le son du PC.|PC sesi yakalanamadı.
+Sur le PC · %s · son partagé|PC'de · %s · ses paylaşılıyor
+En direct du PC de l'hôte · %s|Ev sahibinin PC'sinden canlı · %s

@@ -630,3 +630,7 @@ Un groupe compte %s personnes au plus|Satu grup maksimal %s orang
 Tu ne peux ajouter que tes amis : %s|Kamu hanya bisa menambahkan temanmu: %s
 Message trop long|Pesan terlalu panjang
 %s : impossible de fusionner les appels|%s: panggilan tidak bisa digabung
+Le partage du son du PC n'est pas disponible sur Mac.|Berbagi suara PC tidak tersedia di Mac.
+Impossible de capturer le son du PC.|Tidak dapat merekam suara PC.
+Sur le PC · %s · son partagé|Di PC · %s · suara dibagikan
+En direct du PC de l'hôte · %s|Langsung dari PC tuan rumah · %s

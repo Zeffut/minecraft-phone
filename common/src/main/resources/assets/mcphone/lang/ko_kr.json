@@ -630,5 +630,9 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "그룹은 최대 %s명까지입니다",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "친구만 추가할 수 있습니다: %s",
   "mcphone.t.Message trop long": "메시지가 너무 깁니다",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: 통화를 병합할 수 없습니다"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: 통화를 병합할 수 없습니다",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Mac에서는 PC 소리 공유를 사용할 수 없습니다.",
+  "mcphone.t.Impossible de capturer le son du PC.": "PC 소리를 캡처할 수 없습니다.",
+  "mcphone.t.Sur le PC · %s · son partagé": "PC에서 재생 · %s · 소리 공유 중",
+  "mcphone.t.En direct du PC de l'hôte · %s": "호스트 PC에서 실시간 · %s"
 }

@@ -630,5 +630,9 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "Satu grup maksimal %s orang",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Kamu hanya bisa menambahkan temanmu: %s",
   "mcphone.t.Message trop long": "Pesan terlalu panjang",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: panggilan tidak bisa digabung"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: panggilan tidak bisa digabung",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Berbagi suara PC tidak tersedia di Mac.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Tidak dapat merekam suara PC.",
+  "mcphone.t.Sur le PC · %s · son partagé": "Di PC · %s · suara dibagikan",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Langsung dari PC tuan rumah · %s"
 }

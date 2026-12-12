@@ -630,3 +630,7 @@ Un groupe compte %s personnes au plus|一个群组最多 %s 人
 Tu ne peux ajouter que tes amis : %s|你只能添加好友：%s
 Message trop long|信息过长
 %s : impossible de fusionner les appels|%s：无法合并通话
+Le partage du son du PC n'est pas disponible sur Mac.|Mac 上无法共享电脑声音。
+Impossible de capturer le son du PC.|无法捕获电脑声音。
+Sur le PC · %s · son partagé|在电脑上 · %s · 声音共享中
+En direct du PC de l'hôte · %s|来自主持人电脑的直播 · %s

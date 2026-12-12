@@ -642,5 +642,9 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "Skupina může mít nejvýše %s lidí",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Přidat můžeš jen přátele: %s",
   "mcphone.t.Message trop long": "Zpráva je příliš dlouhá",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: hovory nelze sloučit"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: hovory nelze sloučit",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Sdílení zvuku z PC není na Macu k dispozici.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Zvuk z PC se nepodařilo zachytit.",
+  "mcphone.t.Sur le PC · %s · son partagé": "Na PC · %s · zvuk sdílen",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Živě z PC hostitele · %s"
 }

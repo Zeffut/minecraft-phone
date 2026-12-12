@@ -630,3 +630,7 @@ Un groupe compte %s personnes au plus|Một nhóm có tối đa %s người
 Tu ne peux ajouter que tes amis : %s|Bạn chỉ có thể thêm bạn bè: %s
 Message trop long|Tin nhắn quá dài
 %s : impossible de fusionner les appels|%s: không thể gộp cuộc gọi
+Le partage du son du PC n'est pas disponible sur Mac.|Chia sẻ âm thanh PC không khả dụng trên Mac.
+Impossible de capturer le son du PC.|Không thể ghi âm thanh của PC.
+Sur le PC · %s · son partagé|Trên PC · %s · đang chia sẻ âm thanh
+En direct du PC de l'hôte · %s|Trực tiếp từ PC của chủ phòng · %s

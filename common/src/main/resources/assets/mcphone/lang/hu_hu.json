@@ -630,5 +630,9 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "Egy csoportban legfeljebb %s személy lehet",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Csak a barátaidat adhatod hozzá: %s",
   "mcphone.t.Message trop long": "Túl hosszú üzenet",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: a hívások nem egyesíthetők"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: a hívások nem egyesíthetők",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "A PC hangjának megosztása Macen nem érhető el.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Nem sikerült rögzíteni a PC hangját.",
+  "mcphone.t.Sur le PC · %s · son partagé": "A PC-n · %s · hang megosztva",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Élőben a házigazda PC-jéről · %s"
 }

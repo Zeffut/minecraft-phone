@@ -630,5 +630,9 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "一個群組最多 %s 人",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "你只能加入好友：%s",
   "mcphone.t.Message trop long": "訊息過長",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s：無法合併通話"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s：無法合併通話",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Mac 上無法分享電腦聲音。",
+  "mcphone.t.Impossible de capturer le son du PC.": "無法擷取電腦聲音。",
+  "mcphone.t.Sur le PC · %s · son partagé": "在電腦上 · %s · 聲音分享中",
+  "mcphone.t.En direct du PC de l'hôte · %s": "來自主持人電腦的直播 · %s"
 }

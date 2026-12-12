@@ -630,5 +630,9 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "Bir grupta en fazla %s kişi olabilir",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Yalnızca arkadaşlarını ekleyebilirsin: %s",
   "mcphone.t.Message trop long": "Mesaj çok uzun",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: aramalar birleştirilemiyor"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: aramalar birleştirilemiyor",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "PC sesini paylaşma Mac'te kullanılamıyor.",
+  "mcphone.t.Impossible de capturer le son du PC.": "PC sesi yakalanamadı.",
+  "mcphone.t.Sur le PC · %s · son partagé": "PC'de · %s · ses paylaşılıyor",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Ev sahibinin PC'sinden canlı · %s"
 }

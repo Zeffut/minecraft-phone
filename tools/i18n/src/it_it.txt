@@ -630,3 +630,7 @@ Un groupe compte %s personnes au plus|Un gruppo ha al massimo %s persone
 Tu ne peux ajouter que tes amis : %s|Puoi aggiungere solo i tuoi amici: %s
 Message trop long|Messaggio troppo lungo
 %s : impossible de fusionner les appels|%s: impossibile unire le chiamate
+Le partage du son du PC n'est pas disponible sur Mac.|La condivisione dell'audio del PC non è disponibile su Mac.
+Impossible de capturer le son du PC.|Impossibile catturare l'audio del PC.
+Sur le PC · %s · son partagé|Sul PC · %s · audio condiviso
+En direct du PC de l'hôte · %s|In diretta dal PC dell'host · %s

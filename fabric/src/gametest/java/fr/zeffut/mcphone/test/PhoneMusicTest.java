@@ -3,7 +3,10 @@ package fr.zeffut.mcphone.test;
 import fr.zeffut.mcphone.client.PhoneKeys;
 import fr.zeffut.mcphone.client.apps.MusicApp;
 import fr.zeffut.mcphone.client.music.Library;
+import fr.zeffut.mcphone.client.music.MusicSource;
 import fr.zeffut.mcphone.client.music.Party;
+import fr.zeffut.mcphone.client.music.PcMedia;
+import fr.zeffut.mcphone.client.music.PcStream;
 import fr.zeffut.mcphone.client.music.Player;
 import fr.zeffut.mcphone.client.music.Track;
 import fr.zeffut.mcphone.client.net.Online;
@@ -144,6 +147,17 @@ public class PhoneMusicTest implements FabricClientGameTest {
         signal("host-seek", "20");
         await(ctx, "guest-seek-ok");
         ctx.waitTicks(40);
+
+        // Son du PC (lecteur fictif MCPHONE_FAKE_PC + vrai son capturé sur la sortie PulseAudio) partagé en direct.
+        ctx.runOnClient(mc -> PcMedia.get().touch());
+        ctx.waitFor(mc -> PcMedia.get().state() != null, 400);
+        ctx.runOnClient(mc -> { Player.get().pause(); MusicSource.chosen = MusicSource.PC; nowPlaying(app, false); });
+        ctx.waitFor(mc -> PcStream.sending(), 400);
+        log(role, "son du PC capturé et envoyé" + (PcStream.captureProblem() == null ? "" : " — problème : " + PcStream.captureProblem()));
+        signal("host-pc", "1");
+        ctx.waitTicks(40);
+        shot(ctx, "07-hote-son-pc");
+        await(ctx, "guest-pc-ok");
         await(ctx, "guest-done");
         ctx.runOnClient(mc -> Party.get().leave());
         ctx.waitTicks(20);
@@ -192,10 +206,31 @@ public class PhoneMusicTest implements FabricClientGameTest {
         ctx.runOnClient(mc -> nowPlaying(app, false));
         ctx.waitTicks(10);
         shot(ctx, "04-invite-ensemble");
+
+        // L'hôte passe sur la musique de son PC : on doit l'entendre (flux Opus en direct par le relais).
+        await(ctx, "host-pc");
+        ctx.waitFor(mc -> Party.get().remoteKind().equals("pc") && PcStream.receiving() && PcStream.framesPlayed() > 150, 600);
+        ctx.waitTicks(40);
+        double freq = ctx.computeOnClient(mc -> PcStream.frequency());
+        double level = ctx.computeOnClient(mc -> PcStream.level());
+        long played = ctx.computeOnClient(mc -> PcStream.framesPlayed());
+        long under = ctx.computeOnClient(mc -> PcStream.underruns());
+        boolean localStopped = ctx.computeOnClient(mc -> !Player.get().playing());
+        log(role, String.format("son du PC reçu : %d blocs de 20 ms joués, fréquence %.0f Hz, niveau %.2f, %d coupures, lecteur local arrêté : %s",
+                played, freq, level, under, localStopped));
+        if (freq < 400 || freq > 480) throw new AssertionError("Le son du PC reçu n'est pas la tonalité 440 Hz : " + freq);
+        if (level < 0.05) throw new AssertionError("Son du PC reçu trop faible : " + level);
+        if (!localStopped) throw new AssertionError("Le son partagé précédent joue encore");
+        shot(ctx, "05-invite-son-pc");
+        ctx.runOnClient(mc -> nowPlaying(app, true));
+        ctx.waitTicks(10);
+        shot(ctx, "06-invite-son-pc-lecteur");
+        ctx.runOnClient(mc -> nowPlaying(app, false));
+        signal("guest-pc-ok", "1");
         signal("guest-done", "1");
         ctx.waitFor(mc -> !Party.get().active(), 600);
         ctx.waitTicks(10);
-        shot(ctx, "05-fin");
+        shot(ctx, "07-fin");
         log(role, "TERMINÉ");
     }
 }

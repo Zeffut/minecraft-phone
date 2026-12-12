@@ -652,5 +652,9 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "У групі може бути щонайбільше %s осіб",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Можна додавати лише друзів: %s",
   "mcphone.t.Message trop long": "Повідомлення задовге",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: неможливо об'єднати дзвінки"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: неможливо об'єднати дзвінки",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Трансляція звуку з ПК недоступна на Mac.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Не вдалося захопити звук ПК.",
+  "mcphone.t.Sur le PC · %s · son partagé": "На ПК · %s · звук транслюється",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Наживо з ПК ведучого · %s"
 }

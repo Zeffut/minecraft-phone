@@ -630,5 +630,9 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "グループは最大 %s 人までです",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "追加できるのは友達だけです：%s",
   "mcphone.t.Message trop long": "メッセージが長すぎます",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s：通話を統合できません"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s：通話を統合できません",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Mac では PC の音声共有は利用できません。",
+  "mcphone.t.Impossible de capturer le son du PC.": "PC の音声をキャプチャできませんでした。",
+  "mcphone.t.Sur le PC · %s · son partagé": "PC で再生中 · %s · 音声を共有中",
+  "mcphone.t.En direct du PC de l'hôte · %s": "ホストの PC からライブ · %s"
 }

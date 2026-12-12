@@ -797,6 +797,7 @@ public final class Calls {
     private void onBinary(ByteBuffer data) {
         if (!data.hasRemaining()) return;
         byte type = data.get();
+        if (type == fr.zeffut.mcphone.client.music.PcStream.FRAME) { fr.zeffut.mcphone.client.music.PcStream.onFrame(data); return; }
         if (type == 3 || type == 4) {
             if (!data.hasRemaining()) return;
             int slot = data.get() & 0xFF;

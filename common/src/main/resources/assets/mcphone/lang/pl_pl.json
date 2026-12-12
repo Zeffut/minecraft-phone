@@ -654,5 +654,9 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "Grupa może liczyć najwyżej %s osób",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Możesz dodać tylko znajomych: %s",
   "mcphone.t.Message trop long": "Wiadomość za długa",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: nie można scalić połączeń"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: nie można scalić połączeń",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Udostępnianie dźwięku z PC nie jest dostępne na Macu.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Nie udało się przechwycić dźwięku z PC.",
+  "mcphone.t.Sur le PC · %s · son partagé": "Na PC · %s · dźwięk udostępniony",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Na żywo z PC gospodarza · %s"
 }

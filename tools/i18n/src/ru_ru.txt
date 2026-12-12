@@ -652,3 +652,7 @@ Un groupe compte %s personnes au plus|В группе может быть не �
 Tu ne peux ajouter que tes amis : %s|Можно добавлять только друзей: %s
 Message trop long|Сообщение слишком длинное
 %s : impossible de fusionner les appels|%s: невозможно объединить звонки
+Le partage du son du PC n'est pas disponible sur Mac.|Трансляция звука с ПК недоступна на Mac.
+Impossible de capturer le son du PC.|Не удалось захватить звук ПК.
+Sur le PC · %s · son partagé|На ПК · %s · звук транслируется
+En direct du PC de l'hôte · %s|Прямо с ПК ведущего · %s

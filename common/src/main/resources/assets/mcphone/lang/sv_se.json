@@ -630,5 +630,9 @@
   "mcphone.t.Un groupe compte %s personnes au plus": "En grupp kan ha högst %s personer",
   "mcphone.t.Tu ne peux ajouter que tes amis : %s": "Du kan bara lägga till dina vänner: %s",
   "mcphone.t.Message trop long": "Meddelandet är för långt",
-  "mcphone.t.%s : impossible de fusionner les appels": "%s: kan inte slå ihop samtalen"
+  "mcphone.t.%s : impossible de fusionner les appels": "%s: kan inte slå ihop samtalen",
+  "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Att dela datorns ljud är inte tillgängligt på Mac.",
+  "mcphone.t.Impossible de capturer le son du PC.": "Kunde inte fånga datorns ljud.",
+  "mcphone.t.Sur le PC · %s · son partagé": "På datorn · %s · ljud delas",
+  "mcphone.t.En direct du PC de l'hôte · %s": "Live från värdens dator · %s"
 }
