@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "environment": "client",
   "entrypoints": {
-    "fabric-client-gametest": ["fr.zeffut.mcphone.test.PhoneVisualTest", "fr.zeffut.mcphone.test.PhoneOnlineTest", "fr.zeffut.mcphone.test.PhoneMessagesTest", "fr.zeffut.mcphone.test.PhoneUxTest", "fr.zeffut.mcphone.test.PhoneUpdateTest", "fr.zeffut.mcphone.test.PhoneFriendsTest", "fr.zeffut.mcphone.test.PhoneMusicTest"]
+    "fabric-client-gametest": ["fr.zeffut.mcphone.test.PhoneVisualTest", "fr.zeffut.mcphone.test.PhoneOnlineTest", "fr.zeffut.mcphone.test.PhoneMessagesTest", "fr.zeffut.mcphone.test.PhoneUxTest", "fr.zeffut.mcphone.test.PhoneUpdateTest", "fr.zeffut.mcphone.test.PhoneFriendsTest", "fr.zeffut.mcphone.test.PhoneMusicTest", "fr.zeffut.mcphone.test.PhoneShowcaseTest"]
   },
   "depends": { "mcphone": "*" }
 }
