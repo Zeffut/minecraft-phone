@@ -18,8 +18,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Contacts : synchronisés avec le compte (on les retrouve sur tous ses ordinateurs).
+ * Contacts = amis : une relation réciproque (demande puis acceptation), synchronisée avec le compte.
  * Ajout rapide : joueur visé, joueurs du même serveur, recherche par pseudo, fiche envoyée (« AirDrop »).
+ * Les demandes reçues s'acceptent en un geste ; on peut retirer un ami ou bloquer un joueur depuis sa fiche.
  */
 public final class ContactsApp extends App {
     private enum Mode { LIST, ADD, MANUAL, SHARE, CARD }
@@ -31,6 +32,9 @@ public final class ContactsApp extends App {
     private final TextField search = new TextField(false);
     private String sentQuery = "";
     private long searchChanged, nearbyAsked;
+    /** Action dangereuse (retirer, bloquer) en attente de confirmation, et quand. */
+    private String confirm;
+    private long confirmAt;
 
     public ContactsApp() {
         super("contacts", "Contacts");
@@ -38,6 +42,7 @@ public final class ContactsApp extends App {
         name.maxLength = 32;
         name.onSubmit = s -> number.focus();
         number.placeholder = "Numéro (06…)";
+        // (le nom saisi devient le surnom de l'ami une fois la demande acceptée)
         number.maxLength = 14;
         number.onSubmit = s -> saveManual();
         search.placeholder = "Pseudo ou numéro";
@@ -89,15 +94,18 @@ public final class ContactsApp extends App {
     private void saveManual() {
         String n = number.text.replaceAll("[^0-9]", "");
         if (n.length() != 10 || name.text.isBlank()) { Online.get().error("Nom et numéro à 10 chiffres requis"); return; }
+        // Demande d'ami par numéro (avec retour d'erreur), puis le nom choisi comme surnom.
+        PhoneNet.send(Map.of("t", "friend_req", "number", n));
         PhoneNet.send(Map.of("t", "contact_set", "number", n, "name", name.text.strip()));
         mode = Mode.LIST;
         PhoneOS.get().focus = null;
     }
 
     private static void addPerson(Online.Person p) {
-        if (p == null || Online.get().isContact(p.number())) return;
-        PhoneNet.send(Map.of("t", "contact_set", "number", p.number(), "name", p.name()));
-        Online.get().shares.removeIf(x -> x.number().equals(p.number()));
+        if (p == null || Online.get().isFriendUuid(p.uuid()) || Online.get().isContact(p.number())) return;
+        if (Online.get().socialSeen) Online.requestFriend(p);
+        else PhoneNet.send(Map.of("t", "contact_set", "number", p.number(), "name", p.name()));
+        Online.get().shares.removeIf(x -> x.uuid().equals(p.uuid()));
         PhoneOS.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.6f, 0.4f);
     }
 
@@ -129,7 +137,7 @@ public final class ContactsApp extends App {
         Shape clip = g.getClip();
         g.clip(new Rectangle.Double(0, 40, Ui.W, Ui.H - 40));
         g.translate(0, -scroll.offset());
-        double y = header(g, ctx, "Contacts", null, null);
+        double y = header(g, ctx, on.socialSeen ? "Amis" : "Contacts", null, null);
         // « + » aligné sur le titre (il ne doit pas passer sous la carte « ma fiche »).
         Ui.circle(g, Ui.card(), Ui.W - 30, 64, 16);
         Ui.glyph(g, "plus", Ui.ACCENT, Ui.W - 41, 53, 22);
@@ -143,7 +151,34 @@ public final class ContactsApp extends App {
         pill(g, ctx, "Partager", Ui.W - 100, y + 13, 78, 28, Ui.alpha(Ui.ACCENT, 0.14), Ui.ACCENT, () -> { mode = Mode.SHARE; nearbyAsked = 0; });
         y += 72;
 
-        // Fiches reçues
+        // Demandes d'ami reçues
+        if (!on.incoming.isEmpty()) {
+            Ui.text(g, on.incoming.size() == 1 ? "1 DEMANDE D'AMI" : on.incoming.size() + " DEMANDES D'AMI", 18, y + 8, Ui.font(600, 11), Ui.ACCENT);
+            y += 16;
+        }
+        for (Online.Request r : new ArrayList<>(on.incoming)) {
+            Online.Person p = r.person();
+            boolean note = r.note() != null && !r.note().isEmpty();
+            double h = note ? 76 : 58;
+            // Petite pulsation pour attirer l'œil sur une demande toute neuve.
+            double age = (System.currentTimeMillis() - r.ts()) / 1000.0;
+            double glow = age < 8 ? 0.10 + 0.06 * Math.sin(age * 5) : 0.10;
+            Ui.fill(g, Ui.alpha(Ui.ACCENT, glow), 12, y, Ui.W - 24, h, 14);
+            Ui.avatar(g, p.name(), p.uuid(), 38, y + 29, 16);
+            Ui.text(g, Ui.ellipsize(g, p.name(), Ui.font(600, 14), 96), 62, y + 25, Ui.font(600, 14), Ui.text());
+            Ui.text(g, "veut être ton ami", 62, y + 41, Ui.font(400, 11), Ui.text2());
+            if (note) Ui.text(g, Ui.ellipsize(g, "« " + r.note() + " »", Ui.font(400, 12), Ui.W - 74), 24, y + 64, Ui.font(400, 12), Ui.text());
+            pill(g, ctx, "Accepter", Ui.W - 136, y + 15, 80, 28, Ui.ACCENT, Color.WHITE, () -> {
+                Online.friendAction("friend_accept", p.uuid());
+                PhoneOS.playSound(net.minecraft.sounds.SoundEvents.EXPERIENCE_ORB_PICKUP, 1.6f, 0.4f);
+            });
+            Ui.circle(g, Ui.card2(), Ui.W - 36, y + 29, 14);
+            Ui.glyph(g, "close", Ui.text2(), Ui.W - 45, y + 20, 18);
+            ctx.button(Ui.W - 54, y + 11, 36, 36, () -> Online.friendAction("friend_decline", p.uuid()));
+            y += h + 8;
+        }
+
+        // Fiches reçues (relais sans amis)
         for (Online.Person p : new ArrayList<>(on.shares)) {
             Ui.fill(g, Ui.alpha(Ui.ACCENT, 0.10), 12, y, Ui.W - 24, 54, 12);
             Ui.avatar(g, p.name(), p.uuid(), 38, y + 27, 15);
@@ -156,7 +191,9 @@ public final class ContactsApp extends App {
         }
 
         if (on.contacts.isEmpty()) {
-            empty(g, "Aucun contact", "Touche « + » pour ajouter le joueur que tu regardes, ceux de ton serveur, ou n'importe qui par son pseudo.", y + 60);
+            empty(g, on.socialSeen ? "Pas encore d'amis" : "Aucun contact",
+                    "Touche « + » pour inviter le joueur que tu regardes, ceux de ton serveur, ou n'importe qui par son pseudo.", y + 60);
+            y += 150;
         } else {
             // Favoris : bulles en haut, comme sur iPhone.
             List<Online.Contact> favs = on.contacts.stream().filter(c -> favorite(c.number())).limit(4).toList();
@@ -189,6 +226,23 @@ public final class ContactsApp extends App {
                 ctx.button(12, ry, Ui.W - 24, 48, () -> { selected = c; mode = Mode.CARD; });
             }
             y += on.contacts.size() * 48;
+        }
+        // Demandes envoyées, en attente
+        if (!on.outgoing.isEmpty()) {
+            y += 14;
+            Ui.text(g, "DEMANDES ENVOYÉES", 18, y + 8, Ui.font(400, 11), Ui.text2());
+            y += 16;
+            Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, on.outgoing.size() * 48, 12);
+            for (int i = 0; i < on.outgoing.size(); i++) {
+                Online.Person p = on.outgoing.get(i).person();
+                double ry = y + i * 48;
+                Ui.avatar(g, p.name(), p.uuid(), 38, ry + 24, 15);
+                Ui.text(g, Ui.ellipsize(g, p.name(), Ui.font(600, 14), 120), 62, ry + 22, Ui.font(600, 14), Ui.text2());
+                Ui.text(g, "en attente…", 62, ry + 38, Ui.font(400, 11), Ui.text2());
+                pill(g, ctx, "Annuler", Ui.W - 98, ry + 10, 74, 28, Ui.card2(), Ui.text(), () -> Online.friendAction("friend_cancel", p.uuid()));
+                if (i < on.outgoing.size() - 1) Ui.fill(g, Ui.separator(), 62, ry + 47.5, Ui.W - 74, 0.7, 0);
+            }
+            y += on.outgoing.size() * 48;
         }
         g.translate(0, scroll.offset());
         g.setClip(clip);
@@ -300,12 +354,16 @@ public final class ContactsApp extends App {
             Ui.text(g, Ui.ellipsize(g, p.name(), Ui.font(600, 14), 120), 63, ry + 22, Ui.font(600, 14), Ui.text());
             Player pl = worldPlayer(p.uuid());
             Minecraft mc = Minecraft.getInstance();
-            String sub = Online.format(p.number());
+            String sub = p.number().isEmpty() ? "numéro masqué" : Online.format(p.number());
             if (pl != null && mc.player != null) sub = Math.round(Math.sqrt(pl.distanceToSqr(mc.player))) + " m · " + sub;
             Ui.text(g, sub, 63, ry + 38, Ui.font(400, 11), p.online() ? Ui.text2() : Ui.alpha(Ui.text2(), 0.7));
-            if (on.isContact(p.number())) {
+            if (on.isFriendUuid(p.uuid()) || (!on.socialSeen && on.isContact(p.number()))) {
                 Ui.glyph(g, "check", Ui.GREEN, Ui.W - 46, ry + 16, 18);
                 ctx.button(12, ry, Ui.W - 24, 50, () -> show(p.number()));
+            } else if (on.incomingFrom(p.uuid()) != null) {
+                pill(g, ctx, "Accepter", Ui.W - 100, ry + 11, 76, 28, Ui.GREEN, Color.WHITE, () -> Online.friendAction("friend_accept", p.uuid()));
+            } else if (on.outgoingTo(p.uuid())) {
+                pill(g, ctx, "Envoyée", Ui.W - 96, ry + 11, 72, 28, Ui.card2(), Ui.text2(), () -> Online.friendAction("friend_cancel", p.uuid()));
             } else {
                 ctx.button(12, ry, Ui.W - 24, 50, () -> addPerson(p));
                 pill(g, ctx, "Ajouter", Ui.W - 96, ry + 11, 72, 28, Ui.ACCENT, Color.WHITE, () -> addPerson(p));
@@ -326,7 +384,7 @@ public final class ContactsApp extends App {
         Ui.fill(g, Ui.separator(), 26, y + 43.5, Ui.W - 38, 0.7, 0);
         number.draw(g, ctx, 26, y + 58, Ui.W - 52, 20, Ui.font(400, 15), Ui.text());
         y += 104;
-        for (String l : Ui.wrap(g, "Le numéro de chaque joueur est affiché dans son app Contacts.", Ui.font(400, 12), Ui.W - 40)) {
+        for (String l : Ui.wrap(g, "Le numéro de chaque joueur est affiché dans son app Contacts. Il reçoit une demande d'ami : vous pourrez vous écrire et vous appeler une fois qu'il l'aura acceptée.", Ui.font(400, 12), Ui.W - 40)) {
             Ui.text(g, l, 20, y, Ui.font(400, 12), Ui.text2());
             y += 16;
         }
@@ -336,7 +394,7 @@ public final class ContactsApp extends App {
         Online on = Online.get();
         double y = navBar(g, ctx, "Partager ma fiche", "Contacts", this::back);
         if (!requireOnline(g, ctx, y)) return;
-        for (String l : Ui.wrap(g, "Touche un joueur : il reçoit ta fiche et t'ajoute en un geste.", Ui.font(400, 12), Ui.W - 40)) {
+        for (String l : Ui.wrap(g, "Touche un joueur : il reçoit ta fiche et devient ton ami en un geste.", Ui.font(400, 12), Ui.W - 40)) {
             Ui.text(g, l, 20, y + 14, Ui.font(400, 12), Ui.text2());
             y += 16;
         }
@@ -355,7 +413,7 @@ public final class ContactsApp extends App {
             Ui.avatar(g, p.name(), p.uuid(), 38, ry + 25, 16);
             Ui.text(g, Ui.ellipsize(g, p.name(), Ui.font(600, 14), 130), 63, ry + 29, Ui.font(600, 14), Ui.text());
             Ui.glyph(g, "send", Ui.ACCENT, Ui.W - 48, ry + 15, 20);
-            ctx.button(12, ry, Ui.W - 24, 50, () -> PhoneNet.send(Map.of("t", "share", "to", p.number())));
+            ctx.button(12, ry, Ui.W - 24, 50, () -> PhoneNet.send(Map.of("t", "share", "uuid", p.uuid())));
             if (i < near.size() - 1) Ui.fill(g, Ui.separator(), 63, ry + 49.5, Ui.W - 75, 0.7, 0);
         }
     }
@@ -399,6 +457,31 @@ public final class ContactsApp extends App {
         Ui.text(g, fav ? "Retirer des favoris" : "Ajouter aux favoris", 26, y + 27, Ui.font(400, 14), Ui.ACCENT);
         ctx.button(12, y, Ui.W - 24, 44, () -> toggleFavorite(c.number()));
         y += 52;
+        Online.Person who = on.people.get(c.number());
+        if (on.socialSeen && who != null) {
+            dangerRow(g, ctx, y, "del", "Retirer des amis", () -> {
+                PhoneNet.send(Map.of("t", "friend_del", "uuid", who.uuid()));
+                PhoneData.get().favorites.remove(c.number());
+                PhoneData.save();
+                selected = null;
+                mode = Mode.LIST;
+            });
+            y += 52;
+            dangerRow(g, ctx, y, "block", "Bloquer " + Ui.ellipsize(g, who.name(), Ui.font(400, 14), 130), () -> {
+                PhoneNet.send(Map.of("t", "block", "uuid", who.uuid()));
+                PhoneData.get().favorites.remove(c.number());
+                PhoneData.save();
+                selected = null;
+                mode = Mode.LIST;
+                PhoneOS.get().toast(who.name() + " est bloqué");
+            });
+            y += 50;
+            for (String l : Ui.wrap(g, "Un joueur bloqué ne peut plus t'écrire, t'appeler, te payer ni te trouver. Il n'en est pas prévenu.", Ui.font(400, 11), Ui.W - 40)) {
+                Ui.text(g, l, 20, y + 4, Ui.font(400, 11), Ui.text2());
+                y += 14;
+            }
+            return;
+        }
         Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 44, 12);
         Ui.text(g, "Supprimer le contact", 26, y + 27, Ui.font(400, 14), Ui.RED);
         ctx.button(12, y, Ui.W - 24, 44, () -> {
@@ -407,6 +490,17 @@ public final class ContactsApp extends App {
             PhoneData.save();
             selected = null;
             mode = Mode.LIST;
+        });
+    }
+
+    /** Ligne rouge à confirmer d'un second geste (3 s). */
+    private void dangerRow(Graphics2D g, Ctx ctx, double y, String key, String label, Runnable action) {
+        boolean armed = key.equals(confirm) && System.currentTimeMillis() - confirmAt < 3000;
+        Ui.fill(g, armed ? Ui.RED : Ui.card(), 12, y, Ui.W - 24, 44, 12);
+        Ui.text(g, armed ? "Toucher encore pour confirmer" : label, 26, y + 27, Ui.font(armed ? 600 : 400, 14), armed ? Color.WHITE : Ui.RED);
+        ctx.button(12, y, Ui.W - 24, 44, () -> {
+            if (armed) { confirm = null; action.run(); }
+            else { confirm = key; confirmAt = System.currentTimeMillis(); }
         });
     }
 }

@@ -29,6 +29,8 @@ public final class Online {
     public record Group(String id, String name, List<String> members) {}
     public record Contact(String number, String name) {}
     public record Tx(long id, long amount, String memo, long ts, String srcName, String srcNumber, String dstName, String dstNumber, boolean incoming) {}
+    /** Demande d'ami (reçue ou envoyée) ou joueur bloqué. Le numéro peut être vide s'il le réserve à ses amis. */
+    public record Request(Person person, String note, long ts) {}
 
     public static final class Post {
         public long id, ts;
@@ -62,6 +64,19 @@ public final class Online {
     /** Fiches reçues (« AirDrop ») en attente d'ajout. */
     public final List<Person> shares = new ArrayList<>();
 
+    // ---- Amis et confidentialité (message relais « social ») ----
+    /** true dès que le relais gère les amis : {@link #contacts} = liste d'amis (surnom ou pseudo). */
+    public boolean socialSeen;
+    public final List<Person> friends = new ArrayList<>();
+    public final List<Request> incoming = new ArrayList<>();
+    public final List<Request> outgoing = new ArrayList<>();
+    public final List<Request> blocked = new ArrayList<>();
+    /** Réglages de confidentialité (tenus par le relais, synchronisés entre PC). */
+    public final Map<String, Object> privacy = new HashMap<>();
+    public boolean privacyLoaded;
+    /** Dernier virement confirmé (pour l'animation de la Banque). */
+    public JsonObject lastSent;
+    public long lastSentAt;
     // ---- Messages enrichis (0.13) ----
     /** Fonctions annoncées par le relais (vide = ancien relais : ni photos ni groupes). */
     public final Set<String> features = new HashSet<>();
@@ -110,6 +125,72 @@ public final class Online {
         if (p != null) return p.name;
         return format(number);
     }
+
+    // ---- Amis ----
+
+    public boolean isFriendUuid(String uuid) {
+        for (Person p : friends) if (p.uuid().equals(uuid)) return true;
+        return false;
+    }
+
+    public Request incomingFrom(String uuid) {
+        for (Request r : incoming) if (r.person().uuid().equals(uuid)) return r;
+        return null;
+    }
+
+    public boolean outgoingTo(String uuid) {
+        for (Request r : outgoing) if (r.person().uuid().equals(uuid)) return true;
+        return false;
+    }
+
+    public boolean isBlocked(String uuid) {
+        for (Request r : blocked) if (r.person().uuid().equals(uuid)) return true;
+        return false;
+    }
+
+    /** Demande d'ami (ou acceptation si l'autre m'a déjà demandé). */
+    public static void requestFriend(Person p) {
+        if (p == null) return;
+        Online on = get();
+        if (on.incomingFrom(p.uuid()) != null) { friendAction("friend_accept", p.uuid()); return; }
+        if (on.socialSeen) {
+            // Affichage immédiat (« Envoyée »), confirmé ensuite par le relais.
+            on.outgoing.removeIf(r -> r.person().uuid().equals(p.uuid()));
+            on.outgoing.add(0, new Request(p, null, System.currentTimeMillis()));
+        }
+        PhoneNet.send(Map.of("t", "friend_req", "uuid", p.uuid()));
+    }
+
+    public static void friendAction(String t, String uuid) {
+        Online on = get();
+        switch (t) {
+            case "friend_accept", "friend_decline" -> on.incoming.removeIf(r -> r.person().uuid().equals(uuid));
+            case "friend_cancel" -> on.outgoing.removeIf(r -> r.person().uuid().equals(uuid));
+            case "unblock" -> on.blocked.removeIf(r -> r.person().uuid().equals(uuid));
+            default -> { }
+        }
+        PhoneNet.send(Map.of("t", t, "uuid", uuid));
+    }
+
+    // ---- Confidentialité ----
+
+    public String priv(String key, String def) {
+        Object v = privacy.get(key);
+        return v instanceof String s ? s : def;
+    }
+
+    public boolean privOn(String key, boolean def) {
+        Object v = privacy.get(key);
+        return v instanceof Boolean b ? b : def;
+    }
+
+    public void setPrivacy(String key, Object value) {
+        privacy.put(key, value);
+        PhoneNet.send(Map.of("t", "privacy_set", "privacy", Map.of(key, value)));
+    }
+
+    /** Id de mon dernier message que ce correspondant a lu (0 si inconnu ou accusés désactivés). */
+    public long readUpTo(String number) { long[] r = reads.get(number); return r == null ? 0 : r[0]; }
 
     public boolean isContact(String number) {
         for (Contact c : contacts) if (c.number().equals(number)) return true;
@@ -436,7 +517,8 @@ public final class Online {
                     if (img != null && msg.media > 0) Media.adopt(msg.media, img, -local);
                 }
                 messages.add(msg);
-                if (me != null && !msg.src.equals(me.number)) {
+                boolean quiet = m.has("quiet") && m.get("quiet").getAsBoolean();
+                if (me != null && !msg.src.equals(me.number) && !quiet) {
                     String key = keyOf(msg);
                     Map<String, Long> ty = typing.get(key);
                     if (ty != null) ty.remove(msg.src);
@@ -497,7 +579,12 @@ public final class Online {
             }
             case "share" -> {
                 Person p = person(m.getAsJsonObject("peer"));
-                if (isContact(p.number())) return;
+                if (isContact(p.number()) || isFriendUuid(p.uuid())) return;
+                if (socialSeen) {
+                    // La fiche arrive avec une demande d'ami : elle est listée dans Contacts, à accepter d'un geste.
+                    PhoneOS.get().notify("contacts", p.name(), "t'envoie sa fiche. Ouvre Contacts pour accepter.");
+                    return;
+                }
                 shares.removeIf(x -> x.number().equals(p.number()));
                 shares.add(0, p);
                 PhoneOS.get().notify("contacts", p.name(), "t'envoie sa fiche de contact. Ouvre Contacts pour l'ajouter.");
@@ -545,12 +632,47 @@ public final class Online {
             case "bank" -> {
                 setMe(m.getAsJsonObject("me"));
                 txs(m.getAsJsonArray("txs"));
+                if (m.has("sent")) { lastSent = m.getAsJsonObject("sent"); lastSentAt = System.currentTimeMillis(); }
                 if (m.has("received")) {
                     JsonObject r = m.getAsJsonObject("received");
                     Person from = person(r.getAsJsonObject("from"));
                     PhoneOS.get().notify("bank", "Virement reçu", "+" + r.get("amount").getAsLong() + " ém de " + displayName(from.number()));
                 }
             }
+            case "social" -> social(m);
+            case "privacy" -> {
+                privacy.clear();
+                for (Map.Entry<String, JsonElement> e : m.getAsJsonObject("privacy").entrySet()) {
+                    JsonElement v = e.getValue();
+                    if (v.isJsonPrimitive() && v.getAsJsonPrimitive().isBoolean()) privacy.put(e.getKey(), v.getAsBoolean());
+                    else if (v.isJsonPrimitive()) privacy.put(e.getKey(), v.getAsString());
+                }
+                boolean first = !privacyLoaded;
+                privacyLoaded = true;
+                if (!m.get("set").getAsBoolean()) {
+                    // Première connexion avec cette version : réglages anti-spam recommandés.
+                    PhoneNet.send(Map.of("t", "privacy_set", "privacy", Map.of()));
+                    if (first) PhoneOS.get().notify("contacts", "Amis seulement",
+                            "Pour ta sécurité, seuls tes amis peuvent t'écrire, t'appeler ou te payer. Ajoute-les dans Contacts.");
+                }
+                boolean show = !"nobody".equals(priv("phone", "all"));
+                if (PhoneData.get().settings.showToOthers != show && !first) { PhoneData.get().settings.showToOthers = show; PhoneData.save(); }
+            }
+            case "friend_event" -> {
+                Person p = person(m.getAsJsonObject("peer"));
+                String note = str(m, "note");
+                if ("request".equals(str(m, "kind"))) {
+                    PhoneOS.get().notify("contacts", p.name(), "veut être ton ami");
+                } else {
+                    PhoneOS.get().notify("contacts", p.name(), "a accepté ta demande. Vous êtes amis !");
+                    PhoneOS.playSound(net.minecraft.sounds.SoundEvents.PLAYER_LEVELUP, 1.6f, 0.35f);
+                }
+            }
+            case "friend_sent" -> {
+                Person p = person(m.getAsJsonObject("peer"));
+                if (!m.get("friend").getAsBoolean()) PhoneOS.get().notify("contacts", "Demande envoyée", p.name() + " doit l'accepter pour que vous soyez amis.");
+            }
+            case "bank_audit" -> { }
             case "error" -> {
                 boolean sms = "sms".equals(str(m, "ref"));
                 Long local = m.has("local") && m.get("local").isJsonPrimitive() && m.get("local").getAsJsonPrimitive().isNumber()
@@ -572,9 +694,11 @@ public final class Online {
                         for (int i = pending.size() - 1; i >= 0; i--) if (!held.contains(pending.get(i).local)) { pending.remove(i); break; }
                     }
                 }
+                // Demande d'ami refusée par le relais : on resynchronise la liste.
+                if ("friend".equals(str(m, "ref"))) PhoneNet.send(Map.of("t", "sync_social"));
             }
             case "kicked" -> error(str(m, "reason"));
-            default -> Calls.get().handle(t, m);
+            default -> { if (!fr.zeffut.mcphone.client.music.Party.get().handle(t, m)) Calls.get().handle(t, m); }
         }
     }
 
@@ -593,6 +717,10 @@ public final class Online {
     }
 
     private void contacts(JsonObject m) {
+        if (socialSeen) {
+            if (m.has("people")) for (JsonElement e : m.getAsJsonArray("people")) person(e.getAsJsonObject());
+            return;
+        }
         contacts.clear();
         for (JsonElement e : m.getAsJsonArray("contacts")) {
             JsonObject o = e.getAsJsonObject();
@@ -600,6 +728,32 @@ public final class Online {
         }
         if (m.has("people")) for (JsonElement e : m.getAsJsonArray("people")) person(e.getAsJsonObject());
         shares.removeIf(p -> isContact(p.number()));
+    }
+
+    private void social(JsonObject m) {
+        socialSeen = true;
+        friends.clear();
+        contacts.clear();
+        for (JsonElement e : m.getAsJsonArray("friends")) {
+            JsonObject o = e.getAsJsonObject();
+            Person p = person(o);
+            friends.add(p);
+            String nick = str(o, "nick");
+            contacts.add(new Contact(p.number(), nick.isEmpty() ? p.name() : nick));
+        }
+        contacts.sort(Comparator.comparing((Contact c) -> c.name().toLowerCase(Locale.ROOT)));
+        requests(m.getAsJsonArray("incoming"), incoming);
+        requests(m.getAsJsonArray("outgoing"), outgoing);
+        requests(m.getAsJsonArray("blocked"), blocked);
+        shares.removeIf(p -> isFriendUuid(p.uuid()) || incomingFrom(p.uuid()) != null);
+    }
+
+    private void requests(JsonArray arr, List<Request> out) {
+        out.clear();
+        for (JsonElement e : arr) {
+            JsonObject o = e.getAsJsonObject();
+            out.add(new Request(person(o), str(o, "note"), o.has("ts") ? o.get("ts").getAsLong() : 0));
+        }
     }
 
     private void txs(JsonArray arr) {
@@ -611,9 +765,11 @@ public final class Online {
         }
     }
 
+    public Person personOf(JsonObject o) { return person(o); }
+
     Person person(JsonObject o) {
         Person p = new Person(str(o, "uuid"), str(o, "name"), str(o, "number"), o.has("online") && o.get("online").getAsBoolean());
-        people.put(p.number(), p);
+        if (!p.number().isEmpty()) people.put(p.number(), p);
         return p;
     }
 

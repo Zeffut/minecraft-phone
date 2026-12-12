@@ -127,9 +127,15 @@ public abstract class App {
     protected void errorToast(Graphics2D g) {
         String e = fr.zeffut.mcphone.client.net.Online.get().recentError();
         if (e == null) return;
-        double w = Math.min(Ui.W - 30, Ui.width(g, e, Ui.font(600, 12)) + 30);
-        Ui.fill(g, new Color(0xE6FF3B30, true), (Ui.W - w) / 2, Ui.H - 120, w, 32, 16);
-        Ui.text(g, e, Ui.W / 2.0, Ui.H - 99, Ui.font(600, 12), Color.WHITE, Ui.Align.CENTER);
+        // Sur plusieurs lignes si besoin (les messages du relais peuvent être longs).
+        java.util.List<String> lines = Ui.wrap(g, e, Ui.font(600, 12), Ui.W - 60);
+        if (lines.size() > 3) lines = lines.subList(0, 3);
+        double w = 0;
+        for (String l : lines) w = Math.max(w, Ui.width(g, l, Ui.font(600, 12)));
+        w = Math.min(Ui.W - 30, w + 30);
+        double h = 16 + lines.size() * 16, top = Ui.H - 104 - h;
+        Ui.fill(g, new Color(0xE6FF3B30, true), (Ui.W - w) / 2, top, w, h, Math.min(16, h / 2));
+        for (int i = 0; i < lines.size(); i++) Ui.text(g, lines.get(i), Ui.W / 2.0, top + 20 + i * 16, Ui.font(600, 12), Color.WHITE, Ui.Align.CENTER);
     }
 
     /** Message centré pour les écrans vides. */
