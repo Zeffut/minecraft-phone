@@ -155,7 +155,18 @@ public final class PhoneOS {
         register(new YouTubeApp());
         List<String> saved = PhoneData.get().settings.homeOrder;
         if (saved != null) { saved = new ArrayList<>(saved); saved.remove("social"); } // Blocstagram supprimé (0.14.1)
-            "calculator", "voicememos", "compass", "browser", "youtube", "settings");
+        if (saved != null) {
+            // Ordre choisi par le joueur ; les apps arrivées depuis (Dictaphone, Boussole, Navigateur…) se rangent avant Réglages.
+            saved.retainAll(DEFAULT_GRID);
+            if (new HashSet<>(saved).size() == saved.size() && !saved.isEmpty()) {
+                for (String id : DEFAULT_GRID) {
+                    if (saved.contains(id)) continue;
+                    int at = saved.indexOf("settings");
+                    saved.add(at < 0 ? saved.size() : at, id);
+                }
+                grid.clear();
+                grid.addAll(saved);
+            }
         }
     }
 
