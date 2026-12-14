@@ -309,7 +309,8 @@ public final class PhoneNet {
         if (ws == null) return false;
         String json = msg instanceof JsonObject j ? j.toString() : GSON.toJson(msg);
         SENDER.execute(() -> {
-            try { ws.sendText(json, true).get(8, java.util.concurrent.TimeUnit.SECONDS); }
+            // Gros messages (morceaux de son partagés, ~256 Ko) : on laisse le temps à une connexion lente.
+            try { ws.sendText(json, true).get(8 + json.length() / 16_000, java.util.concurrent.TimeUnit.SECONDS); }
             catch (java.util.concurrent.TimeoutException e) { dead(ws); }
             catch (Exception ignored) { }
         });
