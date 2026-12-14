@@ -675,5 +675,20 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "PC audio sharing isn't available on Mac.",
   "mcphone.t.Impossible de capturer le son du PC.": "Couldn't capture the PC's audio.",
   "mcphone.t.Sur le PC · %s · son partagé": "On the PC · %s · audio shared",
-  "mcphone.t.En direct du PC de l'hôte · %s": "Live from the host's PC · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "Live from the host's PC · %s",
+  "mcphone.t.Recherche ou adresse": "Search or enter website",
+  "mcphone.t.Retiré des favoris": "Removed from Favorites",
+  "mcphone.t.Ajouté aux favoris": "Added to Favorites",
+  "mcphone.t.Lien copié": "Link copied",
+  "mcphone.t.Impossible d'ouvrir la page": "Can't open the page",
+  "mcphone.t.Vérifie l'adresse ou ta connexion à Internet.": "Check the address or your Internet connection.",
+  "mcphone.t.YouTube": "YouTube",
+  "mcphone.t.Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).": "The browser isn't available on this system yet (64-bit Windows and Linux only).",
+  "mcphone.t.Le moteur web n'a pas pu démarrer.": "The web engine couldn't start.",
+  "mcphone.t.Téléchargement du moteur web…": "Downloading the web engine…",
+  "mcphone.t.Installation du moteur web…": "Installing the web engine…",
+  "mcphone.t.Démarrage du moteur web…": "Starting the web engine…",
+  "mcphone.t.Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.": "To show real websites, the phone uses Chromium, the engine behind Google Chrome. It's downloaded only once (about 150 MB) and shared by all your game instances.",
+  "mcphone.t.%d %% · %d / %d Mo": "%d %% · %d / %d MB",
+  "mcphone.t.Télécharger (150 Mo)": "Download (150 MB)"
 }

@@ -675,5 +675,20 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Mac에서는 PC 소리 공유를 사용할 수 없습니다.",
   "mcphone.t.Impossible de capturer le son du PC.": "PC 소리를 캡처할 수 없습니다.",
   "mcphone.t.Sur le PC · %s · son partagé": "PC에서 재생 · %s · 소리 공유 중",
-  "mcphone.t.En direct du PC de l'hôte · %s": "호스트 PC에서 실시간 · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "호스트 PC에서 실시간 · %s",
+  "mcphone.t.Recherche ou adresse": "검색 또는 웹사이트 입력",
+  "mcphone.t.Retiré des favoris": "즐겨찾기에서 제거됨",
+  "mcphone.t.Ajouté aux favoris": "즐겨찾기에 추가됨",
+  "mcphone.t.Lien copié": "링크 복사됨",
+  "mcphone.t.Impossible d'ouvrir la page": "페이지를 열 수 없음",
+  "mcphone.t.Vérifie l'adresse ou ta connexion à Internet.": "주소나 인터넷 연결을 확인하세요.",
+  "mcphone.t.YouTube": "YouTube",
+  "mcphone.t.Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).": "이 시스템에서는 아직 브라우저를 사용할 수 없습니다(64비트 Windows 및 Linux만 지원).",
+  "mcphone.t.Le moteur web n'a pas pu démarrer.": "웹 엔진을 시작할 수 없습니다.",
+  "mcphone.t.Téléchargement du moteur web…": "웹 엔진 다운로드 중…",
+  "mcphone.t.Installation du moteur web…": "웹 엔진 설치 중…",
+  "mcphone.t.Démarrage du moteur web…": "웹 엔진 시작 중…",
+  "mcphone.t.Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.": "실제 웹사이트를 표시하기 위해 휴대폰은 Google Chrome의 엔진인 Chromium을 사용합니다. 한 번만 다운로드되며(약 150MB) 모든 게임 인스턴스에서 함께 사용됩니다.",
+  "mcphone.t.%d %% · %d / %d Mo": "%d %% · %d / %d MB",
+  "mcphone.t.Télécharger (150 Mo)": "다운로드(150MB)"
 }

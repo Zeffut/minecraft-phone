@@ -80,3 +80,14 @@ if (System.getenv('MCPHONE_MC_NAME')) {
         programArgs '--username', System.getenv('MCPHONE_MC_NAME')
     }
 }
+
+// Navigateur web (Chromium via JCEF) : seule l'API Java est embarquée dans le jar du mod (classes org.cef, ~220 Ko,
+// sans renommage : les bibliothèques natives s'y lient par leur nom). Chromium lui-même est téléchargé au premier lancement.
+configurations { shade { transitive = false } }
+dependencies {
+    implementation("me.friwi:jcef-api:${jcef_version}") { transitive = false }
+    shade "me.friwi:jcef-api:${jcef_version}"
+}
+jar {
+    from({ configurations.shade.collect { zipTree(it) } }) { exclude 'META-INF/**' }
+}

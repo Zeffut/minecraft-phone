@@ -675,3 +675,18 @@ Le partage du son du PC n'est pas disponible sur Mac.|Mac 上无法共享电脑�
 Impossible de capturer le son du PC.|无法捕获电脑声音。
 Sur le PC · %s · son partagé|在电脑上 · %s · 声音共享中
 En direct du PC de l'hôte · %s|来自主持人电脑的直播 · %s
+Recherche ou adresse|搜索或输入网址
+Retiré des favoris|已从收藏中移除
+Ajouté aux favoris|已添加到收藏
+Lien copié|链接已复制
+Impossible d'ouvrir la page|无法打开网页
+Vérifie l'adresse ou ta connexion à Internet.|请检查网址或网络连接。
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|此系统暂不支持浏览器（仅限 64 位 Windows 和 Linux）。
+Le moteur web n'a pas pu démarrer.|网页引擎无法启动。
+Téléchargement du moteur web…|正在下载网页引擎…
+Installation du moteur web…|正在安装网页引擎…
+Démarrage du moteur web…|正在启动网页引擎…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|为了显示真实网站，手机使用 Chromium（Google Chrome 的引擎）。它只需下载一次（约 150 MB），供你的所有游戏实例使用。
+%d %% · %d / %d Mo|%d %% · %d / %d MB
+Télécharger (150 Mo)|下载（150 MB）

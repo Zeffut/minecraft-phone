@@ -697,5 +697,20 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Трансляція звуку з ПК недоступна на Mac.",
   "mcphone.t.Impossible de capturer le son du PC.": "Не вдалося захопити звук ПК.",
   "mcphone.t.Sur le PC · %s · son partagé": "На ПК · %s · звук транслюється",
-  "mcphone.t.En direct du PC de l'hôte · %s": "Наживо з ПК ведучого · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "Наживо з ПК ведучого · %s",
+  "mcphone.t.Recherche ou adresse": "Пошук або адреса сайту",
+  "mcphone.t.Retiré des favoris": "Вилучено з обраного",
+  "mcphone.t.Ajouté aux favoris": "Додано до обраного",
+  "mcphone.t.Lien copié": "Посилання скопійовано",
+  "mcphone.t.Impossible d'ouvrir la page": "Не вдається відкрити сторінку",
+  "mcphone.t.Vérifie l'adresse ou ta connexion à Internet.": "Перевір адресу або підключення до інтернету.",
+  "mcphone.t.YouTube": "YouTube",
+  "mcphone.t.Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).": "Браузер поки недоступний у цій системі (лише 64-бітні Windows і Linux).",
+  "mcphone.t.Le moteur web n'a pas pu démarrer.": "Не вдалося запустити веб-рушій.",
+  "mcphone.t.Téléchargement du moteur web…": "Завантаження веб-рушія…",
+  "mcphone.t.Installation du moteur web…": "Встановлення веб-рушія…",
+  "mcphone.t.Démarrage du moteur web…": "Запуск веб-рушія…",
+  "mcphone.t.Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.": "Щоб показувати справжні сайти, телефон використовує Chromium — рушій Google Chrome. Він завантажується лише раз (близько 150 МБ) і працює в усіх твоїх збірках гри.",
+  "mcphone.t.%d %% · %d / %d Mo": "%d %% · %d / %d МБ",
+  "mcphone.t.Télécharger (150 Mo)": "Завантажити (150 МБ)"
 }

@@ -675,3 +675,18 @@ Le partage du son du PC n'est pas disponible sur Mac.|PC audio sharing isn't ava
 Impossible de capturer le son du PC.|Couldn't capture the PC's audio.
 Sur le PC · %s · son partagé|On the PC · %s · audio shared
 En direct du PC de l'hôte · %s|Live from the host's PC · %s
+Recherche ou adresse|Search or enter website
+Retiré des favoris|Removed from Favorites
+Ajouté aux favoris|Added to Favorites
+Lien copié|Link copied
+Impossible d'ouvrir la page|Can't open the page
+Vérifie l'adresse ou ta connexion à Internet.|Check the address or your Internet connection.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|The browser isn't available on this system yet (64-bit Windows and Linux only).
+Le moteur web n'a pas pu démarrer.|The web engine couldn't start.
+Téléchargement du moteur web…|Downloading the web engine…
+Installation du moteur web…|Installing the web engine…
+Démarrage du moteur web…|Starting the web engine…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|To show real websites, the phone uses Chromium, the engine behind Google Chrome. It's downloaded only once (about 150 MB) and shared by all your game instances.
+%d %% · %d / %d Mo|%d %% · %d / %d MB
+Télécharger (150 Mo)|Download (150 MB)

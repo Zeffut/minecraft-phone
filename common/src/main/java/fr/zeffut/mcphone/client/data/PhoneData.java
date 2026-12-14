@@ -36,6 +36,17 @@ public final class PhoneData {
     /** Photos de messages déjà rangées dans la galerie (ids du relais) : on ne les y remet pas si elles en sont supprimées. */
     public Set<Long> galleryMedia = new HashSet<>();
 
+    /** Navigateur : favoris (null = favoris par défaut) et historique (le plus récent en premier). */
+    public List<WebLink> webFavorites = null;
+    public List<WebLink> webHistory = new ArrayList<>();
+
+    public static final class WebLink {
+        public String title, url;
+        public long ts;
+        public WebLink() {}
+        public WebLink(String title, String url) { this.title = title; this.url = url; this.ts = System.currentTimeMillis(); }
+    }
+
     public static final class CallLog {
         public String number;
         public boolean outgoing, video, missed;

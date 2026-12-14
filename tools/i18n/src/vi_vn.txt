@@ -675,3 +675,18 @@ Le partage du son du PC n'est pas disponible sur Mac.|Chia sẻ âm thanh PC kh�
 Impossible de capturer le son du PC.|Không thể ghi âm thanh của PC.
 Sur le PC · %s · son partagé|Trên PC · %s · đang chia sẻ âm thanh
 En direct du PC de l'hôte · %s|Trực tiếp từ PC của chủ phòng · %s
+Recherche ou adresse|Tìm kiếm hoặc nhập trang web
+Retiré des favoris|Đã xóa khỏi Mục ưa thích
+Ajouté aux favoris|Đã thêm vào Mục ưa thích
+Lien copié|Đã sao chép liên kết
+Impossible d'ouvrir la page|Không thể mở trang
+Vérifie l'adresse ou ta connexion à Internet.|Hãy kiểm tra địa chỉ hoặc kết nối Internet.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|Trình duyệt chưa có trên hệ thống này (chỉ Windows và Linux 64-bit).
+Le moteur web n'a pas pu démarrer.|Không thể khởi động công cụ web.
+Téléchargement du moteur web…|Đang tải công cụ web…
+Installation du moteur web…|Đang cài đặt công cụ web…
+Démarrage du moteur web…|Đang khởi động công cụ web…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Để hiển thị trang web thật, điện thoại dùng Chromium, công cụ của Google Chrome. Chỉ tải một lần (khoảng 150 MB) và dùng chung cho mọi bản cài trò chơi của bạn.
+%d %% · %d / %d Mo|%d %% · %d / %d MB
+Télécharger (150 Mo)|Tải xuống (150 MB)

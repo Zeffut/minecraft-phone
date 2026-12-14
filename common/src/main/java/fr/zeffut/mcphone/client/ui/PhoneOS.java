@@ -42,7 +42,7 @@ public final class PhoneOS {
     private final Map<String, App> byId = new HashMap<>();
     private final List<String> dock = List.of("phone", "messages", "camera", "music");
     private static final List<String> DEFAULT_GRID = List.of("facetime", "contacts", "gallery", "bank", "gps", "notes", "weather",
-            "calculator", "settings");
+            "calculator", "settings", "browser", "youtube");
     private final List<String> grid = new ArrayList<>(DEFAULT_GRID);
     private final Map<String, Integer> badges = new HashMap<>();
     private final Map<String, Rectangle2D> iconRects = new HashMap<>();
@@ -149,11 +149,15 @@ public final class PhoneOS {
         register(new WeatherApp());
         register(new CalculatorApp());
         register(new SettingsApp());
+        register(new BrowserApp());
+        register(new YouTubeApp());
         List<String> saved = PhoneData.get().settings.homeOrder;
         if (saved != null) { saved = new ArrayList<>(saved); saved.remove("social"); } // Blocstagram supprimé (0.14.1)
-        if (saved != null && saved.size() == DEFAULT_GRID.size() && new HashSet<>(saved).equals(new HashSet<>(DEFAULT_GRID))) {
+        if (saved != null && saved.size() == new HashSet<>(saved).size() && DEFAULT_GRID.containsAll(saved)) {
+            // Ordre choisi par le joueur ; les apps ajoutées depuis (ex. Navigateur) vont à la suite.
             grid.clear();
             grid.addAll(saved);
+            for (String id : DEFAULT_GRID) if (!grid.contains(id)) grid.add(id);
         }
     }
 
@@ -536,6 +540,9 @@ public final class PhoneOS {
         return false;
     }
 
+    /** Le clavier sert à écrire (champ du téléphone ou de l'app) : pas de raccourcis du jeu. */
+    public boolean typing() { return focus != null || current != null && current.typing(); }
+
     public boolean charTyped(char c) {
         if (focus != null) return focus.charTyped(c);
         if (current != null) return current.charTyped(c);
@@ -578,6 +585,7 @@ public final class PhoneOS {
                 || Math.abs(pageOffset - page) > 0.002 || barDY > 0.5 || backDX > 0.5 || jiggle
                 || current != null && current.animating();
         fr.zeffut.mcphone.client.VideoTextures.flush();
+        try { fr.zeffut.mcphone.client.web.WebView.flushAll(); } catch (Throwable ignored) { } // sans le moteur web : rien à faire
         long interval = animating && PhoneState.isFocused() ? 16_000_000L : live ? 33_000_000L : PhoneState.isFocused() ? 33_000_000L : 66_000_000L;
         if (now - lastRender < interval) return;
         lastRender = now;
@@ -630,6 +638,11 @@ public final class PhoneOS {
         int[] sz = fr.zeffut.mcphone.client.VideoTextures.size(slot);
         if (sz == null) return false;
         return hole(g, fr.zeffut.mcphone.client.VideoTextures.id(slot), sz[0] / (double) Math.max(1, sz[1]), x, y, w, h, false, 0);
+    }
+
+    /** Texture GPU quelconque (ex. page web), recadrée pour remplir le rectangle. */
+    public boolean texture(Graphics2D g, Identifier tex, double aspect, double x, double y, double w, double h) {
+        return hole(g, tex, aspect, x, y, w, h, false, 0);
     }
 
     private boolean hole(Graphics2D g, Identifier tex, double a, double x, double y, double w, double h, boolean flipV, double radius) {

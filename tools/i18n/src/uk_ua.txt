@@ -697,3 +697,18 @@ Le partage du son du PC n'est pas disponible sur Mac.|Трансляція зв�
 Impossible de capturer le son du PC.|Не вдалося захопити звук ПК.
 Sur le PC · %s · son partagé|На ПК · %s · звук транслюється
 En direct du PC de l'hôte · %s|Наживо з ПК ведучого · %s
+Recherche ou adresse|Пошук або адреса сайту
+Retiré des favoris|Вилучено з обраного
+Ajouté aux favoris|Додано до обраного
+Lien copié|Посилання скопійовано
+Impossible d'ouvrir la page|Не вдається відкрити сторінку
+Vérifie l'adresse ou ta connexion à Internet.|Перевір адресу або підключення до інтернету.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|Браузер поки недоступний у цій системі (лише 64-бітні Windows і Linux).
+Le moteur web n'a pas pu démarrer.|Не вдалося запустити веб-рушій.
+Téléchargement du moteur web…|Завантаження веб-рушія…
+Installation du moteur web…|Встановлення веб-рушія…
+Démarrage du moteur web…|Запуск веб-рушія…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Щоб показувати справжні сайти, телефон використовує Chromium — рушій Google Chrome. Він завантажується лише раз (близько 150 МБ) і працює в усіх твоїх збірках гри.
+%d %% · %d / %d Mo|%d %% · %d / %d МБ
+Télécharger (150 Mo)|Завантажити (150 МБ)

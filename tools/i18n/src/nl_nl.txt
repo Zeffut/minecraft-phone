@@ -675,3 +675,18 @@ Le partage du son du PC n'est pas disponible sur Mac.|Pc-geluid delen is niet be
 Impossible de capturer le son du PC.|Kan het geluid van de pc niet opnemen.
 Sur le PC · %s · son partagé|Op de pc · %s · geluid gedeeld
 En direct du PC de l'hôte · %s|Live van de pc van de host · %s
+Recherche ou adresse|Zoek of voer website in
+Retiré des favoris|Verwijderd uit favorieten
+Ajouté aux favoris|Toegevoegd aan favorieten
+Lien copié|Link gekopieerd
+Impossible d'ouvrir la page|Kan de pagina niet openen
+Vérifie l'adresse ou ta connexion à Internet.|Controleer het adres of je internetverbinding.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|De browser is nog niet beschikbaar op dit systeem (alleen 64-bit Windows en Linux).
+Le moteur web n'a pas pu démarrer.|De web-engine kon niet starten.
+Téléchargement du moteur web…|Web-engine downloaden…
+Installation du moteur web…|Web-engine installeren…
+Démarrage du moteur web…|Web-engine starten…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Om echte websites te tonen gebruikt de telefoon Chromium, de engine van Google Chrome. Hij wordt maar één keer gedownload (ongeveer 150 MB) en werkt voor al je game-instanties.
+%d %% · %d / %d Mo|%d %% · %d / %d MB
+Télécharger (150 Mo)|Downloaden (150 MB)

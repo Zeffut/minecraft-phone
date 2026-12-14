@@ -675,3 +675,18 @@ Le partage du son du PC n'est pas disponible sur Mac.|Berbagi suara PC tidak ter
 Impossible de capturer le son du PC.|Tidak dapat merekam suara PC.
 Sur le PC · %s · son partagé|Di PC · %s · suara dibagikan
 En direct du PC de l'hôte · %s|Langsung dari PC tuan rumah · %s
+Recherche ou adresse|Cari atau masukkan situs
+Retiré des favoris|Dihapus dari Favorit
+Ajouté aux favoris|Ditambahkan ke Favorit
+Lien copié|Tautan disalin
+Impossible d'ouvrir la page|Tidak dapat membuka halaman
+Vérifie l'adresse ou ta connexion à Internet.|Periksa alamat atau koneksi Internetmu.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|Browser belum tersedia di sistem ini (hanya Windows dan Linux 64-bit).
+Le moteur web n'a pas pu démarrer.|Mesin web tidak dapat dimulai.
+Téléchargement du moteur web…|Mengunduh mesin web…
+Installation du moteur web…|Memasang mesin web…
+Démarrage du moteur web…|Memulai mesin web…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Untuk menampilkan situs sungguhan, ponsel memakai Chromium, mesin Google Chrome. Diunduh sekali saja (sekitar 150 MB) dan dipakai semua instans game-mu.
+%d %% · %d / %d Mo|%d %% · %d / %d MB
+Télécharger (150 Mo)|Unduh (150 MB)

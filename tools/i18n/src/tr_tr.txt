@@ -675,3 +675,18 @@ Le partage du son du PC n'est pas disponible sur Mac.|PC sesini paylaşma Mac'te
 Impossible de capturer le son du PC.|PC sesi yakalanamadı.
 Sur le PC · %s · son partagé|PC'de · %s · ses paylaşılıyor
 En direct du PC de l'hôte · %s|Ev sahibinin PC'sinden canlı · %s
+Recherche ou adresse|Ara veya site adresi gir
+Retiré des favoris|Favorilerden kaldırıldı
+Ajouté aux favoris|Favorilere eklendi
+Lien copié|Bağlantı kopyalandı
+Impossible d'ouvrir la page|Sayfa açılamıyor
+Vérifie l'adresse ou ta connexion à Internet.|Adresi veya internet bağlantını kontrol et.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|Tarayıcı bu sistemde henüz kullanılamıyor (yalnızca 64 bit Windows ve Linux).
+Le moteur web n'a pas pu démarrer.|Web motoru başlatılamadı.
+Téléchargement du moteur web…|Web motoru indiriliyor…
+Installation du moteur web…|Web motoru kuruluyor…
+Démarrage du moteur web…|Web motoru başlatılıyor…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Gerçek siteleri göstermek için telefon, Google Chrome'un motoru Chromium'u kullanır. Yalnızca bir kez indirilir (yaklaşık 150 MB) ve tüm oyun kurulumların için kullanılır.
+%d %% · %d / %d Mo|%%%d · %d / %d MB
+Télécharger (150 Mo)|İndir (150 MB)

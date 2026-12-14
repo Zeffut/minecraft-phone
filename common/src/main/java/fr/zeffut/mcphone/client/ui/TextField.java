@@ -20,6 +20,8 @@ public final class TextField {
     /** Appelé sur Entrée (une ligne) ou Ctrl+Entrée (plusieurs lignes). */
     public Consumer<String> onSubmit;
     public Runnable onChange;
+    /** Tout le texte est sélectionné (ex. adresse du navigateur) : la prochaine saisie le remplace. */
+    public boolean selected;
 
     public TextField(boolean multiline) { this.multiline = multiline; }
 
@@ -27,10 +29,17 @@ public final class TextField {
 
     public boolean focused() { return PhoneOS.get().focus == this; }
 
-    public void focus() { PhoneOS.get().focus = this; cursor = text.length(); }
+    public void focus() { PhoneOS.get().focus = this; cursor = text.length(); selected = false; }
 
     public boolean keyPressed(int key, int mods) {
         boolean ctrl = (mods & (InputConstants.MOD_CONTROL | InputConstants.MOD_SUPER)) != 0;
+        if (selected) {
+            switch (key) {
+                case InputConstants.KEY_BACKSPACE, InputConstants.KEY_DELETE -> { selected = false; text = ""; cursor = 0; changed(); return true; }
+                case InputConstants.KEY_LEFT, InputConstants.KEY_RIGHT, InputConstants.KEY_HOME, InputConstants.KEY_END -> selected = false;
+                default -> { }
+            }
+        }
         switch (key) {
             case InputConstants.KEY_BACKSPACE -> {
                 if (cursor > 0) {
@@ -79,6 +88,7 @@ public final class TextField {
 
     public void insert(String s) {
         if (s == null || s.isEmpty()) return;
+        if (selected) { selected = false; text = ""; cursor = 0; }
         if (!multiline) s = s.replace('\n', ' ');
         s = s.replace("\r", "").replace("\t", "  ");
         int room = maxLength - text.length();
@@ -111,6 +121,7 @@ public final class TextField {
             double shift = Math.max(0, cw - (w - 6));
             Shape old = g.getClip();
             g.clip(new Rectangle.Double(x, y - 2, w, h + 4));
+            if (selected && focused()) Ui.fill(g, Ui.alpha(Ui.ACCENT, 0.3), x - shift - 1, y - 1, fm.stringWidth(text) + 2, fm.getAscent() + 5, 2);
             Ui.text(g, text, x - shift, y + fm.getAscent(), f, color);
             if (blink) Ui.fill(g, Ui.ACCENT, x + cw - shift, y + 1, 1.5, fm.getAscent() + 2, 0);
             g.setClip(old);

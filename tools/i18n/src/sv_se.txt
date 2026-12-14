@@ -675,3 +675,18 @@ Le partage du son du PC n'est pas disponible sur Mac.|Att dela datorns ljud är 
 Impossible de capturer le son du PC.|Kunde inte fånga datorns ljud.
 Sur le PC · %s · son partagé|På datorn · %s · ljud delas
 En direct du PC de l'hôte · %s|Live från värdens dator · %s
+Recherche ou adresse|Sök eller ange webbplats
+Retiré des favoris|Borttagen från favoriter
+Ajouté aux favoris|Tillagd i favoriter
+Lien copié|Länken kopierad
+Impossible d'ouvrir la page|Det går inte att öppna sidan
+Vérifie l'adresse ou ta connexion à Internet.|Kontrollera adressen eller din internetanslutning.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|Webbläsaren finns ännu inte för det här systemet (endast 64-bitars Windows och Linux).
+Le moteur web n'a pas pu démarrer.|Webbmotorn kunde inte starta.
+Téléchargement du moteur web…|Laddar ner webbmotorn…
+Installation du moteur web…|Installerar webbmotorn…
+Démarrage du moteur web…|Startar webbmotorn…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|För att visa riktiga webbplatser använder telefonen Chromium, motorn i Google Chrome. Den laddas ner en enda gång (cirka 150 MB) och delas av alla dina spelinstanser.
+%d %% · %d / %d Mo|%d %% · %d / %d MB
+Télécharger (150 Mo)|Ladda ner (150 MB)

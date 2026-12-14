@@ -675,3 +675,18 @@ Le partage du son du PC n'est pas disponible sur Mac.|Das Teilen des PC-Tons ist
 Impossible de capturer le son du PC.|Der PC-Ton konnte nicht aufgenommen werden.
 Sur le PC · %s · son partagé|Auf dem PC · %s · Ton geteilt
 En direct du PC de l'hôte · %s|Live vom PC des Hosts · %s
+Recherche ou adresse|Suchen oder Website eingeben
+Retiré des favoris|Aus Favoriten entfernt
+Ajouté aux favoris|Zu Favoriten hinzugefügt
+Lien copié|Link kopiert
+Impossible d'ouvrir la page|Seite kann nicht geöffnet werden
+Vérifie l'adresse ou ta connexion à Internet.|Prüfe die Adresse oder deine Internetverbindung.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|Der Browser ist auf diesem System noch nicht verfügbar (nur 64‑Bit‑Windows und ‑Linux).
+Le moteur web n'a pas pu démarrer.|Die Web-Engine konnte nicht starten.
+Téléchargement du moteur web…|Web-Engine wird geladen…
+Installation du moteur web…|Web-Engine wird installiert…
+Démarrage du moteur web…|Web-Engine wird gestartet…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Um echte Websites anzuzeigen, nutzt das Handy Chromium, die Engine von Google Chrome. Sie wird nur einmal geladen (etwa 150 MB) und von allen deinen Spielinstanzen genutzt.
+%d %% · %d / %d Mo|%d %% · %d / %d MB
+Télécharger (150 Mo)|Laden (150 MB)
