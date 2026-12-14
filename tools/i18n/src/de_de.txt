@@ -675,3 +675,30 @@ Le partage du son du PC n'est pas disponible sur Mac.|Das Teilen des PC-Tons ist
 Impossible de capturer le son du PC.|Der PC-Ton konnte nicht aufgenommen werden.
 Sur le PC · %s · son partagé|Auf dem PC · %s · Ton geteilt
 En direct du PC de l'hôte · %s|Live vom PC des Hosts · %s
+Altitude : %s|Höhe: %s
+Aucun enregistrement|Keine Aufnahmen
+Boussole|Kompass
+Cap verrouillé : %d°|Kurs fixiert: %d°
+Champ magnétique instable|Instabiles Magnetfeld
+Dictaphone|Sprachmemos
+Droit devant · %s|Geradeaus · %s
+Enregistrement supprimé|Aufnahme gelöscht
+Enregistrement trop court|Aufnahme zu kurz
+Fichier introuvable|Datei nicht gefunden
+Inclinaison %d°|Neigung %d°
+La boussole ne marche qu'à la surface.|Der Kompass funktioniert nur an der Oberfläche.
+Max. %d min|Max. %d Min.
+Micro occupé par un appel|Mikro durch einen Anruf belegt
+Nouvel enregistrement|Neue Aufnahme
+Pile dans l'axe|Genau auf Kurs
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Tippe auf den roten Knopf, um deine Stimme, eine Idee oder die Umgebung aufzunehmen.
+Touche le cadran pour verrouiller le cap|Tippe auf die Skala, um den Kurs zu fixieren
+Écart : %s|Abweichung: %s
+N|N
+NE|NO
+E|O
+SE|SO
+S|S
+SO|SW
+O|W
+NO|NW

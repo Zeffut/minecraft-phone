@@ -687,3 +687,30 @@ Le partage du son du PC n'est pas disponible sur Mac.|Sdílení zvuku z PC není
 Impossible de capturer le son du PC.|Zvuk z PC se nepodařilo zachytit.
 Sur le PC · %s · son partagé|Na PC · %s · zvuk sdílen
 En direct du PC de l'hôte · %s|Živě z PC hostitele · %s
+Altitude : %s|Nadmořská výška: %s
+Aucun enregistrement|Žádné nahrávky
+Boussole|Kompas
+Cap verrouillé : %d°|Kurz uzamčen: %d°
+Champ magnétique instable|Nestabilní magnetické pole
+Dictaphone|Diktafon
+Droit devant · %s|Přímo vpředu · %s
+Enregistrement supprimé|Nahrávka smazána
+Enregistrement trop court|Nahrávka je příliš krátká
+Fichier introuvable|Soubor nenalezen
+Inclinaison %d°|Náklon %d°
+La boussole ne marche qu'à la surface.|Kompas funguje jen na povrchu.
+Max. %d min|Max. %d min
+Micro occupé par un appel|Mikrofon používá hovor
+Nouvel enregistrement|Nová nahrávka
+Pile dans l'axe|Přesně v ose
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Klepni na červené tlačítko a nahraj svůj hlas, nápad nebo zvuky kolem sebe.
+Touche le cadran pour verrouiller le cap|Klepni na ciferník pro uzamčení kurzu
+Écart : %s|Odchylka: %s
+N|S
+NE|SV
+E|V
+SE|JV
+S|J
+SO|JZ
+O|Z
+NO|SZ

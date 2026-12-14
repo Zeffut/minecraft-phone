@@ -35,6 +35,17 @@ public final class PhoneData {
     public Map<String, Long> hiddenThreads = new HashMap<>();
     /** Photos de messages déjà rangées dans la galerie (ids du relais) : on ne les y remet pas si elles en sont supprimées. */
     public Set<Long> galleryMedia = new HashSet<>();
+    /** Enregistrements du Dictaphone (le plus récent en premier) ; le son est dans config/mcphone/memos/<id>.mcv. */
+    public List<Memo> memos = new ArrayList<>();
+
+    public static final class Memo {
+        public long id;
+        public String name = "";
+        public long created;
+        public long ms;
+        /** Forme d'onde (0..1). */
+        public float[] bars = new float[0];
+    }
 
     public static final class CallLog {
         public String number;
@@ -150,6 +161,7 @@ public final class PhoneData {
         if (instance.favoritePhotos == null) instance.favoritePhotos = new ArrayList<>();
         if (instance.hiddenThreads == null) instance.hiddenThreads = new HashMap<>();
         if (instance.galleryMedia == null) instance.galleryMedia = new HashSet<>();
+        if (instance.memos == null) instance.memos = new ArrayList<>();
     }
 
     /** Marque les données comme modifiées ; elles sont écrites peu après (voir {@link #tick()}). */

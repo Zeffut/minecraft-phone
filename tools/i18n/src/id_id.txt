@@ -675,3 +675,30 @@ Le partage du son du PC n'est pas disponible sur Mac.|Berbagi suara PC tidak ter
 Impossible de capturer le son du PC.|Tidak dapat merekam suara PC.
 Sur le PC · %s · son partagé|Di PC · %s · suara dibagikan
 En direct du PC de l'hôte · %s|Langsung dari PC tuan rumah · %s
+Altitude : %s|Ketinggian: %s
+Aucun enregistrement|Belum ada rekaman
+Boussole|Kompas
+Cap verrouillé : %d°|Arah dikunci: %d°
+Champ magnétique instable|Medan magnet tidak stabil
+Dictaphone|Memo Suara
+Droit devant · %s|Lurus ke depan · %s
+Enregistrement supprimé|Rekaman dihapus
+Enregistrement trop court|Rekaman terlalu pendek
+Fichier introuvable|File tidak ditemukan
+Inclinaison %d°|Kemiringan %d°
+La boussole ne marche qu'à la surface.|Kompas hanya berfungsi di permukaan.
+Max. %d min|Maks. %d mnt
+Micro occupé par un appel|Mikrofon sedang dipakai panggilan
+Nouvel enregistrement|Rekaman Baru
+Pile dans l'axe|Tepat di sumbu
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Ketuk tombol merah untuk merekam suaramu, ide, atau suasana di sekitarmu.
+Touche le cadran pour verrouiller le cap|Ketuk piringan untuk mengunci arah
+Écart : %s|Selisih: %s
+N|U
+NE|TL
+E|T
+SE|TG
+S|S
+SO|BD
+O|B
+NO|BL

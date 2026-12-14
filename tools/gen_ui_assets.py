@@ -44,6 +44,8 @@ APPS = {
     'settings': ('gear', False, '#AEAEB2', '#636366', '#fff'),
     'calculator': ('calc', False, '#3A3A3C', '#1C1C1E', '#FF9F0A'),
     'weather': ('wea', True, '#4FB3FF', '#1C6FE8', '#fff'),
+    'voicememos': ('memo', False, '#3A3A3C', '#1C1C1E', '#FF453A'),
+    'compass': ('cmp', False, '#3A3A3C', '#1C1C1E', '#fff'),
 }
 
 
@@ -70,6 +72,10 @@ P['gal'] = 'M4.5 5h15a1 1 0 0 1 1 1v12a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1V6a1 1 0 0
 P['msg'] = 'M12 4.5c4.7 0 8.5 3 8.5 6.8S16.7 18 12 18c-.9 0-1.8-.1-2.6-.3L5 19.6l1.2-3.4C4.5 14.9 3.5 13.2 3.5 11.3 3.5 7.5 7.3 4.5 12 4.5z'
 P['ft'] = 'M3.5 8a1.5 1.5 0 0 1 1.5-1.5h8.5A1.5 1.5 0 0 1 15 8v8a1.5 1.5 0 0 1-1.5 1.5H5A1.5 1.5 0 0 1 3.5 16zM16 10.3l4.5-2.6v8.6L16 13.7z'
 P['mus'] = 'M9.5 17.5V6.2l9-1.7v11M9.5 17.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0zM18.5 15.5a2.5 2.5 0 1 1-5 0 2.5 2.5 0 0 1 5 0z'
+P['memo'] = 'M4 10.5v3M7 8v8M10 5v14M13 8.5v7M16 6.5v11M19 10v4'
+P['cmp'] = 'M12 20.5a8.5 8.5 0 1 0 0-17 8.5 8.5 0 0 0 0 17zM12 3.5v1.6M12 18.9v1.6M3.5 12h1.6M18.9 12h1.6'
+# Formes pleines ajoutées par-dessus le glyphe, avec leur propre couleur : aiguille rouge (nord) et blanche (sud).
+EXTRA = {'compass': [('M12 6.2l2.5 5.8h-5z', '#FF453A'), ('M12 17.8l2.5-5.8h-5z', '#F2F2F7')]}
 P['bank'] = 'M3.5 9.5L12 4.5l8.5 5zM5.5 11.5v6M9.8 11.5v6M14.2 11.5v6M18.5 11.5v6M3.5 20h17'
 
 # Pictogrammes de l'interface (viewBox 24, trait).
@@ -152,7 +158,7 @@ def squircle(size, n=5.0, steps=160):
     return 'M' + ' L'.join(pts) + 'Z'
 
 
-def svg_icon(d, filled, top, bottom, fg, size=192, dark=False):
+def svg_icon(d, filled, top, bottom, fg, size=192, dark=False, extra=None):
     """Icône d'app. Sombre (façon iOS 18) : fond presque noir, glyphe aux couleurs de l'app."""
     shape = squircle(size)
     s = size * 0.6 / 24
@@ -162,7 +168,7 @@ def svg_icon(d, filled, top, bottom, fg, size=192, dark=False):
         bg = ('<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3A3A3C"/>'
               '<stop offset="1" stop-color="#161618"/></linearGradient>'
               f'<linearGradient id="fg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/><stop offset="1" stop-color="{bottom}"/></linearGradient>')
-        ink = 'url(#fg)' if top.lower() not in ('#3a3a3c', '#e5e5ea', '#d1d1d6', '#aeaeb2') else ('#FF9F0A' if fg == '#FF9F0A' else '#E5E5EA')
+        ink = 'url(#fg)' if top.lower() not in ('#3a3a3c', '#e5e5ea', '#d1d1d6', '#aeaeb2') else (fg if fg in ('#FF9F0A', '#FF453A') else '#E5E5EA')
     else:
         bg = (f'<linearGradient id="bg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{top}"/>'
               f'<stop offset="1" stop-color="{bottom}"/></linearGradient>')
@@ -170,8 +176,9 @@ def svg_icon(d, filled, top, bottom, fg, size=192, dark=False):
     gloss = ('<linearGradient id="gl" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity="0.28"/>'
              '<stop offset="0.5" stop-color="#fff" stop-opacity="0.04"/><stop offset="1" stop-color="#000" stop-opacity="0.06"/></linearGradient>')
     fill = ink if filled else 'none'
+    extra = ''.join(f'<path d="{ed}" fill="{ec}" stroke="{ec}" stroke-width="0.6" stroke-linejoin="round"/>' for ed, ec in (extra or []))
     glyph = (f'<g transform="translate({off},{off}) scale({s})"><path d="{d}" fill="{fill}" fill-rule="evenodd" stroke="{ink}" '
-             f'stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"/></g>')
+             f'stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"/>{extra}</g>')
     shadow = (f'<g transform="translate({off},{off + size * 0.012}) scale({s})" opacity="0.18"><path d="{d}" fill="{"#000" if filled else "none"}" '
               f'fill-rule="evenodd" stroke="#000" stroke-width="{sw}" stroke-linecap="round" stroke-linejoin="round"/></g>') if not dark else ''
     rim = f'<path d="{shape}" fill="none" stroke="#fff" stroke-opacity="{0.10 if dark else 0.18}" stroke-width="{size * 0.012}"/>'
@@ -247,9 +254,16 @@ def save(img, *parts):
     img.save(path, optimize=True)
 
 
+import sys
+ONLY = set(sys.argv[1:])  # ex. : python3 tools/gen_ui_assets.py compass voicememos (ces icônes seulement)
 for app, (ic, filled, top, bottom, fg) in APPS.items():
-    save(png(svg_icon(P[ic], filled, top, bottom, fg), 192, 192, 3), 'icons', app + '.png')
-    save(png(svg_icon(P[ic], filled, top, bottom, fg, dark=True), 192, 192, 3), 'icons', 'dark', app + '.png')
+    if ONLY and app not in ONLY:
+        continue
+    save(png(svg_icon(P[ic], filled, top, bottom, fg, extra=EXTRA.get(app)), 192, 192, 3), 'icons', app + '.png')
+    save(png(svg_icon(P[ic], filled, top, bottom, fg, dark=True, extra=EXTRA.get(app)), 192, 192, 3), 'icons', 'dark', app + '.png')
+if ONLY:
+    print('ok', sorted(ONLY))
+    sys.exit(0)
 for name, d in G.items():
     save(png(svg_glyph(d, filled=name in FILLED), 64, 64), 'glyphs', name + '.png')
 for i, body in enumerate(WALLS):

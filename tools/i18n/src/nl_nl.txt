@@ -675,3 +675,30 @@ Le partage du son du PC n'est pas disponible sur Mac.|Pc-geluid delen is niet be
 Impossible de capturer le son du PC.|Kan het geluid van de pc niet opnemen.
 Sur le PC · %s · son partagé|Op de pc · %s · geluid gedeeld
 En direct du PC de l'hôte · %s|Live van de pc van de host · %s
+Altitude : %s|Hoogte: %s
+Aucun enregistrement|Geen opnames
+Boussole|Kompas
+Cap verrouillé : %d°|Koers vergrendeld: %d°
+Champ magnétique instable|Instabiel magnetisch veld
+Dictaphone|Dictafoon
+Droit devant · %s|Recht vooruit · %s
+Enregistrement supprimé|Opname verwijderd
+Enregistrement trop court|Opname te kort
+Fichier introuvable|Bestand niet gevonden
+Inclinaison %d°|Helling %d°
+La boussole ne marche qu'à la surface.|Het kompas werkt alleen aan de oppervlakte.
+Max. %d min|Max. %d min
+Micro occupé par un appel|Microfoon in gebruik door een gesprek
+Nouvel enregistrement|Nieuwe opname
+Pile dans l'axe|Precies op koers
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Tik op de rode knop om je stem, een idee of de geluiden om je heen op te nemen.
+Touche le cadran pour verrouiller le cap|Tik op de wijzerplaat om de koers te vergrendelen
+Écart : %s|Afwijking: %s
+N|N
+NE|NO
+E|O
+SE|ZO
+S|Z
+SO|ZW
+O|W
+NO|NW

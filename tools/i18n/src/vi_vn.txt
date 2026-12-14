@@ -675,3 +675,30 @@ Le partage du son du PC n'est pas disponible sur Mac.|Chia sẻ âm thanh PC kh�
 Impossible de capturer le son du PC.|Không thể ghi âm thanh của PC.
 Sur le PC · %s · son partagé|Trên PC · %s · đang chia sẻ âm thanh
 En direct du PC de l'hôte · %s|Trực tiếp từ PC của chủ phòng · %s
+Altitude : %s|Độ cao: %s
+Aucun enregistrement|Chưa có bản ghi
+Boussole|La bàn
+Cap verrouillé : %d°|Đã khóa hướng: %d°
+Champ magnétique instable|Từ trường không ổn định
+Dictaphone|Ghi âm
+Droit devant · %s|Ngay phía trước · %s
+Enregistrement supprimé|Đã xóa bản ghi
+Enregistrement trop court|Bản ghi quá ngắn
+Fichier introuvable|Không tìm thấy tệp
+Inclinaison %d°|Độ nghiêng %d°
+La boussole ne marche qu'à la surface.|La bàn chỉ hoạt động trên mặt đất.
+Max. %d min|Tối đa %d phút
+Micro occupé par un appel|Micrô đang được cuộc gọi sử dụng
+Nouvel enregistrement|Bản ghi mới
+Pile dans l'axe|Đúng trục
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Chạm nút đỏ để ghi lại giọng nói, một ý tưởng hoặc âm thanh xung quanh bạn.
+Touche le cadran pour verrouiller le cap|Chạm vào mặt la bàn để khóa hướng
+Écart : %s|Lệch: %s
+N|B
+NE|ĐB
+E|Đ
+SE|ĐN
+S|N
+SO|TN
+O|T
+NO|TB

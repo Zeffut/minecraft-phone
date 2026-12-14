@@ -675,3 +675,30 @@ Le partage du son du PC n'est pas disponible sur Mac.|Mac 上无法共享电脑�
 Impossible de capturer le son du PC.|无法捕获电脑声音。
 Sur le PC · %s · son partagé|在电脑上 · %s · 声音共享中
 En direct du PC de l'hôte · %s|来自主持人电脑的直播 · %s
+Altitude : %s|海拔：%s
+Aucun enregistrement|没有录音
+Boussole|指南针
+Cap verrouillé : %d°|已锁定方向：%d°
+Champ magnétique instable|磁场不稳定
+Dictaphone|语音备忘录
+Droit devant · %s|正前方 · %s
+Enregistrement supprimé|录音已删除
+Enregistrement trop court|录音太短
+Fichier introuvable|找不到文件
+Inclinaison %d°|倾斜 %d°
+La boussole ne marche qu'à la surface.|指南针只在地表有效。
+Max. %d min|最长 %d 分钟
+Micro occupé par un appel|麦克风正被通话占用
+Nouvel enregistrement|新录音
+Pile dans l'axe|正对方向
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|轻点红色按钮，录下你的声音、灵感或周围的环境声。
+Touche le cadran pour verrouiller le cap|轻点表盘以锁定方向
+Écart : %s|偏差：%s
+N|北
+NE|东北
+E|东
+SE|东南
+S|南
+SO|西南
+O|西
+NO|西北

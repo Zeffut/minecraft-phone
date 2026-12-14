@@ -675,3 +675,30 @@ Le partage du son du PC n'est pas disponible sur Mac.|PC audio sharing isn't ava
 Impossible de capturer le son du PC.|Couldn't capture the PC's audio.
 Sur le PC · %s · son partagé|On the PC · %s · audio shared
 En direct du PC de l'hôte · %s|Live from the host's PC · %s
+Altitude : %s|Elevation: %s
+Aucun enregistrement|No recordings
+Boussole|Compass
+Cap verrouillé : %d°|Heading locked: %d°
+Champ magnétique instable|Unstable magnetic field
+Dictaphone|Voice Memos
+Droit devant · %s|Straight ahead · %s
+Enregistrement supprimé|Recording deleted
+Enregistrement trop court|Recording too short
+Fichier introuvable|File not found
+Inclinaison %d°|Tilt %d°
+La boussole ne marche qu'à la surface.|The compass only works on the surface.
+Max. %d min|Max. %d min
+Micro occupé par un appel|Mic in use by a call
+Nouvel enregistrement|New Recording
+Pile dans l'axe|Dead on course
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Tap the red button to record your voice, an idea or the sounds around you.
+Touche le cadran pour verrouiller le cap|Tap the dial to lock the heading
+Écart : %s|Off by: %s
+N|N
+NE|NE
+E|E
+SE|SE
+S|S
+SO|SW
+O|W
+NO|NW

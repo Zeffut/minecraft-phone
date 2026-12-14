@@ -9,6 +9,7 @@
       "fr.zeffut.mcphone.test.PhoneOnlineTest",
       "fr.zeffut.mcphone.test.PhoneMessagesTest",
       "fr.zeffut.mcphone.test.PhoneUxTest",
+      "fr.zeffut.mcphone.test.PhoneToolsTest",
       "fr.zeffut.mcphone.test.PhoneUpdateTest",
       "fr.zeffut.mcphone.test.PhoneFriendsTest",
       "fr.zeffut.mcphone.test.PhoneMusicTest",

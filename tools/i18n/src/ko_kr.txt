@@ -675,3 +675,30 @@ Le partage du son du PC n'est pas disponible sur Mac.|Mac에서는 PC 소리 공
 Impossible de capturer le son du PC.|PC 소리를 캡처할 수 없습니다.
 Sur le PC · %s · son partagé|PC에서 재생 · %s · 소리 공유 중
 En direct du PC de l'hôte · %s|호스트 PC에서 실시간 · %s
+Altitude : %s|고도: %s
+Aucun enregistrement|녹음 없음
+Boussole|나침반
+Cap verrouillé : %d°|방향 고정: %d°
+Champ magnétique instable|불안정한 자기장
+Dictaphone|음성 메모
+Droit devant · %s|바로 앞 · %s
+Enregistrement supprimé|녹음이 삭제됨
+Enregistrement trop court|녹음이 너무 짧습니다
+Fichier introuvable|파일을 찾을 수 없음
+Inclinaison %d°|기울기 %d°
+La boussole ne marche qu'à la surface.|나침반은 지상에서만 작동합니다.
+Max. %d min|최대 %d분
+Micro occupé par un appel|통화 중이라 마이크를 쓸 수 없습니다
+Nouvel enregistrement|새로운 녹음
+Pile dans l'axe|정확히 정면
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|빨간 버튼을 눌러 목소리, 아이디어 또는 주변 소리를 녹음하세요.
+Touche le cadran pour verrouiller le cap|다이얼을 눌러 방향을 고정하세요
+Écart : %s|편차: %s
+N|북
+NE|북동
+E|동
+SE|남동
+S|남
+SO|남서
+O|서
+NO|북서

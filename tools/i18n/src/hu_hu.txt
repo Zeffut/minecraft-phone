@@ -675,3 +675,30 @@ Le partage du son du PC n'est pas disponible sur Mac.|A PC hangjának megosztás
 Impossible de capturer le son du PC.|Nem sikerült rögzíteni a PC hangját.
 Sur le PC · %s · son partagé|A PC-n · %s · hang megosztva
 En direct du PC de l'hôte · %s|Élőben a házigazda PC-jéről · %s
+Altitude : %s|Magasság: %s
+Aucun enregistrement|Nincs felvétel
+Boussole|Iránytű
+Cap verrouillé : %d°|Irány rögzítve: %d°
+Champ magnétique instable|Instabil mágneses mező
+Dictaphone|Diktafon
+Droit devant · %s|Egyenesen előre · %s
+Enregistrement supprimé|Felvétel törölve
+Enregistrement trop court|Túl rövid felvétel
+Fichier introuvable|A fájl nem található
+Inclinaison %d°|Dőlés %d°
+La boussole ne marche qu'à la surface.|Az iránytű csak a felszínen működik.
+Max. %d min|Max. %d perc
+Micro occupé par un appel|A mikrofont egy hívás használja
+Nouvel enregistrement|Új felvétel
+Pile dans l'axe|Pontosan tengelyben
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Koppints a piros gombra, és vedd fel a hangod, egy ötletet vagy a környezet hangjait.
+Touche le cadran pour verrouiller le cap|Koppints a számlapra az irány rögzítéséhez
+Écart : %s|Eltérés: %s
+N|É
+NE|ÉK
+E|K
+SE|DK
+S|D
+SO|DNy
+O|Ny
+NO|ÉNy

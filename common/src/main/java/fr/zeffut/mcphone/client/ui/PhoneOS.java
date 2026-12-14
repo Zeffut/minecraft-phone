@@ -42,7 +42,7 @@ public final class PhoneOS {
     private final Map<String, App> byId = new HashMap<>();
     private final List<String> dock = List.of("phone", "messages", "camera", "music");
     private static final List<String> DEFAULT_GRID = List.of("facetime", "contacts", "gallery", "bank", "gps", "notes", "weather",
-            "calculator", "settings");
+            "calculator", "voicememos", "compass", "settings");
     private final List<String> grid = new ArrayList<>(DEFAULT_GRID);
     private final Map<String, Integer> badges = new HashMap<>();
     private final Map<String, Rectangle2D> iconRects = new HashMap<>();
@@ -148,12 +148,23 @@ public final class PhoneOS {
         register(new NotesApp());
         register(new WeatherApp());
         register(new CalculatorApp());
+        register(new VoiceMemosApp());
+        register(new CompassApp());
         register(new SettingsApp());
         List<String> saved = PhoneData.get().settings.homeOrder;
         if (saved != null) { saved = new ArrayList<>(saved); saved.remove("social"); } // Blocstagram supprimé (0.14.1)
-        if (saved != null && saved.size() == DEFAULT_GRID.size() && new HashSet<>(saved).equals(new HashSet<>(DEFAULT_GRID))) {
-            grid.clear();
-            grid.addAll(saved);
+        if (saved != null) {
+            // Ordre choisi par le joueur ; les apps arrivées depuis (Dictaphone, Boussole…) se rangent avant Réglages.
+            saved.retainAll(DEFAULT_GRID);
+            if (new HashSet<>(saved).size() == saved.size() && !saved.isEmpty()) {
+                for (String id : DEFAULT_GRID) {
+                    if (saved.contains(id)) continue;
+                    int at = saved.indexOf("settings");
+                    saved.add(at < 0 ? saved.size() : at, id);
+                }
+                grid.clear();
+                grid.addAll(saved);
+            }
         }
     }
 

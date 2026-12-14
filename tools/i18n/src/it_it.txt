@@ -675,3 +675,30 @@ Le partage du son du PC n'est pas disponible sur Mac.|La condivisione dell'audio
 Impossible de capturer le son du PC.|Impossibile catturare l'audio del PC.
 Sur le PC · %s · son partagé|Sul PC · %s · audio condiviso
 En direct du PC de l'hôte · %s|In diretta dal PC dell'host · %s
+Altitude : %s|Altitudine: %s
+Aucun enregistrement|Nessuna registrazione
+Boussole|Bussola
+Cap verrouillé : %d°|Rotta bloccata: %d°
+Champ magnétique instable|Campo magnetico instabile
+Dictaphone|Memo vocali
+Droit devant · %s|Dritto davanti · %s
+Enregistrement supprimé|Registrazione eliminata
+Enregistrement trop court|Registrazione troppo breve
+Fichier introuvable|File non trovato
+Inclinaison %d°|Inclinazione %d°
+La boussole ne marche qu'à la surface.|La bussola funziona solo in superficie.
+Max. %d min|Max %d min
+Micro occupé par un appel|Microfono occupato da una chiamata
+Nouvel enregistrement|Nuova registrazione
+Pile dans l'axe|Perfettamente in asse
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Tocca il pulsante rosso per registrare la tua voce, un'idea o i suoni intorno a te.
+Touche le cadran pour verrouiller le cap|Tocca il quadrante per bloccare la rotta
+Écart : %s|Scarto: %s
+N|N
+NE|NE
+E|E
+SE|SE
+S|S
+SO|SO
+O|O
+NO|NO

@@ -675,3 +675,30 @@ Le partage du son du PC n'est pas disponible sur Mac.|Att dela datorns ljud är 
 Impossible de capturer le son du PC.|Kunde inte fånga datorns ljud.
 Sur le PC · %s · son partagé|På datorn · %s · ljud delas
 En direct du PC de l'hôte · %s|Live från värdens dator · %s
+Altitude : %s|Höjd: %s
+Aucun enregistrement|Inga inspelningar
+Boussole|Kompass
+Cap verrouillé : %d°|Kurs låst: %d°
+Champ magnétique instable|Instabilt magnetfält
+Dictaphone|Röstmemon
+Droit devant · %s|Rakt fram · %s
+Enregistrement supprimé|Inspelningen raderades
+Enregistrement trop court|Inspelningen är för kort
+Fichier introuvable|Filen hittades inte
+Inclinaison %d°|Lutning %d°
+La boussole ne marche qu'à la surface.|Kompassen fungerar bara på ytan.
+Max. %d min|Max %d min
+Micro occupé par un appel|Mikrofonen används av ett samtal
+Nouvel enregistrement|Ny inspelning
+Pile dans l'axe|Mitt i kursen
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Tryck på den röda knappen för att spela in din röst, en idé eller ljuden omkring dig.
+Touche le cadran pour verrouiller le cap|Tryck på urtavlan för att låsa kursen
+Écart : %s|Avvikelse: %s
+N|N
+NE|NO
+E|O
+SE|SO
+S|S
+SO|SV
+O|V
+NO|NV
