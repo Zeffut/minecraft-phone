@@ -690,3 +690,30 @@ Démarrage du moteur web…|Memulai mesin web…
 Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Untuk menampilkan situs sungguhan, ponsel memakai Chromium, mesin Google Chrome. Diunduh sekali saja (sekitar 150 MB) dan dipakai semua instans game-mu.
 %d %% · %d / %d Mo|%d %% · %d / %d MB
 Télécharger (150 Mo)|Unduh (150 MB)
+Altitude : %s|Ketinggian: %s
+Aucun enregistrement|Belum ada rekaman
+Boussole|Kompas
+Cap verrouillé : %d°|Arah dikunci: %d°
+Champ magnétique instable|Medan magnet tidak stabil
+Dictaphone|Memo Suara
+Droit devant · %s|Lurus ke depan · %s
+Enregistrement supprimé|Rekaman dihapus
+Enregistrement trop court|Rekaman terlalu pendek
+Fichier introuvable|File tidak ditemukan
+Inclinaison %d°|Kemiringan %d°
+La boussole ne marche qu'à la surface.|Kompas hanya berfungsi di permukaan.
+Max. %d min|Maks. %d mnt
+Micro occupé par un appel|Mikrofon sedang dipakai panggilan
+Nouvel enregistrement|Rekaman Baru
+Pile dans l'axe|Tepat di sumbu
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Ketuk tombol merah untuk merekam suaramu, ide, atau suasana di sekitarmu.
+Touche le cadran pour verrouiller le cap|Ketuk piringan untuk mengunci arah
+Écart : %s|Selisih: %s
+N|U
+NE|TL
+E|T
+SE|TG
+S|S
+SO|BD
+O|B
+NO|BL

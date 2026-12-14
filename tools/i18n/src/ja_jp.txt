@@ -690,3 +690,30 @@ Démarrage du moteur web…|Webエンジンを起動中…
 Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|本物のWebサイトを表示するため、スマホは Google Chrome のエンジン Chromium を使います。ダウンロードは一度だけ（約150 MB）で、すべてのゲームインスタンスで共有されます。
 %d %% · %d / %d Mo|%d %% · %d / %d MB
 Télécharger (150 Mo)|ダウンロード（150 MB）
+Altitude : %s|標高：%s
+Aucun enregistrement|録音はありません
+Boussole|コンパス
+Cap verrouillé : %d°|方位をロック：%d°
+Champ magnétique instable|磁場が不安定です
+Dictaphone|ボイスメモ
+Droit devant · %s|正面 · %s
+Enregistrement supprimé|録音を削除しました
+Enregistrement trop court|録音が短すぎます
+Fichier introuvable|ファイルが見つかりません
+Inclinaison %d°|傾き %d°
+La boussole ne marche qu'à la surface.|コンパスは地上でしか使えません。
+Max. %d min|最大 %d 分
+Micro occupé par un appel|マイクは通話で使用中です
+Nouvel enregistrement|新規録音
+Pile dans l'axe|ぴったり正面
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|赤いボタンをタップして、声やアイデア、周りの音を録音しよう。
+Touche le cadran pour verrouiller le cap|文字盤をタップして方位をロック
+Écart : %s|ずれ：%s
+N|北
+NE|北東
+E|東
+SE|南東
+S|南
+SO|南西
+O|西
+NO|北西

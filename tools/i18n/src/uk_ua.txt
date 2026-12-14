@@ -712,3 +712,30 @@ Démarrage du moteur web…|Запуск веб-рушія…
 Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Щоб показувати справжні сайти, телефон використовує Chromium — рушій Google Chrome. Він завантажується лише раз (близько 150 МБ) і працює в усіх твоїх збірках гри.
 %d %% · %d / %d Mo|%d %% · %d / %d МБ
 Télécharger (150 Mo)|Завантажити (150 МБ)
+Altitude : %s|Висота: %s
+Aucun enregistrement|Немає записів
+Boussole|Компас
+Cap verrouillé : %d°|Курс зафіксовано: %d°
+Champ magnétique instable|Нестабільне магнітне поле
+Dictaphone|Диктофон
+Droit devant · %s|Прямо попереду · %s
+Enregistrement supprimé|Запис видалено
+Enregistrement trop court|Запис надто короткий
+Fichier introuvable|Файл не знайдено
+Inclinaison %d°|Нахил %d°
+La boussole ne marche qu'à la surface.|Компас працює лише на поверхні.
+Max. %d min|Макс. %d хв
+Micro occupé par un appel|Мікрофон зайнятий дзвінком
+Nouvel enregistrement|Новий запис
+Pile dans l'axe|Точно по осі
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Торкнися червоної кнопки, щоб записати свій голос, ідею чи звуки довкола.
+Touche le cadran pour verrouiller le cap|Торкнися циферблата, щоб зафіксувати курс
+Écart : %s|Відхилення: %s
+N|Пн
+NE|ПнСх
+E|Сх
+SE|ПдСх
+S|Пд
+SO|ПдЗх
+O|Зх
+NO|ПнЗх
