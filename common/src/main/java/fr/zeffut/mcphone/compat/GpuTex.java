@@ -75,17 +75,53 @@ public final class GpuTex {
         //#endif
     }
 
+    /** Tampon de conversion partagé par toutes les textures (une conversion à la fois). */
+    private static int[] scratch = new int[0];
+    /** uploadArgbIfChanged : les pixels en mémoire native sont ceux de la dernière image envoyée, à telle date. */
+    private boolean sent;
+    private long sentAt;
+
     /** Copie une image ARGB (BufferedImage TYPE_INT_ARGB/RGB) dans les pixels puis l'envoie à la carte graphique. */
     public void uploadArgb(int[] src, boolean opaque) {
-        long ptr = pixels();
-        int n = Math.min(src.length, width * height);
+        copy(src, opaque, false);
+    }
+
+    /**
+     * Comme {@link #uploadArgb}, mais n'envoie rien si l'image est identique à la dernière envoyée (écran immobile) ;
+     * la renvoie quand même au moins une fois par seconde, par sécurité. Retourne false si l'image n'a pas changé.
+     */
+    public boolean uploadArgbIfChanged(int[] src, boolean opaque) {
+        return copy(src, opaque, true);
+    }
+
+    private boolean copy(int[] src, boolean opaque, boolean skipSame) {
+        long now = System.nanoTime();
+        boolean changed = true;
+        synchronized (GpuTex.class) {
+            int n = Math.min(src.length, width * height);
+            if (scratch.length < n) scratch = new int[n];
+            convert(src, scratch, n, opaque);
+            java.nio.IntBuffer dst = org.lwjgl.system.MemoryUtil.memIntBuffer(pixels(), n);
+            if (skipSame && sent && dst.mismatch(java.nio.IntBuffer.wrap(scratch, 0, n)) < 0) {
+                changed = false;
+                if (now - sentAt < 1_000_000_000L) return false;
+            } else {
+                dst.put(0, scratch, 0, n);
+            }
+        }
+        upload();
+        sent = true;
+        sentAt = now;
+        return changed;
+    }
+
+    /** ARGB -> octets R, G, B, A en mémoire (entier natif petit-boutiste 0xAABBGGRR). Boucle simple : vectorisée par la JVM. */
+    private static void convert(int[] src, int[] out, int n, boolean opaque) {
         int a = opaque ? 0xFF000000 : 0;
         for (int i = 0; i < n; i++) {
             int p = src[i] | a;
-            // ARGB -> octets R, G, B, A en mémoire
-            org.lwjgl.system.MemoryUtil.memPutInt(ptr + i * 4L, (p & 0xFF00FF00) | ((p >> 16) & 0xFF) | ((p & 0xFF) << 16));
+            out[i] = (p & 0xFF00FF00) | ((p >> 16) & 0xFF) | ((p & 0xFF) << 16);
         }
-        upload();
     }
 
     /** Libère la texture (thread de rendu). */

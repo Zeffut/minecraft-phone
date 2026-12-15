@@ -42,6 +42,7 @@ public final class PhoneOverlay {
     private static final List<Supplier<Item>> SOURCES = new CopyOnWriteArrayList<>();
     private static final Identifier ID = PhoneMod.id("overlay");
     private static fr.zeffut.mcphone.compat.GpuTex tex;
+    private static BufferedImage canvas;
     private static long lastDraw;
     private static int texW, texH;
     // Position (en px GUI) et taille courantes
@@ -111,7 +112,11 @@ public final class PhoneOverlay {
     }
 
     private static void draw(Kind k, int w, int h, int scale) {
-        BufferedImage img = new BufferedImage(w * scale, h * scale, BufferedImage.TYPE_INT_ARGB);
+        // Image réutilisée d'un dessin à l'autre (même taille), effacée avant chaque dessin.
+        BufferedImage img = canvas;
+        if (img == null || img.getWidth() != w * scale || img.getHeight() != h * scale)
+            canvas = img = new BufferedImage(w * scale, h * scale, BufferedImage.TYPE_INT_ARGB);
+        else java.util.Arrays.fill(((DataBufferInt) img.getRaster().getDataBuffer()).getData(), 0);
         Graphics2D g = img.createGraphics();
         g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
@@ -224,7 +229,7 @@ public final class PhoneOverlay {
             texH = img.getHeight();
             tex = new fr.zeffut.mcphone.compat.GpuTex(ID, texW, texH);
         }
-        tex.uploadArgb(((DataBufferInt) img.getRaster().getDataBuffer()).getData(), false);
+        tex.uploadArgbIfChanged(((DataBufferInt) img.getRaster().getDataBuffer()).getData(), false);
     }
 
     // ---- Souris (chat ouvert) -----------------------------------------------------------------------

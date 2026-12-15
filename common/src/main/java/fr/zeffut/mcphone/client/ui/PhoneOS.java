@@ -35,6 +35,8 @@ public final class PhoneOS {
     public static final Identifier TEXTURE_ID = PhoneMod.id("dynamic/phone_screen");
     /** Rayon des coins de l'écran (points). */
     public static final double CORNER = 40;
+    /** Découpe de l'écran (coins arrondis), en points. */
+    private static final Shape SCREEN_CLIP = new RoundRectangle2D.Double(0, 0, Ui.W, Ui.H, CORNER * 2, CORNER * 2);
 
     private static PhoneOS instance;
 
@@ -90,6 +92,8 @@ public final class PhoneOS {
 
     private BufferedImage image;
     private fr.zeffut.mcphone.compat.GpuTex texture;
+    /** Nombre d'images de l'écran identiques à la précédente d'affilée (0 dès que l'écran change ou qu'on le touche). */
+    private int sameFrames;
     private long lastRender;
     private final long start = System.nanoTime();
     private double lastTime;
@@ -324,6 +328,7 @@ public final class PhoneOS {
     // ---- Entrées --------------------------------------------------------------------------------
 
     public void pointerMove(double x, double y) {
+        sameFrames = 0;
         ctx.mouseX = x; ctx.mouseY = y;
         homeCtx.mouseX = x; homeCtx.mouseY = y;
         double t = time();
@@ -387,9 +392,10 @@ public final class PhoneOS {
         gesture = Gesture.NONE;
     }
 
-    public void pointerLeave() { ctx.mouseX = Double.NaN; ctx.mouseY = Double.NaN; homeCtx.mouseX = Double.NaN; homeCtx.mouseY = Double.NaN; }
+    public void pointerLeave() { sameFrames = 0; ctx.mouseX = Double.NaN; ctx.mouseY = Double.NaN; homeCtx.mouseX = Double.NaN; homeCtx.mouseY = Double.NaN; }
 
     public void pointerDown(double x, double y) {
+        sameFrames = 0;
         down = true;
         longFired = false;
         downX = lastX = x; downY = lastY = y;
@@ -411,6 +417,7 @@ public final class PhoneOS {
     }
 
     public void pointerUp(double x, double y) {
+        sameFrames = 0;
         if (!down) return;
         down = false;
         Gesture g = gesture;
@@ -531,12 +538,14 @@ public final class PhoneOS {
     }
 
     public void scroll(double amount) {
+        sameFrames = 0;
         if (switcherTarget > 0) { switcherPos = Math.max(0, Math.min(Math.max(0, recents.size() - 1), Math.round(switcherPos - Math.signum(amount)))); return; }
         if (current != null) current.onScroll(-amount * 40);
         else if (amount != 0 && notifTarget == 0 && ctrlTarget == 0) page = Math.max(0, Math.min(2, page + (amount < 0 ? 1 : -1)));
     }
 
     public boolean keyPressed(int key, int mods) {
+        sameFrames = 0;
         if (callShown) {
             fr.zeffut.mcphone.client.net.Calls c = fr.zeffut.mcphone.client.net.Calls.get();
             if (key == InputConstants.KEY_RETURN && c.state() == fr.zeffut.mcphone.client.net.Calls.State.INCOMING) { c.answer(); return true; }
@@ -553,6 +562,7 @@ public final class PhoneOS {
     public boolean typing() { return focus != null || current != null && current.typing(); }
 
     public boolean charTyped(char c) {
+        sameFrames = 0;
         if (focus != null) return focus.charTyped(c);
         if (current != null) return current.charTyped(c);
         return false;
@@ -596,6 +606,9 @@ public final class PhoneOS {
         fr.zeffut.mcphone.client.VideoTextures.flush();
         try { fr.zeffut.mcphone.client.web.WebView.flushAll(); } catch (Throwable ignored) { } // sans le moteur web : rien à faire
         long interval = animating && PhoneState.isFocused() ? 16_000_000L : live ? 33_000_000L : PhoneState.isFocused() ? 33_000_000L : 66_000_000L;
+        // Écran immobile (les dernières images étaient identiques) : on le redessine deux fois moins souvent.
+        // Un changement s'affiche au plus une image plus tard, puis la cadence normale reprend aussitôt.
+        if (!animating && sameFrames >= 2) interval *= 2;
         if (now - lastRender < interval) return;
         lastRender = now;
         renderNow();
@@ -690,27 +703,28 @@ public final class PhoneOS {
         // Doigt immobile sur la barre d'accueil après l'avoir remontée : on « arme » le multitâche.
         if (gesture == Gesture.HOME_BAR && !barArmed && barDY > 55 && t - Math.max(lastMoveT, barStillSince) > 0.22) { barArmed = true; haptic(); }
 
+        boolean card = current != null && gesture == Gesture.HOME_BAR || current != null && barDY > 0.5;
+        // L'accueil n'est dessiné que s'il peut se voir : une app ouverte en plein écran, opaque et immobile
+        // le recouvre entièrement (même découpe aux coins arrondis), le dessiner serait du travail perdu.
+        boolean drawHome = !appCoversHome(card);
         Graphics2D g = image.createGraphics();
         try {
-            g.setComposite(AlphaComposite.Src);
-            g.setColor(new Color(0, 0, 0, 0));
-            g.fillRect(0, 0, image.getWidth(), image.getHeight());
-            g.setComposite(AlphaComposite.SrcOver);
-            g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
-            g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
-            g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
-            g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
-            g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
-            g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
-            g.scale(SCALE, SCALE);
-            g.clip(new RoundRectangle2D.Double(0, 0, Ui.W, Ui.H, CORNER * 2, CORNER * 2));
+            int[] wall = drawHome ? wallpaperLayer() : null;
+            if (wall != null) {
+                // Effacement + fond d'écran en une copie : l'image du fond déjà dessinée (et découpée) est recopiée.
+                int[] px = ((DataBufferInt) image.getRaster().getDataBuffer()).getData();
+                System.arraycopy(wall, 0, px, 0, px.length);
+                setup(g, false);
+            } else {
+                setup(g, true);
+            }
 
             homeCtx.begin(g);
-            renderHome(g, homeCtx);
+            if (drawHome) renderHome(g, homeCtx, wall == null);
 
             App shown = current != null ? current : closing;
             boolean light;
-            if (current != null && gesture == Gesture.HOME_BAR || current != null && barDY > 0.5) {
+            if (card) {
                 renderAppCard(g, current);
                 ctx.begin(g);
                 light = Wallpapers.isDark();
@@ -757,8 +771,54 @@ public final class PhoneOS {
         }
         // Les images dessinées sous l'écran (vidéo, viseur) sont découpées selon les coins arrondis par
         // PhoneRenderer.roundedStrips : les coins restent transparents, comme sur l'accueil.
-        texture.uploadArgb(((DataBufferInt) image.getRaster().getDataBuffer()).getData(), false);
+        boolean changed = texture.uploadArgbIfChanged(((DataBufferInt) image.getRaster().getDataBuffer()).getData(), false);
+        sameFrames = changed ? 0 : sameFrames + 1;
         holes = nextHoles;
+    }
+
+    /** Prépare le dessin de l'écran : effacement (si demandé), qualité, échelle et coins arrondis. */
+    private static void setup(Graphics2D g, boolean clear) {
+        if (clear) {
+            g.setComposite(AlphaComposite.Src);
+            g.setColor(new Color(0, 0, 0, 0));
+            g.fillRect(0, 0, Ui.W * SCALE, Ui.H * SCALE);
+            g.setComposite(AlphaComposite.SrcOver);
+        }
+        g.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+        g.setRenderingHint(RenderingHints.KEY_FRACTIONALMETRICS, RenderingHints.VALUE_FRACTIONALMETRICS_ON);
+        g.setRenderingHint(RenderingHints.KEY_INTERPOLATION, RenderingHints.VALUE_INTERPOLATION_BILINEAR);
+        g.setRenderingHint(RenderingHints.KEY_RENDERING, RenderingHints.VALUE_RENDER_QUALITY);
+        g.setRenderingHint(RenderingHints.KEY_STROKE_CONTROL, RenderingHints.VALUE_STROKE_PURE);
+        g.scale(SCALE, SCALE);
+        g.clip(SCREEN_CLIP);
+    }
+
+    /** Fond d'écran de l'accueil déjà dessiné sur une image effacée, comme au début de chaque image de l'écran. */
+    private BufferedImage wallLayer, wallSrc;
+    private boolean wallDark;
+
+    private int[] wallpaperLayer() {
+        BufferedImage src = Wallpapers.current();
+        boolean dark = Ui.dark();
+        if (wallLayer == null || wallSrc != src || wallDark != dark) {
+            if (wallLayer == null) wallLayer = new BufferedImage(Ui.W * SCALE, Ui.H * SCALE, BufferedImage.TYPE_INT_ARGB);
+            Graphics2D c = wallLayer.createGraphics();
+            try {
+                setup(c, true);
+                Wallpapers.draw(c);
+            } finally {
+                c.dispose();
+            }
+            wallSrc = src;
+            wallDark = dark;
+        }
+        return ((DataBufferInt) wallLayer.getRaster().getDataBuffer()).getData();
+    }
+
+    /** L'app ouverte recouvre-t-elle tout l'écran d'accueil (ouverte, immobile, fond opaque, sans geste en cours) ? */
+    private boolean appCoversHome(boolean card) {
+        return !card && current != null && appAnim >= 1 && backDX <= 0.5 && current.background().getAlpha() == 255;
     }
 
     private void drawApp(Graphics2D g, App app, double p) {
@@ -773,15 +833,25 @@ public final class PhoneOS {
             for (int i = 0; i < 8; i++) Ui.fill(g, new Color(0, 0, 0, 10), backDX - i * 1.5, 0, i * 1.5, Ui.H, 0);
             x += backDX;
         }
-        drawAppFrame(g, app, x, y, w, h, r, p < 0.999 ? Math.min(1, p * 1.6) : 1, ctx);
+        fullScreenClip = true; // appelé depuis renderNow : la découpe courante est celle de l'écran
+        try {
+            drawAppFrame(g, app, x, y, w, h, r, p < 0.999 ? Math.min(1, p * 1.6) : 1, ctx);
+        } finally {
+            fullScreenClip = false;
+        }
     }
+
+    /** La découpe courante du dessin est exactement celle de l'écran (coins arrondis). */
+    private boolean fullScreenClip;
 
     /** Dessine une app dans un cadre arrondi (mise à l'échelle). */
     private void drawAppFrame(Graphics2D g, App app, double x, double y, double w, double h, double r, double alpha, Ctx c) {
         AffineTransform old = g.getTransform();
         Shape oldClip = g.getClip();
         Composite oldComp = g.getComposite();
-        g.clip(new RoundRectangle2D.Double(x, y, w, h, r * 2, r * 2));
+        // App en plein écran : son cadre est exactement la découpe de l'écran, déjà en place (pas de recoupe).
+        if (!(fullScreenClip && x == 0 && y == 0 && w == Ui.W && h == Ui.H && r == CORNER))
+            g.clip(new RoundRectangle2D.Double(x, y, w, h, r * 2, r * 2));
         Ui.fill(g, app.background(), x, y, w, h, 0);
         g.translate(x, y);
         g.scale(w / Ui.W, h / Ui.H);
@@ -896,8 +966,12 @@ public final class PhoneOS {
 
     // ---- Accueil --------------------------------------------------------------------------------
 
-    private void renderHome(Graphics2D g, Ctx c) {
-        Wallpapers.draw(g);
+    /** wallpaper = false : le fond d'écran est déjà dans l'image (copie de {@link #wallpaperLayer()}). */
+    private void renderHome(Graphics2D g, Ctx c, boolean wallpaper) {
+        if (wallpaper) Wallpapers.draw(g);
+        // La police de secours (chinois, japonais…) dépend de la langue : noms à recalculer si elle change.
+        String lang = I18n.code();
+        if (!lang.equals(labelLang)) { gridLabels.clear(); libraryLabels.clear(); labelLang = lang; }
         boolean darkWall = Wallpapers.isDark();
         Color label = darkWall ? Color.WHITE : new Color(0x1C1C1E);
         double off = pageOffset - pageDrag / Ui.W;
@@ -951,11 +1025,27 @@ public final class PhoneOS {
             if (id.equals(dragIcon)) continue;
             double rot = jiggle ? Math.sin(time() * 18 + i * 1.7) * 0.035 : 0;
             drawIcon(g, c, id, cx - 26, y, 52, rot);
-            { String lb = app.label(); java.awt.Font lf = Ui.fit(g, lb, 400, 10.5f, 8.5f, 60); Ui.text(g, Ui.ellipsize(g, lb, lf, 60), cx, y + 66, lf, label, Ui.Align.CENTER); }
+            { LabelFit lb = labelFit(gridLabels, g, app.label(), 10.5f, 60); Ui.text(g, lb.text(), cx, y + 66, lb.font(), label, Ui.Align.CENTER); }
         }
         if (dragIcon != null) {
             Ui.drawImage(g, Ui.icon(dragIcon), dragIconX - 30, dragIconY - 30, 60, 60);
         }
+    }
+
+    /** Nom d'app sous une icône : police réduite pour tenir, sinon coupé avec « … » (calculé une fois par nom). */
+    private record LabelFit(String text, java.awt.Font font) {}
+    private final Map<String, LabelFit> gridLabels = new HashMap<>(), libraryLabels = new HashMap<>();
+    private String labelLang;
+
+    private static LabelFit labelFit(Map<String, LabelFit> cache, Graphics2D g, String label, float size, double maxW) {
+        LabelFit f = cache.get(label);
+        if (f == null) {
+            if (cache.size() > 256) cache.clear();
+            java.awt.Font lf = Ui.fit(g, label, 400, size, 8.5f, maxW);
+            f = new LabelFit(Ui.ellipsize(g, label, lf, maxW), lf);
+            cache.put(label, f);
+        }
+        return f;
     }
 
     private void renderWidgets(Graphics2D g, Ctx c, boolean darkWall) {
@@ -1023,8 +1113,8 @@ public final class PhoneOS {
             App app = sorted.get(i);
             double cx = 14 + cw * (i % 4) + cw / 2;
             double y = 100 + (i / 4) * 80;
-            Ui.drawImage(g, Ui.icon(app.id), cx - 23, y, 46, 46);
-            { String lb = app.label(); java.awt.Font lf = Ui.fit(g, lb, 400, 10, 8.5f, 58); Ui.text(g, Ui.ellipsize(g, lb, lf, 58), cx, y + 60, lf, label, Ui.Align.CENTER); }
+            Ui.drawImageCached(g, Ui.icon(app.id), cx - 23, y, 46, 46);
+            { LabelFit lb = labelFit(libraryLabels, g, app.label(), 10, 58); Ui.text(g, lb.text(), cx, y + 60, lb.font(), label, Ui.Align.CENTER); }
             c.button(cx - 26, y - 2, 52, 52, () -> open(app.id));
         }
     }
@@ -1053,7 +1143,7 @@ public final class PhoneOS {
         double grow = hover ? 2 : 0;
         AffineTransform old = g.getTransform();
         if (rot != 0) g.rotate(rot, x + s / 2, y + s / 2);
-        Ui.drawImage(g, Ui.icon(id), x - grow, y - grow, s + grow * 2, s + grow * 2);
+        Ui.drawImageCached(g, Ui.icon(id), x - grow, y - grow, s + grow * 2, s + grow * 2);
         g.setTransform(old);
         // Les rectangles servent aux animations et à l'édition : seulement pour la page d'accueil visible.
         if (Math.abs(pageOffset - 1) < 0.5) {
