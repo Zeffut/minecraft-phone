@@ -1,4 +1,6 @@
 package fr.zeffut.mcphone.test;
+// Connexion à un serveur dédié de test : API Fabric absente en 26.1.
+//#if MC>=26.2
 
 import fr.zeffut.mcphone.client.music.Library;
 import fr.zeffut.mcphone.client.music.Player;
@@ -56,3 +58,13 @@ public class PhoneTransferTest implements FabricClientGameTest {
         log("TERMINÉ");
     }
 }
+//#else
+//$$ import net.fabricmc.fabric.api.client.gametest.v1.FabricClientGameTest;
+//$$ import net.fabricmc.fabric.api.client.gametest.v1.context.ClientGameTestContext;
+//$$
+//$$ /** 26.1 : pas de serveur dédié de test dans Fabric API, test ignoré. */
+//$$ public class PhoneTransferTest implements FabricClientGameTest {
+//$$     @Override
+//$$     public void runTest(ClientGameTestContext ctx) {}
+//$$ }
+//#endif
