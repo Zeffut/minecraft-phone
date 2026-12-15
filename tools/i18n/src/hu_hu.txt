@@ -726,3 +726,4 @@ ChatGPT|ChatGPT
 Zoom des pages web|Weboldalak nagyítása
 (par défaut)|(alapértelmezett)
 Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|A weboldalak mérete a Böngészőben, a YouTube-on és a ChatGPT-ben. Kisebb = több tartalom a képernyőn.
+Volume normalisé|Normalizált hangerő

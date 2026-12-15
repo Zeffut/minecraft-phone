@@ -211,7 +211,7 @@ public final class PcMedia {
             while (m.wanted()) {
                 // Le test allume le lecteur fictif au moment voulu (sinon il prendrait le pas sur le lecteur du téléphone).
                 if (System.getProperty("mcphone.fakePc") == null) { m.publish(null); Thread.sleep(200); continue; }
-                m.publish(new State("spotify", "Son du PC de test", "Testeur", "", true, (System.currentTimeMillis() - start) / 1000.0, 600,
+                m.publish(new State(System.getenv().getOrDefault("MCPHONE_FAKE_PC_APP", "spotify"), "Son du PC de test", "Testeur", "", true, (System.currentTimeMillis() - start) / 1000.0, 600,
                         System.currentTimeMillis(), false, false, false));
                 Thread.sleep(500);
             }

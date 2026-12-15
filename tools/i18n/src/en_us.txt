@@ -726,3 +726,4 @@ ChatGPT|ChatGPT
 Zoom des pages web|Web page zoom
 (par défaut)|(default)
 Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|Size of websites in Browser, YouTube and ChatGPT. Smaller = more content on screen.
+Volume normalisé|Normalized volume

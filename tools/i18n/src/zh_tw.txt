@@ -726,3 +726,4 @@ ChatGPT|ChatGPT
 Zoom des pages web|網頁縮放
 (par défaut)|（預設）
 Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|瀏覽器、YouTube 和 ChatGPT 中網站的大小。越小，螢幕上顯示的內容越多。
+Volume normalisé|音量標準化

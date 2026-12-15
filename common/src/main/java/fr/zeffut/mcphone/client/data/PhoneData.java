@@ -76,6 +76,8 @@ public final class PhoneData {
         public boolean realTime = true;
         public boolean clickSounds = true;
         public float musicVolume = 0.8f;
+        /** Musique : ramène tous les sons (et le son partagé d'un ami) au même niveau d'écoute. */
+        public boolean normalizeVolume = true;
         public boolean notifications = true;
         /** Ordre des icônes de l'écran d'accueil (null = ordre par défaut). */
         public java.util.List<String> homeOrder = null;

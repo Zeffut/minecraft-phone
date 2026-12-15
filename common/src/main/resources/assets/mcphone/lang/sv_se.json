@@ -725,5 +725,6 @@
   "mcphone.t.ChatGPT": "ChatGPT",
   "mcphone.t.Zoom des pages web": "Zoom för webbsidor",
   "mcphone.t.(par défaut)": "(standard)",
-  "mcphone.t.Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.": "Storlek på webbplatser i Webbläsare, YouTube och ChatGPT. Mindre = mer innehåll på skärmen."
+  "mcphone.t.Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.": "Storlek på webbplatser i Webbläsare, YouTube och ChatGPT. Mindre = mer innehåll på skärmen.",
+  "mcphone.t.Volume normalisé": "Normaliserad volym"
 }

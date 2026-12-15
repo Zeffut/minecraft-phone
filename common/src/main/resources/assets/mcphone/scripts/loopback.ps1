@@ -1,7 +1,10 @@
 # MC Phone : capture du son du PC pour l'écoute de groupe (WASAPI).
-# Argument : pid du jeu. Sortie standard binaire : "MCPL" + mode (1 = son des applis sans le jeu, 0 = tout le son du PC)
-# puis du PCM brut 48 kHz, 16 bits, stéréo, little-endian. S'arrête quand le jeu se ferme ou que la sortie est fermée.
-param([int]$GamePid = 0)
+# Arguments : pid du jeu, puis l'appli qui joue la musique (identifiant SMTC, ex. Spotify.exe ou SpotifyAB...!Spotify).
+# Sortie standard binaire : "MCPL" + mode (2 = seulement l'appli de musique, 1 = son des applis sans le jeu,
+# 0 = tout le son du PC) puis du PCM brut 48 kHz, 16 bits, stéréo, little-endian.
+# Par défaut on ne capte QUE l'appli de musique : ni Discord, ni le jeu, ni les notifications.
+# S'arrête quand le jeu se ferme ou que la sortie est fermée.
+param([int]$GamePid = 0, [string]$App = "")
 $ErrorActionPreference = 'Stop'
 
 Add-Type -TypeDefinition @'
@@ -103,10 +106,11 @@ namespace McPhone {
     }
 
     // Son de toutes les applis sauf l'arborescence du jeu (Windows 10 2004+ / 11).
-    static IAudioClient ProcessLoopback(int pid, IntPtr evt) {
+    // include = true : seulement ce processus et ses enfants ; false : tout sauf eux.
+    static IAudioClient ProcessLoopback(int pid, bool include, IntPtr evt) {
       if (pid <= 0) return null;
       ActivationParams ap = new ActivationParams();
-      ap.type = 1; ap.targetPid = (uint) pid; ap.mode = 1;
+      ap.type = 1; ap.targetPid = (uint) pid; ap.mode = include ? 0 : 1;
       IntPtr apPtr = Marshal.AllocHGlobal(Marshal.SizeOf(typeof(ActivationParams)));
       Marshal.StructureToPtr(ap, apPtr, false);
       PropVariantBlob pv = new PropVariantBlob();
@@ -146,63 +150,146 @@ namespace McPhone {
       return ac;
     }
 
-    public static void Run(int pid) {
-      IntPtr evt = CreateEvent(IntPtr.Zero, false, false, null);
-      int mode = 1;
-      IAudioClient ac = null;
-      try { ac = ProcessLoopback(pid, evt); } catch (Exception e) { Console.Error.WriteLine("process loopback: " + e.Message); }
-      if (ac == null) { mode = 0; ac = SystemLoopback(evt); }
+    sealed class Source {
+      public IAudioClient Client;
+      public IAudioCaptureClient Capture;
+      public IntPtr Event;
+      public short[] Buf = new short[RATE * 2 * 2]; // 2 s de file
+      public int Head, Count;
+      public void Push(IntPtr data, int frames, bool silent) {
+        int n = frames * 2;
+        short[] tmp = new short[n];
+        if (!silent) Marshal.Copy(data, tmp, 0, n);
+        for (int i = 0; i < n; i++) {
+          if (Count == Buf.Length) { Head = (Head + 1) % Buf.Length; Count--; }
+          Buf[(Head + Count) % Buf.Length] = tmp[i];
+          Count++;
+        }
+        // Trop de retard (> 300 ms) : on rattrape.
+        while (Count > RATE * 2 * 3 / 10) { Head = (Head + 2) % Buf.Length; Count -= 2; }
+      }
+      public int Pop() { if (Count == 0) return 0; int v = Buf[Head]; Head = (Head + 1) % Buf.Length; Count--; return v; }
+    }
+
+    static Source Open(IAudioClient ac, IntPtr evt) {
       object svc;
       Guid iid = IID_IAudioCaptureClient;
       int hr = ac.GetService(ref iid, out svc);
       if (hr != 0) throw new Exception("GetService 0x" + hr.ToString("X8"));
-      IAudioCaptureClient cap = (IAudioCaptureClient) svc;
+      Source s = new Source();
+      s.Client = ac; s.Capture = (IAudioCaptureClient) svc; s.Event = evt;
+      hr = ac.Start();
+      if (hr != 0) throw new Exception("Start 0x" + hr.ToString("X8"));
+      return s;
+    }
+
+    public static void Run(int gamePid, int[] appPids) {
+      System.Collections.Generic.List<Source> sources = new System.Collections.Generic.List<Source>();
+      int mode = 2;
+      foreach (int ap in appPids) {
+        try {
+          IntPtr evt = CreateEvent(IntPtr.Zero, false, false, null);
+          IAudioClient c = ProcessLoopback(ap, true, evt);
+          if (c != null) sources.Add(Open(c, evt));
+        } catch (Exception e) { Console.Error.WriteLine("appli " + ap + " : " + e.Message); }
+      }
+      if (sources.Count == 0) {
+        IntPtr evt = CreateEvent(IntPtr.Zero, false, false, null);
+        mode = 1;
+        IAudioClient c = null;
+        try { c = ProcessLoopback(gamePid, false, evt); } catch (Exception e) { Console.Error.WriteLine("process loopback: " + e.Message); }
+        if (c == null) { mode = 0; c = SystemLoopback(evt); }
+        sources.Add(Open(c, evt));
+      }
+      Console.Error.WriteLine("capture : mode " + mode + ", " + sources.Count + " source(s)");
       Stream o = Console.OpenStandardOutput();
       o.Write(new byte[] { (byte) 'M', (byte) 'C', (byte) 'P', (byte) 'L', (byte) mode }, 0, 5);
       o.Flush();
       Process game = null;
-      try { if (pid > 0) game = Process.GetProcessById(pid); } catch (Exception) { }
-      hr = ac.Start();
-      if (hr != 0) throw new Exception("Start 0x" + hr.ToString("X8"));
-      byte[] buf = new byte[RATE * BLOCK];
-      byte[] silence = new byte[RATE * BLOCK / 10];
+      try { if (gamePid > 0) game = Process.GetProcessById(gamePid); } catch (Exception) { }
+      byte[] outBuf = new byte[RATE * BLOCK];
       Stopwatch clock = Stopwatch.StartNew();
       long written = 0;
       long lastCheck = 0;
+      // Petit retard de départ pour laisser les sources se remplir avant de mélanger.
+      long delay = RATE / 20;
       while (true) {
-        WaitForSingleObject(evt, 20);
-        uint frames;
-        while (cap.GetNextPacketSize(out frames) == 0 && frames > 0) {
-          IntPtr data; uint flags; ulong dp, qp;
-          if (cap.GetBuffer(out data, out frames, out flags, out dp, out qp) != 0) break;
-          int n = (int) frames * BLOCK;
-          if (n > buf.Length) n = buf.Length;
-          if ((flags & 2) != 0) Array.Clear(buf, 0, n); else Marshal.Copy(data, buf, 0, n);
-          cap.ReleaseBuffer(frames);
-          o.Write(buf, 0, n);
-          written += n / BLOCK;
+        WaitForSingleObject(sources[0].Event, 10);
+        foreach (Source s in sources) {
+          uint frames;
+          while (s.Capture.GetNextPacketSize(out frames) == 0 && frames > 0) {
+            IntPtr data; uint flags; ulong dp, qp;
+            if (s.Capture.GetBuffer(out data, out frames, out flags, out dp, out qp) != 0) break;
+            s.Push(data, (int) frames, (flags & 2) != 0);
+            s.Capture.ReleaseBuffer(frames);
+          }
         }
-        // Rien ne joue : WASAPI ne livre plus rien. On comble avec du silence pour garder le flux régulier.
-        long expected = clock.ElapsedMilliseconds * RATE / 1000;
-        while (expected - written > RATE / 10) {
-          o.Write(silence, 0, silence.Length);
-          written += silence.Length / BLOCK;
+        // Sortie cadencée sur l'horloge : mélange des sources (silence si rien ne joue).
+        long expected = clock.ElapsedMilliseconds * RATE / 1000 - delay;
+        long todo = expected - written;
+        if (todo > RATE) todo = RATE;
+        if (todo > 0) {
+          int n = 0;
+          for (long f = 0; f < todo; f++) {
+            for (int ch = 0; ch < 2; ch++) {
+              int v = 0;
+              foreach (Source s in sources) v += s.Pop();
+              if (v > 32767) v = 32767; else if (v < -32768) v = -32768;
+              outBuf[n++] = (byte) v; outBuf[n++] = (byte) (v >> 8);
+            }
+          }
+          o.Write(outBuf, 0, n);
+          o.Flush();
+          written += todo;
         }
-        o.Flush();
         long now = clock.ElapsedMilliseconds;
         if (now - lastCheck > 1000) {
           lastCheck = now;
           if (game != null && game.HasExited) break;
         }
       }
-      ac.Stop();
+      foreach (Source s in sources) s.Client.Stop();
     }
   }
 }
 '@
 
+# Processus de l'appli qui joue la musique (racines seulement : leurs enfants, comme les onglets d'un
+# navigateur, sont inclus d'office). Jamais Discord, ni le jeu.
+function Find-AppPids([string]$id) {
+  $names = @()
+  $l = $id.ToLowerInvariant()
+  $known = @{ 'spotify'='spotify'; 'chrome'='chrome'; 'msedge'='msedge'; 'edge'='msedge'; 'firefox'='firefox'; 'opera'='opera';
+              'brave'='brave'; 'vivaldi'='vivaldi'; 'deezer'='deezer'; 'vlc'='vlc'; 'zunemusic'='microsoft.media.player';
+              'applemusic'='applemusic'; 'itunes'='itunes'; 'tidal'='tidal'; 'foobar2000'='foobar2000'; 'aimp'='aimp';
+              'musicbee'='musicbee'; 'amazon'='amazon music'; 'youtube'='youtube music desktop app'; 'soundcloud'='soundcloud' }
+  foreach ($k in $known.Keys) { if ($l.Contains($k)) { $names += $known[$k] } }
+  if ($l.EndsWith('.exe')) { $names += [IO.Path]::GetFileNameWithoutExtension($l) }
+  if ($l.Contains('!')) { $names += $l.Substring($l.LastIndexOf('!') + 1) }
+  if ($names.Count -eq 0) {
+    # Identifiant illisible (appli web, navigateur) : tous les lecteurs et navigateurs ouverts.
+    $names = @($known.Values)
+  }
+  $names = $names | ForEach-Object { $_.ToLowerInvariant() } | Where-Object { $_ -and $_ -notmatch 'discord' } | Select-Object -Unique
+  $procs = Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId, Name
+  $byPid = @{}
+  foreach ($p in $procs) { $byPid[[int]$p.ProcessId] = $p }
+  $out = @()
+  foreach ($p in $procs) {
+    $n = [IO.Path]::GetFileNameWithoutExtension([string]$p.Name).ToLowerInvariant()
+    if ($names -notcontains $n -or [int]$p.ProcessId -eq $GamePid) { continue }
+    $parent = $byPid[[int]$p.ParentProcessId]
+    if ($parent -and [IO.Path]::GetFileNameWithoutExtension([string]$parent.Name).ToLowerInvariant() -eq $n) { continue }
+    $out += [int]$p.ProcessId
+  }
+  return ,$out
+}
+
 try {
-  [McPhone.Loopback]::Run($GamePid)
+  $pids = @()
+  if ($App) { try { $pids = Find-AppPids $App } catch { [Console]::Error.WriteLine("recherche de l'appli : " + $_.Exception.Message) } }
+  [Console]::Error.WriteLine("appli '" + $App + "' : " + ($pids -join ','))
+  [McPhone.Loopback]::Run($GamePid, [int[]]$pids)
 } catch {
   [Console]::Error.WriteLine("capture impossible : " + $_.Exception.Message)
   exit 1

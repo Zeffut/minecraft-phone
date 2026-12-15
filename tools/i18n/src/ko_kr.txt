@@ -726,3 +726,4 @@ ChatGPT|ChatGPT
 Zoom des pages web|웹 페이지 확대/축소
 (par défaut)|(기본값)
 Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|브라우저, YouTube, ChatGPT에서 사이트 크기. 작을수록 화면에 더 많은 내용이 표시됩니다.
+Volume normalisé|볼륨 평준화
