@@ -102,18 +102,58 @@ public final class Ui {
         return Minecraft.getInstance().getResourceManager().open(PhoneMod.id(path));
     }
 
+    static {
+        // Sans ça, ImageIO lit chaque flux en passant par un fichier temporaire (dossier temp de Windows) : s'il ne
+        // peut pas le créer (antivirus, dossier plein ou verrouillé), la lecture échoue et le pictogramme disparaît.
+        ImageIO.setUseCache(false);
+    }
+
+    /** Échecs de chargement : on réessaie plus tard au lieu de garder une image vide pour toujours. */
+    private static final Map<String, Long> FAILED = new HashMap<>();
+    private static final BufferedImage EMPTY = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+
     public static BufferedImage image(String path) {
-        return IMAGES.computeIfAbsent(path, p -> {
-            try (InputStream in = open("textures/phone/ui/" + p + ".png")) {
+        BufferedImage cached = IMAGES.get(path);
+        if (cached != null) return cached;
+        Long failedAt = FAILED.get(path);
+        if (failedAt != null && System.currentTimeMillis() - failedAt < 2000) return EMPTY;
+        BufferedImage img = load("textures/phone/ui/" + path + ".png", failedAt == null);
+        if (img == null) {
+            FAILED.put(path, System.currentTimeMillis());
+            return EMPTY;
+        }
+        FAILED.remove(path);
+        IMAGES.put(path, img);
+        return img;
+    }
+
+    /** Image du mod : gestionnaire de ressources du jeu, sinon directement dans le jar du mod. */
+    private static BufferedImage load(String path, boolean log) {
+        Exception first = null;
+        try (InputStream in = open(path)) {
+            BufferedImage img = ImageIO.read(in);
+            if (img != null) return toArgb(img);
+        } catch (Exception e) {
+            first = e;
+        }
+        try (InputStream in = Ui.class.getResourceAsStream("/assets/" + PhoneMod.MOD_ID + "/" + path)) {
+            if (in != null) {
                 BufferedImage img = ImageIO.read(in);
-                BufferedImage argb = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_INT_ARGB);
-                argb.getGraphics().drawImage(img, 0, 0, null);
-                return argb;
-            } catch (Exception e) {
-                PhoneMod.LOG.warn("Image {} introuvable", p);
-                return new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
+                if (img != null) return toArgb(img);
             }
-        });
+        } catch (Exception e) {
+            if (first == null) first = e;
+        }
+        if (log) PhoneMod.LOG.warn("Image {} introuvable", path, first);
+        return null;
+    }
+
+    private static BufferedImage toArgb(BufferedImage img) {
+        BufferedImage argb = new BufferedImage(img.getWidth(), img.getHeight(), BufferedImage.TYPE_INT_ARGB);
+        Graphics g = argb.getGraphics();
+        g.drawImage(img, 0, 0, null);
+        g.dispose();
+        return argb;
     }
 
     private static final java.util.Map<String, Boolean> DARK_ICON = new java.util.concurrent.ConcurrentHashMap<>();
@@ -130,8 +170,11 @@ public final class Ui {
     /** Pictogramme blanc recoloré. */
     public static BufferedImage glyph(String name, Color color) {
         String key = name + ":" + color.getRGB();
+        BufferedImage done = TINTED.get(key);
+        if (done != null) return done;
+        BufferedImage src = image("glyphs/" + name);
+        if (src == EMPTY) return EMPTY; // pas encore chargé : réessayé plus tard, rien de gardé
         return TINTED.computeIfAbsent(key, k -> {
-            BufferedImage src = image("glyphs/" + name);
             BufferedImage out = new BufferedImage(src.getWidth(), src.getHeight(), BufferedImage.TYPE_INT_ARGB);
             int rgb = color.getRGB() & 0xFFFFFF;
             for (int y = 0; y < src.getHeight(); y++)
