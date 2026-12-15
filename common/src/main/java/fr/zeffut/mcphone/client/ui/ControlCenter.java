@@ -38,14 +38,15 @@ final class ControlCenter {
     static void render(Graphics2D g, Ctx c, PhoneOS os, double anim) {
         double e = 1 - Math.pow(1 - anim, 3);
         Composite old = g.getComposite();
-        Ui.fill(g, new Color(12, 12, 16, (int) (215 * e)), 0, 0, Ui.W, Ui.H, 0);
+        // Voile presque opaque : sans flou, le contenu dessous (page web, vidéo) restait lisible et gênait.
+        Ui.fill(g, new Color(10, 10, 14, (int) (238 * e)), 0, 0, Ui.W, Ui.H, 0);
         g.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, (float) Math.min(1, e * 1.2)));
         double dy = -(1 - e) * 60;
         g.translate(0, dy);
         c.button(0, 0, Ui.W, Ui.H, os::closePanels); // clic dans le vide : fermer
 
         PhoneData.Settings st = PhoneData.get().settings;
-        Color glass = new Color(90, 90, 98, 175);
+        Color glass = new Color(78, 78, 86, 215);
         double x0 = 18, gap = 12, t = 52;
         double y0 = 66;
 
@@ -115,14 +116,14 @@ final class ControlCenter {
     }
 
     private static void appTile(Graphics2D g, Ctx c, PhoneOS os, double x, double y, double s, String app) {
-        Ui.fill(g, new Color(90, 90, 98, 175), x, y, s, s, 16);
+        Ui.fill(g, new Color(78, 78, 86, 215), x, y, s, s, 16);
         Ui.drawImage(g, Ui.icon(app), x + 10, y + 10, s - 20, s - 20);
         c.button(x, y, s, s, () -> { os.closePanels(); os.open(app); });
     }
 
     private static void slider(Graphics2D g, double x, double y, double w, double h, double v, String glyph, Rectangle2D out) {
         Shape clip = g.getClip();
-        Ui.fill(g, new Color(90, 90, 98, 175), x, y, w, h, 18);
+        Ui.fill(g, new Color(78, 78, 86, 215), x, y, w, h, 18);
         g.clip(new java.awt.geom.RoundRectangle2D.Double(x, y, w, h, 36, 36));
         double fh = h * Math.max(0, Math.min(1, v));
         Ui.fill(g, new Color(255, 255, 255, 235), x, y + h - fh, w, fh, 0);
