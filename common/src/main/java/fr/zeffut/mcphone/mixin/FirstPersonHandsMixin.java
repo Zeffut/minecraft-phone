@@ -81,6 +81,8 @@ public abstract class FirstPersonHandsMixin {
     //$$                                    PoseStack poseStack, SubmitNodeCollector collector, int light, Operation<Void> original) {
     //$$     Runnable call = () -> original.call(self, player, partialTicks, xRot, hand, attack, stack, inverseArmHeight, poseStack, collector, light);
     //#endif
+        // Spectateur : pas de bras vanilla, seulement le téléphone.
+        if (PhoneState.isVisible() && Minecraft.getInstance().player != null && Minecraft.getInstance().player.isSpectator()) return;
         float down = PhoneState.isVisible() && hand == InteractionHand.MAIN_HAND ? PhoneState.handsDown() : 0f;
         if (down >= 1f) return; // main principale complètement rangée : le téléphone la remplace
         if (down <= 0f) {
