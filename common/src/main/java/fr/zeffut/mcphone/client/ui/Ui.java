@@ -54,6 +54,21 @@ public final class Ui {
 
     /** Police Inter : poids 400, 600 ou 700. */
     public static Font font(int weight, float size) {
+        // Tailles courantes (quarts de point < 100) : tableau direct, sans allouer de clé à chaque texte dessiné.
+        int q = (int) (size * 4);
+        if (q == size * 4 && q >= 0 && q < FAST_SIZES) {
+            Font[] row = FAST[weight >= 700 ? 2 : weight >= 600 ? 1 : 0];
+            Font f = row[q];
+            if (f == null) row[q] = f = fontSlow(weight, size);
+            return f;
+        }
+        return fontSlow(weight, size);
+    }
+
+    private static final int FAST_SIZES = 400;
+    private static final Font[][] FAST = new Font[3][FAST_SIZES];
+
+    private static Font fontSlow(int weight, float size) {
         String key = weight + ":" + size;
         Font f = FONTS.get(key);
         if (f == null) {
@@ -158,7 +173,7 @@ public final class Ui {
     }
 
     public static void glyph(Graphics2D g, String name, Color c, double x, double y, double size) {
-        drawImage(g, glyph(name, c), x, y, size, size);
+        drawImageCached(g, glyph(name, c), x, y, size, size);
     }
 
     public static void drawImage(Graphics2D g, Image img, double x, double y, double w, double h) {
@@ -167,6 +182,51 @@ public final class Ui {
         g.scale(w / img.getWidth(null), h / img.getHeight(null));
         g.drawImage(img, 0, 0, null);
         g.setTransform(old);
+    }
+
+    /** Image réduite une fois pour toutes à la taille d'affichage (icônes), par image source et échelle. */
+    private record Scaled(BufferedImage src, double sx, double sy, Object rendering, Object antialias) {}
+    private static final Map<Scaled, BufferedImage> SCALED = new HashMap<>();
+    private static final java.awt.geom.AffineTransform IDENTITY = new java.awt.geom.AffineTransform();
+
+    /**
+     * Comme {@link #drawImage}, pour une image dessinée souvent à la même taille (icônes) : quand elle tombe sur des
+     * pixels entiers (ni rotation ni position fractionnaire), elle est réduite une seule fois (même calcul que
+     * {@link #drawImage}, gardé en mémoire), puis simplement recopiée. Sinon, dessin normal.
+     */
+    public static void drawImageCached(Graphics2D g, BufferedImage img, double x, double y, double w, double h) {
+        java.awt.geom.AffineTransform t = g.getTransform();
+        if (t.getShearX() == 0 && t.getShearY() == 0 && t.getScaleX() > 0 && t.getScaleY() > 0
+                && AlphaComposite.SrcOver.equals(g.getComposite())
+                && RenderingHints.VALUE_INTERPOLATION_BILINEAR.equals(g.getRenderingHint(RenderingHints.KEY_INTERPOLATION))) {
+            // Même composition que translate(x, y) puis scale(w / largeur, h / hauteur).
+            double dx = x * t.getScaleX() + y * t.getShearX() + t.getTranslateX();
+            double dy = x * t.getShearY() + y * t.getScaleY() + t.getTranslateY();
+            double sx = t.getScaleX() * (w / img.getWidth(null)), sy = t.getScaleY() * (h / img.getHeight(null));
+            if (dx == Math.rint(dx) && dy == Math.rint(dy) && Math.abs(dx) < 1e6 && Math.abs(dy) < 1e6) {
+                Scaled key = new Scaled(img, sx, sy, g.getRenderingHint(RenderingHints.KEY_RENDERING), g.getRenderingHint(RenderingHints.KEY_ANTIALIASING));
+                BufferedImage c = SCALED.get(key);
+                if (c == null) {
+                    if (SCALED.size() > 400) SCALED.clear();
+                    int cw = (int) Math.ceil(img.getWidth() * sx), ch = (int) Math.ceil(img.getHeight() * sy);
+                    c = new BufferedImage(Math.max(1, cw), Math.max(1, ch), BufferedImage.TYPE_INT_ARGB_PRE);
+                    Graphics2D cg = c.createGraphics();
+                    try {
+                        cg.setRenderingHints(g.getRenderingHints());
+                        cg.scale(sx, sy);
+                        cg.drawImage(img, 0, 0, null);
+                    } finally {
+                        cg.dispose();
+                    }
+                    SCALED.put(key, c);
+                }
+                g.setTransform(IDENTITY);
+                g.drawImage(c, (int) dx, (int) dy, null);
+                g.setTransform(t);
+                return;
+            }
+        }
+        drawImage(g, img, x, y, w, h);
     }
 
     /** Dessine une image en remplissant le rectangle (recadrage centré), avec coins arrondis. */

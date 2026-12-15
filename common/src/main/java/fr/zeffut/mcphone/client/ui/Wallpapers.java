@@ -21,9 +21,14 @@ public final class Wallpapers {
 
     public static BufferedImage builtin(int i) { return Ui.image("wallpapers/" + Math.floorMod(i, COUNT)); }
 
-    public static void draw(Graphics2D g) {
+    /** Image du fond d'écran choisi (photo de la galerie ou fond intégré). */
+    static BufferedImage current() {
         BufferedImage img = photo();
-        if (img == null) img = builtin(PhoneData.get().settings.wallpaper);
+        return img != null ? img : builtin(PhoneData.get().settings.wallpaper);
+    }
+
+    public static void draw(Graphics2D g) {
+        BufferedImage img = current();
         Ui.drawCover(g, img, 0, 0, Ui.W, Ui.H, 0);
         // Mode sombre : le fond d'écran est assombri, comme sur iPhone (« L'apparence sombre assombrit le fond d'écran »).
         if (Ui.dark()) Ui.fill(g, new java.awt.Color(0, 0, 0, 105), 0, 0, Ui.W, Ui.H, 0);

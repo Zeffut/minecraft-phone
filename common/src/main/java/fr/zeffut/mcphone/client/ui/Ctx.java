@@ -73,18 +73,39 @@ public final class Ctx {
     /** Rectangle en points écran (transformation et découpe appliquées), ou null s'il n'est pas cliquable. */
     private Rectangle2D rect(double x, double y, double w, double h) {
         if (g == null || muted) return null;
-        Rectangle2D r = g.getTransform().createTransformedShape(new Rectangle2D.Double(x, y, w, h)).getBounds2D();
+        java.awt.geom.AffineTransform at = g.getTransform();
+        double[] b = bounds(at, x, y, w, h);
         // Le Graphics2D est mis à l'échelle (2x) : on revient en points.
         double s = PhoneOS.SCALE;
-        Rectangle2D pr = new Rectangle2D.Double(r.getX() / s, r.getY() / s, r.getWidth() / s, r.getHeight() / s);
-        Rectangle2D clip = g.getClipBounds();
+        Rectangle2D pr = new Rectangle2D.Double(b[0] / s, b[1] / s, b[2] / s, b[3] / s);
+        java.awt.Rectangle clip = g.getClipBounds();
         if (clip != null) {
-            Rectangle2D c = g.getTransform().createTransformedShape(clip).getBounds2D();
-            Rectangle2D pc = new Rectangle2D.Double(c.getX() / s, c.getY() / s, c.getWidth() / s, c.getHeight() / s);
+            double[] c = bounds(at, clip.getX(), clip.getY(), clip.getWidth(), clip.getHeight());
+            Rectangle2D pc = new Rectangle2D.Double(c[0] / s, c[1] / s, c[2] / s, c[3] / s);
             pr = pr.createIntersection(pc);
             if (pr.isEmpty()) return null;
         }
         return pr;
+    }
+
+    private final double[] corners = new double[8], box = new double[4];
+
+    /**
+     * Rectangle englobant (x, y, largeur, hauteur) du rectangle transformé par {@code at} : même calcul que
+     * {@code at.createTransformedShape(rect).getBounds2D()}, sans créer de forme intermédiaire.
+     */
+    private double[] bounds(java.awt.geom.AffineTransform at, double x, double y, double w, double h) {
+        double[] p = corners;
+        double x1 = x + w, y1 = y + h;
+        p[0] = x; p[1] = y; p[2] = x1; p[3] = y; p[4] = x1; p[5] = y1; p[6] = x; p[7] = y1;
+        for (int i = 0; i < 8; i += 2) at.transform(p, i, p, i, 1);
+        double minX = p[0], maxX = p[0], minY = p[1], maxY = p[1];
+        for (int i = 2; i < 8; i += 2) {
+            minX = Math.min(minX, p[i]); maxX = Math.max(maxX, p[i]);
+            minY = Math.min(minY, p[i + 1]); maxY = Math.max(maxY, p[i + 1]);
+        }
+        box[0] = minX; box[1] = minY; box[2] = maxX - minX; box[3] = maxY - minY;
+        return box;
     }
 
     /** La souris survole-t-elle ce rectangle (repère courant) ? */
