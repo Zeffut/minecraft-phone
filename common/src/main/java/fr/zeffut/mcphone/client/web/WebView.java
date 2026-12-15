@@ -65,13 +65,17 @@ public final class WebView {
     private boolean closed;
     private final WebMic mic = new WebMic(this);
     private volatile boolean visible = true;
+    private double zoomApplied = Double.NaN;
+    /** Zoom de page appliqué (1 = 100 %) : les événements CDP sont en pixels CSS, donc divisés par lui aussi. */
+    private volatile double pageZoom = 1;
+    private String zoomHost = "";
 
     /** w, h : taille de la vue en points d'écran du téléphone. */
     public WebView(String startUrl, int w, int h) {
         this.scale = fr.zeffut.mcphone.client.ui.PhoneOS.SCALE * ZOOM;
         client = WebEngine.newClient();
         client.addDisplayHandler(new CefDisplayHandlerAdapter() {
-            @Override public void onAddressChange(CefBrowser b, CefFrame f, String u) { if (f == null || f.isMain()) url = u; }
+            @Override public void onAddressChange(CefBrowser b, CefFrame f, String u) { if (f == null || f.isMain()) { url = u; applyZoom(); } }
             @Override public void onTitleChange(CefBrowser b, String t) { title = t == null ? "" : t; }
             @Override public void onFullscreenModeChange(CefBrowser b, boolean fs) { fullscreen = fs; }
             @Override public boolean onConsoleMessage(CefBrowser b, org.cef.CefSettings.LogSeverity l, String m, String s, int line) {
@@ -254,14 +258,14 @@ public final class WebView {
     /** Doigt posé / déplacé / levé (points, dans la vue). */
     public void touch(String type, double x, double y) {
         String pts = type.equals("touchEnd") || type.equals("touchCancel") ? "[]"
-                : "[{\"x\":" + fmt(x / ZOOM) + ",\"y\":" + fmt(y / ZOOM) + ",\"radiusX\":4,\"radiusY\":4,\"force\":1,\"id\":1}]";
+                : "[{\"x\":" + fmt(x / ZOOM / pageZoom) + ",\"y\":" + fmt(y / ZOOM / pageZoom) + ",\"radiusX\":4,\"radiusY\":4,\"force\":1,\"id\":1}]";
         cdp("Input.dispatchTouchEvent", "{\"type\":\"" + type + "\",\"touchPoints\":" + pts + "}");
         if (type.equals("touchEnd")) pollEditable(150);
     }
 
     /** Molette (points ; dy > 0 = descendre dans la page). */
     public void wheel(double x, double y, double dy) {
-        cdp("Input.dispatchMouseEvent", "{\"type\":\"mouseWheel\",\"x\":" + fmt(x / ZOOM) + ",\"y\":" + fmt(y / ZOOM) + ",\"deltaX\":0,\"deltaY\":" + fmt(dy / ZOOM) + "}");
+        cdp("Input.dispatchMouseEvent", "{\"type\":\"mouseWheel\",\"x\":" + fmt(x / ZOOM / pageZoom) + ",\"y\":" + fmt(y / ZOOM / pageZoom) + ",\"deltaX\":0,\"deltaY\":" + fmt(dy / ZOOM / pageZoom) + "}");
     }
 
     /** Texte tapé au clavier ou collé. */
@@ -310,7 +314,7 @@ public final class WebView {
     /** Appelé régulièrement par l'app (20 / s) : suit le focus des champs de la page. */
     public void tick() {
         long now = System.currentTimeMillis();
-        if (now - lastPoll > 400) { lastPoll = now; pollEditable(0); }
+        if (now - lastPoll > 400) { lastPoll = now; pollEditable(0); applyZoom(); }
     }
 
     /** Thème clair / sombre annoncé aux sites (prefers-color-scheme). */
@@ -321,7 +325,26 @@ public final class WebView {
     /** Ôte le focus du champ de la page (Échap). */
     public void blur() { run("document.activeElement&&document.activeElement.blur&&document.activeElement.blur()"); editable = false; }
 
-    private void afterLoad() { pollEditable(200); run(WebMic.JS); }
+    private void afterLoad() { pollEditable(200); run(WebMic.JS); applyZoom(); }
+
+    /** Zoom réglé par le joueur (Réglages > Zoom des pages web) ; Chromium le retient par site, on le réimpose. */
+    public static final int[] ZOOMS = {50, 67, 75, 80, 90, 100, 110, 125, 150};
+
+    private void applyZoom() {
+        int pct = fr.zeffut.mcphone.client.data.PhoneData.get().settings.webZoom;
+        if (pct < 25 || pct > 300) pct = 100;
+        double lvl = Math.log(pct / 100.0) / Math.log(1.2);
+        String host = hostOf(url);
+        if (lvl == zoomApplied && host.equals(zoomHost)) return;
+        zoomApplied = lvl;
+        pageZoom = pct / 100.0;
+        zoomHost = host;
+        try { browser.setZoomLevel(lvl); } catch (Throwable ignored) { }
+    }
+
+    private static String hostOf(String u) {
+        try { String h = java.net.URI.create(u).getHost(); return h == null ? "" : h; } catch (Exception e) { return ""; }
+    }
 
     /** Une des pages ouvertes écoute le micro du téléphone. */
     public static boolean anyMic() {

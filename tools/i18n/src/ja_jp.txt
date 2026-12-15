@@ -723,3 +723,6 @@ SO|南西
 O|西
 NO|北西
 ChatGPT|ChatGPT
+Zoom des pages web|Webページの拡大率
+(par défaut)|（デフォルト）
+Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|ブラウザ、YouTube、ChatGPT でのサイトの大きさ。小さいほど画面に多くの内容が表示されます。

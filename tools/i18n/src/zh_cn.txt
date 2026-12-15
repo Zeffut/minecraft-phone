@@ -723,3 +723,6 @@ SO|西南
 O|西
 NO|西北
 ChatGPT|ChatGPT
+Zoom des pages web|网页缩放
+(par défaut)|（默认）
+Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|浏览器、YouTube 和 ChatGPT 中网站的大小。越小，屏幕上显示的内容越多。

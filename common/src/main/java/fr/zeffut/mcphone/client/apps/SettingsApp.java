@@ -14,7 +14,7 @@ import java.util.function.Supplier;
 
 /** Réglages : apparence, fond d'écran, heure, sons, confidentialité, à propos. */
 public final class SettingsApp extends App {
-    private enum Page { MAIN, WALLPAPER, ABOUT, PRIVACY, CHOICE, BLOCKED, STORAGE, LANGUAGE, MIC, RINGTONE, MESSAGE_TONE }
+    private enum Page { MAIN, WALLPAPER, ABOUT, PRIVACY, CHOICE, BLOCKED, STORAGE, LANGUAGE, MIC, WEB_ZOOM, RINGTONE, MESSAGE_TONE }
     private Page page = Page.MAIN;
 
     /** Un réglage à choix multiple : clé côté relais, libellé, valeurs possibles et leurs noms, explication. */
@@ -81,6 +81,7 @@ public final class SettingsApp extends App {
             case STORAGE -> renderStorage(g, ctx);
             case LANGUAGE -> renderLanguage(g, ctx);
             case MIC -> renderMic(g, ctx);
+            case WEB_ZOOM -> renderWebZoom(g, ctx);
             case RINGTONE -> renderTones(g, ctx, true);
             case MESSAGE_TONE -> renderTones(g, ctx, false);
         }
@@ -148,13 +149,14 @@ public final class SettingsApp extends App {
         linkRow(g, ctx, "wallpaper", Ui.ACCENT, tr("Fond d'écran"), wallpaperName(), () -> { page = Page.WALLPAPER; scroll.reset(); }, false);
         toggleRow(g, ctx, "moon", new Color(0x5E5CE6), tr("Mode sombre"), () -> s.dark, v -> s.dark = v, true);
 
-        section(g, tr("Général"), 6);
+        section(g, tr("Général"), 7);
         linkRow(g, ctx, "globe", Ui.ACCENT, tr("Langue"), languageLabel(), () -> { page = Page.LANGUAGE; scroll.reset(); }, false);
         fr.zeffut.mcphone.client.data.Storage.Usage u = fr.zeffut.mcphone.client.data.Storage.last();
         if (u == null) fr.zeffut.mcphone.client.data.Storage.scan();
         linkRow(g, ctx, "grid", new Color(0x8E8E93), tr("Stockage"), u == null ? "" : fr.zeffut.mcphone.client.data.Storage.format(u.total()),
                 () -> { page = Page.STORAGE; scroll.reset(); fr.zeffut.mcphone.client.data.Storage.scan(); }, false);
         linkRow(g, ctx, "mic", Ui.GREEN, tr("Micro du téléphone"), micLabel(), () -> { page = Page.MIC; scroll.reset(); }, false);
+        linkRow(g, ctx, "search", Ui.ACCENT, tr("Zoom des pages web"), s.webZoom + " %", () -> { page = Page.WEB_ZOOM; scroll.reset(); }, false);
         toggleRow(g, ctx, "clock", new Color(0x8E8E93), tr("Heure réelle"), () -> s.realTime, v -> s.realTime = v, false);
         toggleRow(g, ctx, "bell", Ui.RED, tr("Notifications"), () -> s.notifications, v -> s.notifications = v, false);
         toggleRow(g, ctx, "speaker", Ui.PINK, tr("Sons des touches"), () -> s.clickSounds, v -> s.clickSounds = v, true);
@@ -268,6 +270,34 @@ public final class SettingsApp extends App {
         for (int i = 0; i < mics.size(); i++) micRow(g, ctx, shortMic(mics.get(i)), mics.get(i), cur, i == mics.size() - 1);
         rowY += 4;
         note(g, tr("Le micro des appels est indépendant de Simple Voice Chat : couper ton micro dans Voice Chat ne coupe pas tes appels, et inversement."));
+        double contentH = rowY + 40;
+        g.translate(0, scroll.offset());
+        g.setClip(clip);
+        scroll.setMax(contentH, Ui.H);
+    }
+
+    private void renderWebZoom(Graphics2D g, Ctx ctx) {
+        PhoneData.Settings s = PhoneData.get().settings;
+        int[] zooms = fr.zeffut.mcphone.client.web.WebView.ZOOMS;
+        Shape clip = g.getClip();
+        g.clip(new Rectangle.Double(0, 40, Ui.W, Ui.H - 40));
+        g.translate(0, -scroll.offset());
+        rowY = header(g, ctx, tr("Zoom des pages web"), tr("Réglages"), () -> { page = Page.MAIN; scroll.reset(); }) - 10;
+        section(g, null, zooms.length);
+        for (int i = 0; i < zooms.length; i++) {
+            final int z = zooms[i];
+            Ui.text(g, z + " %" + (z == 80 ? "  " + tr("(par défaut)") : ""), 26, rowY + 27, Ui.font(400, 14), Ui.text());
+            if (z == s.webZoom) Ui.glyph(g, "check", Ui.ACCENT, Ui.W - 44, rowY + 13, 18);
+            ctx.button(12, rowY, Ui.W - 24, 44, () -> {
+                PhoneData.get().settings.webZoom = z;
+                PhoneData.save();
+                PhoneOS.get().click();
+            });
+            separator(g, i == zooms.length - 1);
+            rowY += 44;
+        }
+        rowY += 4;
+        note(g, tr("Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran."));
         double contentH = rowY + 40;
         g.translate(0, scroll.offset());
         g.setClip(clip);

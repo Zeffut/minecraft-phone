@@ -745,3 +745,6 @@ SO|ПдЗх
 O|Зх
 NO|ПнЗх
 ChatGPT|ChatGPT
+Zoom des pages web|Масштаб вебсторінок
+(par défaut)|(типово)
+Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|Розмір сайтів у Браузері, YouTube і ChatGPT. Менше = більше вмісту на екрані.

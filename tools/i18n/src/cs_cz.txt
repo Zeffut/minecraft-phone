@@ -735,3 +735,6 @@ SO|JZ
 O|Z
 NO|SZ
 ChatGPT|ChatGPT
+Zoom des pages web|Přiblížení webových stránek
+(par défaut)|(výchozí)
+Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|Velikost webů v Prohlížeči, YouTube a ChatGPT. Menší = více obsahu na obrazovce.

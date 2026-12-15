@@ -722,5 +722,8 @@
   "mcphone.t.SO": "西南",
   "mcphone.t.O": "西",
   "mcphone.t.NO": "西北",
-  "mcphone.t.ChatGPT": "ChatGPT"
+  "mcphone.t.ChatGPT": "ChatGPT",
+  "mcphone.t.Zoom des pages web": "网页缩放",
+  "mcphone.t.(par défaut)": "（默认）",
+  "mcphone.t.Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.": "浏览器、YouTube 和 ChatGPT 中网站的大小。越小，屏幕上显示的内容越多。"
 }

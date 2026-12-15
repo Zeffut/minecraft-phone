@@ -722,5 +722,8 @@
   "mcphone.t.SO": "南西",
   "mcphone.t.O": "西",
   "mcphone.t.NO": "北西",
-  "mcphone.t.ChatGPT": "ChatGPT"
+  "mcphone.t.ChatGPT": "ChatGPT",
+  "mcphone.t.Zoom des pages web": "Webページの拡大率",
+  "mcphone.t.(par défaut)": "（デフォルト）",
+  "mcphone.t.Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.": "ブラウザ、YouTube、ChatGPT でのサイトの大きさ。小さいほど画面に多くの内容が表示されます。"
 }

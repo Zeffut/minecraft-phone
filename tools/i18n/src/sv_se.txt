@@ -723,3 +723,6 @@ SO|SV
 O|V
 NO|NV
 ChatGPT|ChatGPT
+Zoom des pages web|Zoom för webbsidor
+(par défaut)|(standard)
+Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|Storlek på webbplatser i Webbläsare, YouTube och ChatGPT. Mindre = mer innehåll på skärmen.
