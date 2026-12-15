@@ -675,5 +675,9 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Mac에서는 PC 소리 공유를 사용할 수 없습니다.",
   "mcphone.t.Impossible de capturer le son du PC.": "PC 소리를 캡처할 수 없습니다.",
   "mcphone.t.Sur le PC · %s · son partagé": "PC에서 재생 · %s · 소리 공유 중",
-  "mcphone.t.En direct du PC de l'hôte · %s": "호스트 PC에서 실시간 · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "호스트 PC에서 실시간 · %s",
+  "mcphone.t.réception %d %%": "수신 중 %d %%",
+  "mcphone.t.erreur de réception": "수신 오류",
+  "mcphone.t.volume à 0": "볼륨 0",
+  "mcphone.t.aucune sortie son": "소리 출력 없음"
 }

@@ -675,5 +675,9 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "La condivisione dell'audio del PC non è disponibile su Mac.",
   "mcphone.t.Impossible de capturer le son du PC.": "Impossibile catturare l'audio del PC.",
   "mcphone.t.Sur le PC · %s · son partagé": "Sul PC · %s · audio condiviso",
-  "mcphone.t.En direct du PC de l'hôte · %s": "In diretta dal PC dell'host · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "In diretta dal PC dell'host · %s",
+  "mcphone.t.réception %d %%": "ricezione %d %%",
+  "mcphone.t.erreur de réception": "errore di ricezione",
+  "mcphone.t.volume à 0": "volume a 0",
+  "mcphone.t.aucune sortie son": "nessuna uscita audio"
 }

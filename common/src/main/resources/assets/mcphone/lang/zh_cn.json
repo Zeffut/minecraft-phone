@@ -675,5 +675,9 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Mac 上无法共享电脑声音。",
   "mcphone.t.Impossible de capturer le son du PC.": "无法捕获电脑声音。",
   "mcphone.t.Sur le PC · %s · son partagé": "在电脑上 · %s · 声音共享中",
-  "mcphone.t.En direct du PC de l'hôte · %s": "来自主持人电脑的直播 · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "来自主持人电脑的直播 · %s",
+  "mcphone.t.réception %d %%": "接收中 %d %%",
+  "mcphone.t.erreur de réception": "接收出错",
+  "mcphone.t.volume à 0": "音量为 0",
+  "mcphone.t.aucune sortie son": "无声音输出"
 }

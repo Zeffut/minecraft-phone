@@ -697,3 +697,8 @@ Le partage du son du PC n'est pas disponible sur Mac.|Трансляция зв�
 Impossible de capturer le son du PC.|Не удалось захватить звук ПК.
 Sur le PC · %s · son partagé|На ПК · %s · звук транслируется
 En direct du PC de l'hôte · %s|Прямо с ПК ведущего · %s
+réception %d %%|получение %d %%
+erreur de réception|ошибка получения
+volume à 0|громкость 0
+aucune sortie son|нет вывода звука
+en attente…|ожидание…

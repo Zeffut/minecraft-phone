@@ -145,6 +145,10 @@ public class PhoneMusicTest implements FabricClientGameTest {
 
         // Attente : l'invité a reçu le fichier et joue.
         await(ctx, "guest-playing");
+        // L'invité dit à l'hôte s'il entend vraiment (ici pas de carte son : « aucune sortie son » attendu).
+        String gid = await(ctx, "guest-id");
+        ctx.waitFor(mc -> { Party.ListenerStatus st = Party.get().statusOf(gid); return st != null && (st.code().equals("play") || st.code().equals("noout")); }, 400);
+        log(role, "état de l'invité vu par l'hôte : " + ctx.computeOnClient(mc -> Party.get().statusOf(gid).code()));
         signal("host-pos", "" + ctx.<Double, RuntimeException>computeOnClient(mc -> Player.get().position()));
         ctx.runOnClient(mc -> nowPlaying(app, true));
         ctx.waitTicks(40);

@@ -568,7 +568,7 @@
   "mcphone.t.dd/MM/yyyy": "MM/dd/yyyy",
   "mcphone.t.effacer": "delete",
   "mcphone.t.en attente": "pending",
-  "mcphone.t.en attente…": "pending…",
+  "mcphone.t.en attente…": "waiting…",
   "mcphone.t.en ligne": "online",
   "mcphone.t.glisse des fichiers pour en ajouter": "drop files here to add some",
   "mcphone.t.hors ligne": "offline",
@@ -675,5 +675,9 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "PC audio sharing isn't available on Mac.",
   "mcphone.t.Impossible de capturer le son du PC.": "Couldn't capture the PC's audio.",
   "mcphone.t.Sur le PC · %s · son partagé": "On the PC · %s · audio shared",
-  "mcphone.t.En direct du PC de l'hôte · %s": "Live from the host's PC · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "Live from the host's PC · %s",
+  "mcphone.t.réception %d %%": "receiving %d %%",
+  "mcphone.t.erreur de réception": "receive error",
+  "mcphone.t.volume à 0": "volume at 0",
+  "mcphone.t.aucune sortie son": "no sound output"
 }

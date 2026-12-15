@@ -675,3 +675,8 @@ Le partage du son du PC n'est pas disponible sur Mac.|Pc-geluid delen is niet be
 Impossible de capturer le son du PC.|Kan het geluid van de pc niet opnemen.
 Sur le PC · %s · son partagé|Op de pc · %s · geluid gedeeld
 En direct du PC de l'hôte · %s|Live van de pc van de host · %s
+réception %d %%|ontvangen %d %%
+erreur de réception|ontvangstfout
+volume à 0|volume op 0
+aucune sortie son|geen geluidsuitvoer
+en attente…|wachten…

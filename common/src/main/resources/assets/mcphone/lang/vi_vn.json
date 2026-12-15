@@ -675,5 +675,9 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Chia sẻ âm thanh PC không khả dụng trên Mac.",
   "mcphone.t.Impossible de capturer le son du PC.": "Không thể ghi âm thanh của PC.",
   "mcphone.t.Sur le PC · %s · son partagé": "Trên PC · %s · đang chia sẻ âm thanh",
-  "mcphone.t.En direct du PC de l'hôte · %s": "Trực tiếp từ PC của chủ phòng · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "Trực tiếp từ PC của chủ phòng · %s",
+  "mcphone.t.réception %d %%": "đang nhận %d %%",
+  "mcphone.t.erreur de réception": "lỗi nhận",
+  "mcphone.t.volume à 0": "âm lượng 0",
+  "mcphone.t.aucune sortie son": "không có đầu ra âm thanh"
 }

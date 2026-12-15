@@ -687,5 +687,9 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Sdílení zvuku z PC není na Macu k dispozici.",
   "mcphone.t.Impossible de capturer le son du PC.": "Zvuk z PC se nepodařilo zachytit.",
   "mcphone.t.Sur le PC · %s · son partagé": "Na PC · %s · zvuk sdílen",
-  "mcphone.t.En direct du PC de l'hôte · %s": "Živě z PC hostitele · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "Živě z PC hostitele · %s",
+  "mcphone.t.réception %d %%": "příjem %d %%",
+  "mcphone.t.erreur de réception": "chyba příjmu",
+  "mcphone.t.volume à 0": "hlasitost 0",
+  "mcphone.t.aucune sortie son": "žádný zvukový výstup"
 }

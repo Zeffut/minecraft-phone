@@ -675,3 +675,8 @@ Le partage du son du PC n'est pas disponible sur Mac.|Att dela datorns ljud är 
 Impossible de capturer le son du PC.|Kunde inte fånga datorns ljud.
 Sur le PC · %s · son partagé|På datorn · %s · ljud delas
 En direct du PC de l'hôte · %s|Live från värdens dator · %s
+réception %d %%|tar emot %d %%
+erreur de réception|mottagningsfel
+volume à 0|volym 0
+aucune sortie son|ingen ljudutgång
+en attente…|väntar…

@@ -406,7 +406,20 @@ public final class MusicApp extends App {
             Ui.avatar(g, m.name(), m.uuid(), 34, y + 22, 14);
             Ui.text(g, m.name(), 56, y + 27, Ui.font(600, 14), Ui.text());
             boolean in = m.state().equals("in");
-            Ui.text(g, in ? tr("écoute") : tr("invité…"), Ui.W - 24, y + 27, Ui.font(400, 12), in ? Ui.GREEN : Ui.text2(), Ui.Align.RIGHT);
+            String label = in ? tr("écoute") : tr("invité…");
+            Color col = in ? Ui.GREEN : Ui.text2();
+            Party.ListenerStatus st = in ? p.statusOf(m.uuid()) : null;
+            if (st != null) {
+                switch (st.code()) {
+                    case "dl" -> { label = tr("réception %d %%", st.pct()); col = Ui.text2(); }
+                    case "err" -> { label = tr("erreur de réception"); col = Ui.RED; }
+                    case "mute" -> { label = tr("volume à 0"); col = Ui.ORANGE; }
+                    case "noout" -> { label = tr("aucune sortie son"); col = Ui.RED; }
+                    case "wait" -> { label = tr("en attente…"); col = Ui.text2(); }
+                    default -> { }
+                }
+            }
+            Ui.text(g, label, Ui.W - 24, y + 27, Ui.font(400, 12), col, Ui.Align.RIGHT);
             y += 50;
         }
         // Inviter

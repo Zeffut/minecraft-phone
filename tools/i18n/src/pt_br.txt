@@ -675,3 +675,8 @@ Le partage du son du PC n'est pas disponible sur Mac.|Compartilhar o som do PC n
 Impossible de capturer le son du PC.|Não foi possível capturar o som do PC.
 Sur le PC · %s · son partagé|No PC · %s · som compartilhado
 En direct du PC de l'hôte · %s|Ao vivo do PC do anfitrião · %s
+réception %d %%|recebendo %d %%
+erreur de réception|erro de recepção
+volume à 0|volume em 0
+aucune sortie son|sem saída de som
+en attente…|aguardando…

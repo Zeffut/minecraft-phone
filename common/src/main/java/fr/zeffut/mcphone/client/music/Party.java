@@ -108,6 +108,47 @@ public final class Party {
 
     public String downloadError() { return dlError; }
 
+    /** Ce qu'un invité dit de sa lecture (pour l'hôte) : code play / dl / err / mute / noout / wait, avec un pourcentage. */
+    public record ListenerStatus(String code, int pct, long at) {}
+
+    private final Map<String, ListenerStatus> statuses = new java.util.concurrent.ConcurrentHashMap<>();
+    private String sentStatus = "";
+    private long sentStatusAt;
+
+    /** État de lecture récent d'un invité (null si inconnu ou trop ancien, par exemple un invité en ancienne version). */
+    public ListenerStatus statusOf(String uuid) {
+        ListenerStatus st = statuses.get(uuid);
+        return st == null || System.currentTimeMillis() - st.at > 25000 ? null : st;
+    }
+
+    /** Invité : dit à l'hôte s'il entend vraiment quelque chose (sinon pourquoi). */
+    private void sendStatus() {
+        String kind = remoteKind();
+        String code;
+        int pct = 0;
+        boolean pc = kind.equals("pc");
+        if (kind.equals("none")) code = "wait";
+        else if (pc && !PcStream.receiving()) code = "wait";
+        else if (!pc && dlError != null) code = "err";
+        else if (!pc && dlSha != null) { code = "dl"; pct = (int) Math.round(Math.max(0, download()) * 100); }
+        else if (!pc && (Player.get().track() == null || Player.get().loading())) code = "wait";
+        else if (pc ? PcStream.noOutput : Player.noOutput) code = "noout";
+        else if (Player.volume() <= 0.001f) code = "mute";
+        else code = "play";
+        String key = code + pct / 10;
+        long now = System.currentTimeMillis();
+        if (key.equals(sentStatus) && now - sentStatusAt < 10000) return;
+        sentStatus = key;
+        sentStatusAt = now;
+        JsonObject st = new JsonObject();
+        st.addProperty("c", code);
+        st.addProperty("p", pct);
+        JsonObject msg = new JsonObject();
+        msg.addProperty("t", "party_status");
+        msg.add("st", st);
+        PhoneNet.send(msg);
+    }
+
     public long serverNow() { return System.currentTimeMillis() + clockOffset; }
 
     // ---- Actions ---------------------------------------------------------------------------------
@@ -160,6 +201,8 @@ public final class Party {
         id = null;
         hostUuid = null;
         members.clear();
+        statuses.clear();
+        sentStatus = "";
         remote = null;
         remoteCover = null;
         sentKey = "";
@@ -235,6 +278,12 @@ public final class Party {
             }
             case "party_need" -> { if (isHost()) sendFile(Party.str(m, "sha"), Party.str(m, "from")); }
             case "party_file" -> onChunk(m);
+            case "party_status" -> {
+                if (!isHost() || !m.has("st") || !m.get("st").isJsonObject()) return true;
+                JsonObject st = m.getAsJsonObject("st");
+                int pct = st.has("p") ? Math.max(0, Math.min(100, st.get("p").getAsInt())) : 0;
+                statuses.put(Party.str(m, "from"), new ListenerStatus(Party.str(st, "c"), pct, System.currentTimeMillis()));
+            }
             case "party_react" -> addReaction(Party.str(m, "e"), Party.str(m, "name"));
             case "party_clock" -> {
                 long c = m.get("c").getAsLong(), s = m.get("s").getAsLong(), now = System.currentTimeMillis();
@@ -489,6 +538,7 @@ public final class Party {
         if (remote == null) return;
         // Recalage régulier sur l'hôte.
         if (Minecraft.getInstance().level != null && (System.currentTimeMillis() / 50) % 10 == 0) applyRemote();
+        if (Minecraft.getInstance().level != null && (System.currentTimeMillis() / 50) % 20 == 5) sendStatus();
     }
 
     private void applyRemote() {

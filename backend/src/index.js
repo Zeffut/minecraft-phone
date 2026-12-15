@@ -1744,6 +1744,17 @@ export class Hub extends DurableObject {
     this.sendTo(m.to, { t: "party_file", sha: m.sha, i, n, ext, data: m.data });
   }
 
+  // Un invité dit à l'hôte s'il entend vraiment la musique (sinon pourquoi) : affiché dans la liste des participants.
+  on_party_status(ws, uuid, m) {
+    const p = this.partyOf(uuid);
+    if (!p || p.host === uuid || !m.st || typeof m.st !== "object") return;
+    if (!this.rate(uuid, "pst", 1, 20, 10_000)) return;
+    const c = String(m.st.c || "");
+    if (!["play", "dl", "err", "mute", "noout", "wait"].includes(c)) return;
+    const pc = Math.max(0, Math.min(100, Math.round(Number(m.st.p) || 0)));
+    this.sendTo(p.host, { t: "party_status", id: p.id, from: uuid, st: { c, p: pc } });
+  }
+
   on_party_react(ws, uuid, m) {
     const p = this.partyOf(uuid);
     if (!p || !["heart", "star", "music", "fire"].includes(m.e)) return;

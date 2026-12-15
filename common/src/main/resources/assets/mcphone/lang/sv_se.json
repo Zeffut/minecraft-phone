@@ -675,5 +675,9 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Att dela datorns ljud är inte tillgängligt på Mac.",
   "mcphone.t.Impossible de capturer le son du PC.": "Kunde inte fånga datorns ljud.",
   "mcphone.t.Sur le PC · %s · son partagé": "På datorn · %s · ljud delas",
-  "mcphone.t.En direct du PC de l'hôte · %s": "Live från värdens dator · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "Live från värdens dator · %s",
+  "mcphone.t.réception %d %%": "tar emot %d %%",
+  "mcphone.t.erreur de réception": "mottagningsfel",
+  "mcphone.t.volume à 0": "volym 0",
+  "mcphone.t.aucune sortie son": "ingen ljudutgång"
 }

@@ -568,7 +568,7 @@
   "mcphone.t.dd/MM/yyyy": "dd.MM.yyyy",
   "mcphone.t.effacer": "löschen",
   "mcphone.t.en attente": "ausstehend",
-  "mcphone.t.en attente…": "ausstehend…",
+  "mcphone.t.en attente…": "wartet…",
   "mcphone.t.en ligne": "online",
   "mcphone.t.glisse des fichiers pour en ajouter": "zieh Dateien hierher, um welche hinzuzufügen",
   "mcphone.t.hors ligne": "offline",
@@ -675,5 +675,9 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Das Teilen des PC-Tons ist auf dem Mac nicht verfügbar.",
   "mcphone.t.Impossible de capturer le son du PC.": "Der PC-Ton konnte nicht aufgenommen werden.",
   "mcphone.t.Sur le PC · %s · son partagé": "Auf dem PC · %s · Ton geteilt",
-  "mcphone.t.En direct du PC de l'hôte · %s": "Live vom PC des Hosts · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "Live vom PC des Hosts · %s",
+  "mcphone.t.réception %d %%": "Empfang %d %%",
+  "mcphone.t.erreur de réception": "Empfangsfehler",
+  "mcphone.t.volume à 0": "Lautstärke auf 0",
+  "mcphone.t.aucune sortie son": "keine Tonausgabe"
 }

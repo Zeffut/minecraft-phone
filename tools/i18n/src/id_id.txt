@@ -675,3 +675,8 @@ Le partage du son du PC n'est pas disponible sur Mac.|Berbagi suara PC tidak ter
 Impossible de capturer le son du PC.|Tidak dapat merekam suara PC.
 Sur le PC · %s · son partagé|Di PC · %s · suara dibagikan
 En direct du PC de l'hôte · %s|Langsung dari PC tuan rumah · %s
+réception %d %%|menerima %d %%
+erreur de réception|gagal menerima
+volume à 0|volume 0
+aucune sortie son|tidak ada output suara
+en attente…|menunggu…

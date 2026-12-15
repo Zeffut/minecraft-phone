@@ -196,6 +196,7 @@ public final class PcStream {
     public static long underruns() { return underruns; }
 
     private static volatile short[] lastPcm;
+    static volatile boolean noOutput;
 
     /** Fréquence dominante approximative du dernier bloc joué (passages par zéro, canal gauche) : pour les tests. */
     public static double frequency() {
@@ -277,8 +278,10 @@ public final class PcStream {
             SourceDataLine l = fr.zeffut.mcphone.client.music.AudioOut.line(fmt);
             l.open(fmt, FRAME_BYTES * 6);
             out = new Player.LineOut(l, CH * 2);
+            noOutput = false;
         } catch (Exception e) {
             out = new Player.NullOut(RATE, CH * 2);
+            noOutput = true;
         }
         byte[] bytes = new byte[FRAME_BYTES];
         boolean buffering = true;

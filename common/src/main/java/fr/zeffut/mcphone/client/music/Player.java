@@ -189,6 +189,8 @@ public final class Player {
     }
 
     private static boolean warnedNoLine;
+    /** La dernière lecture n'a trouvé aucune sortie son (lecture muette). */
+    static volatile boolean noOutput;
 
     private final class Worker implements Runnable {
         final Track t;
@@ -230,7 +232,9 @@ public final class Player {
                     SourceDataLine sl = fr.zeffut.mcphone.client.music.AudioOut.line(fmt);
                     sl.open(fmt, rate / 6 * frameBytes); // ~170 ms de tampon : réactif à la pause
                     l = new LineOut(sl, frameBytes);
+                    noOutput = false;
                 } catch (Exception e) {
+                    noOutput = true;
                     if (!warnedNoLine) PhoneMod.LOG.warn("Pas de sortie son disponible pour la musique ({}) : lecture muette", e.toString());
                     warnedNoLine = true;
                     l = new NullOut(rate, frameBytes);

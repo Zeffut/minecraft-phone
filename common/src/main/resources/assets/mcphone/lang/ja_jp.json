@@ -568,7 +568,7 @@
   "mcphone.t.dd/MM/yyyy": "yyyy/MM/dd",
   "mcphone.t.effacer": "削除",
   "mcphone.t.en attente": "保留中",
-  "mcphone.t.en attente…": "保留中…",
+  "mcphone.t.en attente…": "待機中…",
   "mcphone.t.en ligne": "オンライン",
   "mcphone.t.glisse des fichiers pour en ajouter": "ファイルをドラッグして追加",
   "mcphone.t.hors ligne": "オフライン",
@@ -675,5 +675,9 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Mac では PC の音声共有は利用できません。",
   "mcphone.t.Impossible de capturer le son du PC.": "PC の音声をキャプチャできませんでした。",
   "mcphone.t.Sur le PC · %s · son partagé": "PC で再生中 · %s · 音声を共有中",
-  "mcphone.t.En direct du PC de l'hôte · %s": "ホストの PC からライブ · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "ホストの PC からライブ · %s",
+  "mcphone.t.réception %d %%": "受信中 %d %%",
+  "mcphone.t.erreur de réception": "受信エラー",
+  "mcphone.t.volume à 0": "音量 0",
+  "mcphone.t.aucune sortie son": "音声出力なし"
 }

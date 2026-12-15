@@ -675,3 +675,8 @@ Le partage du son du PC n'est pas disponible sur Mac.|Mac에서는 PC 소리 공
 Impossible de capturer le son du PC.|PC 소리를 캡처할 수 없습니다.
 Sur le PC · %s · son partagé|PC에서 재생 · %s · 소리 공유 중
 En direct du PC de l'hôte · %s|호스트 PC에서 실시간 · %s
+réception %d %%|수신 중 %d %%
+erreur de réception|수신 오류
+volume à 0|볼륨 0
+aucune sortie son|소리 출력 없음
+en attente…|대기 중…

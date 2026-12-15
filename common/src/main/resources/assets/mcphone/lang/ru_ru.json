@@ -590,7 +590,7 @@
   "mcphone.t.dd/MM/yyyy": "dd.MM.yyyy",
   "mcphone.t.effacer": "стереть",
   "mcphone.t.en attente": "ожидает",
-  "mcphone.t.en attente…": "ожидает…",
+  "mcphone.t.en attente…": "ожидание…",
   "mcphone.t.en ligne": "в сети",
   "mcphone.t.glisse des fichiers pour en ajouter": "перетащи файлы, чтобы добавить",
   "mcphone.t.hors ligne": "не в сети",
@@ -697,5 +697,9 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Трансляция звука с ПК недоступна на Mac.",
   "mcphone.t.Impossible de capturer le son du PC.": "Не удалось захватить звук ПК.",
   "mcphone.t.Sur le PC · %s · son partagé": "На ПК · %s · звук транслируется",
-  "mcphone.t.En direct du PC de l'hôte · %s": "Прямо с ПК ведущего · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "Прямо с ПК ведущего · %s",
+  "mcphone.t.réception %d %%": "получение %d %%",
+  "mcphone.t.erreur de réception": "ошибка получения",
+  "mcphone.t.volume à 0": "громкость 0",
+  "mcphone.t.aucune sortie son": "нет вывода звука"
 }

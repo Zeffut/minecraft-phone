@@ -675,3 +675,8 @@ Le partage du son du PC n'est pas disponible sur Mac.|Das Teilen des PC-Tons ist
 Impossible de capturer le son du PC.|Der PC-Ton konnte nicht aufgenommen werden.
 Sur le PC · %s · son partagé|Auf dem PC · %s · Ton geteilt
 En direct du PC de l'hôte · %s|Live vom PC des Hosts · %s
+réception %d %%|Empfang %d %%
+erreur de réception|Empfangsfehler
+volume à 0|Lautstärke auf 0
+aucune sortie son|keine Tonausgabe
+en attente…|wartet…

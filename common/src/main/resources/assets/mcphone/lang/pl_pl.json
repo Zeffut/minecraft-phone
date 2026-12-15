@@ -592,7 +592,7 @@
   "mcphone.t.dd/MM/yyyy": "dd.MM.yyyy",
   "mcphone.t.effacer": "usuń",
   "mcphone.t.en attente": "oczekuje",
-  "mcphone.t.en attente…": "oczekuje…",
+  "mcphone.t.en attente…": "oczekiwanie…",
   "mcphone.t.en ligne": "online",
   "mcphone.t.glisse des fichiers pour en ajouter": "przeciągnij pliki, aby dodać",
   "mcphone.t.hors ligne": "offline",
@@ -699,5 +699,9 @@
   "mcphone.t.Le partage du son du PC n'est pas disponible sur Mac.": "Udostępnianie dźwięku z PC nie jest dostępne na Macu.",
   "mcphone.t.Impossible de capturer le son du PC.": "Nie udało się przechwycić dźwięku z PC.",
   "mcphone.t.Sur le PC · %s · son partagé": "Na PC · %s · dźwięk udostępniony",
-  "mcphone.t.En direct du PC de l'hôte · %s": "Na żywo z PC gospodarza · %s"
+  "mcphone.t.En direct du PC de l'hôte · %s": "Na żywo z PC gospodarza · %s",
+  "mcphone.t.réception %d %%": "odbiór %d %%",
+  "mcphone.t.erreur de réception": "błąd odbioru",
+  "mcphone.t.volume à 0": "głośność 0",
+  "mcphone.t.aucune sortie son": "brak wyjścia dźwięku"
 }
