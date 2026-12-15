@@ -248,6 +248,7 @@ public final class Player {
                 short[] buf = new short[(rate / 50) * ch]; // 20 ms
                 byte[] bytes = new byte[buf.length * 2];
                 float gain = volume();
+                Loudness norm = new Loudness();
                 boolean started = false;
                 while (alive()) {
                     double seekTo = pendingSeek;
@@ -266,11 +267,11 @@ public final class Player {
                     }
                     int n = d.read(buf);
                     if (n < 0) { ended = true; break; }
-                    float target = volume();
+                    float target = volume() * norm.next(buf, n);
                     for (int i = 0; i < n; i++) {
                         // Rampe de volume (évite les claquements quand on bouge le curseur).
                         if (i % ch == 0) gain += (target - gain) * 0.002f;
-                        int v = (int) (buf[i] * gain);
+                        int v = Loudness.limit(buf[i] * gain);
                         bytes[2 * i] = (byte) v;
                         bytes[2 * i + 1] = (byte) (v >> 8);
                     }

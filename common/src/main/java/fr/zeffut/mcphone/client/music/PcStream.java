@@ -60,8 +60,15 @@ public final class PcStream {
     }
 
     /** Appelé à chaque tick par l'hôte : démarre / arrête la capture selon le besoin. */
-    public static void host(boolean need) {
+    public static void host(boolean need) { host(need, ""); }
+
+    /** Pareil, avec l'appli qui joue la musique (identifiant SMTC / MPRIS) : seule elle est captée (pas Discord, ni le jeu). */
+    public static void host(boolean need, String app) {
         wanted = need;
+        String a = app == null ? "" : app;
+        // L'appli de musique a changé (Spotify -> navigateur…) : on relance la capture sur la nouvelle.
+        if (need && capThread != null && !a.equals(capApp)) stopCapture();
+        capApp = a;
         if (!need) {
             if (capThread != null && System.currentTimeMillis() - lastWantedAt > 2000) stopCapture();
             return;
@@ -79,6 +86,11 @@ public final class PcStream {
     }
 
     private static volatile long lastWantedAt;
+    private static volatile String capApp = "";
+    private static volatile int captureMode = -1;
+
+    /** Mode de la capture en cours (Windows) : 2 = seulement l'appli de musique, 1 = tout sauf le jeu, 0 = tout le PC. */
+    public static int captureMode() { return captureMode; }
 
     public static void stopCapture() {
         Process p = proc;
@@ -100,11 +112,40 @@ public final class PcStream {
             Path ps = Path.of(sysRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
             return new ProcessBuilder(Files.exists(ps) ? ps.toString() : "powershell.exe", "-NoProfile", "-NonInteractive", "-MTA",
                     "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", script.toString(),
-                    String.valueOf(ProcessHandle.current().pid())).start();
+                    String.valueOf(ProcessHandle.current().pid()), capApp).start();
         }
-        // Linux : moniteur de la sortie par défaut (PulseAudio ou PipeWire-Pulse).
+        // Linux (PulseAudio ou PipeWire-Pulse) : seulement le flux de l'appli de musique si on le trouve, sinon
+        // le moniteur de la sortie par défaut.
+        String stream = linuxStream(capApp);
+        if (stream != null) {
+            PhoneMod.LOG.info("Capture du son du PC : seulement l'appli de musique (flux {})", stream);
+            return new ProcessBuilder("parec", "--raw", "--format=s16le", "--rate=" + RATE, "--channels=" + CH,
+                    "--latency-msec=20", "--monitor-stream=" + stream).start();
+        }
         return new ProcessBuilder("parec", "--raw", "--format=s16le", "--rate=" + RATE, "--channels=" + CH,
                 "--latency-msec=20", "-d", "@DEFAULT_MONITOR@").start();
+    }
+
+    /** Index du flux PulseAudio (sink-input) de l'appli de musique, d'après son nom MPRIS (spotify, firefox.instance…). */
+    static String linuxStream(String app) {
+        if (app == null || app.isBlank()) return null;
+        String want = app.toLowerCase(Locale.ROOT);
+        int dot = want.indexOf('.');
+        if (dot > 0) want = want.substring(0, dot);
+        if (want.contains("discord")) return null;
+        try {
+            Process p = new ProcessBuilder("pactl", "list", "sink-inputs").redirectErrorStream(true).start();
+            String out = new String(p.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8);
+            p.waitFor(3, java.util.concurrent.TimeUnit.SECONDS);
+            String idx = null;
+            for (String line : out.split("\n")) {
+                String l = line.trim();
+                if (l.startsWith("Sink Input #")) idx = l.substring("Sink Input #".length()).trim();
+                else if (idx != null && (l.startsWith("application.name") || l.startsWith("application.process.binary")
+                        || l.startsWith("application.id")) && l.toLowerCase(Locale.ROOT).contains(want)) return idx;
+            }
+        } catch (Exception ignored) { }
+        return null;
     }
 
     private static void captureLoop() {
@@ -127,8 +168,9 @@ public final class PcStream {
                 byte[] magic = new byte[5];
                 in.readFully(magic);
                 if (magic[0] != 'M' || magic[1] != 'C' || magic[2] != 'P' || magic[3] != 'L') throw new IOException("réponse inattendue du script");
-                excludesGame = magic[4] == 1;
-                PhoneMod.LOG.info("Capture du son du PC : {}", excludesGame ? "applis sans le jeu" : "tout le son du PC");
+                captureMode = magic[4];
+                excludesGame = magic[4] >= 1;
+                PhoneMod.LOG.info("Capture du son du PC : {}", magic[4] == 2 ? "seulement l'appli de musique" : magic[4] == 1 ? "applis sans le jeu" : "tout le son du PC");
             }
             captureProblem = null;
             OpusEncoder enc = new OpusEncoder(RATE, CH, OpusApplication.OPUS_APPLICATION_AUDIO);
@@ -286,6 +328,7 @@ public final class PcStream {
         byte[] bytes = new byte[FRAME_BYTES];
         boolean buffering = true;
         float gain = Player.volume();
+        Loudness norm = new Loudness();
         try {
             out.start();
             while (playThread == me) {
@@ -299,11 +342,11 @@ public final class PcStream {
                 }
                 short[] pcm = queue.poll();
                 if (pcm == null) { underruns++; buffering = true; continue; }
-                float target = Player.volume();
+                float target = Player.volume() * norm.next(pcm, pcm.length);
                 double sum = 0;
                 for (int i = 0; i < pcm.length; i++) {
                     if (i % CH == 0) gain += (target - gain) * 0.002f;
-                    int v = (int) (pcm[i] * gain);
+                    int v = Loudness.limit(pcm[i] * gain);
                     sum += (double) pcm[i] * pcm[i];
                     bytes[2 * i] = (byte) v;
                     bytes[2 * i + 1] = (byte) (v >> 8);

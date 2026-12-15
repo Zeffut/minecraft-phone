@@ -489,6 +489,11 @@ public final class MusicApp extends App {
             pill(g, ctx, tr("Chercher sur YouTube"), 24, y, Ui.W - 48, 32, Ui.card2(), Ui.text(), () -> openUrl("https://www.youtube.com/results?search_query=" + enc(q)));
             y += 44;
         }
+        // Son de l'écoute : volume et normalisation, réglables par chaque invité.
+        Ui.fill(g, Ui.card(), 12, y, Ui.W - 24, 84, 14);
+        volumeSlider(g, ctx, 26, y + 20, Ui.W - 52, Ui.text());
+        normalizeSwitch(g, ctx, 26, y + 46, Ui.W - 52, Ui.text());
+        y += 96;
         Ui.text(g, tr("Réagir"), 16, y + 14, Ui.font(700, 18), Ui.text());
         y += 24;
         String[] glyphs = {"heart", "star", "music", "fire"};
@@ -641,6 +646,7 @@ public final class MusicApp extends App {
             Ui.glyph(g, "repeat", repeat ? Color.WHITE : new Color(255, 255, 255, 90), Ui.W - 62, y - 10, 22);
             ctx.button(Ui.W - 76, y - 20, 50, 40, () -> repeat = !repeat);
         }
+        volumeSlider(g, ctx, 30, y + 34, Ui.W - 60, Color.WHITE);
         // Raccourci vers l'écoute en groupe
         Party p = Party.get();
         Ui.glyph(g, "people", p.active() ? Ui.RED : new Color(255, 255, 255, 150), Ui.W / 2.0 - 11, y - 10, 22);
@@ -693,6 +699,36 @@ public final class MusicApp extends App {
             double mx = ctx.mouseX;
             if (!Double.isNaN(mx)) seek.accept(Math.max(0, Math.min(1, (mx - x) / w)) * dur);
         });
+    }
+
+    /** Curseur de volume de la musique (le même que celui du centre de contrôle). */
+    private void volumeSlider(Graphics2D g, Ctx ctx, double x, double y, double w, Color fg) {
+        fr.zeffut.mcphone.client.data.PhoneData.Settings st = fr.zeffut.mcphone.client.data.PhoneData.get().settings;
+        double v = Math.max(0, Math.min(1, st.musicVolume));
+        Ui.glyph(g, "speaker", Ui.alpha(fg, 0.55), x, y - 6, 14);
+        double sx = x + 24, sw = w - 48;
+        boolean hover = ctx.hover(sx - 8, y - 12, sw + 16, 28);
+        double h = hover ? 7 : 5;
+        Ui.fill(g, Ui.alpha(fg, 0.25), sx, y - (h - 5) / 2, sw, h, h / 2);
+        Ui.fill(g, fg, sx, y - (h - 5) / 2, sw * v, h, h / 2);
+        Ui.circle(g, fg, sx + sw * v, y + 2.5, hover ? 8 : 6);
+        Ui.glyph(g, "speaker", fg, x + w - 18, y - 8, 18);
+        ctx.button(sx - 8, y - 12, sw + 16, 28, () -> {
+            double mx = ctx.mouseX;
+            if (Double.isNaN(mx)) return;
+            st.musicVolume = (float) Math.max(0, Math.min(1, (mx - sx) / sw));
+            fr.zeffut.mcphone.client.data.PhoneData.save();
+        });
+    }
+
+    /** Interrupteur « Volume normalisé ». */
+    private void normalizeSwitch(Graphics2D g, Ctx ctx, double x, double y, double w, Color fg) {
+        fr.zeffut.mcphone.client.data.PhoneData.Settings st = fr.zeffut.mcphone.client.data.PhoneData.get().settings;
+        Ui.text(g, tr("Volume normalisé"), x, y + 14, Ui.font(500, 13), fg);
+        double sx = x + w - 42;
+        Ui.fill(g, st.normalizeVolume ? Ui.GREEN : Ui.alpha(fg, 0.25), sx, y, 42, 24, 12);
+        Ui.circle(g, Color.WHITE, st.normalizeVolume ? sx + 30 : sx + 12, y + 12, 10);
+        ctx.button(x, y - 4, w, 32, () -> { st.normalizeVolume = !st.normalizeVolume; fr.zeffut.mcphone.client.data.PhoneData.save(); });
     }
 
     @Override public boolean lightStatusBar() { return nowPlayingView && src() != Src.NONE || Ui.dark(); }

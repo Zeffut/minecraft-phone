@@ -15,7 +15,11 @@ pulseaudio --kill 2>/dev/null || true
 pulseaudio -D --exit-idle-time=-1 -n --load="module-null-sink sink_name=mcphone" --load="module-native-protocol-unix" 2>/dev/null
 sleep 1; pactl set-default-sink mcphone
 [ -f /tmp/tone440.wav ] || ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=440:duration=900" -ac 2 -ar 48000 /tmp/tone440.wav
-paplay /tmp/tone440.wav & TONE=$!
+[ -f /tmp/tone1000.wav ] || ffmpeg -loglevel error -y -f lavfi -i "sine=frequency=1000:duration=900" -ac 2 -ar 48000 /tmp/tone1000.wav
+# La musique (440 Hz) et un « Discord » (1000 Hz) jouent en même temps : seul le flux de l'appli de musique doit partir.
+paplay --client-name=musique /tmp/tone440.wav & TONE=$!
+paplay --client-name=discord /tmp/tone1000.wav & NOISE=$!
+export MCPHONE_FAKE_PC_APP=musique
 # Le jeu lui-même ne sort aucun son (sinon il se mélangerait à la tonalité).
 export ALSOFT_DRIVERS=null MCPHONE_FAKE_PC=1 MCPHONE_ONLY=music
 pkill -f "wrangler dev" || true
@@ -47,4 +51,4 @@ if fs:
     sheet.save(sys.argv[1]+'/build/music-sheet.png'); print(len(ims),'captures')
 PY
 pkill -f "wrangler dev" || true
-kill $TONE 2>/dev/null || true
+kill $TONE $NOISE 2>/dev/null || true

@@ -722,3 +722,4 @@ S|남
 SO|남서
 O|서
 NO|북서
+Volume normalisé|볼륨 평준화

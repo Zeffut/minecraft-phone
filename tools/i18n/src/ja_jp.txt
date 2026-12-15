@@ -722,3 +722,4 @@ S|南
 SO|南西
 O|西
 NO|北西
+Volume normalisé|音量を均一化

@@ -311,7 +311,8 @@ public final class Party {
     }
 
     private void hostTick() {
-        PcStream.host(MusicSource.current() == MusicSource.PC && PcMedia.get().state() != null && listeners() > 0);
+        PcMedia.State pcs = PcMedia.get().state();
+        PcStream.host(MusicSource.current() == MusicSource.PC && pcs != null && listeners() > 0, pcs == null ? "" : pcs.app());
         JsonObject s = new JsonObject();
         Player pl = Player.get();
         Track t = pl.track();

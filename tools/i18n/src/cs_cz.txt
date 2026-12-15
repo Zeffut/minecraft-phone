@@ -734,3 +734,4 @@ S|J
 SO|JZ
 O|Z
 NO|SZ
+Volume normalisé|Normalizovaná hlasitost

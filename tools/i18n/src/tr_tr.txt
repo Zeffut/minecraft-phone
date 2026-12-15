@@ -722,3 +722,4 @@ S|G
 SO|GB
 O|B
 NO|KB
+Volume normalisé|Normalleştirilmiş ses

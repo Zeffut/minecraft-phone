@@ -722,3 +722,4 @@ S|南
 SO|西南
 O|西
 NO|西北
+Volume normalisé|音量标准化
