@@ -34,4 +34,10 @@ public abstract class MinecraftMixin {
             ci.cancel();
         }
     }
+
+    /** Fermeture du jeu : on arrête Chromium (sinon ses fils empêchent la machine Java de se terminer). */
+    @Inject(method = "close", at = @At("HEAD"), require = 0)
+    private void mcphone$stopWeb(CallbackInfo ci) {
+        try { fr.zeffut.mcphone.client.web.WebEngine.shutdown(); } catch (Throwable ignored) { }
+    }
 }

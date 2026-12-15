@@ -680,3 +680,45 @@ erreur de réception|alma hatası
 volume à 0|ses 0
 aucune sortie son|ses çıkışı yok
 en attente…|bekleniyor…
+Recherche ou adresse|Ara veya site adresi gir
+Retiré des favoris|Favorilerden kaldırıldı
+Ajouté aux favoris|Favorilere eklendi
+Lien copié|Bağlantı kopyalandı
+Impossible d'ouvrir la page|Sayfa açılamıyor
+Vérifie l'adresse ou ta connexion à Internet.|Adresi veya internet bağlantını kontrol et.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|Tarayıcı bu sistemde henüz kullanılamıyor (yalnızca 64 bit Windows ve Linux).
+Le moteur web n'a pas pu démarrer.|Web motoru başlatılamadı.
+Téléchargement du moteur web…|Web motoru indiriliyor…
+Installation du moteur web…|Web motoru kuruluyor…
+Démarrage du moteur web…|Web motoru başlatılıyor…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Gerçek siteleri göstermek için telefon, Google Chrome'un motoru Chromium'u kullanır. Yalnızca bir kez indirilir (yaklaşık 150 MB) ve tüm oyun kurulumların için kullanılır.
+%d %% · %d / %d Mo|%%%d · %d / %d MB
+Télécharger (150 Mo)|İndir (150 MB)
+Altitude : %s|Yükseklik: %s
+Aucun enregistrement|Kayıt yok
+Boussole|Pusula
+Cap verrouillé : %d°|Yön kilitlendi: %d°
+Champ magnétique instable|Kararsız manyetik alan
+Dictaphone|Ses Kayıtları
+Droit devant · %s|Tam karşıda · %s
+Enregistrement supprimé|Kayıt silindi
+Enregistrement trop court|Kayıt çok kısa
+Fichier introuvable|Dosya bulunamadı
+Inclinaison %d°|Eğim %d°
+La boussole ne marche qu'à la surface.|Pusula yalnızca yüzeyde çalışır.
+Max. %d min|En fazla %d dk
+Micro occupé par un appel|Mikrofon bir arama tarafından kullanılıyor
+Nouvel enregistrement|Yeni Kayıt
+Pile dans l'axe|Tam eksende
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Sesini, bir fikrini ya da etrafındaki sesleri kaydetmek için kırmızı düğmeye dokun.
+Touche le cadran pour verrouiller le cap|Yönü kilitlemek için kadrana dokun
+Écart : %s|Sapma: %s
+N|K
+NE|KD
+E|D
+SE|GD
+S|G
+SO|GB
+O|B
+NO|KB

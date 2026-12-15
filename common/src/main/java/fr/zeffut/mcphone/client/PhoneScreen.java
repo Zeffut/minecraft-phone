@@ -87,7 +87,7 @@ public final class PhoneScreen extends Screen {
     @Override
     public boolean keyPressed(KeyEvent event) {
         PhoneOS os = PhoneOS.get();
-        boolean typing = os.focus != null;
+        boolean typing = os.typing();
         if (os.keyPressed(event.key(), event.modifiers())) return true;
         if (event.key() == InputConstants.KEY_ESCAPE) { PhoneState.setFocused(false); return true; }
         if (!typing) {
@@ -111,7 +111,7 @@ public final class PhoneScreen extends Screen {
     @Override
     public void tick() {
         super.tick();
-        fr.zeffut.mcphone.compat.Sys.textInput(this, PhoneOS.get().focus != null);
+        fr.zeffut.mcphone.compat.Sys.textInput(this, PhoneOS.get().typing());
     }
 
     /** Fichiers audio glissés sur la fenêtre du jeu : ajoutés à l'app Musique. */

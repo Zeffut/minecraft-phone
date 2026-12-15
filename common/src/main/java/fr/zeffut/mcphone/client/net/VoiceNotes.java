@@ -95,7 +95,11 @@ public final class VoiceNotes {
 
     public static Path dir() { return Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("mcphone").resolve("voice"); }
 
-    public static Path file(long mid) { return dir().resolve(mid + ".mcv"); }
+    /** Fichier du son : messages vocaux (id > 0) ou enregistrements du Dictaphone (id < 0, voir {@link #memoDir()}). */
+    public static Path file(long mid) { return mid < 0 ? memoDir().resolve((-mid) + ".mcv") : dir().resolve(mid + ".mcv"); }
+
+    /** Enregistrements du Dictaphone : {@code config/mcphone/memos/<id>.mcv}. */
+    public static Path memoDir() { return Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("mcphone").resolve("memos"); }
 
     /** Le son de ce message est-il sur le disque ? (sinon il arrive, ou attend que l'expéditeur revienne en ligne) */
     public static boolean available(long mid) {
@@ -120,6 +124,33 @@ public final class VoiceNotes {
             } catch (Exception e) {
                 PhoneMod.LOG.warn("Message vocal {} non enregistré", mid, e);
             }
+        });
+    }
+
+    /** Écrit un enregistrement du Dictaphone (id > 0) sur le disque, en arrière-plan. */
+    public static void saveMemo(long id, byte[] bytes) {
+        long key = -Math.abs(id);
+        AVAILABLE.put(key, true);
+        IO.execute(() -> {
+            try {
+                Files.createDirectories(memoDir());
+                Path tmp = memoDir().resolve(Math.abs(id) + ".tmp");
+                Files.write(tmp, bytes);
+                Files.move(tmp, file(key), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+            } catch (Exception e) {
+                AVAILABLE.remove(key);
+                PhoneMod.LOG.warn("Enregistrement {} non sauvegardé", id, e);
+            }
+        });
+    }
+
+    /** Supprime un enregistrement du Dictaphone. */
+    public static void deleteMemo(long id) {
+        long key = -Math.abs(id);
+        if (PLAYER.playing(key)) PLAYER.stop();
+        AVAILABLE.remove(key);
+        IO.execute(() -> {
+            try { Files.deleteIfExists(file(key)); } catch (Exception e) { PhoneMod.LOG.debug("Suppression de l'enregistrement {}", id, e); }
         });
     }
 
@@ -156,9 +187,12 @@ public final class VoiceNotes {
     // ---- Enregistrement ---------------------------------------------------------------------------
 
     /** Lance l'enregistrement (null si le micro est pris par un appel). */
-    public static Recording record() {
+    public static Recording record() { return record(MAX_MS); }
+
+    /** Lance un enregistrement d'au plus {@code maxMs} (Dictaphone : bien plus long qu'un message). */
+    public static Recording record(long maxMs) {
         if (Calls.get().active()) return null;
-        Recording r = new Recording();
+        Recording r = new Recording(maxMs);
         r.start();
         return r;
     }
@@ -168,10 +202,18 @@ public final class VoiceNotes {
         private final ByteArrayOutputStream data = new ByteArrayOutputStream();
         private final List<Float> levels = new ArrayList<>();
         private OpusEncoder enc;
-        private volatile boolean stopped;
+        private volatile boolean stopped, paused;
         private volatile float level;
+        private final long maxMs;
         private int frames;
         public final long startedAt = System.currentTimeMillis();
+
+        private Recording(long maxMs) { this.maxMs = maxMs; }
+
+        /** Pause (le micro reste ouvert, rien n'est enregistré). */
+        public void pause(boolean p) { paused = p; if (p) level = 0; }
+
+        public boolean paused() { return paused; }
 
         private void start() {
             data.write(MAGIC, 0, MAGIC.length);
@@ -197,7 +239,7 @@ public final class VoiceNotes {
             float lv = (float) Math.max(0, Math.min(1, (20 * Math.log10(rms + 1e-9) + 52) / 40));
             byte[] buf = new byte[600];
             synchronized (this) {
-                if (stopped || frames * 40L >= MAX_MS) return;
+                if (stopped || paused || frames * 40L >= maxMs) return;
                 try {
                     int len = enc.encode(pcm, 0, FRAME, buf, 0, buf.length);
                     if (len <= 0) return;
@@ -218,7 +260,7 @@ public final class VoiceNotes {
         public synchronized long ms() { return frames * 40L; }
 
         /** Niveau actuel du micro (0..1), pour l'animation. */
-        public float level() { return stopped ? 0 : level; }
+        public float level() { return stopped || paused ? 0 : level; }
 
         /** Les n derniers niveaux (forme d'onde en direct), du plus ancien au plus récent ; 0 avant le début. */
         public synchronized float[] recent(int n) {
@@ -230,7 +272,7 @@ public final class VoiceNotes {
             return out;
         }
 
-        public boolean full() { return ms() >= MAX_MS; }
+        public boolean full() { return ms() >= maxMs; }
 
         /** Erreur du micro (introuvable, indisponible), ou null. */
         public String error() { return io.micError(); }
@@ -241,7 +283,10 @@ public final class VoiceNotes {
         }
 
         /** Arrête et rend le message (null s'il est trop court). */
-        public Clip finish() {
+        public Clip finish() { return finish(BARS); }
+
+        /** Arrête et rend l'enregistrement avec {@code nBars} barres de forme d'onde (null s'il est trop court). */
+        public Clip finish(int nBars) {
             float[] all;
             byte[] bytes;
             long ms;
@@ -254,11 +299,11 @@ public final class VoiceNotes {
             }
             io.stop();
             if (ms < MIN_MS) return null;
-            return new Clip(bytes, ms, bars(all));
+            return new Clip(bytes, ms, bars(all, nBars));
         }
 
         /** Réduit les niveaux à BARS barres, normalisées pour remplir la bulle. */
-        private static float[] bars(float[] lv) {
+        private static float[] bars(float[] lv, int BARS) {
             float[] out = new float[BARS];
             float max = 0;
             for (int i = 0; i < BARS; i++) {

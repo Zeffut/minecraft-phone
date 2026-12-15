@@ -680,3 +680,45 @@ erreur de réception|errore di ricezione
 volume à 0|volume a 0
 aucune sortie son|nessuna uscita audio
 en attente…|in attesa…
+Recherche ou adresse|Cerca o inserisci sito
+Retiré des favoris|Rimosso dai Preferiti
+Ajouté aux favoris|Aggiunto ai Preferiti
+Lien copié|Link copiato
+Impossible d'ouvrir la page|Impossibile aprire la pagina
+Vérifie l'adresse ou ta connexion à Internet.|Controlla l'indirizzo o la connessione a Internet.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|Il browser non è ancora disponibile su questo sistema (solo Windows e Linux a 64 bit).
+Le moteur web n'a pas pu démarrer.|Impossibile avviare il motore web.
+Téléchargement du moteur web…|Download del motore web…
+Installation du moteur web…|Installazione del motore web…
+Démarrage du moteur web…|Avvio del motore web…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Per mostrare siti veri, il telefono usa Chromium, il motore di Google Chrome. Viene scaricato una sola volta (circa 150 MB) e serve per tutte le tue istanze del gioco.
+%d %% · %d / %d Mo|%d %% · %d / %d MB
+Télécharger (150 Mo)|Scarica (150 MB)
+Altitude : %s|Altitudine: %s
+Aucun enregistrement|Nessuna registrazione
+Boussole|Bussola
+Cap verrouillé : %d°|Rotta bloccata: %d°
+Champ magnétique instable|Campo magnetico instabile
+Dictaphone|Memo vocali
+Droit devant · %s|Dritto davanti · %s
+Enregistrement supprimé|Registrazione eliminata
+Enregistrement trop court|Registrazione troppo breve
+Fichier introuvable|File non trovato
+Inclinaison %d°|Inclinazione %d°
+La boussole ne marche qu'à la surface.|La bussola funziona solo in superficie.
+Max. %d min|Max %d min
+Micro occupé par un appel|Microfono occupato da una chiamata
+Nouvel enregistrement|Nuova registrazione
+Pile dans l'axe|Perfettamente in asse
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Tocca il pulsante rosso per registrare la tua voce, un'idea o i suoni intorno a te.
+Touche le cadran pour verrouiller le cap|Tocca il quadrante per bloccare la rotta
+Écart : %s|Scarto: %s
+N|N
+NE|NE
+E|E
+SE|SE
+S|S
+SO|SO
+O|O
+NO|NO

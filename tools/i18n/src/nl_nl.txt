@@ -680,3 +680,45 @@ erreur de réception|ontvangstfout
 volume à 0|volume op 0
 aucune sortie son|geen geluidsuitvoer
 en attente…|wachten…
+Recherche ou adresse|Zoek of voer website in
+Retiré des favoris|Verwijderd uit favorieten
+Ajouté aux favoris|Toegevoegd aan favorieten
+Lien copié|Link gekopieerd
+Impossible d'ouvrir la page|Kan de pagina niet openen
+Vérifie l'adresse ou ta connexion à Internet.|Controleer het adres of je internetverbinding.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|De browser is nog niet beschikbaar op dit systeem (alleen 64-bit Windows en Linux).
+Le moteur web n'a pas pu démarrer.|De web-engine kon niet starten.
+Téléchargement du moteur web…|Web-engine downloaden…
+Installation du moteur web…|Web-engine installeren…
+Démarrage du moteur web…|Web-engine starten…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Om echte websites te tonen gebruikt de telefoon Chromium, de engine van Google Chrome. Hij wordt maar één keer gedownload (ongeveer 150 MB) en werkt voor al je game-instanties.
+%d %% · %d / %d Mo|%d %% · %d / %d MB
+Télécharger (150 Mo)|Downloaden (150 MB)
+Altitude : %s|Hoogte: %s
+Aucun enregistrement|Geen opnames
+Boussole|Kompas
+Cap verrouillé : %d°|Koers vergrendeld: %d°
+Champ magnétique instable|Instabiel magnetisch veld
+Dictaphone|Dictafoon
+Droit devant · %s|Recht vooruit · %s
+Enregistrement supprimé|Opname verwijderd
+Enregistrement trop court|Opname te kort
+Fichier introuvable|Bestand niet gevonden
+Inclinaison %d°|Helling %d°
+La boussole ne marche qu'à la surface.|Het kompas werkt alleen aan de oppervlakte.
+Max. %d min|Max. %d min
+Micro occupé par un appel|Microfoon in gebruik door een gesprek
+Nouvel enregistrement|Nieuwe opname
+Pile dans l'axe|Precies op koers
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Tik op de rode knop om je stem, een idee of de geluiden om je heen op te nemen.
+Touche le cadran pour verrouiller le cap|Tik op de wijzerplaat om de koers te vergrendelen
+Écart : %s|Afwijking: %s
+N|N
+NE|NO
+E|O
+SE|ZO
+S|Z
+SO|ZW
+O|W
+NO|NW
