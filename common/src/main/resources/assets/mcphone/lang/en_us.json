@@ -721,5 +721,9 @@
   "mcphone.t.S": "S",
   "mcphone.t.SO": "SW",
   "mcphone.t.O": "W",
-  "mcphone.t.NO": "NW"
+  "mcphone.t.NO": "NW",
+  "mcphone.t.ChatGPT": "ChatGPT",
+  "mcphone.t.Zoom des pages web": "Web page zoom",
+  "mcphone.t.(par défaut)": "(default)",
+  "mcphone.t.Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.": "Size of websites in Browser, YouTube and ChatGPT. Smaller = more content on screen."
 }

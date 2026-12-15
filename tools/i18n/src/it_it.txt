@@ -722,3 +722,7 @@ S|S
 SO|SO
 O|O
 NO|NO
+ChatGPT|ChatGPT
+Zoom des pages web|Zoom pagine web
+(par défaut)|(predefinito)
+Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|Dimensione dei siti in Browser, YouTube e ChatGPT. Più piccolo = più contenuto sullo schermo.

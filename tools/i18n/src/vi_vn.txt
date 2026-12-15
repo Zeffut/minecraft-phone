@@ -722,3 +722,7 @@ S|N
 SO|TN
 O|T
 NO|TB
+ChatGPT|ChatGPT
+Zoom des pages web|Thu phóng trang web
+(par défaut)|(mặc định)
+Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|Kích thước trang web trong Trình duyệt, YouTube và ChatGPT. Nhỏ hơn = nhiều nội dung hơn trên màn hình.

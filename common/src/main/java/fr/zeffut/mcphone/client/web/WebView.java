@@ -37,7 +37,14 @@ public final class WebView {
     private final CefClient client;
     private final McPhoneBrowser browser;
     private volatile CefDevToolsClient devtools;
+    /** Pixels réels par pixel CSS de la page. */
     private final double scale;
+    /**
+     * Points d'écran du téléphone par pixel CSS. L'écran fait 280 points de large : sans ce facteur, la page
+     * croit avoir 280 px CSS (plus étroit que tout vrai téléphone) et tout paraît trop gros. À 0,72 elle en
+     * voit ~390, comme un iPhone, pour la même netteté (la définition en pixels ne change pas).
+     */
+    public static final double ZOOM = 0.72;
 
     // Image de la page (thread de Chromium -> thread de rendu)
     private final Object lock = new Object();
@@ -56,20 +63,34 @@ public final class WebView {
     private volatile long loadStart;
     private volatile String loadError;
     private boolean closed;
+    private final WebMic mic = new WebMic(this);
+    private volatile boolean visible = true;
+    private double zoomApplied = Double.NaN;
+    /** Zoom de page appliqué (1 = 100 %) : les événements CDP sont en pixels CSS, donc divisés par lui aussi. */
+    private volatile double pageZoom = 1;
+    private String zoomHost = "";
 
     /** w, h : taille de la vue en points d'écran du téléphone. */
     public WebView(String startUrl, int w, int h) {
-        this.scale = fr.zeffut.mcphone.client.ui.PhoneOS.SCALE;
+        this.scale = fr.zeffut.mcphone.client.ui.PhoneOS.SCALE * ZOOM;
         client = WebEngine.newClient();
         client.addDisplayHandler(new CefDisplayHandlerAdapter() {
-            @Override public void onAddressChange(CefBrowser b, CefFrame f, String u) { if (f == null || f.isMain()) url = u; }
+            @Override public void onAddressChange(CefBrowser b, CefFrame f, String u) { if (f == null || f.isMain()) { url = u; applyZoom(); } }
             @Override public void onTitleChange(CefBrowser b, String t) { title = t == null ? "" : t; }
             @Override public void onFullscreenModeChange(CefBrowser b, boolean fs) { fullscreen = fs; }
-            @Override public boolean onConsoleMessage(CefBrowser b, org.cef.CefSettings.LogSeverity l, String m, String s, int line) { return true; }
+            @Override public boolean onConsoleMessage(CefBrowser b, org.cef.CefSettings.LogSeverity l, String m, String s, int line) {
+                if (m != null && m.startsWith(WebMic.SIGNAL)) {
+                    // Pas de micro pour une page en arrière-plan : seulement celle qu'on a sous les yeux.
+                    if (!m.endsWith(":start")) mic.stop();
+                    else if (visible) mic.start();
+                    else run("window.__mcpMicEnd&&__mcpMicEnd()");
+                }
+                return true;
+            }
         });
         client.addLoadHandler(new CefLoadHandlerAdapter() {
             @Override public void onLoadingStateChange(CefBrowser b, boolean isLoading, boolean back, boolean fwd) {
-                if (isLoading && !loading) { loadStart = System.currentTimeMillis(); loadError = null; }
+                if (isLoading && !loading) { loadStart = System.currentTimeMillis(); loadError = null; mic.stop(); }
                 loading = isLoading;
                 canBack = back;
                 canForward = fwd;
@@ -102,7 +123,7 @@ public final class WebView {
         client.addContextMenuHandler(new CefContextMenuHandlerAdapter() {
             @Override public void onBeforeContextMenu(CefBrowser b, CefFrame f, CefContextMenuParams p, CefMenuModel m) { m.clear(); }
         });
-        browser = new McPhoneBrowser(client, startUrl, Math.max(1, w), Math.max(1, h), scale, 30, this::paint);
+        browser = new McPhoneBrowser(client, startUrl, css(w), css(h), scale, 30, this::paint);
         browser.createImmediately();
         synchronized (ALL) { ALL.add(this); }
     }
@@ -180,7 +201,8 @@ public final class WebView {
     public boolean hasFrame() { return hasFrame && tex != null; }
 
     /** Nouvelle taille de la vue (points). */
-    public void resize(int w, int h) { browser.resize(Math.max(1, w), Math.max(1, h)); }
+    public void resize(int w, int h) { browser.resize(css(w), css(h)); }
+    private static int css(double pts) { return Math.max(1, (int) Math.round(pts / ZOOM)); }
     public int width() { return browser.viewWidth(); }
     public int height() { return browser.viewHeight(); }
 
@@ -216,6 +238,11 @@ public final class WebView {
             devtools = browser.getDevToolsClient();
             cdp("Emulation.setTouchEmulationEnabled", "{\"enabled\":true,\"maxTouchPoints\":1}");
             cdp("Emulation.setEmitTouchEventsForMouse", "{\"enabled\":true,\"configuration\":\"mobile\"}");
+            // Micro des pages = micro du téléphone (voir WebMic), dans chaque nouveau document et dans l'actuel.
+            cdp("Page.enable", "{}");
+            cdp("Page.addScriptToEvaluateOnNewDocument", "{\"source\":" + json(WebMic.JS) + "}")
+                    .whenComplete((r, e) -> PhoneMod.LOG.debug("Micro web : injection {} {}", r, e == null ? "" : e.toString()));
+            run(WebMic.JS);
         } catch (Throwable t) {
             PhoneMod.LOG.warn("Tactile web indisponible : {}", t.toString());
         }
@@ -231,14 +258,14 @@ public final class WebView {
     /** Doigt posé / déplacé / levé (points, dans la vue). */
     public void touch(String type, double x, double y) {
         String pts = type.equals("touchEnd") || type.equals("touchCancel") ? "[]"
-                : "[{\"x\":" + fmt(x) + ",\"y\":" + fmt(y) + ",\"radiusX\":4,\"radiusY\":4,\"force\":1,\"id\":1}]";
+                : "[{\"x\":" + fmt(x / ZOOM / pageZoom) + ",\"y\":" + fmt(y / ZOOM / pageZoom) + ",\"radiusX\":4,\"radiusY\":4,\"force\":1,\"id\":1}]";
         cdp("Input.dispatchTouchEvent", "{\"type\":\"" + type + "\",\"touchPoints\":" + pts + "}");
         if (type.equals("touchEnd")) pollEditable(150);
     }
 
     /** Molette (points ; dy > 0 = descendre dans la page). */
     public void wheel(double x, double y, double dy) {
-        cdp("Input.dispatchMouseEvent", "{\"type\":\"mouseWheel\",\"x\":" + fmt(x) + ",\"y\":" + fmt(y) + ",\"deltaX\":0,\"deltaY\":" + fmt(dy) + "}");
+        cdp("Input.dispatchMouseEvent", "{\"type\":\"mouseWheel\",\"x\":" + fmt(x / ZOOM / pageZoom) + ",\"y\":" + fmt(y / ZOOM / pageZoom) + ",\"deltaX\":0,\"deltaY\":" + fmt(dy / ZOOM / pageZoom) + "}");
     }
 
     /** Texte tapé au clavier ou collé. */
@@ -287,7 +314,7 @@ public final class WebView {
     /** Appelé régulièrement par l'app (20 / s) : suit le focus des champs de la page. */
     public void tick() {
         long now = System.currentTimeMillis();
-        if (now - lastPoll > 400) { lastPoll = now; pollEditable(0); }
+        if (now - lastPoll > 400) { lastPoll = now; pollEditable(0); applyZoom(); }
     }
 
     /** Thème clair / sombre annoncé aux sites (prefers-color-scheme). */
@@ -298,12 +325,41 @@ public final class WebView {
     /** Ôte le focus du champ de la page (Échap). */
     public void blur() { run("document.activeElement&&document.activeElement.blur&&document.activeElement.blur()"); editable = false; }
 
-    private void afterLoad() { pollEditable(200); }
+    private void afterLoad() { pollEditable(200); run(WebMic.JS); applyZoom(); }
+
+    /** Zoom réglé par le joueur (Réglages > Zoom des pages web) ; Chromium le retient par site, on le réimpose. */
+    public static final int[] ZOOMS = {50, 67, 75, 80, 90, 100, 110, 125, 150};
+
+    private void applyZoom() {
+        int pct = fr.zeffut.mcphone.client.data.PhoneData.get().settings.webZoom;
+        if (pct < 25 || pct > 300) pct = 100;
+        double lvl = Math.log(pct / 100.0) / Math.log(1.2);
+        String host = hostOf(url);
+        if (lvl == zoomApplied && host.equals(zoomHost)) return;
+        zoomApplied = lvl;
+        pageZoom = pct / 100.0;
+        zoomHost = host;
+        try { browser.setZoomLevel(lvl); } catch (Throwable ignored) { }
+    }
+
+    private static String hostOf(String u) {
+        try { String h = java.net.URI.create(u).getHost(); return h == null ? "" : h; } catch (Exception e) { return ""; }
+    }
+
+    /** Une des pages ouvertes écoute le micro du téléphone. */
+    public static boolean anyMic() {
+        synchronized (ALL) { for (WebView v : ALL) if (v.mic.active()) return true; }
+        return false;
+    }
+
+    /** Une page écoute le micro du téléphone en ce moment. */
+    public boolean micActive() { return mic.active(); }
 
     /** Vue affichée ou non : cadence réduite en arrière-plan, et sons/vidéos en pause. */
     public void setVisible(boolean on) {
+        visible = on;
         browser.setWindowlessFrameRate(on ? 30 : 1);
-        if (!on) run("document.querySelectorAll('video,audio').forEach(m=>{try{m.pause()}catch(e){}})");
+        if (!on) { run("document.querySelectorAll('video,audio').forEach(m=>{try{m.pause()}catch(e){}})"); mic.release(); }
         else browser.repaint();
     }
 
@@ -311,6 +367,7 @@ public final class WebView {
         if (closed) return;
         closed = true;
         synchronized (ALL) { ALL.remove(this); }
+        mic.stop();
         try { if (devtools != null) devtools.close(); } catch (Throwable ignored) { }
         browser.close(true);
         client.dispose();

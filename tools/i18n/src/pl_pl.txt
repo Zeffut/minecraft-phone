@@ -746,3 +746,7 @@ S|S
 SO|SW
 O|W
 NO|NW
+ChatGPT|ChatGPT
+Zoom des pages web|Powiększenie stron
+(par défaut)|(domyślnie)
+Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|Rozmiar stron w Przeglądarce, YouTube i ChatGPT. Mniejszy = więcej treści na ekranie.

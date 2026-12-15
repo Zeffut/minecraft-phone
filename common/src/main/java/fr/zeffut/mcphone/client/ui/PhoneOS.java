@@ -44,7 +44,7 @@ public final class PhoneOS {
     private final Map<String, App> byId = new HashMap<>();
     private final List<String> dock = List.of("phone", "messages", "camera", "music");
     private static final List<String> DEFAULT_GRID = List.of("facetime", "contacts", "gallery", "bank", "gps", "notes", "weather",
-            "calculator", "voicememos", "compass", "browser", "youtube", "settings");
+            "calculator", "voicememos", "compass", "browser", "youtube", "chatgpt", "settings");
     private final List<String> grid = new ArrayList<>(DEFAULT_GRID);
     private final Map<String, Integer> badges = new HashMap<>();
     private final Map<String, Rectangle2D> iconRects = new HashMap<>();
@@ -157,6 +157,7 @@ public final class PhoneOS {
         register(new SettingsApp());
         register(new BrowserApp());
         register(new YouTubeApp());
+        register(new ChatGptApp());
         List<String> saved = PhoneData.get().settings.homeOrder;
         if (saved != null) { saved = new ArrayList<>(saved); saved.remove("social"); } // Blocstagram supprimé (0.14.1)
         if (saved != null) {
@@ -1201,7 +1202,13 @@ public final class PhoneOS {
             String d = c2.state() == fr.zeffut.mcphone.client.net.Calls.State.ACTIVE
                     ? String.format("%d:%02d", c2.seconds() / 60, c2.seconds() % 60) : "···";
             Ui.text(g, d, 186, 27, Ui.font(600, 12), Ui.GREEN, Ui.Align.RIGHT);
-        } else Ui.fill(g, Color.BLACK, 100, 10, 80, 24, 12);
+        } else {
+            Ui.fill(g, Color.BLACK, 100, 10, 80, 24, 12);
+            // Pastille orange : une page web écoute le micro du téléphone.
+            boolean mic = false;
+            try { mic = fr.zeffut.mcphone.client.web.WebView.anyMic(); } catch (Throwable ignored) { }
+            if (mic) Ui.fill(g, new Color(0xFF9F0A), 166, 19, 6, 6, 3);
+        }
         // Réseau
         for (int i = 0; i < 4; i++) Ui.fill(g, c, 206 + i * 4.5, 22 - i * 2.4, 3, 4 + i * 2.4, 1);
         // Batterie

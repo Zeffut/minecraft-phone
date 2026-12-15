@@ -93,6 +93,8 @@ public final class PhoneData {
         public boolean autoUpdate = true;
         /** Micro utilisé en appel (nom OpenAL) ; vide = micro par défaut. Indépendant de Simple Voice Chat. */
         public String micDevice = "";
+        /** Zoom des pages web (Navigateur, YouTube, ChatGPT…), en %. */
+        public int webZoom = 80;
         /** Sonnerie et son des messages (index dans Tones). */
         public int ringtone = 0, messageTone = 0;
         /** Ne pas déranger : appels refusés automatiquement (sauf favoris), notifications silencieuses. */

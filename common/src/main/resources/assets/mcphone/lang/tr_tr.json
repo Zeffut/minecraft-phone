@@ -721,5 +721,9 @@
   "mcphone.t.S": "G",
   "mcphone.t.SO": "GB",
   "mcphone.t.O": "B",
-  "mcphone.t.NO": "KB"
+  "mcphone.t.NO": "KB",
+  "mcphone.t.ChatGPT": "ChatGPT",
+  "mcphone.t.Zoom des pages web": "Web sayfası yakınlaştırma",
+  "mcphone.t.(par défaut)": "(varsayılan)",
+  "mcphone.t.Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.": "Tarayıcı, YouTube ve ChatGPT'deki sitelerin boyutu. Daha küçük = ekranda daha fazla içerik."
 }

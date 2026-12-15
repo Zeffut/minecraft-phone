@@ -26,6 +26,7 @@ P = {
     'calc': 'M6 3h12v18H6zM8.5 6h7v3h-7zM9 13h0M12 13h0M15 13h0M9 17h0M12 17h0M15 17h0',
     'web': 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM15.5 8.5l-2 5-5 2 2-5z',
     'yt': 'M8 5.5v13l11-6.5z',
+    'gpt': 'M12 3c.7 4.6 3.4 7.3 8 8-4.6.7-7.3 3.4-8 8-.7-4.6-3.4-7.3-8-8 4.6-.7 7.3-3.4 8-8z',
     'sun': 'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 2v2M12 20v2M2 12h2M20 12h2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5',
 }
 
@@ -48,6 +49,7 @@ APPS = {
     'weather': ('wea', True, '#4FB3FF', '#1C6FE8', '#fff'),
     'browser': ('web', False, '#5AC8FF', '#0A6CFF', '#fff'),
     'youtube': ('yt', True, '#FF5A4F', '#E00F0F', '#fff'),
+    'chatgpt': ('gpt', True, '#3A3A3C', '#0B0B0C', '#fff'),
     'voicememos': ('memo', False, '#3A3A3C', '#1C1C1E', '#FF453A'),
     'compass': ('cmp', False, '#3A3A3C', '#1C1C1E', '#fff'),
 }
