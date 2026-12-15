@@ -13,6 +13,7 @@
       "fr.zeffut.mcphone.test.PhoneUpdateTest",
       "fr.zeffut.mcphone.test.PhoneFriendsTest",
       "fr.zeffut.mcphone.test.PhoneMusicTest",
+      "fr.zeffut.mcphone.test.PhoneTransferTest",
       "fr.zeffut.mcphone.test.PhoneDuoTest",
       "fr.zeffut.mcphone.test.PhoneShowcaseTest",
       "fr.zeffut.mcphone.test.PhoneChatTest",
