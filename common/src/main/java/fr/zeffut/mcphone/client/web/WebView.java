@@ -37,7 +37,14 @@ public final class WebView {
     private final CefClient client;
     private final McPhoneBrowser browser;
     private volatile CefDevToolsClient devtools;
+    /** Pixels réels par pixel CSS de la page. */
     private final double scale;
+    /**
+     * Points d'écran du téléphone par pixel CSS. L'écran fait 280 points de large : sans ce facteur, la page
+     * croit avoir 280 px CSS (plus étroit que tout vrai téléphone) et tout paraît trop gros. À 0,72 elle en
+     * voit ~390, comme un iPhone, pour la même netteté (la définition en pixels ne change pas).
+     */
+    public static final double ZOOM = 0.72;
 
     // Image de la page (thread de Chromium -> thread de rendu)
     private final Object lock = new Object();
@@ -59,7 +66,7 @@ public final class WebView {
 
     /** w, h : taille de la vue en points d'écran du téléphone. */
     public WebView(String startUrl, int w, int h) {
-        this.scale = fr.zeffut.mcphone.client.ui.PhoneOS.SCALE;
+        this.scale = fr.zeffut.mcphone.client.ui.PhoneOS.SCALE * ZOOM;
         client = WebEngine.newClient();
         client.addDisplayHandler(new CefDisplayHandlerAdapter() {
             @Override public void onAddressChange(CefBrowser b, CefFrame f, String u) { if (f == null || f.isMain()) url = u; }
@@ -102,7 +109,7 @@ public final class WebView {
         client.addContextMenuHandler(new CefContextMenuHandlerAdapter() {
             @Override public void onBeforeContextMenu(CefBrowser b, CefFrame f, CefContextMenuParams p, CefMenuModel m) { m.clear(); }
         });
-        browser = new McPhoneBrowser(client, startUrl, Math.max(1, w), Math.max(1, h), scale, 30, this::paint);
+        browser = new McPhoneBrowser(client, startUrl, css(w), css(h), scale, 30, this::paint);
         browser.createImmediately();
         synchronized (ALL) { ALL.add(this); }
     }
@@ -180,7 +187,8 @@ public final class WebView {
     public boolean hasFrame() { return hasFrame && tex != null; }
 
     /** Nouvelle taille de la vue (points). */
-    public void resize(int w, int h) { browser.resize(Math.max(1, w), Math.max(1, h)); }
+    public void resize(int w, int h) { browser.resize(css(w), css(h)); }
+    private static int css(double pts) { return Math.max(1, (int) Math.round(pts / ZOOM)); }
     public int width() { return browser.viewWidth(); }
     public int height() { return browser.viewHeight(); }
 
@@ -231,14 +239,14 @@ public final class WebView {
     /** Doigt posé / déplacé / levé (points, dans la vue). */
     public void touch(String type, double x, double y) {
         String pts = type.equals("touchEnd") || type.equals("touchCancel") ? "[]"
-                : "[{\"x\":" + fmt(x) + ",\"y\":" + fmt(y) + ",\"radiusX\":4,\"radiusY\":4,\"force\":1,\"id\":1}]";
+                : "[{\"x\":" + fmt(x / ZOOM) + ",\"y\":" + fmt(y / ZOOM) + ",\"radiusX\":4,\"radiusY\":4,\"force\":1,\"id\":1}]";
         cdp("Input.dispatchTouchEvent", "{\"type\":\"" + type + "\",\"touchPoints\":" + pts + "}");
         if (type.equals("touchEnd")) pollEditable(150);
     }
 
     /** Molette (points ; dy > 0 = descendre dans la page). */
     public void wheel(double x, double y, double dy) {
-        cdp("Input.dispatchMouseEvent", "{\"type\":\"mouseWheel\",\"x\":" + fmt(x) + ",\"y\":" + fmt(y) + ",\"deltaX\":0,\"deltaY\":" + fmt(dy) + "}");
+        cdp("Input.dispatchMouseEvent", "{\"type\":\"mouseWheel\",\"x\":" + fmt(x / ZOOM) + ",\"y\":" + fmt(y / ZOOM) + ",\"deltaX\":0,\"deltaY\":" + fmt(dy / ZOOM) + "}");
     }
 
     /** Texte tapé au clavier ou collé. */
