@@ -20,7 +20,8 @@
       "fr.zeffut.mcphone.test.PhoneVoiceTest",
       "fr.zeffut.mcphone.test.PhoneI18nTest",
       "fr.zeffut.mcphone.test.PhoneWebTest",
-      "fr.zeffut.mcphone.test.PhoneFlightTest"
+      "fr.zeffut.mcphone.test.PhoneFlightTest",
+      "fr.zeffut.mcphone.test.PhoneSpectatorTest"
     ]
   },
   "depends": {
