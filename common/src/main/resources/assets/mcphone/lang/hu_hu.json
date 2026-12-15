@@ -721,5 +721,6 @@
   "mcphone.t.S": "D",
   "mcphone.t.SO": "DNy",
   "mcphone.t.O": "Ny",
-  "mcphone.t.NO": "ÉNy"
+  "mcphone.t.NO": "ÉNy",
+  "mcphone.t.ChatGPT": "ChatGPT"
 }

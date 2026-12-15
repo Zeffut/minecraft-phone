@@ -722,3 +722,4 @@ S|D
 SO|DNy
 O|Ny
 NO|ÉNy
+ChatGPT|ChatGPT

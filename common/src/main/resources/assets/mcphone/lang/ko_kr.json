@@ -721,5 +721,6 @@
   "mcphone.t.S": "남",
   "mcphone.t.SO": "남서",
   "mcphone.t.O": "서",
-  "mcphone.t.NO": "북서"
+  "mcphone.t.NO": "북서",
+  "mcphone.t.ChatGPT": "ChatGPT"
 }

@@ -63,6 +63,8 @@ public final class WebView {
     private volatile long loadStart;
     private volatile String loadError;
     private boolean closed;
+    private final WebMic mic = new WebMic(this);
+    private volatile boolean visible = true;
 
     /** w, h : taille de la vue en points d'écran du téléphone. */
     public WebView(String startUrl, int w, int h) {
@@ -72,11 +74,19 @@ public final class WebView {
             @Override public void onAddressChange(CefBrowser b, CefFrame f, String u) { if (f == null || f.isMain()) url = u; }
             @Override public void onTitleChange(CefBrowser b, String t) { title = t == null ? "" : t; }
             @Override public void onFullscreenModeChange(CefBrowser b, boolean fs) { fullscreen = fs; }
-            @Override public boolean onConsoleMessage(CefBrowser b, org.cef.CefSettings.LogSeverity l, String m, String s, int line) { return true; }
+            @Override public boolean onConsoleMessage(CefBrowser b, org.cef.CefSettings.LogSeverity l, String m, String s, int line) {
+                if (m != null && m.startsWith(WebMic.SIGNAL)) {
+                    // Pas de micro pour une page en arrière-plan : seulement celle qu'on a sous les yeux.
+                    if (!m.endsWith(":start")) mic.stop();
+                    else if (visible) mic.start();
+                    else run("window.__mcpMicEnd&&__mcpMicEnd()");
+                }
+                return true;
+            }
         });
         client.addLoadHandler(new CefLoadHandlerAdapter() {
             @Override public void onLoadingStateChange(CefBrowser b, boolean isLoading, boolean back, boolean fwd) {
-                if (isLoading && !loading) { loadStart = System.currentTimeMillis(); loadError = null; }
+                if (isLoading && !loading) { loadStart = System.currentTimeMillis(); loadError = null; mic.stop(); }
                 loading = isLoading;
                 canBack = back;
                 canForward = fwd;
@@ -224,6 +234,11 @@ public final class WebView {
             devtools = browser.getDevToolsClient();
             cdp("Emulation.setTouchEmulationEnabled", "{\"enabled\":true,\"maxTouchPoints\":1}");
             cdp("Emulation.setEmitTouchEventsForMouse", "{\"enabled\":true,\"configuration\":\"mobile\"}");
+            // Micro des pages = micro du téléphone (voir WebMic), dans chaque nouveau document et dans l'actuel.
+            cdp("Page.enable", "{}");
+            cdp("Page.addScriptToEvaluateOnNewDocument", "{\"source\":" + json(WebMic.JS) + "}")
+                    .whenComplete((r, e) -> PhoneMod.LOG.debug("Micro web : injection {} {}", r, e == null ? "" : e.toString()));
+            run(WebMic.JS);
         } catch (Throwable t) {
             PhoneMod.LOG.warn("Tactile web indisponible : {}", t.toString());
         }
@@ -306,12 +321,22 @@ public final class WebView {
     /** Ôte le focus du champ de la page (Échap). */
     public void blur() { run("document.activeElement&&document.activeElement.blur&&document.activeElement.blur()"); editable = false; }
 
-    private void afterLoad() { pollEditable(200); }
+    private void afterLoad() { pollEditable(200); run(WebMic.JS); }
+
+    /** Une des pages ouvertes écoute le micro du téléphone. */
+    public static boolean anyMic() {
+        synchronized (ALL) { for (WebView v : ALL) if (v.mic.active()) return true; }
+        return false;
+    }
+
+    /** Une page écoute le micro du téléphone en ce moment. */
+    public boolean micActive() { return mic.active(); }
 
     /** Vue affichée ou non : cadence réduite en arrière-plan, et sons/vidéos en pause. */
     public void setVisible(boolean on) {
+        visible = on;
         browser.setWindowlessFrameRate(on ? 30 : 1);
-        if (!on) run("document.querySelectorAll('video,audio').forEach(m=>{try{m.pause()}catch(e){}})");
+        if (!on) { run("document.querySelectorAll('video,audio').forEach(m=>{try{m.pause()}catch(e){}})"); mic.release(); }
         else browser.repaint();
     }
 
@@ -319,6 +344,7 @@ public final class WebView {
         if (closed) return;
         closed = true;
         synchronized (ALL) { ALL.remove(this); }
+        mic.stop();
         try { if (devtools != null) devtools.close(); } catch (Throwable ignored) { }
         browser.close(true);
         client.dispose();

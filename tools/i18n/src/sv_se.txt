@@ -722,3 +722,4 @@ S|S
 SO|SV
 O|V
 NO|NV
+ChatGPT|ChatGPT

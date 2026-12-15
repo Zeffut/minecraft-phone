@@ -721,5 +721,6 @@
   "mcphone.t.S": "S",
   "mcphone.t.SO": "BD",
   "mcphone.t.O": "B",
-  "mcphone.t.NO": "BL"
+  "mcphone.t.NO": "BL",
+  "mcphone.t.ChatGPT": "ChatGPT"
 }

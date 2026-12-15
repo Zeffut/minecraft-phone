@@ -721,5 +721,6 @@
   "mcphone.t.S": "南",
   "mcphone.t.SO": "南西",
   "mcphone.t.O": "西",
-  "mcphone.t.NO": "北西"
+  "mcphone.t.NO": "北西",
+  "mcphone.t.ChatGPT": "ChatGPT"
 }

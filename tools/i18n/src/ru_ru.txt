@@ -744,3 +744,4 @@ S|Ю
 SO|ЮЗ
 O|З
 NO|СЗ
+ChatGPT|ChatGPT

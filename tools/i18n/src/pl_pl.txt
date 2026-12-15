@@ -746,3 +746,4 @@ S|S
 SO|SW
 O|W
 NO|NW
+ChatGPT|ChatGPT

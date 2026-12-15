@@ -743,5 +743,6 @@
   "mcphone.t.S": "Ю",
   "mcphone.t.SO": "ЮЗ",
   "mcphone.t.O": "З",
-  "mcphone.t.NO": "СЗ"
+  "mcphone.t.NO": "СЗ",
+  "mcphone.t.ChatGPT": "ChatGPT"
 }
