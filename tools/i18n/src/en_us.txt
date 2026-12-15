@@ -675,3 +675,45 @@ Le partage du son du PC n'est pas disponible sur Mac.|PC audio sharing isn't ava
 Impossible de capturer le son du PC.|Couldn't capture the PC's audio.
 Sur le PC · %s · son partagé|On the PC · %s · audio shared
 En direct du PC de l'hôte · %s|Live from the host's PC · %s
+Recherche ou adresse|Search or enter website
+Retiré des favoris|Removed from Favorites
+Ajouté aux favoris|Added to Favorites
+Lien copié|Link copied
+Impossible d'ouvrir la page|Can't open the page
+Vérifie l'adresse ou ta connexion à Internet.|Check the address or your Internet connection.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|The browser isn't available on this system yet (64-bit Windows and Linux only).
+Le moteur web n'a pas pu démarrer.|The web engine couldn't start.
+Téléchargement du moteur web…|Downloading the web engine…
+Installation du moteur web…|Installing the web engine…
+Démarrage du moteur web…|Starting the web engine…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|To show real websites, the phone uses Chromium, the engine behind Google Chrome. It's downloaded only once (about 150 MB) and shared by all your game instances.
+%d %% · %d / %d Mo|%d %% · %d / %d MB
+Télécharger (150 Mo)|Download (150 MB)
+Altitude : %s|Elevation: %s
+Aucun enregistrement|No recordings
+Boussole|Compass
+Cap verrouillé : %d°|Heading locked: %d°
+Champ magnétique instable|Unstable magnetic field
+Dictaphone|Voice Memos
+Droit devant · %s|Straight ahead · %s
+Enregistrement supprimé|Recording deleted
+Enregistrement trop court|Recording too short
+Fichier introuvable|File not found
+Inclinaison %d°|Tilt %d°
+La boussole ne marche qu'à la surface.|The compass only works on the surface.
+Max. %d min|Max. %d min
+Micro occupé par un appel|Mic in use by a call
+Nouvel enregistrement|New Recording
+Pile dans l'axe|Dead on course
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Tap the red button to record your voice, an idea or the sounds around you.
+Touche le cadran pour verrouiller le cap|Tap the dial to lock the heading
+Écart : %s|Off by: %s
+N|N
+NE|NE
+E|E
+SE|SE
+S|S
+SO|SW
+O|W
+NO|NW

@@ -675,3 +675,45 @@ Le partage du son du PC n'est pas disponible sur Mac.|Compartir el sonido del PC
 Impossible de capturer le son du PC.|No se pudo capturar el sonido del PC.
 Sur le PC · %s · son partagé|En el PC · %s · sonido compartido
 En direct du PC de l'hôte · %s|En directo desde el PC del anfitrión · %s
+Recherche ou adresse|Buscar o introducir sitio web
+Retiré des favoris|Eliminado de Favoritos
+Ajouté aux favoris|Añadido a Favoritos
+Lien copié|Enlace copiado
+Impossible d'ouvrir la page|No se puede abrir la página
+Vérifie l'adresse ou ta connexion à Internet.|Comprueba la dirección o tu conexión a Internet.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|El navegador aún no está disponible en este sistema (solo Windows y Linux de 64 bits).
+Le moteur web n'a pas pu démarrer.|No se pudo iniciar el motor web.
+Téléchargement du moteur web…|Descargando el motor web…
+Installation du moteur web…|Instalando el motor web…
+Démarrage du moteur web…|Iniciando el motor web…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Para mostrar sitios reales, el teléfono usa Chromium, el motor de Google Chrome. Se descarga una sola vez (unos 150 MB) y sirve para todas tus instancias del juego.
+%d %% · %d / %d Mo|%d %% · %d / %d MB
+Télécharger (150 Mo)|Descargar (150 MB)
+Altitude : %s|Altitud: %s
+Aucun enregistrement|No hay grabaciones
+Boussole|Brújula
+Cap verrouillé : %d°|Rumbo fijado: %d°
+Champ magnétique instable|Campo magnético inestable
+Dictaphone|Notas de voz
+Droit devant · %s|Justo delante · %s
+Enregistrement supprimé|Grabación eliminada
+Enregistrement trop court|Grabación demasiado corta
+Fichier introuvable|Archivo no encontrado
+Inclinaison %d°|Inclinación %d°
+La boussole ne marche qu'à la surface.|La brújula solo funciona en la superficie.
+Max. %d min|Máx. %d min
+Micro occupé par un appel|Micrófono ocupado por una llamada
+Nouvel enregistrement|Nueva grabación
+Pile dans l'axe|Justo en el eje
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Toca el botón rojo para grabar tu voz, una idea o el ambiente a tu alrededor.
+Touche le cadran pour verrouiller le cap|Toca la esfera para fijar el rumbo
+Écart : %s|Desvío: %s
+N|N
+NE|NE
+E|E
+SE|SE
+S|S
+SO|SO
+O|O
+NO|NO

@@ -40,7 +40,7 @@ public final class VoicemailPlayer {
         Thread t = new Thread(() -> {
             SourceDataLine line = null;
             try {
-                line = AudioSystem.getSourceDataLine(FORMAT);
+                line = fr.zeffut.mcphone.client.music.AudioOut.line(FORMAT);
                 line.open(FORMAT, VoiceIO.RATE_LOW / 5 * 2);
                 line.start();
                 startedAt = System.currentTimeMillis();

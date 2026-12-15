@@ -337,7 +337,7 @@ public final class VoiceIO {
         java.io.ByteArrayOutputStream wav = wavPath != null ? new java.io.ByteArrayOutputStream() : null;
         try {
             try {
-                line = AudioSystem.getSourceDataLine(FORMAT);
+                line = fr.zeffut.mcphone.client.music.AudioOut.line(FORMAT);
                 line.open(FORMAT, RATE_OUT / 1000 * 2 * 300); // 300 ms de tampon (on n'en remplit que LINE_LEAD_MS)
                 line.start();
             } catch (Throwable e) {

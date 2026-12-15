@@ -687,3 +687,45 @@ Le partage du son du PC n'est pas disponible sur Mac.|Sdílení zvuku z PC není
 Impossible de capturer le son du PC.|Zvuk z PC se nepodařilo zachytit.
 Sur le PC · %s · son partagé|Na PC · %s · zvuk sdílen
 En direct du PC de l'hôte · %s|Živě z PC hostitele · %s
+Recherche ou adresse|Hledat nebo zadat web
+Retiré des favoris|Odebráno z oblíbených
+Ajouté aux favoris|Přidáno do oblíbených
+Lien copié|Odkaz zkopírován
+Impossible d'ouvrir la page|Stránku nelze otevřít
+Vérifie l'adresse ou ta connexion à Internet.|Zkontroluj adresu nebo připojení k internetu.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|Prohlížeč zatím není v tomto systému dostupný (jen 64bitový Windows a Linux).
+Le moteur web n'a pas pu démarrer.|Webový engine se nepodařilo spustit.
+Téléchargement du moteur web…|Stahování webového enginu…
+Installation du moteur web…|Instalace webového enginu…
+Démarrage du moteur web…|Spouštění webového enginu…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Aby mohl zobrazovat skutečné weby, používá telefon Chromium, engine Google Chrome. Stahuje se jen jednou (asi 150 MB) a slouží všem tvým instancím hry.
+%d %% · %d / %d Mo|%d %% · %d / %d MB
+Télécharger (150 Mo)|Stáhnout (150 MB)
+Altitude : %s|Nadmořská výška: %s
+Aucun enregistrement|Žádné nahrávky
+Boussole|Kompas
+Cap verrouillé : %d°|Kurz uzamčen: %d°
+Champ magnétique instable|Nestabilní magnetické pole
+Dictaphone|Diktafon
+Droit devant · %s|Přímo vpředu · %s
+Enregistrement supprimé|Nahrávka smazána
+Enregistrement trop court|Nahrávka je příliš krátká
+Fichier introuvable|Soubor nenalezen
+Inclinaison %d°|Náklon %d°
+La boussole ne marche qu'à la surface.|Kompas funguje jen na povrchu.
+Max. %d min|Max. %d min
+Micro occupé par un appel|Mikrofon používá hovor
+Nouvel enregistrement|Nová nahrávka
+Pile dans l'axe|Přesně v ose
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Klepni na červené tlačítko a nahraj svůj hlas, nápad nebo zvuky kolem sebe.
+Touche le cadran pour verrouiller le cap|Klepni na ciferník pro uzamčení kurzu
+Écart : %s|Odchylka: %s
+N|S
+NE|SV
+E|V
+SE|JV
+S|J
+SO|JZ
+O|Z
+NO|SZ

@@ -58,6 +58,9 @@ public abstract class App {
 
     public boolean charTyped(char c) { return false; }
 
+    /** Un champ de saisie propre à l'app (ex. page web) attend du texte : le clavier va à l'app. */
+    public boolean typing() { return false; }
+
     /** La barre d'état doit-elle être claire (texte blanc) ? */
     public boolean lightStatusBar() { return Ui.dark(); }
 

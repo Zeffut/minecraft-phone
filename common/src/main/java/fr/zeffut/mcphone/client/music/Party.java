@@ -356,7 +356,7 @@ public final class Party {
     /** Envoie un son perso à un invité qui ne l'a pas. */
     private void sendFile(String sha, String to) {
         Track t = bySha.get(sha);
-        if (t == null || t.file == null) return;
+        if (t == null || t.file == null) { PhoneMod.LOG.info("Écoute partagée : son demandé inconnu ({})", sha); return; }
         String pid = id;
         Library.IO.execute(() -> {
             try {
@@ -364,6 +364,7 @@ public final class Party {
                 if (size > MAX_SHARE) return;
                 byte[] all = Files.readAllBytes(t.file);
                 int n = (int) ((all.length + CHUNK - 1) / CHUNK);
+                PhoneMod.LOG.info("Écoute partagée : envoi du son ({} Ko, {} morceaux) à un invité", all.length / 1024, n);
                 String ext = Decoder.ext(t.file.getFileName().toString());
                 for (int i = 0; i < n && pid.equals(id); i++) {
                     int off = i * CHUNK, len = Math.min(CHUNK, all.length - off);
@@ -420,7 +421,14 @@ public final class Party {
         // On demande le fichier à l'hôte (une fois, puis à nouveau si rien n'arrive).
         long size = remote.has("size") ? remote.get("size").getAsLong() : 0;
         if (size > MAX_SHARE) { dlError = N_("Fichier trop lourd pour être partagé"); return null; }
-        if (!rid.equals(dlSha) || System.currentTimeMillis() - dlAskedAt > 20000 && dlGot == 0) {
+        // Rien reçu depuis 20 s (ou un transfert interrompu depuis 15 s) : on redemande ; les morceaux déjà reçus sont gardés.
+        boolean stalled = rid.equals(dlSha) && (dlGot == 0 ? System.currentTimeMillis() - dlAskedAt > 20000 : System.currentTimeMillis() - dlAskedAt > 15000);
+        if (stalled && dlGot > 0) {
+            PhoneMod.LOG.info("Écoute partagée : transfert interrompu ({} morceaux reçus), nouvelle demande", dlGot);
+            dlAskedAt = System.currentTimeMillis();
+            PhoneNet.send(Map.of("t", "party_need", "sha", rid));
+        } else if (!rid.equals(dlSha) || stalled) {
+            PhoneMod.LOG.info("Écoute partagée : demande du son {} à l'hôte", rid.substring(0, Math.min(8, rid.length())));
             dlSha = rid;
             dlExt = ext;
             dlParts = null;
@@ -442,6 +450,7 @@ public final class Party {
         dlGot++;
         dlAskedAt = System.currentTimeMillis();
         if (dlGot < n) return;
+        PhoneMod.LOG.info("Écoute partagée : son reçu ({} morceaux)", n);
         byte[][] parts = dlParts;
         String ext = dlExt;
         Library.IO.execute(() -> {

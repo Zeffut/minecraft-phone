@@ -675,3 +675,45 @@ Le partage du son du PC n'est pas disponible sur Mac.|Att dela datorns ljud är 
 Impossible de capturer le son du PC.|Kunde inte fånga datorns ljud.
 Sur le PC · %s · son partagé|På datorn · %s · ljud delas
 En direct du PC de l'hôte · %s|Live från värdens dator · %s
+Recherche ou adresse|Sök eller ange webbplats
+Retiré des favoris|Borttagen från favoriter
+Ajouté aux favoris|Tillagd i favoriter
+Lien copié|Länken kopierad
+Impossible d'ouvrir la page|Det går inte att öppna sidan
+Vérifie l'adresse ou ta connexion à Internet.|Kontrollera adressen eller din internetanslutning.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|Webbläsaren finns ännu inte för det här systemet (endast 64-bitars Windows och Linux).
+Le moteur web n'a pas pu démarrer.|Webbmotorn kunde inte starta.
+Téléchargement du moteur web…|Laddar ner webbmotorn…
+Installation du moteur web…|Installerar webbmotorn…
+Démarrage du moteur web…|Startar webbmotorn…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|För att visa riktiga webbplatser använder telefonen Chromium, motorn i Google Chrome. Den laddas ner en enda gång (cirka 150 MB) och delas av alla dina spelinstanser.
+%d %% · %d / %d Mo|%d %% · %d / %d MB
+Télécharger (150 Mo)|Ladda ner (150 MB)
+Altitude : %s|Höjd: %s
+Aucun enregistrement|Inga inspelningar
+Boussole|Kompass
+Cap verrouillé : %d°|Kurs låst: %d°
+Champ magnétique instable|Instabilt magnetfält
+Dictaphone|Röstmemon
+Droit devant · %s|Rakt fram · %s
+Enregistrement supprimé|Inspelningen raderades
+Enregistrement trop court|Inspelningen är för kort
+Fichier introuvable|Filen hittades inte
+Inclinaison %d°|Lutning %d°
+La boussole ne marche qu'à la surface.|Kompassen fungerar bara på ytan.
+Max. %d min|Max %d min
+Micro occupé par un appel|Mikrofonen används av ett samtal
+Nouvel enregistrement|Ny inspelning
+Pile dans l'axe|Mitt i kursen
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Tryck på den röda knappen för att spela in din röst, en idé eller ljuden omkring dig.
+Touche le cadran pour verrouiller le cap|Tryck på urtavlan för att låsa kursen
+Écart : %s|Avvikelse: %s
+N|N
+NE|NO
+E|O
+SE|SO
+S|S
+SO|SV
+O|V
+NO|NV

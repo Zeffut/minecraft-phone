@@ -227,7 +227,7 @@ public final class Player {
                 frameBytes = ch * 2;
                 AudioFormat fmt = new AudioFormat(rate, 16, ch, true, false);
                 try {
-                    SourceDataLine sl = AudioSystem.getSourceDataLine(fmt);
+                    SourceDataLine sl = fr.zeffut.mcphone.client.music.AudioOut.line(fmt);
                     sl.open(fmt, rate / 6 * frameBytes); // ~170 ms de tampon : réactif à la pause
                     l = new LineOut(sl, frameBytes);
                 } catch (Exception e) {

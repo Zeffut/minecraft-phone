@@ -697,3 +697,45 @@ Le partage du son du PC n'est pas disponible sur Mac.|Трансляция зв�
 Impossible de capturer le son du PC.|Не удалось захватить звук ПК.
 Sur le PC · %s · son partagé|На ПК · %s · звук транслируется
 En direct du PC de l'hôte · %s|Прямо с ПК ведущего · %s
+Recherche ou adresse|Поиск или адрес сайта
+Retiré des favoris|Удалено из избранного
+Ajouté aux favoris|Добавлено в избранное
+Lien copié|Ссылка скопирована
+Impossible d'ouvrir la page|Не удаётся открыть страницу
+Vérifie l'adresse ou ta connexion à Internet.|Проверь адрес или подключение к интернету.
+YouTube|YouTube
+Le navigateur n'est pas encore disponible sur ce système (Windows et Linux 64 bits seulement).|Браузер пока недоступен в этой системе (только 64-битные Windows и Linux).
+Le moteur web n'a pas pu démarrer.|Не удалось запустить веб-движок.
+Téléchargement du moteur web…|Загрузка веб-движка…
+Installation du moteur web…|Установка веб-движка…
+Démarrage du moteur web…|Запуск веб-движка…
+Pour afficher de vrais sites, le téléphone utilise Chromium, le moteur de Google Chrome. Il est téléchargé une seule fois (environ 150 Mo) et sert à toutes tes instances du jeu.|Чтобы показывать настоящие сайты, телефон использует Chromium — движок Google Chrome. Он скачивается один раз (около 150 МБ) и работает во всех твоих сборках игры.
+%d %% · %d / %d Mo|%d %% · %d / %d МБ
+Télécharger (150 Mo)|Скачать (150 МБ)
+Altitude : %s|Высота: %s
+Aucun enregistrement|Нет записей
+Boussole|Компас
+Cap verrouillé : %d°|Курс зафиксирован: %d°
+Champ magnétique instable|Нестабильное магнитное поле
+Dictaphone|Диктофон
+Droit devant · %s|Прямо по курсу · %s
+Enregistrement supprimé|Запись удалена
+Enregistrement trop court|Запись слишком короткая
+Fichier introuvable|Файл не найден
+Inclinaison %d°|Наклон %d°
+La boussole ne marche qu'à la surface.|Компас работает только на поверхности.
+Max. %d min|Макс. %d мин
+Micro occupé par un appel|Микрофон занят звонком
+Nouvel enregistrement|Новая запись
+Pile dans l'axe|Точно по оси
+Touche le bouton rouge pour enregistrer ta voix, une idée ou l'ambiance autour de toi.|Нажми красную кнопку, чтобы записать свой голос, идею или звуки вокруг.
+Touche le cadran pour verrouiller le cap|Нажми на циферблат, чтобы зафиксировать курс
+Écart : %s|Отклонение: %s
+N|С
+NE|СВ
+E|В
+SE|ЮВ
+S|Ю
+SO|ЮЗ
+O|З
+NO|СЗ
