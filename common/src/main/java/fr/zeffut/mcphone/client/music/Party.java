@@ -537,8 +537,8 @@ public final class Party {
     private void listenerTick() {
         if (remote == null) return;
         // Recalage régulier sur l'hôte.
-        if (Minecraft.getInstance().level != null && (System.currentTimeMillis() / 50) % 10 == 0) applyRemote();
-        if (Minecraft.getInstance().level != null && (System.currentTimeMillis() / 50) % 20 == 5) sendStatus();
+        if ((System.currentTimeMillis() / 50) % 10 == 0) applyRemote();
+        if ((System.currentTimeMillis() / 50) % 20 == 5) sendStatus();
     }
 
     private void applyRemote() {
