@@ -17,25 +17,27 @@ public final class PhoneMotion {
     private static final Spring swayYaw = new Spring(140f, 15f);
     private static final Spring swayPitch = new Spring(140f, 15f);
     // Rebond vertical (unités de vue) et petite rotation associée
-    private static final Spring bounce = new Spring(170f, 11f);
+    private static final Spring bounce = new Spring(170f, 16f);
     // Accroupi
     private static final Spring crouch = new Spring(90f, 18f);
 
     private static float lastYaw = Float.NaN, lastPitch = Float.NaN;
-    private static double lastY = Double.NaN;
     private static boolean wasOnGround = true;
-    private static float airVelocity;
+    private static float airVelocity, airTime, smoothVy;
     private static float time;
 
     /** Valeurs lues par le rendu. */
     public static float yawOffset, pitchOffset, rollOffset;
     public static float xOffset, yOffset, zOffset;
+    /** Pour les tests : état du rebond et du vol libre à la dernière image. */
+    public static float debugBounce, debugSwayPitch; public static boolean debugFreeMove; public static float debugVy;
 
     private PhoneMotion() {}
 
     public static void reset() {
         swayYaw.reset(); swayPitch.reset(); bounce.reset(); crouch.reset();
-        lastYaw = Float.NaN; lastPitch = Float.NaN; lastY = Double.NaN;
+        lastYaw = Float.NaN; lastPitch = Float.NaN;
+        smoothVy = 0f; airVelocity = 0f; airTime = 0f; wasOnGround = true;
     }
 
     public static void update(LocalPlayer player, float partialTick, float dt) {
@@ -56,25 +58,45 @@ public final class PhoneMotion {
         swayPitch.update(Math.clamp(pitchSpeed * 0.03f, -10f, 10f), dt);
 
         // --- Saut / chute / atterrissage -------------------------------------------------
-        double y = player.getY(partialTick);
-        if (Double.isNaN(lastY)) lastY = y;
-        float vy = (float) ((y - lastY) / dt); // blocs / s
-        lastY = y;
-        if (Math.abs(vy) > 40f) vy = 0f; // téléportation
+        // Vitesse verticale prise sur le dernier tick (déplacement réel du joueur), pas sur la position
+        // interpolée image par image : celle-ci oscillait d'une image à l'autre et faisait trembler le
+        // téléphone dès qu'on était en l'air (vol, chute).
+        float rawVy = (float) ((player.getY() - player.yo) * 20.0); // blocs / s
+        if (Math.abs(rawVy) > 80f) rawVy = smoothVy; // téléportation
+        smoothVy += (rawVy - smoothVy) * Math.min(1f, dt * 12f);
+        float vy = smoothVy;
+
+        // En vol (créatif, élytres), en nage, sur une monture ou en lévitation, il n'y a ni
+        // saut ni atterrissage : le téléphone reste stable, sans rebond.
+        boolean freeMove = player.getAbilities().flying || player.isFallFlying() || player.isPassenger()
+                || player.isInWater() || player.isInLava() || player.isSwimming()
+                || player.hasEffect(net.minecraft.world.effect.MobEffects.LEVITATION)
+                || player.hasEffect(net.minecraft.world.effect.MobEffects.SLOW_FALLING);
         boolean onGround = player.onGround();
-        if (!onGround) {
-            airVelocity = vy;
+        if (freeMove) {
+            airVelocity = 0f;
+            airTime = 0f;
+            bounce.update(0f, dt);
+        } else if (!onGround) {
+            airVelocity = Math.min(airVelocity, vy);
+            airTime += dt;
             // En montée le téléphone traîne vers le bas, en chute il flotte vers le haut.
-            bounce.update(Math.clamp(-vy * 0.006f, -0.045f, 0.06f), dt);
+            // Douce montée en puissance pour qu'un simple décollage du sol ne secoue pas.
+            float ramp = Math.clamp(airTime * 6f, 0f, 1f);
+            bounce.update(Math.clamp(-vy * 0.005f, -0.035f, 0.045f) * ramp, dt);
         } else {
-            if (!wasOnGround) {
-                // Atterrissage : impulsion vers le bas proportionnelle à la vitesse de chute.
+            if (!wasOnGround && airTime > 0.12f) {
+                // Atterrissage d'un vrai saut ou d'une vraie chute : impulsion vers le bas
+                // proportionnelle à la vitesse de chute.
                 float impact = Math.clamp(-airVelocity, 0f, 30f);
-                bounce.impulse(-0.12f - impact * 0.045f);
+                bounce.impulse(-0.10f - impact * 0.04f);
             }
+            airVelocity = 0f;
+            airTime = 0f;
             bounce.update(0f, dt);
         }
-        wasOnGround = onGround;
+        wasOnGround = onGround || freeMove;
+        debugBounce = bounce.value; debugSwayPitch = swayPitch.value; debugFreeMove = freeMove; debugVy = vy;
 
         // --- Accroupi ---------------------------------------------------------------------
         crouch.update(player.isCrouching() ? 1f : 0f, dt);
