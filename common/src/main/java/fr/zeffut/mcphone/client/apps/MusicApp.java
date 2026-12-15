@@ -172,13 +172,28 @@ public final class MusicApp extends App {
                 new Shortcut(tr("Écouter ensemble"), "people", () -> { PhoneOS.get().open("music"); tab = Tab.PARTY; }));
     }
 
+    private long leftWorldAt = -1;
+
     @Override
     public void tick() {
         Minecraft mc = Minecraft.getInstance();
         if (mc.level == null) {
-            if (Player.get().track() != null) Player.get().stop();
+            // Changement de serveur (proxy Velocity/Bungee, transfert, reconfiguration) : le monde disparaît quelques
+            // secondes ; la musique et l'écoute partagée continuent. On n'arrête que si le joueur a vraiment quitté
+            // (menu principal / liste des serveurs, ou plus de monde depuis 45 s).
+            if (leftWorldAt < 0) leftWorldAt = System.currentTimeMillis();
+            boolean quit = mc.gui.screen() instanceof net.minecraft.client.gui.screens.TitleScreen
+                    || mc.gui.screen() instanceof net.minecraft.client.gui.screens.multiplayer.JoinMultiplayerScreen
+                    || mc.gui.screen() instanceof net.minecraft.client.gui.screens.worldselection.SelectWorldScreen
+                    || System.currentTimeMillis() - leftWorldAt > 45_000;
+            if (quit) {
+                if (Player.get().track() != null) Player.get().stop();
+                return;
+            }
+            Party.get().tick();
             return;
         }
+        leftWorldAt = -1;
         if (Player.get().playing()) mc.getMusicManager().stopPlaying(); // pas de musique d'ambiance par-dessus
         Party.get().tick();
         if (PhoneOS.get().current() == this && (tab == Tab.PC || src() == Src.PC) || Party.get().isHost()) PcMedia.get().touch();
