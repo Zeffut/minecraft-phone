@@ -1,5 +1,5 @@
 """Génère les images de l'interface du téléphone (DA « Verre ») :
-  - icônes d'apps      : assets/mcphone/textures/phone/ui/icons/<id>.png et icons/dark/<id>.png (192 x 192)
+  - icônes d'apps (style iOS, dessinées dans ios_icons.py) : assets/mcphone/textures/phone/ui/icons/<id>.png et icons/dark/<id>.png (192 x 192)
   - pictogrammes blancs: assets/mcphone/textures/phone/ui/glyphs/<id>.png   (64 x 64, blanc sur transparent)
   - fonds d'écran      : assets/mcphone/textures/phone/ui/wallpapers/<n>.png (560 x 1194)
 Usage : pip install cairosvg pillow && python3 tools/gen_ui_assets.py
@@ -265,12 +265,15 @@ def save(img, *parts):
 
 
 import sys
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import ios_icons
 ONLY = set(sys.argv[1:])  # ex. : python3 tools/gen_ui_assets.py compass voicememos (ces icônes seulement)
 for app, (ic, filled, top, bottom, fg) in APPS.items():
     if ONLY and app not in ONLY:
         continue
-    save(png(svg_icon(P[ic], filled, top, bottom, fg, extra=EXTRA.get(app)), 192, 192, 3), 'icons', app + '.png')
-    save(png(svg_icon(P[ic], filled, top, bottom, fg, dark=True, extra=EXTRA.get(app)), 192, 192, 3), 'icons', 'dark', app + '.png')
+    # Icônes style iOS (pictogrammes pleins, icônes illustrées) : voir tools/ios_icons.py.
+    save(ios_icons.icon(app), 'icons', app + '.png')
+    save(ios_icons.icon(app, dark=True), 'icons', 'dark', app + '.png')
 if ONLY:
     print('ok', sorted(ONLY))
     sys.exit(0)
