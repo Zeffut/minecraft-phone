@@ -748,5 +748,9 @@
   "mcphone.t.Zoom des pages web": "Масштаб вебсторінок",
   "mcphone.t.(par défaut)": "(типово)",
   "mcphone.t.Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.": "Розмір сайтів у Браузері, YouTube і ChatGPT. Менше = більше вмісту на екрані.",
-  "mcphone.t.Volume normalisé": "Нормалізація гучності"
+  "mcphone.t.Volume normalisé": "Нормалізація гучності",
+  "mcphone.t.Mise à jour de Minecraft Phone": "Оновлення Minecraft Phone",
+  "mcphone.t.Prête : active au prochain lancement": "Готово: запрацює під час наступного запуску",
+  "mcphone.t.Version %s": "Версія %s",
+  "mcphone.t.Téléchargement…": "Завантаження…"
 }

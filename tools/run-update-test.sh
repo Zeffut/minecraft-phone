@@ -29,15 +29,28 @@ rels = [
 ]
 json.dump(rels, open(os.path.join(d, "releases.json"), "w"))
 PY
-(cd "$T/srv" && python3 -m http.server 8765 --bind 127.0.0.1 > "$T/http.log" 2>&1 &)
+# Serveur volontairement lent (~250 Ko/s) pour voir la fenêtre de progression avancer.
+cat > "$T/slow.py" <<'PY'
+import http.server, time, sys, os
+class H(http.server.SimpleHTTPRequestHandler):
+    def copyfile(self, src, dst):
+        while True:
+            b = src.read(16384)
+            if not b: break
+            dst.write(b); dst.flush(); time.sleep(0.06)
+os.chdir(sys.argv[1])
+http.server.ThreadingHTTPServer(("127.0.0.1", 8765), H).serve_forever()
+PY
+python3 "$T/slow.py" "$T/srv" > "$T/http.log" 2>&1 &
 sleep 1
-export MCPHONE_NO_EARLY_UPDATE=1 MCPHONE_UPDATE_URL=http://127.0.0.1:8765/releases.json MCPHONE_UPDATE_SELF="$T/mods/$OLD"
+export MCPHONE_ONLY=update MCPHONE_UPDATE_URL=http://127.0.0.1:8765/releases.json MCPHONE_UPDATE_SELF="$T/mods/$OLD"
 bash tools/run-visual-test.sh > "$T/game.log" 2>&1 || true
-pkill -f "http.server 8765" || true
+pkill -f "slow.py" || true
 grep -h "mcphone-update\]" fabric/build/run/clientGameTest/logs/latest.log || true
 for i in $(seq 1 30); do [ -f "$T/mods/mcphone-fabric-0.99.0+mc$MC.jar" ] && break; sleep 1; done
 echo "--- dossier mods après fermeture du jeu :"; ls "$T/mods"
 echo "--- journal :"; cat fabric/build/run/clientGameTest/config/mcphone/update/update.log 2>/dev/null || true
 [ -f fabric/build/run/clientGameTest/config/mcphone/update/swapper/fr/zeffut/mcphone/update/Swapper.class ] && echo "--- programme de remplacement lancé hors du jar : oui"
 echo "--- téléchargé :"; grep -o '"GET [^"]*' "$T/http.log" | sort | uniq
+mkdir -p build && cp fabric/build/run/clientGameTest/screenshots/*update-*.png build/ 2>/dev/null || true
 [ ! -f "$T/mods/$OLD" ] && [ -f "$T/mods/mcphone-fabric-0.99.0+mc$MC.jar" ] && [ "$(ls "$T/mods" | wc -l)" = 1 ] && echo "MISE A JOUR OK" || { echo "ECHEC"; exit 1; }

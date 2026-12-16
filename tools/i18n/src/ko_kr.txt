@@ -727,3 +727,7 @@ Zoom des pages web|웹 페이지 확대/축소
 (par défaut)|(기본값)
 Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|브라우저, YouTube, ChatGPT에서 사이트 크기. 작을수록 화면에 더 많은 내용이 표시됩니다.
 Volume normalisé|볼륨 평준화
+Mise à jour de Minecraft Phone|Minecraft Phone 업데이트
+Prête : active au prochain lancement|준비 완료: 다음 실행 시 적용
+Version %s|버전 %s
+Téléchargement…|다운로드 중…

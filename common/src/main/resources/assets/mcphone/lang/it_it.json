@@ -726,5 +726,9 @@
   "mcphone.t.Zoom des pages web": "Zoom pagine web",
   "mcphone.t.(par défaut)": "(predefinito)",
   "mcphone.t.Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.": "Dimensione dei siti in Browser, YouTube e ChatGPT. Più piccolo = più contenuto sullo schermo.",
-  "mcphone.t.Volume normalisé": "Volume normalizzato"
+  "mcphone.t.Volume normalisé": "Volume normalizzato",
+  "mcphone.t.Mise à jour de Minecraft Phone": "Aggiornamento di Minecraft Phone",
+  "mcphone.t.Prête : active au prochain lancement": "Pronto: attivo al prossimo avvio",
+  "mcphone.t.Version %s": "Versione %s",
+  "mcphone.t.Téléchargement…": "Download in corso…"
 }

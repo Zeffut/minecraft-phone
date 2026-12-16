@@ -15,7 +15,8 @@
     "MouseHandlerMixin",
     "GameRendererMixin",
     "CameraMixin",
-    "XaeroWaypointsMixin"
+    "XaeroWaypointsMixin",
+    "ToastManagerMixin"
   ],
   "injectors": {
     "defaultRequire": 1

@@ -726,5 +726,9 @@
   "mcphone.t.Zoom des pages web": "Zoom för webbsidor",
   "mcphone.t.(par défaut)": "(standard)",
   "mcphone.t.Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.": "Storlek på webbplatser i Webbläsare, YouTube och ChatGPT. Mindre = mer innehåll på skärmen.",
-  "mcphone.t.Volume normalisé": "Normaliserad volym"
+  "mcphone.t.Volume normalisé": "Normaliserad volym",
+  "mcphone.t.Mise à jour de Minecraft Phone": "Uppdatering av Minecraft Phone",
+  "mcphone.t.Prête : active au prochain lancement": "Klar: aktiv vid nästa start",
+  "mcphone.t.Version %s": "Version %s",
+  "mcphone.t.Téléchargement…": "Laddar ner…"
 }

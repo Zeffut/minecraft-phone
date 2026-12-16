@@ -20,13 +20,9 @@ import java.util.Properties;
 import java.util.zip.ZipFile;
 
 /**
- * Mise à jour au lancement, avant que Minecraft ne démarre (comme Essential) : appelée très tôt par le loader
- * (pre-launch Fabric, constructeur NeoForge), elle cherche une version plus récente et, s'il y en a une, la
- * télécharge, ferme ce lancement, remplace le jar et relance le jeu à l'identique avec la nouvelle version.
- * Le joueur ne voit aucune question : le jeu s'ouvre directement à jour.
- * Aucune classe de Minecraft ici : on est appelé avant qu'elles ne soient chargées.
- * En cas de souci (réseau lent, relance impossible…), on laisse le jeu démarrer et la mise à jour classique
- * (installation à la fermeture) prend le relais.
+ * Outils de mise à jour partagés (liste des releases GitHub, choix du bon jar, téléchargement vérifié, programme de
+ * remplacement). Aucune classe de Minecraft ici. Jusqu'à la 0.25.1, cette classe mettait aussi le mod à jour au
+ * lancement en fermant puis relançant le jeu ; ce redémarrage a été retiré (voir run).
  */
 public final class EarlyUpdate {
     static final String RELEASES = "https://api.github.com/repos/Zeffut/minecraft-phone/releases?per_page=20";
@@ -39,9 +35,6 @@ public final class EarlyUpdate {
         } catch (Exception ignored) { }
     }
 
-    /** Une mise à jour est déjà téléchargée et son installation programmée (pour UpdateManager). */
-    static volatile String handledVersion;
-
     private EarlyUpdate() {}
 
     static String loader() { return BUILD.getProperty("loader", "fabric"); }
@@ -50,54 +43,14 @@ public final class EarlyUpdate {
 
     static boolean storeBuild() { return "true".equals(BUILD.getProperty("store")); }
 
-    /** Point d'entrée des loaders. Ne lève jamais d'exception. */
+    /**
+     * Point d'entrée des loaders (pre-launch Fabric, constructeur NeoForge). Ne fait plus rien depuis la 0.25.2 :
+     * fermer le jeu pour le relancer à jour faisait réapparaître le launcher, comme après un crash. La mise à jour
+     * se fait maintenant pendant la partie (UpdateManager, avec une petite fenêtre de progression), s'installe à la
+     * fermeture du jeu et sert dès le lancement suivant. Ne lève jamais d'exception.
+     */
     public static void run(Path gameDir, Path ownJar, String version) {
-        try {
-            String forced = System.getenv("MCPHONE_UPDATE_SELF"); // tests
-            if (forced != null && !forced.isBlank()) ownJar = Path.of(forced);
-            if (storeBuild() || ownJar == null || !Files.isRegularFile(ownJar) || !ownJar.toString().endsWith(".jar")) return;
-            if (System.getenv("MCPHONE_NO_EARLY_UPDATE") != null || !autoUpdateEnabled(gameDir)) return;
-            Path dir = gameDir.resolve("config").resolve("mcphone").resolve("update");
-            Files.createDirectories(dir);
-            // Garde-fou contre une boucle de relances : au plus une tentative toutes les 10 minutes.
-            Path stamp = dir.resolve("early.stamp");
-            if (Files.exists(stamp) && System.currentTimeMillis() - Files.getLastModifiedTime(stamp).toMillis() < 600_000) {
-                LOG.info("Mise à jour au lancement déjà tentée il y a peu, on démarre normalement");
-                return;
-            }
-            String current = version.replaceAll("\\+.*", "");
-            long t0 = System.currentTimeMillis();
-            JsonArray releases = fetchReleases(Duration.ofSeconds(4));
-            Object[] best = best(releases, current);
-            if (best == null) { LOG.info("Minecraft Phone {} est à jour ({} ms)", current, System.currentTimeMillis() - t0); return; }
-            String v = (String) best[0];
-            JsonObject asset = (JsonObject) best[1];
-            String name = asset.get("name").getAsString();
-            LOG.info("Minecraft Phone {} disponible : téléchargement avant le lancement du jeu", v);
-            Path fresh = download(asset, dir, Duration.ofSeconds(90));
-            Files.writeString(stamp, v);
-            Path dest = ownJar.resolveSibling(name);
-            Path ready = dir.resolve("relaunch.ready");
-            Files.deleteIfExists(ready);
-            Process p = startSwapper(ownJar, fresh, dest, dir.resolve("update.log"), true, ready);
-            handledVersion = v;
-            // On attend que le programme de remplacement ait noté la ligne de commande du jeu (pour le relancer).
-            long until = System.currentTimeMillis() + 15_000;
-            String state = null;
-            while (System.currentTimeMillis() < until && p.isAlive()) {
-                if (Files.exists(ready)) { state = Files.readString(ready).trim(); if (!state.isEmpty()) break; }
-                Thread.sleep(50);
-            }
-            if (!"ok".equals(state)) {
-                // Relance impossible : le remplacement se fera à la fermeture du jeu (le programme attend déjà).
-                LOG.warn("Relance automatique indisponible ({}), la {} s'installera à la fermeture du jeu", state, v);
-                return;
-            }
-            LOG.info("Mise à jour {} prête ({} ms) : redémarrage du jeu avec la nouvelle version", v, System.currentTimeMillis() - t0);
-            System.exit(0);
-        } catch (Throwable e) {
-            LOG.warn("Mise à jour au lancement impossible, démarrage normal : {}", e.toString());
-        }
+        // Volontairement vide : plus aucun redémarrage du jeu.
     }
 
     /** Lit « autoUpdate » dans config/mcphone/phone.json sans charger le reste du mod. */
@@ -144,13 +97,29 @@ public final class EarlyUpdate {
 
     /** Télécharge et vérifie le jar ; renvoie son chemin dans le dossier de mise à jour. */
     static Path download(JsonObject asset, Path dir, Duration timeout) throws Exception {
+        return download(asset, dir, timeout, null);
+    }
+
+    /** Idem, en signalant le nombre d'octets reçus au fur et à mesure (progress peut être null). */
+    static Path download(JsonObject asset, Path dir, Duration timeout, java.util.function.LongConsumer progress) throws Exception {
         String name = asset.get("name").getAsString();
         Files.createDirectories(dir);
         Path part = dir.resolve(name + ".part"), dest = dir.resolve(name);
         if (Files.exists(dest) && asset.has("size") && Files.size(dest) == asset.get("size").getAsLong() && valid(dest)) return dest;
-        HttpResponse<Path> d = http(Duration.ofSeconds(10)).send(HttpRequest.newBuilder(URI.create(asset.get("browser_download_url").getAsString()))
-                .timeout(timeout).header("User-Agent", "mcphone-updater").build(), HttpResponse.BodyHandlers.ofFile(part));
-        if (d.statusCode() != 200) throw new IllegalStateException("téléchargement " + d.statusCode());
+        HttpResponse<InputStream> d = http(Duration.ofSeconds(10)).send(HttpRequest.newBuilder(URI.create(asset.get("browser_download_url").getAsString()))
+                .timeout(timeout).header("User-Agent", "mcphone-updater").build(), HttpResponse.BodyHandlers.ofInputStream());
+        try (InputStream in = d.body()) {
+            if (d.statusCode() != 200) throw new IllegalStateException("téléchargement " + d.statusCode());
+            try (var out = Files.newOutputStream(part)) {
+                byte[] buf = new byte[32768];
+                long got = 0;
+                for (int n; (n = in.read(buf)) > 0; ) {
+                    out.write(buf, 0, n);
+                    got += n;
+                    if (progress != null) progress.accept(got);
+                }
+            }
+        }
         long size = asset.has("size") ? asset.get("size").getAsLong() : -1;
         if (size > 0 && Files.size(part) != size) throw new IllegalStateException("fichier incomplet");
         if (!valid(part)) throw new IllegalStateException("jar invalide");

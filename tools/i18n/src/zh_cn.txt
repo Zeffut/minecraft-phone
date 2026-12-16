@@ -727,3 +727,7 @@ Zoom des pages web|网页缩放
 (par défaut)|（默认）
 Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|浏览器、YouTube 和 ChatGPT 中网站的大小。越小，屏幕上显示的内容越多。
 Volume normalisé|音量标准化
+Mise à jour de Minecraft Phone|Minecraft Phone 更新
+Prête : active au prochain lancement|已就绪：下次启动时生效
+Version %s|版本 %s
+Téléchargement…|正在下载…

@@ -727,3 +727,7 @@ Zoom des pages web|Thu phóng trang web
 (par défaut)|(mặc định)
 Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|Kích thước trang web trong Trình duyệt, YouTube và ChatGPT. Nhỏ hơn = nhiều nội dung hơn trên màn hình.
 Volume normalisé|Chuẩn hóa âm lượng
+Mise à jour de Minecraft Phone|Cập nhật Minecraft Phone
+Prête : active au prochain lancement|Sẵn sàng: có hiệu lực ở lần chạy sau
+Version %s|Phiên bản %s
+Téléchargement…|Đang tải xuống…

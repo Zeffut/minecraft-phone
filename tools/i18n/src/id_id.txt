@@ -727,3 +727,7 @@ Zoom des pages web|Zoom halaman web
 (par défaut)|(bawaan)
 Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|Ukuran situs di Browser, YouTube, dan ChatGPT. Lebih kecil = lebih banyak konten di layar.
 Volume normalisé|Volume dinormalisasi
+Mise à jour de Minecraft Phone|Pembaruan Minecraft Phone
+Prête : active au prochain lancement|Siap: aktif saat peluncuran berikutnya
+Version %s|Versi %s
+Téléchargement…|Mengunduh…
