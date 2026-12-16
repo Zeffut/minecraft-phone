@@ -726,5 +726,9 @@
   "mcphone.t.Zoom des pages web": "Webページの拡大率",
   "mcphone.t.(par défaut)": "（デフォルト）",
   "mcphone.t.Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.": "ブラウザ、YouTube、ChatGPT でのサイトの大きさ。小さいほど画面に多くの内容が表示されます。",
-  "mcphone.t.Volume normalisé": "音量を均一化"
+  "mcphone.t.Volume normalisé": "音量を均一化",
+  "mcphone.t.Mise à jour de Minecraft Phone": "Minecraft Phone のアップデート",
+  "mcphone.t.Prête : active au prochain lancement": "準備完了：次回起動時に有効",
+  "mcphone.t.Version %s": "バージョン %s",
+  "mcphone.t.Téléchargement…": "ダウンロード中…"
 }

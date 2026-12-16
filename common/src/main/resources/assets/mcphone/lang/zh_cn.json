@@ -726,5 +726,9 @@
   "mcphone.t.Zoom des pages web": "网页缩放",
   "mcphone.t.(par défaut)": "（默认）",
   "mcphone.t.Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.": "浏览器、YouTube 和 ChatGPT 中网站的大小。越小，屏幕上显示的内容越多。",
-  "mcphone.t.Volume normalisé": "音量标准化"
+  "mcphone.t.Volume normalisé": "音量标准化",
+  "mcphone.t.Mise à jour de Minecraft Phone": "Minecraft Phone 更新",
+  "mcphone.t.Prête : active au prochain lancement": "已就绪：下次启动时生效",
+  "mcphone.t.Version %s": "版本 %s",
+  "mcphone.t.Téléchargement…": "正在下载…"
 }

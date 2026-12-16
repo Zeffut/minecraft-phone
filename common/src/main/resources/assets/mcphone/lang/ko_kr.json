@@ -726,5 +726,9 @@
   "mcphone.t.Zoom des pages web": "웹 페이지 확대/축소",
   "mcphone.t.(par défaut)": "(기본값)",
   "mcphone.t.Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.": "브라우저, YouTube, ChatGPT에서 사이트 크기. 작을수록 화면에 더 많은 내용이 표시됩니다.",
-  "mcphone.t.Volume normalisé": "볼륨 평준화"
+  "mcphone.t.Volume normalisé": "볼륨 평준화",
+  "mcphone.t.Mise à jour de Minecraft Phone": "Minecraft Phone 업데이트",
+  "mcphone.t.Prête : active au prochain lancement": "준비 완료: 다음 실행 시 적용",
+  "mcphone.t.Version %s": "버전 %s",
+  "mcphone.t.Téléchargement…": "다운로드 중…"
 }

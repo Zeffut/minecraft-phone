@@ -726,5 +726,9 @@
   "mcphone.t.Zoom des pages web": "Weboldalak nagyítása",
   "mcphone.t.(par défaut)": "(alapértelmezett)",
   "mcphone.t.Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.": "A weboldalak mérete a Böngészőben, a YouTube-on és a ChatGPT-ben. Kisebb = több tartalom a képernyőn.",
-  "mcphone.t.Volume normalisé": "Normalizált hangerő"
+  "mcphone.t.Volume normalisé": "Normalizált hangerő",
+  "mcphone.t.Mise à jour de Minecraft Phone": "Minecraft Phone frissítés",
+  "mcphone.t.Prête : active au prochain lancement": "Kész: a következő indításkor aktív",
+  "mcphone.t.Version %s": "%s verzió",
+  "mcphone.t.Téléchargement…": "Letöltés…"
 }

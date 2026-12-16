@@ -727,3 +727,7 @@ Zoom des pages web|Zoom das páginas web
 (par défaut)|(padrão)
 Taille des sites dans le Navigateur, YouTube et ChatGPT. Plus petit = plus de contenu à l'écran.|Tamanho dos sites no Navegador, YouTube e ChatGPT. Menor = mais conteúdo na tela.
 Volume normalisé|Volume normalizado
+Mise à jour de Minecraft Phone|Atualização do Minecraft Phone
+Prête : active au prochain lancement|Pronta: ativa no próximo início
+Version %s|Versão %s
+Téléchargement…|Baixando…

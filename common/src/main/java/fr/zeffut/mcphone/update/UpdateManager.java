@@ -21,10 +21,10 @@ import java.util.Properties;
 import java.util.zip.ZipFile;
 
 /**
- * Mise à jour automatique depuis les releases GitHub du mod. Au lancement, EarlyUpdate s'en charge avant le jeu
- * (téléchargement, remplacement, relance). Ici, le filet de sécurité pendant la partie : cherche une version plus récente
- * pour la même version du jeu et le même loader, la télécharge, et l'installe à la fermeture du jeu
- * (un petit processus séparé remplace le jar une fois le jeu fermé, même si Windows le verrouillait).
+ * Mise à jour automatique depuis les releases GitHub du mod, sans jamais redémarrer le jeu : au démarrage, cherche une
+ * version plus récente pour la même version du jeu et le même loader et la télécharge en arrière-plan (progression
+ * affichée par UpdateToast). Dès qu'elle est prête, un petit processus séparé attend la fermeture du jeu pour remplacer
+ * le jar (même si Windows le verrouillait) : la nouvelle version sert au lancement suivant.
  * Désactivée dans les versions publiées sur Modrinth / CurseForge (leurs règles l'interdisent).
  */
 public final class UpdateManager {
@@ -36,10 +36,8 @@ public final class UpdateManager {
     private static volatile String latest = "";
     private static volatile String error = "";
     private static Path ownJar;
-    private static Path pendingJar;
-    private static String pendingName;
-    private static boolean started, started2, hookInstalled;
-    private static long firstTick;
+    private static volatile long downloaded, total;
+    private static boolean started, started2;
     private UpdateManager() {}
 
     /** Chemin du jar du mod (donné par le loader) ; absent en développement. */
@@ -50,6 +48,12 @@ public final class UpdateManager {
     public static String latest() { return latest; }
 
     public static String error() { return error; }
+
+    /** Avancement du téléchargement, de 0 à 1 (-1 si la taille est inconnue). */
+    public static float progress() {
+        long t = total;
+        return t > 0 ? Math.min(1f, downloaded / (float) t) : -1f;
+    }
 
     /** Version Modrinth / CurseForge : pas de mise à jour automatique. */
     public static boolean storeBuild() { return EarlyUpdate.storeBuild(); }
@@ -129,7 +133,6 @@ public final class UpdateManager {
         Path jar = selfJar();
         if (jar == null) { status = Status.DISABLED; return; } // développement : pas de jar à remplacer
         if (status == Status.CHECKING || status == Status.DOWNLOADING || status == Status.READY) return;
-        if (EarlyUpdate.handledVersion != null) { latest = EarlyUpdate.handledVersion; status = Status.READY; return; } // déjà programmée au lancement
         status = Status.CHECKING;
         Thread t = new Thread(() -> {
             try {
@@ -158,37 +161,21 @@ public final class UpdateManager {
         String best = (String) found[0];
         JsonObject bestAsset = (JsonObject) found[1];
         latest = best;
+        total = bestAsset.has("size") ? bestAsset.get("size").getAsLong() : -1;
+        downloaded = 0;
         status = Status.DOWNLOADING;
         String name = bestAsset.get("name").getAsString();
         Path dir = Minecraft.getInstance().gameDirectory.toPath().resolve("config").resolve("mcphone").resolve("update");
-        Path dest = EarlyUpdate.download(bestAsset, dir, Duration.ofMinutes(2));
-        synchronized (UpdateManager.class) {
-            pendingJar = dest;
-            pendingName = name;
-            if (!hookInstalled) {
-                hookInstalled = true;
-                Runtime.getRuntime().addShutdownHook(new Thread(UpdateManager::install, "mcphone-update-install"));
-            }
-        }
+        Path dest = EarlyUpdate.download(bestAsset, dir, Duration.ofMinutes(2), n -> downloaded = n);
+        downloaded = Math.max(downloaded, total);
+        // Le programme de remplacement est lancé tout de suite : il attend la fermeture du jeu (même un arrêt brutal).
+        EarlyUpdate.startSwapper(jar, dest, jar.resolveSibling(name), dir.resolve("update.log"), false, null);
         status = Status.READY;
         PhoneMod.LOG.info("Mise à jour {} téléchargée, installée à la fermeture du jeu", best);
-        Minecraft.getInstance().execute(() -> fr.zeffut.mcphone.client.PhoneHud.notify("settings", "Mise à jour " + latest,
-                "Téléchargée : elle sera installée quand tu fermeras le jeu."));
     }
 
     static JsonObject pick(JsonArray assets) { return EarlyUpdate.pick(assets); }
 
     static int compare(String a, String b) { return EarlyUpdate.compare(a, b); }
 
-    /** À la fermeture du jeu : lance le processus qui remplacera le jar. */
-    static void install() {
-        Path jar = selfJar();
-        Path fresh = pendingJar;
-        if (jar == null || fresh == null || !Files.exists(fresh)) return;
-        try {
-            EarlyUpdate.startSwapper(jar, fresh, jar.resolveSibling(pendingName), fresh.resolveSibling("update.log"), false, null);
-        } catch (Exception e) {
-            PhoneMod.LOG.warn("Installation de la mise à jour impossible", e);
-        }
-    }
 }
