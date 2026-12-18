@@ -3,6 +3,7 @@ package fr.zeffut.mcphone.mixin;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import fr.zeffut.mcphone.client.FrameGrabber;
+import fr.zeffut.mcphone.client.PhoneLayer;
 import fr.zeffut.mcphone.client.PhoneState;
 import net.minecraft.client.multiplayer.MultiPlayerGameMode;
 import net.minecraft.world.level.GameType;
@@ -16,8 +17,27 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 @Mixin(GameRenderer.class)
 public abstract class GameRendererMixin {
     @Inject(method = "renderItemInHand", at = @At("HEAD"))
-    private void mcphone$worldRendered(CallbackInfo ci) {
+    //#if MC>=26.3
+    private void mcphone$worldRendered(net.minecraft.client.renderer.state.level.CameraRenderState cameraState,
+                                       net.minecraft.client.renderer.state.level.PlayerRenderState playerState,
+                                       com.mojang.renderpearl.api.textures.GpuTextureView depthTextureView, CallbackInfo ci) {
+        if (PhoneLayer.inLatePass()) return;
         FrameGrabber.onWorldRendered();
+        PhoneLayer.capture(cameraState, playerState, depthTextureView);
+    }
+    //#else
+    //$$ private void mcphone$worldRendered(net.minecraft.client.renderer.state.level.CameraRenderState cameraState, float a,
+    //$$                                    org.joml.Matrix4fc modelViewMatrix, CallbackInfo ci) {
+    //$$     if (PhoneLayer.inLatePass()) return;
+    //$$     FrameGrabber.onWorldRendered();
+    //$$     PhoneLayer.capture(cameraState, a, modelViewMatrix);
+    //$$ }
+    //#endif
+
+    /** Le téléphone est redessiné juste après l'interface, pour passer devant tout (voir PhoneLayer). */
+    @Inject(method = "render", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/render/GuiRenderer;endFrame()V"))
+    private void mcphone$phoneAboveGui(CallbackInfo ci) {
+        PhoneLayer.renderLate((GameRenderer) (Object) this);
     }
 
     /**

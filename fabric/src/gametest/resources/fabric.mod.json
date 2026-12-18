@@ -6,6 +6,7 @@
   "entrypoints": {
     "fabric-client-gametest": [
       "fr.zeffut.mcphone.test.PhoneVisualTest",
+      "fr.zeffut.mcphone.test.PhoneOnTopTest",
       "fr.zeffut.mcphone.test.PhoneOnlineTest",
       "fr.zeffut.mcphone.test.PhoneMessagesTest",
       "fr.zeffut.mcphone.test.PhoneUxTest",

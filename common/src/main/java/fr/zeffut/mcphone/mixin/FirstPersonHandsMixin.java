@@ -50,9 +50,16 @@ public abstract class FirstPersonHandsMixin {
     //$$ private void mcphone$renderPhone(float frameInterp, PoseStack poseStack, SubmitNodeCollector collector,
     //$$                                  LocalPlayer player, int light, CallbackInfo ci) {
     //#endif
+        if (fr.zeffut.mcphone.client.PhoneLayer.inLatePass()) {
+            // Second rendu, après l'interface : seulement le téléphone (le reste est déjà dessiné).
+            if (PhoneState.isVisible()) PhoneRenderer.render(frameInterp, poseStack, collector, player, light);
+            ci.cancel();
+            return;
+        }
         float dt = PhoneState.advanceFrame();
         PhoneMotion.update(player, frameInterp, dt);
         if (!PhoneState.isVisible()) return;
+        if (fr.zeffut.mcphone.client.PhoneLayer.deferred()) return; // dessiné plus tard, par-dessus l'interface
 
         PhoneRenderer.render(frameInterp, poseStack, collector, player, light);
 
