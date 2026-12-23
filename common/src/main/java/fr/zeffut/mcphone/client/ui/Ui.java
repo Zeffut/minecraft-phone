@@ -12,6 +12,7 @@ import java.io.InputStream;
 import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * Boîte à outils de dessin de l'écran du téléphone (Java2D, DA « Verre »).
@@ -31,9 +32,10 @@ public final class Ui {
     public static final Color WHITE = Color.WHITE;
     public static final Color BLACK = Color.BLACK;
 
-    private static final Map<String, Font> FONTS = new HashMap<>();
-    private static final Map<String, BufferedImage> IMAGES = new HashMap<>();
-    private static final Map<String, BufferedImage> TINTED = new HashMap<>();
+    // Remplis aussi par le fil de préchargement (voir client.Preload).
+    private static final Map<String, Font> FONTS = new ConcurrentHashMap<>();
+    private static final Map<String, BufferedImage> IMAGES = new ConcurrentHashMap<>();
+    private static final Map<String, BufferedImage> TINTED = new ConcurrentHashMap<>();
     private static Font base400, base600, base700;
 
     private Ui() {}
@@ -80,7 +82,7 @@ public final class Ui {
         return f;
     }
 
-    private static void loadFonts() {
+    private static synchronized void loadFonts() {
         if (base400 != null) return;
         base400 = loadFont("inter_400.ttf");
         base600 = loadFont("inter_600.ttf");
@@ -109,7 +111,7 @@ public final class Ui {
     }
 
     /** Échecs de chargement : on réessaie plus tard au lieu de garder une image vide pour toujours. */
-    private static final Map<String, Long> FAILED = new HashMap<>();
+    private static final Map<String, Long> FAILED = new ConcurrentHashMap<>();
     private static final BufferedImage EMPTY = new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB);
 
     public static BufferedImage image(String path) {

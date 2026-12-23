@@ -58,7 +58,10 @@ public abstract class FirstPersonHandsMixin {
         }
         float dt = PhoneState.advanceFrame();
         PhoneMotion.update(player, frameInterp, dt);
-        if (!PhoneState.isVisible()) return;
+        if (!PhoneState.isVisible()) {
+            PhoneRenderer.warmUp(poseStack, collector, player, light);
+            return;
+        }
         if (fr.zeffut.mcphone.client.PhoneLayer.deferred()) return; // dessiné plus tard, par-dessus l'interface
 
         PhoneRenderer.render(frameInterp, poseStack, collector, player, light);

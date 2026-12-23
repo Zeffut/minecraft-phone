@@ -110,6 +110,23 @@ public final class PhoneRenderer {
         poseStack.popPose();
     }
 
+    private static boolean warmedUp;
+
+    /**
+     * Une seule fois, à l'arrivée dans un monde : dessine le téléphone derrière la caméra (donc invisible), pour que
+     * la carte graphique prépare ses shaders à ce moment-là plutôt qu'à la première ouverture.
+     */
+    public static void warmUp(PoseStack poseStack, SubmitNodeCollector collector, LocalPlayer player, int light) {
+        if (warmedUp || !Preload.done()) return;
+        warmedUp = true;
+        poseStack.pushPose();
+        poseStack.translate(0f, 0f, 10f); // la caméra regarde vers -z
+        submitPhone(poseStack, collector, light);
+        submitScreen(poseStack, collector);
+        if (!player.isInvisible()) submitArm(poseStack, collector, player, light);
+        poseStack.popPose();
+    }
+
     // ---- Téléphone ----------------------------------------------------------------------------
 
     private static float[] outline() {
