@@ -39,7 +39,8 @@ public final class Wallpapers {
         return photo() != null ? photoDark : DARK[Math.floorMod(PhoneData.get().settings.wallpaper, COUNT)];
     }
 
-    private static BufferedImage photo() {
+    /** Synchronisé : aussi appelé par le fil de préchargement. */
+    private static synchronized BufferedImage photo() {
         String p = PhoneData.get().settings.wallpaperPhoto;
         if (p == null || p.isEmpty()) return null;
         if (!p.equals(photoPath)) {

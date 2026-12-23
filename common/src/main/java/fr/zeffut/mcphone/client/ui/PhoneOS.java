@@ -595,6 +595,38 @@ public final class PhoneOS {
         return TEXTURE_ID;
     }
 
+    /**
+     * Charge ce dont l'accueil a besoin, hors du thread de rendu : polices, fond d'écran, icônes, traductions.
+     * Dessine aussi quelques images jetables, pour que Java charge et compile son moteur de dessin et de texte ici
+     * plutôt que pendant l'animation de la première ouverture. Ne touche pas à l'état du téléphone.
+     */
+    public void preload() {
+        List<App> apps = List.copyOf(this.apps);
+        BufferedImage tmp = new BufferedImage(Ui.W * SCALE, Ui.H * SCALE, BufferedImage.TYPE_INT_ARGB);
+        for (int i = 0; i < PRELOAD_FRAMES; i++) {
+            Graphics2D g = tmp.createGraphics();
+            try {
+                setup(g, true);
+                if (i == 0) Wallpapers.draw(g);
+                Ui.fill(g, new Color(255, 255, 255, 140), 10, 500, 260, 72, 28);
+                Ui.stroke(g, Color.WHITE, 228, 15, 23, 11, 3, 1f);
+                Ui.circle(g, Color.WHITE, 140, 490, 3);
+                for (App a : apps) {
+                    Ui.drawImage(g, Ui.icon(a.id), 14, 142, 52, 52);
+                    Ui.text(g, a.label(), 140, 208, Ui.font(400, 10.5f), Color.WHITE, Ui.Align.CENTER);
+                }
+                Ui.text(g, "0123456789:", 44, 27, Ui.font(600, 13), Color.WHITE);
+                Ui.text(g, tr("GPS"), 28, 70, Ui.font(600, 10), Color.WHITE);
+                Ui.text(g, "0123456789", 28, 92, Ui.font(700, 17), Color.WHITE);
+            } finally {
+                g.dispose();
+            }
+        }
+    }
+
+    /** Assez pour que Java compile le code de dessin ; moins d'une seconde en arrière-plan. */
+    private static final int PRELOAD_FRAMES = 25;
+
     /** Appelé à chaque image de rendu du téléphone : redessine l'écran si nécessaire. */
     public void frame() {
         texture();
