@@ -86,12 +86,13 @@ public class PhoneDuoTest implements FabricClientGameTest {
             ctx.waitFor(mc -> Online.get().isFriendUuid(peerUuid), 400);
             barrier("contacts");
 
-            String only = System.getenv().getOrDefault("MCPHONE_DUO_PHASES", "12345");
+            String only = System.getenv().getOrDefault("MCPHONE_DUO_PHASES", "123456");
             if (only.contains("1")) phase("1-facetime-relais", peer, true, false);
             if (only.contains("2")) phase("2-audio-relais", peer, false, false);
             if (only.contains("3")) phase("3-audio-direct", peer, false, true);
             if (only.contains("4")) phase("4-facetime-direct", peer, true, true);
             if (only.contains("5")) coupure(peer);
+            if (only.contains("6")) sonnerie(peer);
             log("FIN");
             barrier("end");
         }
@@ -127,6 +128,95 @@ public class PhoneDuoTest implements FabricClientGameTest {
         if (caller) ctx.runOnClient(mc -> Calls.get().hangup());
         ctx.waitFor(mc -> Calls.get().state() == Calls.State.NONE, 200);
         ctx.waitTicks(40);
+    }
+
+    /**
+     * Appels entrants discrets : en « Ne pas déranger » rien ne s'affiche jamais ; sinon le téléphone reste rangé et une
+     * notification d'appel s'affiche, avec laquelle on ouvre le téléphone, on refuse ou on répond.
+     */
+    private void sonnerie(String peer) {
+        boolean caller = role.equals("caller");
+        ctx.runOnClient(mc -> { Calls.get().dismissEnd(); PhoneState.setOpen(false); });
+        // Ne pas déranger : téléphone rangé, puis ouvert dans une app.
+        for (boolean open : new boolean[]{false, true}) {
+            String n = "6-npd-" + (open ? "ouvert" : "range");
+            if (!caller) ctx.runOnClient(mc -> {
+                PhoneData.get().settings.dnd = true;
+                PhoneState.setOpen(open); PhoneState.setFocused(open);
+                if (open) fr.zeffut.mcphone.client.ui.PhoneOS.get().open("notes");
+            });
+            ctx.waitTicks(30);
+            barrier(n);
+            if (caller) {
+                ctx.runOnClient(mc -> Calls.get().call(peer, open));
+                ctx.waitFor(mc -> Calls.get().endReason() != null, 200);
+                log(n + " : l'appelant voit « " + ctx.computeOnClient(mc -> Calls.get().endReason()) + " »");
+                ctx.runOnClient(mc -> Calls.get().dismissEnd());
+            } else {
+                int before = ctx.computeOnClient(mc -> PhoneData.get().calls.size());
+                boolean logged = false;
+                for (int i = 0; i < 100; i++) {
+                    ctx.waitTicks(1);
+                    if (ctx.computeOnClient(mc -> Calls.get().active() || Calls.get().endReason() != null || PhoneState.isOpen() != open))
+                        throw new AssertionError(n + " : quelque chose s'est affiché en Ne pas déranger");
+                    if (!logged && ctx.computeOnClient(mc -> PhoneData.get().calls.size()) > before) { logged = true; shot(n); }
+                }
+                if (!logged) throw new AssertionError(n + " : appel manqué non noté");
+                log(n + " : rien affiché, appel noté manqué");
+            }
+            barrier(n + "-fin");
+        }
+        if (!caller) ctx.runOnClient(mc -> { PhoneData.get().settings.dnd = false; fr.zeffut.mcphone.client.ui.PhoneOS.get().home(); PhoneState.setOpen(false); });
+        ctx.waitTicks(30);
+        // Appel vidéo refusé depuis la notification (chat ouvert), appel audio répondu en sortant le téléphone.
+        for (boolean video : new boolean[]{true, false}) {
+            String n = "6-notif-" + (video ? "video" : "audio");
+            barrier(n);
+            if (caller) {
+                ctx.runOnClient(mc -> Calls.get().call(peer, video));
+                if (video) ctx.waitFor(mc -> Calls.get().endReason() != null, 400);
+                else {
+                    ctx.waitFor(mc -> Calls.get().state() == Calls.State.ACTIVE, 400);
+                    barrier(n + "-decroche");
+                    ctx.runOnClient(mc -> Calls.get().hangup());
+                }
+                ctx.waitFor(mc -> Calls.get().state() == Calls.State.NONE, 200);
+                ctx.runOnClient(mc -> Calls.get().dismissEnd());
+            } else {
+                ctx.waitFor(mc -> Calls.get().state() == Calls.State.INCOMING, 400);
+                ctx.waitTicks(3);
+                shot(n + "-arrive");
+                ctx.waitTicks(40);
+                shot(n);
+                if (ctx.computeOnClient(mc -> PhoneState.isOpen() || PhoneState.isVisible())) throw new AssertionError(n + " : le téléphone est sorti tout seul");
+                if (video) {
+                    ctx.runOnClient(mc -> mc.gui.setScreen(new net.minecraft.client.gui.screens.ChatScreen("", false)));
+                    ctx.waitTicks(5);
+                    shot(n + "-chat");
+                    ctx.runOnClient(mc -> {
+                        double x = mc.getWindow().getGuiScaledWidth() / 2.0 + 88 - 45, y = Math.max(2, Math.round(0.015f * mc.getWindow().getGuiScaledHeight())) + 23;
+                        var s = mc.gui.screen();
+                        if (!fr.zeffut.mcphone.client.PhoneOverlay.click(s, x, y)) throw new AssertionError("clic hors de la notification");
+                        fr.zeffut.mcphone.client.PhoneOverlay.release(s, x, y);
+                    });
+                    ctx.waitFor(mc -> Calls.get().state() == Calls.State.NONE, 100);
+                    ctx.runOnClient(mc -> mc.gui.setScreen(null));
+                    if (ctx.computeOnClient(mc -> PhoneState.isOpen())) throw new AssertionError(n + " : refuser ne doit pas ouvrir le téléphone");
+                } else {
+                    ctx.getInput().pressKey(fr.zeffut.mcphone.client.PhoneKeys.TOGGLE_PHONE);
+                    ctx.waitTicks(25);
+                    if (!ctx.computeOnClient(mc -> PhoneState.isOpen())) throw new AssertionError(n + " : la touche n'a pas sorti le téléphone");
+                    shot(n + "-ouvert");
+                    ctx.runOnClient(mc -> Calls.get().answer());
+                    ctx.waitFor(mc -> Calls.get().state() == Calls.State.ACTIVE, 100);
+                    barrier(n + "-decroche");
+                    ctx.waitFor(mc -> Calls.get().state() == Calls.State.NONE, 200);
+                    ctx.runOnClient(mc -> PhoneState.setOpen(false));
+                }
+                log(n + " : OK");
+            }
+            ctx.waitTicks(40);
+        }
     }
 
     private void phase(String name, String peer, boolean video, boolean direct) {

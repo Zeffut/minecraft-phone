@@ -47,6 +47,8 @@ public final class Calls {
         public boolean outgoing;
         public long createdAt = System.currentTimeMillis(), connectedAt, ringStart = System.currentTimeMillis();
         public boolean dndHandled;
+        /** Refusé par « Ne pas déranger » : jamais montré (ni écran d'appel, ni notification, ni sonnerie). */
+        public boolean silenced;
 
         /** Les autres participants. */
         public List<Member> others() {
@@ -174,7 +176,7 @@ public final class Calls {
     }
 
     public Call incoming() {
-        for (Call c : calls.values()) if (c.me.equals("ringing")) return c;
+        for (Call c : calls.values()) if (c.me.equals("ringing") && !c.silenced) return c;
         return null;
     }
 
@@ -387,7 +389,7 @@ public final class Calls {
                 else if (missReason != null && c.outgoing && !c.connected()) reason = missReason;
                 else vmTarget = null;
                 missReason = null;
-                if (state() == State.NONE) showEnd(reason, c.title());
+                if (state() == State.NONE && !c.silenced) showEnd(reason, c.title());
                 if (wasRinging && !"Appel refusé".equals(reason)) {
                     PhoneOS.get().badge("phone", 1);
                     PhoneOS.get().notify("phone", c.title(), tr("Appel manqué"));
@@ -473,7 +475,11 @@ public final class Calls {
             c.members.add(new Member(Online.get().person(o), Online.str(o, "state"), o.get("slot").getAsInt()));
         }
         if (c.connected() && !wasConnected && c.connectedAt == 0) c.connectedAt = System.currentTimeMillis();
-        if (c.me.equals("ringing") && isNew) onRing(c);
+        if (c.me.equals("ringing")) {
+            if (isNew) onRing(c);
+            else if (c.silenced) refuseDnd(c); // le refus s'est perdu (coupure du relais) : on le renvoie
+        }
+        if (c.silenced) return; // l'écran (fin d'un autre appel, app ouverte…) ne doit pas bouger
         if (!before.equals(c.me) && c.me.equals("active") && c.video) cameraOn = true;
         endReason = null;
         afterChange();
@@ -486,15 +492,18 @@ public final class Calls {
         String num = who == null ? "" : who.number();
         // Ne pas déranger : refus automatique (sauf favoris), l'appelant peut laisser un message.
         if (PhoneData.get().settings.dnd && !PhoneData.get().favorites.contains(num)) {
-            c.dndHandled = true;
-            PhoneNet.send(Map.of("t", "hangup", "id", c.id, "why", "dnd"));
+            c.dndHandled = c.silenced = true;
+            refuseDnd(c);
             return;
         }
-        boolean waiting = current() != null;
-        if (!waiting && Minecraft.getInstance().player != null) fr.zeffut.mcphone.client.PhoneState.setOpen(true);
-        PhoneHud.notify(c.video ? "facetime" : "phone", c.title(),
-                tr("%s : sors ton téléphone (%s)", waiting ? tr("Double appel") : c.video ? tr("Appel vidéo entrant") : tr("Appel entrant"), fr.zeffut.mcphone.client.PhoneKeys.TOGGLE_PHONE.getTranslatedKeyMessage().getString()));
+        // Le téléphone ne sort jamais tout seul : PhoneOverlay montre la notification d'appel tant que ça sonne.
+        // Double appel : l'île montre déjà l'appel en cours, on prévient avec une notification classique.
+        boolean waiting = current() != null || held() != null;
+        if (waiting) PhoneHud.notify(c.video ? "facetime" : "phone", c.title(),
+                tr("%s : sors ton téléphone (%s)", tr("Double appel"), fr.zeffut.mcphone.client.PhoneKeys.TOGGLE_PHONE.getTranslatedKeyMessage().getString()));
     }
+
+    private static void refuseDnd(Call c) { PhoneNet.send(Map.of("t", "hangup", "id", c.id, "why", "dnd")); }
 
     /** Démarre / arrête le micro, la liaison directe et l'image selon l'appel en cours. */
     private void afterChange() {
