@@ -194,15 +194,15 @@ public class PhoneOnlineTest implements FabricClientGameTest {
             ctx.runOnClient(mc -> fr.zeffut.mcphone.client.data.PhoneData.get().settings.dnd = false);
             ctx.waitTicks(20);
 
-            // Appel entrant : on demande au bot de nous rappeler (le téléphone sort tout seul).
+            // Appel entrant : on demande au bot de nous rappeler (le téléphone reste rangé, une notification s'affiche).
             ctx.runOnClient(mc -> { PhoneOS.get().home(); PhoneState.setOpen(false); });
             ctx.waitTicks(20);
             ctx.runOnClient(mc -> fr.zeffut.mcphone.client.net.PhoneNet.send(java.util.Map.of("t", "sms", "to", bot, "body", "appelle-moi")));
             ctx.waitFor(mc -> Calls.get().state() == Calls.State.INCOMING, 200);
             ctx.waitTicks(25);
             shot(ctx, "08-appel-entrant");
-            if (!PhoneState.isOpen()) throw new AssertionError("Le téléphone aurait dû sortir tout seul");
-            ctx.runOnClient(mc -> Calls.get().answer());
+            if (PhoneState.isOpen()) throw new AssertionError("Le téléphone ne doit pas sortir tout seul");
+            ctx.runOnClient(mc -> { PhoneState.setOpen(true); Calls.get().answer(); });
             ctx.waitFor(mc -> Calls.get().state() == Calls.State.ACTIVE, 100);
             ctx.waitTicks(30);
             ctx.getInput().pressMouse(InputConstants.MOUSE_BUTTON_RIGHT);

@@ -44,6 +44,7 @@ public final class PhoneOverlay {
     private static fr.zeffut.mcphone.compat.GpuTex tex;
     private static BufferedImage canvas;
     private static long lastDraw;
+    private static Kind lastKind = Kind.NONE;
     private static int texW, texH;
     // Position (en px GUI) et taille courantes
     private static int ox, oy, ow, oh;
@@ -61,9 +62,11 @@ public final class PhoneOverlay {
 
     // ---- Contenu ------------------------------------------------------------------------------------
 
-    private enum Kind { NONE, CALL, VIDEO, ITEM }
+    private enum Kind { NONE, RING, CALL, VIDEO, ITEM }
 
     private static Kind kind() {
+        // Ça sonne, téléphone rangé : notification d'appel, même si l'île est désactivée dans les réglages.
+        if (!PhoneState.isOpen() && Calls.get().state() == Calls.State.INCOMING) return Kind.RING;
         // En selfie pendant un FaceTime, l'écran du téléphone n'est plus visible : l'île montre les autres.
         if (PhoneState.isOpen() && !Selfie.inCall() || !PhoneData.get().settings.overlay) return Kind.NONE;
         Calls c = Calls.get();
@@ -91,7 +94,7 @@ public final class PhoneOverlay {
         Kind k = kind();
         shown = k != Kind.NONE;
         if (!shown) { dragging = false; return; }
-        int w = k == Kind.VIDEO ? 72 : 150, h = k == Kind.VIDEO ? 120 : 34;
+        int w = k == Kind.VIDEO ? 72 : k == Kind.RING ? 176 : 150, h = k == Kind.VIDEO ? 120 : k == Kind.RING ? 48 : 34;
         int sw = g.guiWidth(), shh = g.guiHeight();
         var st = PhoneData.get().settings;
         if (!dragging) {
@@ -104,11 +107,19 @@ public final class PhoneOverlay {
         oh = h;
         int scale = Math.max(1, (int) Math.round(Minecraft.getInstance().getWindow().getGuiScale()));
         long now = System.currentTimeMillis();
-        if (tex == null || texW != w * scale || texH != h * scale || now - lastDraw > (k == Kind.VIDEO ? 66 : 120)) {
+        if (tex == null || texW != w * scale || texH != h * scale || k != lastKind || now - lastDraw > (k == Kind.VIDEO ? 66 : k == Kind.RING ? 40 : 120)) {
             lastDraw = now;
+            lastKind = k;
             draw(k, w, h, scale);
         }
-        g.blit(RenderPipelines.GUI_TEXTURED, ID, ox, oy, 0, 0, w, h, texW, texH, texW, texH);
+        // La notification d'appel glisse depuis le haut de l'écran.
+        int slide = 0;
+        if (k == Kind.RING) {
+            Calls.Call in = Calls.get().incoming();
+            float t = in == null ? 1f : PhoneState.clamp01((now - in.ringStart) / 350f);
+            slide = Math.round((1f - PhoneState.easeOutBack(t)) * (oy + h));
+        }
+        g.blit(RenderPipelines.GUI_TEXTURED, ID, ox, oy - slide, 0, 0, w, h, texW, texH, texW, texH);
     }
 
     private static void draw(Kind k, int w, int h, int scale) {
@@ -126,6 +137,7 @@ public final class PhoneOverlay {
         actions.clear();
         try {
             switch (k) {
+                case RING -> drawRing(g, w, h);
                 case CALL -> drawCall(g, w, h);
                 case VIDEO -> drawVideo(g, w, h);
                 case ITEM -> drawItem(g, w, h, best());
@@ -151,6 +163,31 @@ public final class PhoneOverlay {
         actions.add(run);
     }
 
+    /** Notification d'appel entrant : qui appelle, la touche pour sortir le téléphone, refuser / répondre (chat ouvert). */
+    private static void drawRing(Graphics2D g, int w, int h) {
+        Calls c = Calls.get();
+        Calls.Call call = c.incoming();
+        if (call == null) return;
+        Ui.fill(g, new Color(0, 0, 0, 60), 0.5, 1, w - 1, h - 1, 16);
+        Ui.fill(g, new Color(12, 12, 14, 240), 0, 0, w, h - 1, 16);
+        Online.Person p = call.main();
+        String name = call.title().isEmpty() && p != null ? Online.get().displayName(p.number()) : call.title();
+        double cy = h / 2.0 - 0.5, pulse = (Math.sin(System.currentTimeMillis() / 180.0) + 1) / 2;
+        Ui.circle(g, Ui.alpha(Ui.GREEN, 0.55 - 0.4 * pulse), 23, cy, 15 + 3 * pulse);
+        Ui.avatar(g, name, p == null ? null : p.uuid(), 23, cy, 14);
+        double x = 45, max = w - x - 60;
+        Ui.text(g, Ui.ellipsize(g, name, Ui.font(600, 9.5f), max), x, 14.5, Ui.font(600, 9.5f), Color.WHITE);
+        Ui.text(g, Ui.ellipsize(g, call.video ? tr("Appel vidéo entrant") : tr("Appel entrant"), Ui.font(400, 7.5f), max), x, 25,
+                Ui.font(400, 7.5f), new Color(255, 255, 255, 170));
+        String key = Ui.ellipsize(g, PhoneKeys.TOGGLE_PHONE.getTranslatedKeyMessage().getString().toUpperCase(java.util.Locale.ROOT), Ui.font(600, 7), 40);
+        double kw = Math.max(11, Ui.width(g, key, Ui.font(600, 7)) + 6);
+        Ui.fill(g, new Color(255, 255, 255, 55), x, 30, kw, 11, 3);
+        Ui.text(g, key, x + kw / 2, 38, Ui.font(600, 7), Color.WHITE, Ui.Align.CENTER);
+        Ui.text(g, Ui.ellipsize(g, tr("Ouvrir"), Ui.font(500, 7.5f), max - kw - 4), x + kw + 4, 38.2, Ui.font(500, 7.5f), Color.WHITE);
+        button(g, "hangup", Ui.RED, Color.WHITE, w - 45, cy, 11.5, c::decline);
+        button(g, call.video ? "video" : "call", Ui.GREEN, Color.WHITE, w - 18, cy, 11.5, c::answer);
+    }
+
     private static void drawCall(Graphics2D g, int w, int h) {
         Calls c = Calls.get();
         pill(g, w, h);
@@ -160,25 +197,19 @@ public final class PhoneOverlay {
         Ui.avatar(g, name, p == null ? null : p.uuid(), 17, h / 2.0 - 0.5, 11);
         Calls.State st = c.state();
         String sub = switch (st) {
-            case INCOMING -> c.video() ? tr("Appel vidéo entrant") : tr("Appel entrant");
             case OUTGOING -> tr("Appel…");
             default -> String.format("%d:%02d", c.seconds() / 60, c.seconds() % 60) + (c.voice().muted() ? " · " + tr("micro coupé") : "");
         };
-        double right = st == Calls.State.INCOMING || st == Calls.State.ACTIVE ? 56 : 32;
+        double right = st == Calls.State.ACTIVE ? 56 : 32;
         Ui.text(g, Ui.ellipsize(g, name, Ui.font(600, 9), w - 34 - right), 33, 15, Ui.font(600, 9), Color.WHITE);
         Ui.text(g, sub, 33, 25.5, Ui.font(400, 7.5f), st == Calls.State.ACTIVE ? Ui.GREEN : new Color(255, 255, 255, 170));
         double cy = h / 2.0 - 0.5;
-        if (st == Calls.State.INCOMING) {
-            button(g, "hangup", Ui.RED, Color.WHITE, w - 40, cy, 10.5, c::decline);
-            button(g, c.video() ? "video" : "call", Ui.GREEN, Color.WHITE, w - 16, cy, 10.5, c::answer);
-        } else {
-            if (st == Calls.State.ACTIVE) {
-                boolean m = c.voice().muted();
-                button(g, m ? "micoff" : "mic", m ? Color.WHITE : new Color(255, 255, 255, 50), m ? Color.BLACK : Color.WHITE, w - 40, cy, 10.5,
-                        () -> c.voice().setMuted(!c.voice().muted()));
-            }
-            button(g, "hangup", Ui.RED, Color.WHITE, w - 16, cy, 10.5, c::hangup);
+        if (st == Calls.State.ACTIVE) {
+            boolean m = c.voice().muted();
+            button(g, m ? "micoff" : "mic", m ? Color.WHITE : new Color(255, 255, 255, 50), m ? Color.BLACK : Color.WHITE, w - 40, cy, 10.5,
+                    () -> c.voice().setMuted(!c.voice().muted()));
         }
+        button(g, "hangup", Ui.RED, Color.WHITE, w - 16, cy, 10.5, c::hangup);
     }
 
     private static void drawVideo(Graphics2D g, int w, int h) {
