@@ -89,7 +89,7 @@ public final class PcStream {
     private static volatile String capApp = "";
     private static volatile int captureMode = -1;
 
-    /** Mode de la capture en cours (Windows) : 2 = seulement l'appli de musique, 1 = tout sauf le jeu, 0 = tout le PC. */
+    /** Mode de la capture en cours (Windows) : 2 = seulement l'appli de musique, 3 = tout sauf le jeu et Discord, 1 = tout sauf le jeu, 0 = tout le PC. */
     public static int captureMode() { return captureMode; }
 
     public static void stopCapture() {
@@ -112,7 +112,7 @@ public final class PcStream {
             Path ps = Path.of(sysRoot, "System32", "WindowsPowerShell", "v1.0", "powershell.exe");
             return new ProcessBuilder(Files.exists(ps) ? ps.toString() : "powershell.exe", "-NoProfile", "-NonInteractive", "-MTA",
                     "-ExecutionPolicy", "Bypass", "-WindowStyle", "Hidden", "-File", script.toString(),
-                    String.valueOf(ProcessHandle.current().pid()), capApp).start();
+                    String.valueOf(ProcessHandle.current().pid()), capApp.isBlank() ? "-" : capApp).start();
         }
         // Linux (PulseAudio ou PipeWire-Pulse) : seulement le flux de l'appli de musique si on le trouve, sinon
         // le moniteur de la sortie par défaut.
@@ -170,7 +170,8 @@ public final class PcStream {
                 if (magic[0] != 'M' || magic[1] != 'C' || magic[2] != 'P' || magic[3] != 'L') throw new IOException("réponse inattendue du script");
                 captureMode = magic[4];
                 excludesGame = magic[4] >= 1;
-                PhoneMod.LOG.info("Capture du son du PC : {}", magic[4] == 2 ? "seulement l'appli de musique" : magic[4] == 1 ? "applis sans le jeu" : "tout le son du PC");
+                PhoneMod.LOG.info("Capture du son du PC : {}", magic[4] == 2 ? "seulement l'appli de musique" : magic[4] == 3 ? "applis sans le jeu ni Discord"
+                        : magic[4] == 1 ? "applis sans le jeu (Windows trop ancien : Discord compris)" : "tout le son du PC");
             }
             captureProblem = null;
             OpusEncoder enc = new OpusEncoder(RATE, CH, OpusApplication.OPUS_APPLICATION_AUDIO);
